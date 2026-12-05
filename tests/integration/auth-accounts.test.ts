@@ -44,7 +44,7 @@ async function seedLink(
       attempts: 0,
       expiresAt: Date.now() + 600_000,
       createdAt: Date.now(),
-      ...(opts.consumed ? { consumedAt: Date.now() } : {}),
+      ...(opts.consumed ? { consumedAt: Date.now(), verifiedAt: Date.now() } : {}),
     }),
   );
 }
@@ -308,6 +308,21 @@ describe('SEC-001 — admin, onboarding, userByPhone, currentUser', () => {
       .withIdentity({ subject: me })
       .mutation(api.users.completeOnboarding, { fullName: 'Moi', email: 'autre@test.dev' });
     expect((await t.run(async (ctx) => ctx.db.get(me)))?.email).toBe('me@test.dev');
+  });
+
+  it('users.completeOnboarding : un code épuisé par 5 échecs ne vaut pas vérification', async () => {
+    const t = newHarness();
+    const attacker = await seedUser(t, { phone: '+33622222222' });
+    await seedLink(t, attacker, 'email', 'victime@test.dev');
+    const asAttacker = t.withIdentity({ subject: attacker });
+    for (let i = 0; i < 5; i++) {
+      await asAttacker.mutation(api.auth.verifyLinkEmail, { email: 'victime@test.dev', code: BAD });
+    }
+    await asAttacker.mutation(api.users.completeOnboarding, {
+      fullName: 'Pirate',
+      email: 'victime@test.dev',
+    });
+    expect((await t.run(async (ctx) => ctx.db.get(attacker)))?.email).toBeUndefined();
   });
 
   it('users.completeOnboarding : écrit l’adresse quand elle a été vérifiée par code', async () => {

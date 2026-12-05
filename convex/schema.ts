@@ -1046,6 +1046,9 @@ export default defineSchema({
     attempts: v.number(),
     expiresAt: v.number(),
     consumedAt: v.optional(v.number()),
+    // Posé seulement quand le bon code a été saisi. `consumedAt` est aussi posé
+    // quand les tentatives sont épuisées : il ne prouve donc pas la vérification.
+    verifiedAt: v.optional(v.number()),
     createdAt: v.number(),
     ipAddress: v.optional(v.string()),
   })

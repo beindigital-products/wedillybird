@@ -36,7 +36,8 @@ export const completeOnboarding = mutation({
     // sur un compte permet ensuite de se connecter à ce compte par lien
     // magique avec l'adresse d'un tiers. On n'écrit donc l'adresse que si
     //  - le compte n'en a pas encore (jamais de réécriture d'un e-mail posé) ;
-    //  - et elle a été confirmée par code (`linkVerifications` consommée).
+    //  - et elle a été confirmée par le bon code (`verifiedAt`, jamais
+    //    `consumedAt`, aussi posé quand les tentatives sont épuisées).
     // Sinon elle est ignorée : le tableau de bord propose de la lier et la
     // vérifier (`LinkMethodCard`).
     let emailToWrite: string | null = null;
@@ -47,7 +48,7 @@ export const completeOnboarding = mutation({
         .filter((q) =>
           q.and(
             q.eq(q.field('targetValue'), normalizedEmail),
-            q.neq(q.field('consumedAt'), undefined),
+            q.neq(q.field('verifiedAt'), undefined),
           ),
         )
         .first();

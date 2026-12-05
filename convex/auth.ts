@@ -695,7 +695,7 @@ export const verifyLinkPhone = mutation({
       throw new Error('PHONE_TAKEN');
     }
 
-    await ctx.db.patch(verification._id, { consumedAt: now });
+    await ctx.db.patch(verification._id, { consumedAt: now, verifiedAt: now });
     await ctx.db.patch(userId, { phone: normalized, lastSeenAt: now });
     return { ok: true as const };
   },
@@ -801,7 +801,7 @@ export const verifyLinkEmail = mutation({
       throw new Error('EMAIL_TAKEN');
     }
 
-    await ctx.db.patch(verification._id, { consumedAt: now });
+    await ctx.db.patch(verification._id, { consumedAt: now, verifiedAt: now });
     await ctx.db.patch(userId, { email: normalized, lastSeenAt: now });
     return { ok: true as const };
   },
