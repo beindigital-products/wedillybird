@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     'out/**',
     'build/**',
     'next-env.d.ts',
+    // QA campaign artifacts (harness, scripts, reports) — not app code.
+    'qa-report/**',
     // CDK build artifacts (Lambda bundles, CloudFormation templates).
     'infra/cdk.out/**',
     'infra/node_modules/**',

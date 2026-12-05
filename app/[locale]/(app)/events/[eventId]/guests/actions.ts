@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { addGuestSchema, updateGuestSchema } from '@/lib/validators/guests';
 import { GUEST_IMPORT_MAX } from '@/lib/guests/csv';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { getSession } from '@/lib/auth/session';
 
 export type GuestActionResult =
@@ -42,7 +42,7 @@ export async function addGuestAction(
     };
   }
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     await convex.mutation(convexApi.addGuest, {
       eventId,
@@ -85,7 +85,7 @@ export async function importGuestsAction(
   const parsed = importGuestsSchema.safeParse(guests);
   if (!parsed.success) return { ok: false, error: 'INVALID_INPUT' };
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     const res = await convex.mutation(convexApi.addGuests, {
       eventId,
@@ -135,7 +135,7 @@ export async function updateGuestAction(
     };
   }
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     await convex.mutation(convexApi.updateGuest, {
       guestId,
@@ -164,7 +164,7 @@ export async function removeGuestAction(
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     await convex.mutation(convexApi.removeGuest, {
       guestId,

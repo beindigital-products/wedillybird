@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { renderToBuffer } from '@react-pdf/renderer';
 import { getLocale } from 'next-intl/server';
 import { getActiveSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { buildInvoiceNumber, InvoicePDF, type InvoicePayment } from '@/lib/payments/invoice';
 
 /**
@@ -30,7 +30,7 @@ export async function GET(
     return NextResponse.json({ error: 'INVALID_INPUT' }, { status: 400 });
   }
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   let result;
   try {
     result = await convex.query(convexApi.getPaymentForInvoice, {

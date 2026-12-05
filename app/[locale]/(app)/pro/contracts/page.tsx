@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { FileSignature } from 'lucide-react';
 import { requireProContext } from '@/lib/pro/require-pro-context';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { ModulePlaceholder } from '@/components/pro/module-placeholder';
 import { ContractsBoard } from '@/components/pro/contracts/contracts-board';
@@ -49,7 +49,7 @@ export default async function ProContractsPage({
     );
   }
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const data = await convex.query(convexApi.contractsListByOrg, {
     organizationId: org._id,
     requesterId: session.userId,

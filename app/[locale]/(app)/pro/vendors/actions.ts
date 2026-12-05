@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 
 export type VendorActionResult = { ok: true; id?: string } | { ok: false; error: string };
 
@@ -27,7 +27,7 @@ function msg(e: unknown): string {
 export async function createVendorAction(formData: FormData): Promise<VendorActionResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
   if (!org) return { ok: false, error: 'NO_ORG' };
   const name = str(formData, 'name');
@@ -62,7 +62,7 @@ export async function updateVendorAction(
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
   const name = str(formData, 'name');
   if (!name) return { ok: false, error: 'INVALID_NAME' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     await convex.mutation(convexApi.updateVendor, {
       vendorId,
@@ -88,7 +88,7 @@ export async function updateVendorAction(
 export async function removeVendorAction(vendorId: string): Promise<VendorActionResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     await convex.mutation(convexApi.removeVendor, { vendorId, requesterId: session.userId });
     revalidatePath('/pro/vendors');
@@ -111,7 +111,7 @@ export async function attachVendorAction(input: {
 }): Promise<VendorActionResult & { budgetLineCreated?: boolean }> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
   if (!org) return { ok: false, error: 'NO_ORG' };
   try {
@@ -137,7 +137,7 @@ export async function setEngagementStatusAction(
 ): Promise<VendorActionResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     await convex.mutation(convexApi.vendorSetEngagementStatus, {
       engagementId,
@@ -154,7 +154,7 @@ export async function setEngagementStatusAction(
 export async function detachVendorAction(engagementId: string): Promise<VendorActionResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     await convex.mutation(convexApi.vendorDetach, { engagementId, requesterId: session.userId });
     revalidatePath('/pro/vendors');

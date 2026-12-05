@@ -1,7 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProShell } from '@/components/pro/pro-shell';
 import { OrgOnboardingForm } from '@/components/pro/org-onboarding-form';
 
@@ -16,7 +16,7 @@ export default async function ProOnboardingPage({
   const session = await getSession();
   if (!session) redirect({ href: '/sign-in', locale });
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const existing = await convex.query(convexApi.myOrganization, {
     userId: session!.userId,
   });

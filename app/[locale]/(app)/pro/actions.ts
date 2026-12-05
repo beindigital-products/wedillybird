@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { createConnectedAccount, createAccountOnboardingLink } from '@/lib/payments/drivers/stripe';
 import { appOrigin } from '@/lib/reminders/window';
 import { asBudgetCurrency } from '@/lib/currency';
@@ -32,7 +32,7 @@ export async function createOrganizationAction(formData: FormData): Promise<Crea
       : undefined;
 
   try {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const { id, slug } = await convex.mutation(convexApi.createOrganization, {
       ownerId: session.userId,
       name,
@@ -73,7 +73,7 @@ export async function createOrgWeddingAction(input: {
   if (!partnerA || !partnerB) return { ok: false, error: 'INVALID_NAMES' };
   if (!Number.isFinite(input.eventDate)) return { ok: false, error: 'INVALID_DATE' };
   try {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
     if (!org) return { ok: false, error: 'NOT_PRO' };
     const venueName = input.venueName?.trim();
@@ -129,7 +129,7 @@ export async function inviteMemberAction(
   }
 
   try {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const result = await convex.mutation(convexApi.inviteOrgMember, {
       organizationId,
       requesterId: session.userId,
@@ -156,7 +156,7 @@ export async function revokeMemberAction(
   if (!session) return { ok: false, error: 'UNAUTHORIZED' };
 
   try {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.revokeOrgMembership, {
       membershipId,
       requesterId: session.userId,
@@ -175,7 +175,7 @@ export async function changeMemberRoleAction(
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHORIZED' };
   try {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.updateMemberRole, {
       membershipId,
       requesterId: session.userId,
@@ -194,7 +194,7 @@ export async function cancelInviteAction(
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHORIZED' };
   try {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.cancelOrgInvite, { membershipId, requesterId: session.userId });
     revalidatePath('/pro/team');
     return { ok: true };
@@ -209,7 +209,7 @@ export async function resendInviteAction(
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHORIZED' };
   try {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const r = await convex.mutation(convexApi.resendOrgInvite, {
       membershipId,
       requesterId: session.userId,
@@ -227,7 +227,7 @@ export async function reactivateMemberAction(
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHORIZED' };
   try {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.reactivateOrgMember, {
       membershipId,
       requesterId: session.userId,
@@ -246,7 +246,7 @@ export async function acceptInviteAction(
   if (!session) return { ok: false, error: 'UNAUTHORIZED' };
 
   try {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const result = await convex.mutation(convexApi.acceptOrgInvite, {
       token,
       userId: session.userId,
@@ -287,7 +287,7 @@ export async function redeemPartnerInviteAction(
   if (!session) return { ok: false, error: 'UNAUTHORIZED' };
 
   try {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const result = await convex.mutation(convexApi.redeemPartnerInvite, {
       token,
       userId: session.userId,
@@ -347,7 +347,7 @@ export async function updateOrgBrandingAction(formData: FormData): Promise<Updat
   if (primary && !HEX_COLOR_RE.test(primary)) return { ok: false, error: 'INVALID_COLOR' };
   if (accent && !HEX_COLOR_RE.test(accent)) return { ok: false, error: 'INVALID_COLOR' };
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
 
   let org;
   try {
@@ -451,7 +451,7 @@ export type DangerResult = { ok: true } | { ok: false; error: string };
 export async function transferOwnershipAction(newOwnerUserId: string): Promise<DangerResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHORIZED' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
   if (!org) return { ok: false, error: 'NO_ORG' };
   try {
@@ -472,7 +472,7 @@ export async function transferOwnershipAction(newOwnerUserId: string): Promise<D
 export async function deleteOrganizationAction(confirmName: string): Promise<DangerResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHORIZED' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
   if (!org) return { ok: false, error: 'NO_ORG' };
   try {
@@ -497,7 +497,7 @@ export async function updateNotificationPrefsAction(
 ): Promise<NotifPrefsResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHORIZED' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
   if (!org) return { ok: false, error: 'NO_ORG' };
   try {
@@ -525,7 +525,7 @@ export async function updateMessagingDefaultsAction(defaults: {
 }): Promise<MessagingDefaultsResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHORIZED' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
   if (!org) return { ok: false, error: 'NO_ORG' };
   try {
@@ -549,7 +549,7 @@ export async function setPaymentsSettingsAction(input: {
 }): Promise<PaymentsSettingsResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHORIZED' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
   if (!org) return { ok: false, error: 'NO_ORG' };
   try {
@@ -575,7 +575,7 @@ export async function updateWhiteLabelAction(input: {
 }): Promise<WhiteLabelResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHORIZED' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
   if (!org) return { ok: false, error: 'NO_ORG' };
   try {
@@ -622,7 +622,7 @@ function connectErr(m: string): string {
 export async function startStripeConnectAction(): Promise<ConnectStartResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHORIZED' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
   if (!org) return { ok: false, error: 'NO_ORG' };
   if (org.myRole !== 'owner' && org.myRole !== 'admin') return { ok: false, error: 'FORBIDDEN' };
@@ -663,7 +663,7 @@ export async function startStripeConnectAction(): Promise<ConnectStartResult> {
 export async function disconnectStripeConnectAction(): Promise<ConnectDisconnectResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHORIZED' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
   if (!org) return { ok: false, error: 'NO_ORG' };
   if (org.myRole !== 'owner' && org.myRole !== 'admin') return { ok: false, error: 'FORBIDDEN' };
@@ -701,7 +701,7 @@ export async function linkCoupleAction(eventId: string, phone: string): Promise<
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHORIZED' };
   try {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const res = await convex.mutation(convexApi.linkCouple, {
       eventId,
       requesterId: session.userId,
@@ -725,7 +725,7 @@ export async function unlinkCoupleAction(
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHORIZED' };
   try {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.unlinkCouple, { eventId, requesterId: session.userId });
     revalidatePath(`/pro/weddings/${eventId}`);
     return { ok: true };

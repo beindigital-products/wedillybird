@@ -28,6 +28,7 @@ vi.mock('@/lib/auth/session', () => ({
 
 vi.mock('@/lib/auth/convex-server', () => ({
   getConvexServerClient: () => ({ query: queryMock }),
+  getAuthedConvexClient: () => ({ query: queryMock }),
   convexApi: {
     myOrganization: 'organizations:myOrganization',
     currentUser: 'auth:currentUser',

@@ -2,7 +2,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { CalendarClock, CalendarDays, CreditCard, Timer, Users } from 'lucide-react';
 import { redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { formatCount, formatEurCompact, formatRatio } from '@/lib/admin/format';
 import { AdminShell } from '@/components/admin/admin-shell';
 import { AdminCountChart } from '@/components/admin/admin-count-chart';
@@ -52,7 +52,7 @@ export default async function AdminAnalyticsPage({
   const session = await getSession();
   if (!session) redirect({ href: '/sign-in', locale });
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const [user, a] = await Promise.all([
     convex.query(convexApi.currentUser, { userId: session!.userId }),
     convex.query(convexApi.adminPlatformAnalytics, { adminId: session!.userId }),

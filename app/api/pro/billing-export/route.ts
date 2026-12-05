@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getActiveSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { listSubscriptionInvoices } from '@/lib/payments/drivers/stripe';
 import {
   buildBillingCsv,
@@ -25,7 +25,7 @@ export async function GET(req: Request): Promise<Response> {
 
   const month = new URL(req.url).searchParams.get('month') ?? '';
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
   if (!org) return NextResponse.json({ error: 'NO_ORG' }, { status: 404 });
 

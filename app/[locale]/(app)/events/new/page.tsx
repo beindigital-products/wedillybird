@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ArrowLeft } from 'lucide-react';
 import { Link, redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { AppShell } from '@/components/app/app-shell';
 import { EventCreateWizard } from '@/components/events/event-create-wizard';
 
@@ -26,7 +26,7 @@ export default async function NewEventPage({ params }: { params: Promise<{ local
     redirect({ href: '/sign-in', locale });
   }
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const [user, organization] = await Promise.all([
     convex.query(convexApi.currentUser, { userId: session!.userId }),
     // Même source que `createEventAction` : c'est elle qui décide du

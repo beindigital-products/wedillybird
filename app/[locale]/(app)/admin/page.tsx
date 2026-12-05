@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { Link, redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { formatCount, formatEurCompact, formatRatio } from '@/lib/admin/format';
 import { AdminShell } from '@/components/admin/admin-shell';
 import { AdminRevenueChart } from '@/components/admin/admin-revenue-chart';
@@ -32,7 +32,7 @@ export default async function AdminDashboardPage({
   const session = await getSession();
   if (!session) redirect({ href: '/sign-in', locale });
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const [user, kpi] = await Promise.all([
     convex.query(convexApi.currentUser, { userId: session!.userId }),
     convex.query(convexApi.adminDashboardKpi, { adminId: session!.userId }),

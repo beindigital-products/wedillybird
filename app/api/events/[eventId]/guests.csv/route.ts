@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getActiveSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { normalizeRsvpConfig } from '@/lib/rsvp/questions';
 
 /** Colonnes fixes ; les questions custom sont ajoutées dynamiquement ensuite. */
@@ -33,7 +33,7 @@ export async function GET(
   }
 
   const { eventId } = await ctx.params;
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
 
   try {
     const [guests, event] = await Promise.all([

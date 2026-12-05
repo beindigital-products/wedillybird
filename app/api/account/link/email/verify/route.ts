@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { emailSchema, otpCodeSchema } from '@/lib/validators/auth';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { getActiveSession } from '@/lib/auth/session';
 import { assertSameOrigin } from '@/lib/auth/csrf';
 
@@ -29,7 +29,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    await getConvexServerClient().mutation(convexApi.verifyLinkEmail, {
+    await getAuthedConvexClient().mutation(convexApi.verifyLinkEmail, {
       userId: session.userId,
       email: parsed.data.email,
       code: parsed.data.code,

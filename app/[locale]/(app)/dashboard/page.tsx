@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { Plus } from 'lucide-react';
 import { Link, redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { isAgencyRole, resolvePostAuthDestination } from '@/lib/auth/post-auth-destination';
 import { buttonVariants } from '@/components/ui/button';
 import { AppShell } from '@/components/app/app-shell';
@@ -42,7 +42,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
     redirect({ href: '/sign-in', locale });
   }
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const user = await convex.query(convexApi.currentUser, { userId: session!.userId });
 
   if (!user?.fullName) {

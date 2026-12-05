@@ -2,7 +2,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Metadata } from 'next';
 import { redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { isAgencyRole, resolvePostAuthDestination } from '@/lib/auth/post-auth-destination';
 import { OnboardingWizard } from '@/components/onboarding/onboarding-wizard';
 
@@ -29,7 +29,7 @@ export default async function OnboardingPage({ params }: { params: Promise<{ loc
     redirect({ href: '/sign-in', locale });
   }
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const user = await convex.query(convexApi.currentUser, { userId: session!.userId });
 
   // Déjà onboardé : on renvoie vers le bon dashboard (agence vs particulier)

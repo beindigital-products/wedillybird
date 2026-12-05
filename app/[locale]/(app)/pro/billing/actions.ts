@@ -12,7 +12,7 @@ function redirectUnsafe(url: string): never {
   return redirect(url as never);
 }
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import {
   createSubscriptionCheckout,
   createPaygCheckout,
@@ -77,7 +77,7 @@ export async function subscribeAction(formData: FormData): Promise<void> {
   const billingRaw = formData.get('billing');
   const billing: SubscriptionBilling = isSubscriptionBilling(billingRaw) ? billingRaw : 'monthly';
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
   if (!org) redirectUnsafe('/pro/onboarding');
 
@@ -109,7 +109,7 @@ export async function payAsYouGoAction(): Promise<void> {
   const session = await getSession();
   if (!session) redirectUnsafe('/login?next=/pro/billing');
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
   if (!org) redirectUnsafe('/pro/onboarding');
 
@@ -138,7 +138,7 @@ export async function openBillingPortalAction(): Promise<void> {
   const session = await getSession();
   if (!session) redirectUnsafe('/login?next=/pro/billing');
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
   if (!org?.stripeCustomerId) redirectUnsafe('/pro/billing?status=error&code=no_customer');
 

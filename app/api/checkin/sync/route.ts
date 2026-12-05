@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getActiveSession } from '@/lib/auth/session';
 import { assertSameOrigin } from '@/lib/auth/csrf';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 
 /**
  * POST /api/checkin/sync — drain de la queue Dexie de check-ins offline.
@@ -57,7 +57,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const { eventId, checkIns } = parsed.data;
 
   const results: Array<{

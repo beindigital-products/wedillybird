@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Calendar, Users, ArrowUpRight, MapPin } from 'lucide-react';
 import { Link, redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { NewWeddingLauncher } from '@/components/pro/weddings/new-wedding-launcher';
 import { PlanRequiredBanner } from '@/components/pro/plan-required-banner';
@@ -67,7 +67,7 @@ export default async function ProWeddingsPage({
   const session = await getSession();
   if (!session) redirect({ href: '/sign-in', locale });
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const org = await convex.query(convexApi.myOrganization, { userId: session!.userId });
   if (!org) redirect({ href: '/pro/onboarding', locale });
 

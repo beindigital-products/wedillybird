@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import type { ContractSection, ContractStatus } from '@/lib/pro/contracts';
 
 export type ContractActionResult =
@@ -26,7 +26,7 @@ export async function createContractAction(
 ): Promise<ContractActionResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     const r = await convex.mutation(convexApi.contractsCreate, {
       organizationId,
@@ -52,7 +52,7 @@ export async function updateContractAction(
 ): Promise<ContractActionResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     await convex.mutation(convexApi.contractsUpdate, {
       contractId,
@@ -71,7 +71,7 @@ export async function updateContractAction(
 export async function advanceContractAction(contractId: string): Promise<ContractActionResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     const r = await convex.mutation(convexApi.contractsAdvance, {
       contractId,
@@ -87,7 +87,7 @@ export async function advanceContractAction(contractId: string): Promise<Contrac
 export async function cancelContractAction(contractId: string): Promise<ContractActionResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     await convex.mutation(convexApi.contractsSetStatus, {
       contractId,
@@ -104,7 +104,7 @@ export async function cancelContractAction(contractId: string): Promise<Contract
 export async function removeContractAction(contractId: string): Promise<ContractActionResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     await convex.mutation(convexApi.contractsRemove, { contractId, requesterId: session.userId });
     revalidatePath('/pro/contracts');

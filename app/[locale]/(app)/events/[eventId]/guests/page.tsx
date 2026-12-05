@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, Download } from 'lucide-react';
 import { Link, redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { AppShell } from '@/components/app/app-shell';
 import { GuestsManager } from '@/components/guests/guests-manager';
 
@@ -20,7 +20,7 @@ export default async function GuestsPage({
     redirect({ href: '/sign-in', locale });
   }
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const event = await convex.query(convexApi.getEventById, {
     eventId,
     requesterId: session!.userId,

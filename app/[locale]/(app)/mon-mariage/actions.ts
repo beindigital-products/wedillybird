@@ -1,7 +1,7 @@
 'use server';
 
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import type {
   CouplePaymentKind,
   CoupleRoomFloor,
@@ -71,7 +71,7 @@ export async function mmRefreshBundleAction(): Promise<
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
   try {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const bundle = await convex.query(convexApi.coupleSpaceBundle, {
       requesterId: session.userId,
     });
@@ -88,7 +88,7 @@ export async function mmAddGuestAction(
   input: { fullName: string; phone?: string; category?: string; plusOnesAllowed: number },
 ): Promise<MmActionResult> {
   return run(async (userId) => {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const res = await convex.mutation(convexApi.addGuest, {
       eventId,
       requesterId: userId,
@@ -120,7 +120,7 @@ export async function mmAddVendorAction(
   input: MmVendorInput,
 ): Promise<MmActionResult> {
   return run(async (userId) => {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const id = await convex.mutation(convexApi.coupleAddVendor, {
       eventId,
       requesterId: userId,
@@ -135,7 +135,7 @@ export async function mmUpdateVendorAction(
   input: Partial<MmVendorInput>,
 ): Promise<MmActionResult> {
   return run(async (userId) => {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.coupleUpdateVendor, {
       vendorId,
       requesterId: userId,
@@ -147,7 +147,7 @@ export async function mmUpdateVendorAction(
 
 export async function mmRemoveVendorAction(vendorId: string): Promise<MmActionResult> {
   return run(async (userId) => {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.coupleRemoveVendor, { vendorId, requesterId: userId });
     return { ok: true as const };
   });
@@ -167,7 +167,7 @@ export async function mmAddPaymentAction(
   },
 ): Promise<MmActionResult> {
   return run(async (userId) => {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const id = await convex.mutation(convexApi.coupleAddPayment, {
       eventId,
       requesterId: userId,
@@ -182,7 +182,7 @@ export async function mmSetPaymentPaidAction(
   input: { paidMinor: number; paidAt?: number; attachments?: MmAttachment[] },
 ): Promise<MmActionResult> {
   return run(async (userId) => {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.coupleSetPaymentPaid, {
       paymentId,
       requesterId: userId,
@@ -194,7 +194,7 @@ export async function mmSetPaymentPaidAction(
 
 export async function mmRemovePaymentAction(paymentId: string): Promise<MmActionResult> {
   return run(async (userId) => {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.coupleRemovePayment, { paymentId, requesterId: userId });
     return { ok: true as const };
   });
@@ -205,7 +205,7 @@ export async function mmSetBudgetEnvelopeAction(
   budgetEnvelopeMinor: number,
 ): Promise<MmActionResult> {
   return run(async (userId) => {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.coupleSetBudgetEnvelope, {
       eventId,
       requesterId: userId,
@@ -219,7 +219,7 @@ export async function mmSetBudgetEnvelopeAction(
 
 export async function mmEnsurePlanningAction(eventId: string): Promise<MmActionResult> {
   return run(async (userId) => {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.coupleEnsureDefaultPlanning, {
       eventId,
       requesterId: userId,
@@ -233,7 +233,7 @@ export async function mmAddPhaseAction(
   input: { label: string; sub?: string },
 ): Promise<MmActionResult> {
   return run(async (userId) => {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const id = await convex.mutation(convexApi.coupleAddPhase, {
       eventId,
       requesterId: userId,
@@ -248,7 +248,7 @@ export async function mmAddTaskAction(
   input: { label: string; dueDate?: number },
 ): Promise<MmActionResult> {
   return run(async (userId) => {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const id = await convex.mutation(convexApi.coupleAddTask, {
       phaseId,
       requesterId: userId,
@@ -263,7 +263,7 @@ export async function mmSetTaskStatusAction(
   status: CoupleTaskStatus,
 ): Promise<MmActionResult> {
   return run(async (userId) => {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.coupleSetTaskStatus, {
       taskId,
       requesterId: userId,
@@ -275,7 +275,7 @@ export async function mmSetTaskStatusAction(
 
 export async function mmRemoveTaskAction(taskId: string): Promise<MmActionResult> {
   return run(async (userId) => {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.coupleRemoveTask, { taskId, requesterId: userId });
     return { ok: true as const };
   });
@@ -294,7 +294,7 @@ export async function mmSaveRoomAction(
   },
 ): Promise<MmActionResult> {
   return run(async (userId) => {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.coupleSaveRoom, {
       eventId,
       requesterId: userId,
@@ -319,7 +319,7 @@ export async function mmUpsertTableAction(
   },
 ): Promise<MmActionResult> {
   return run(async (userId) => {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const id = await convex.mutation(convexApi.coupleUpsertTable, {
       eventId,
       requesterId: userId,
@@ -331,7 +331,7 @@ export async function mmUpsertTableAction(
 
 export async function mmRemoveTableAction(tableId: string): Promise<MmActionResult> {
   return run(async (userId) => {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.coupleRemoveTable, { tableId, requesterId: userId });
     return { ok: true as const };
   });
@@ -342,7 +342,7 @@ export async function mmAssignGuestTableAction(
   tableId: string | null,
 ): Promise<MmActionResult> {
   return run(async (userId) => {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.coupleAssignGuestTable, {
       guestId,
       requesterId: userId,
@@ -363,7 +363,7 @@ export async function mmSetInvitationDesignAction(input: {
   clearPhoto?: boolean;
 }): Promise<MmActionResult> {
   return run(async (userId) => {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.coupleSetInvitationDesign, {
       eventId: input.eventId,
       requesterId: userId,
@@ -383,7 +383,7 @@ export async function mmSetCeremonyScheduleAction(input: {
   schedule: Array<{ time: string; title: string; note?: string }>;
 }): Promise<MmActionResult> {
   return run(async (userId) => {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.coupleSetCeremonySchedule, {
       eventId: input.eventId,
       requesterId: userId,
@@ -401,7 +401,7 @@ export async function mmCreateMusicUploadUrlAction(input: {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
   try {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const res = await convex.action(convexApi.createInvitationMusicUploadUrl, {
       eventId: input.eventId,
       requesterId: session.userId,
@@ -421,7 +421,7 @@ export async function mmCreateInvitationPhotoUploadUrlAction(input: {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
   try {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const res = await convex.action(convexApi.createInvitationPhotoUploadUrl, {
       eventId: input.eventId,
       requesterId: session.userId,

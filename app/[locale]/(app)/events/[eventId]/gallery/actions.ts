@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 
 export type UploadUrlResult =
   | { ok: true; uploadUrl: string; s3Key: string }
@@ -16,7 +16,7 @@ export async function createOwnerUploadUrlAction(
   if (!session) return { ok: false, error: 'UNAUTHORIZED' };
 
   try {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const { uploadUrl, s3Key } = await convex.action(convexApi.createOwnerS3UploadUrl, {
       eventId,
       requesterId: session.userId,
@@ -47,7 +47,7 @@ export async function confirmOwnerUploadAction(input: {
   if (!session) return { ok: false, error: 'UNAUTHORIZED' };
 
   try {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const { id } = await convex.mutation(convexApi.confirmOwnerUpload, {
       eventId: input.eventId,
       requesterId: session.userId,
@@ -74,7 +74,7 @@ export async function moderatePhotoAction(
   if (!session) return { ok: false, error: 'UNAUTHORIZED' };
 
   try {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.moderatePhoto, {
       photoId,
       requesterId: session.userId,
@@ -95,7 +95,7 @@ export async function removePhotoAction(
   if (!session) return { ok: false, error: 'UNAUTHORIZED' };
 
   try {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.removePhoto, {
       photoId,
       requesterId: session.userId,
@@ -119,7 +119,7 @@ export async function faceSearchOwnerAction(
   if (!session) return { ok: false, error: 'FORBIDDEN' };
 
   try {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const result = await convex.action(convexApi.searchPhotosByFace, {
       eventId,
       selfieBase64,

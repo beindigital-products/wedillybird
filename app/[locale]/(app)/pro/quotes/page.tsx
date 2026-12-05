@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { FileText } from 'lucide-react';
 import { requireProContext } from '@/lib/pro/require-pro-context';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { ModulePlaceholder } from '@/components/pro/module-placeholder';
 import { QuotesBoard } from '@/components/pro/quotes/quotes-board';
@@ -47,7 +47,7 @@ export default async function ProQuotesPage({ params }: { params: Promise<{ loca
     );
   }
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const [data, connect] = await Promise.all([
     convex.query(convexApi.quotesListByOrg, {
       organizationId: org._id,

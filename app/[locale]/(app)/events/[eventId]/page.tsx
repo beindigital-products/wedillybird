@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { Link, redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { AppShell } from '@/components/app/app-shell';
 import { BroadcastInvitationsCard } from '@/components/events/broadcast-invitations-card';
@@ -75,7 +75,7 @@ export default async function EventDetailPage({
     redirect({ href: '/sign-in', locale });
   }
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const event = await convex.query(convexApi.getEventById, {
     eventId,
     requesterId: session!.userId,

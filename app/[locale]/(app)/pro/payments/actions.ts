@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { parseEurToMinor } from '@/lib/pro/format';
 import {
   createPaymentLinkCheckout,
@@ -35,7 +35,7 @@ function msg(e: unknown): string {
 async function runPaymentLink(intent: LinkIntent): Promise<PaymentLinkResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
   if (!org) return { ok: false, error: 'NO_ORG' };
 
@@ -136,7 +136,7 @@ export type FinancesResult = { ok: true; data: ConnectedFinances } | { ok: false
 export async function getConnectedFinancesAction(): Promise<FinancesResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
   if (!org) return { ok: false, error: 'NO_ORG' };
 
@@ -175,7 +175,7 @@ export async function refundConnectedChargeAction(chargeId: string): Promise<Ref
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
   if (!chargeId) return { ok: false, error: 'INVALID_CHARGE' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
   if (!org) return { ok: false, error: 'NO_ORG' };
   if (org.myRole !== 'owner' && org.myRole !== 'admin') return { ok: false, error: 'FORBIDDEN' };

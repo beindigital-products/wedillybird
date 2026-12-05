@@ -12,7 +12,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import {
   SUBSCRIPTION_TIER_PRICES,
   SUBSCRIPTION_TIER_ANNUAL_PRICES,
@@ -177,7 +177,7 @@ export default async function ProBillingPage({
   const tBilling = await getTranslations('Billing');
   const tp = await getTranslations('ProPages');
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
   if (!org) redirect('/pro/onboarding');
 

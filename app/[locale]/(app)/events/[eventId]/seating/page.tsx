@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { ArmchairIcon, ArrowLeft, Lock } from 'lucide-react';
 import { Link, redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { AppShell } from '@/components/app/app-shell';
 import { SeatingBoard } from '@/components/seating/seating-board';
 import { buttonVariants } from '@/components/ui/button';
@@ -23,7 +23,7 @@ export default async function SeatingPage({
     redirect({ href: '/sign-in', locale });
   }
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const event = await convex.query(convexApi.getEventById, {
     eventId,
     requesterId: session!.userId,
@@ -99,7 +99,7 @@ async function SeatingBoardSection({
   eventId: string;
   requesterId: string;
 }) {
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const plan = await convex.query(convexApi.getSeatingPlan, { eventId, requesterId });
   // `tables.shape` du schéma partage 7 formes avec le seating /mon-mariage ; le
   // board agence ne gère que round/rect. Un event agence n'a jamais de forme

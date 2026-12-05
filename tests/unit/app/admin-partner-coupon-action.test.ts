@@ -29,6 +29,7 @@ vi.mock('@/lib/auth/session', () => ({
 }));
 vi.mock('@/lib/auth/convex-server', () => ({
   getConvexServerClient: () => ({ query: convexQuery, mutation: convexMutation }),
+  getAuthedConvexClient: () => ({ query: convexQuery, mutation: convexMutation }),
   convexApi: new Proxy({}, { get: (_t, k) => String(k) }),
 }));
 

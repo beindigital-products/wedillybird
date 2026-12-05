@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 
 export type CheckInResult =
   | {
@@ -24,7 +24,7 @@ export async function checkInByTokenAction(eventId: string, token: string): Prom
   if (!session) return { ok: false, error: 'UNAUTHORIZED' };
 
   try {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const result = await convex.mutation(convexApi.checkInByToken, {
       token,
       eventId,
@@ -54,7 +54,7 @@ export async function undoCheckInAction(
   if (!session) return { ok: false, error: 'UNAUTHORIZED' };
 
   try {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.undoCheckIn, {
       guestId,
       requesterId: session.userId,

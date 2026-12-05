@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { parseEurToMinor } from '@/lib/pro/format';
 import { createBudgetCheckout } from '@/lib/payments/drivers/stripe';
 import { appOrigin } from '@/lib/reminders/window';
@@ -37,7 +37,7 @@ export async function createBudgetLineAction(
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
   const label = str(formData, 'label');
   if (!label) return { ok: false, error: 'INVALID_LABEL' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     const r = await convex.mutation(convexApi.createBudgetLine, {
       eventId,
@@ -64,7 +64,7 @@ export async function updateBudgetLineAction(
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
   const label = str(formData, 'label');
   if (!label) return { ok: false, error: 'INVALID_LABEL' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const dd = dateMs(str(formData, 'dueDate'));
   try {
     await convex.mutation(convexApi.updateBudgetLine, {
@@ -89,7 +89,7 @@ export async function setBudgetEnvelopeAction(
 ): Promise<BudgetActionResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const envelopeMinor = parseEurToMinor(envelopeEur) ?? 0;
   try {
     await convex.mutation(convexApi.setBudgetEnvelope, {
@@ -107,7 +107,7 @@ export async function setBudgetEnvelopeAction(
 export async function removeBudgetLineAction(lineId: string): Promise<BudgetActionResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     await convex.mutation(convexApi.removeBudgetLine, { lineId, requesterId: session.userId });
     revalidatePath('/pro/budget');
@@ -142,7 +142,7 @@ export async function addBudgetPaymentAction(
   const paidAt = dateMs(str(formData, 'paidAt'));
   const note = str(formData, 'note');
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
 
   let proofStorageId: string | undefined;
   let proofFileName: string | undefined;
@@ -191,7 +191,7 @@ export async function addBudgetPaymentAction(
 export async function removeBudgetPaymentAction(paymentId: string): Promise<BudgetActionResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     await convex.mutation(convexApi.removeBudgetPayment, {
       paymentId,
@@ -219,7 +219,7 @@ export async function createBudgetPaymentLinkAction(
   const amountMinor = parseEurToMinor(amountEur);
   if (amountMinor == null || amountMinor <= 0) return { ok: false, error: 'INVALID_AMOUNT' };
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
 
   let intent: { id: string; label: string; vendorName?: string; connectAccountId: string | null };
   try {

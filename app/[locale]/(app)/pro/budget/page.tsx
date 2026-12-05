@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Wallet } from 'lucide-react';
 import { requireProContext } from '@/lib/pro/require-pro-context';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { BudgetBoard } from '@/components/pro/budget/budget-board';
 import { effectiveProTier, tierHasFeature } from '@/lib/payments/entitlements';
@@ -31,7 +31,7 @@ export default async function ProBudgetPage({
 
   const shellOrg = { name: org.name, primaryColor: org.primaryColor, tier, role: org.myRole };
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const events = await convex.query(convexApi.listOrgEvents, {
     organizationId: org._id,
     requesterId: session.userId,

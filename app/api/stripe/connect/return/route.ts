@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getActiveSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { retrieveConnectedAccountStatus } from '@/lib/payments/drivers/stripe';
 
 /**
@@ -17,7 +17,7 @@ export async function GET(req: Request): Promise<Response> {
   if (!session) return back('error');
 
   try {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
     if (!org) return back('error');
     if (org.myRole !== 'owner' && org.myRole !== 'admin') return back('error');

@@ -3,17 +3,103 @@ import { ConvexHttpClient } from 'convex/browser';
 import type { FunctionReference } from 'convex/server';
 import type { GenericId } from 'convex/values';
 import { api } from '@/convex/_generated/api';
+import { mintConvexJwt, hasConvexAuthKey } from '@/lib/auth/convex-jwt';
+import { getSession } from '@/lib/auth/session';
 
 let cachedClient: ConvexHttpClient | null = null;
 
-export function getConvexServerClient(): ConvexHttpClient {
-  if (cachedClient) return cachedClient;
+function convexUrl(): string {
   const url = process.env.NEXT_PUBLIC_CONVEX_URL;
   if (!url) {
     throw new Error('NEXT_PUBLIC_CONVEX_URL is not set');
   }
-  cachedClient = new ConvexHttpClient(url);
+  return url;
+}
+
+/**
+ * Client **anonyme**, partagé : à réserver aux appels qui n'agissent pour
+ * personne — connexion (OTP, magic link), webhooks, crons, pages publiques.
+ * N'y JAMAIS appeler `setAuth` : le client est partagé entre requêtes, une
+ * identité posée ici fuirait vers la requête suivante.
+ */
+export function getConvexServerClient(): ConvexHttpClient {
+  if (cachedClient) return cachedClient;
+  cachedClient = new ConvexHttpClient(convexUrl());
   return cachedClient;
+}
+
+/** Surface d'appel commune au client HTTP et à la façade authentifiée. */
+export type ConvexCaller = Pick<ConvexHttpClient, 'query' | 'mutation' | 'action'>;
+
+/**
+ * Nouveau client HTTP authentifié pour `userId` : jeton RS256 frais, instance
+ * dédiée (jamais mise en cache, jamais partagée).
+ *
+ * Clé absente : repli ANONYME hors production (dev/E2E sans clé, tant que
+ * Convex ignore encore l'identité) ; en production on jette plutôt que de
+ * dégrader en silence.
+ */
+export async function createConvexClientForUser(userId: string): Promise<ConvexHttpClient> {
+  const client = new ConvexHttpClient(convexUrl());
+  if (!hasConvexAuthKey()) {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('CONVEX_AUTH_PRIVATE_KEY is not set');
+    }
+    return client;
+  }
+  client.setAuth(await mintConvexJwt(userId));
+  return client;
+}
+
+/**
+ * Façade qui agit POUR L'UTILISATEUR CONNECTÉ. Synchrone (même usage que
+ * `getConvexServerClient()` : `const convex = getAuthedConvexClient()`), mais
+ * l'identité est résolue À CHAQUE APPEL : session cookie → JWT → nouveau
+ * `ConvexHttpClient`. Aucun état conservé entre deux appels, donc aucun risque
+ * de fuite d'identité même si la façade était stockée à tort au niveau module.
+ * Sans session (ou hors requête : cron, webhook) l'appel part en anonyme.
+ */
+export function getAuthedConvexClient(): ConvexCaller {
+  return lazyCaller(async () => {
+    try {
+      const session = await getSession();
+      return session?.userId ?? null;
+    } catch {
+      // `cookies()` jette hors d'une requête (cron, script) : anonyme.
+      return null;
+    }
+  });
+}
+
+/**
+ * Comme {@link getAuthedConvexClient} pour une session déjà décodée (évite de
+ * relire le cookie, et sert à `getActiveSession`, qui vérifie la session avant
+ * de la déclarer valide).
+ */
+export function getConvexClientForSession(session: { userId: string }): ConvexCaller {
+  return lazyCaller(async () => session.userId);
+}
+
+function lazyCaller(resolveUserId: () => Promise<string | null>): ConvexCaller {
+  const clientFor = async (): Promise<ConvexHttpClient> => {
+    const userId = await resolveUserId();
+    return userId ? createConvexClientForUser(userId) : new ConvexHttpClient(convexUrl());
+  };
+  // Les surcharges génériques de `ConvexHttpClient` ne se laissent pas
+  // retranscrire à la main : on délègue en `unknown`, la façade garde le type
+  // public exact via l'assertion finale.
+  type Loose = (ref: unknown, ...args: unknown[]) => Promise<unknown>;
+  const delegate =
+    (method: 'query' | 'mutation' | 'action'): Loose =>
+    async (ref, ...args) => {
+      const client = await clientFor();
+      return (client[method] as Loose).call(client, ref, ...args);
+    };
+  return {
+    query: delegate('query'),
+    mutation: delegate('mutation'),
+    action: delegate('action'),
+  } as unknown as ConvexCaller;
 }
 
 /**

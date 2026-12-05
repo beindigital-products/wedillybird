@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ClipboardList, ArrowUpRight } from 'lucide-react';
 import { Link, redirect } from '@/i18n/navigation';
 import { requireProContext } from '@/lib/pro/require-pro-context';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { WeddingHubClient } from '@/components/pro/weddings/wedding-hub';
 import { CoupleLinkCard } from '@/components/pro/couple-link-card';
@@ -31,7 +31,7 @@ export default async function ProWeddingHubPage({
   const { locale, eventId } = await params;
   setRequestLocale(locale);
   const { session, org, user } = await requireProContext(locale);
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
 
   const event = await convex.query(convexApi.getEventById, {
     eventId,

@@ -1,7 +1,7 @@
 import { setRequestLocale } from 'next-intl/server';
 import { getSession } from '@/lib/auth/session';
 import { redirect } from '@/i18n/navigation';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { MonMariageApp } from '@/components/mon-mariage/app';
 
 export const metadata = {
@@ -23,7 +23,7 @@ export default async function MonMariagePage({ params }: { params: Promise<{ loc
   const session = await getSession();
   if (!session) redirect({ href: '/sign-in', locale });
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   // Server Component : horloge lue une fois côté serveur puis passée en prop
   // (hydration-safe). Même dérogation que events/[eventId]/gallery/page.tsx.
   // eslint-disable-next-line react-hooks/purity -- Server Component, no re-render concern

@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { Calendar, MapPin, Users, CreditCard, ExternalLink, CheckCircle2 } from 'lucide-react';
 import { getSession } from '@/lib/auth/session';
 import { redirect } from '@/i18n/navigation';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { AppShell } from '@/components/app/app-shell';
 import { GuestsManager } from '@/components/guests/guests-manager';
 import { NotificationsPanel } from '@/components/notifications/notifications-panel';
@@ -37,7 +37,7 @@ export default async function CoupleEventPage({
   const session = await getSession();
   if (!session) redirect({ href: '/sign-in', locale });
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   let overview;
   try {
     overview = await convex.query(convexApi.coupleOverview, {

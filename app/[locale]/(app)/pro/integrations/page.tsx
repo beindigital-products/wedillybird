@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Plug, Zap, Code2, Workflow, ArrowDownToLine } from 'lucide-react';
 import { requireProContext } from '@/lib/pro/require-pro-context';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { ModulePlaceholder } from '@/components/pro/module-placeholder';
 import { CsvImport } from '@/components/pro/integrations/csv-import';
@@ -62,7 +62,7 @@ export default async function ProIntegrationsPage({
     );
   }
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const clients = await convex.query(convexApi.clientsListByOrg, {
     organizationId: org._id,
     requesterId: session.userId,

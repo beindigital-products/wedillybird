@@ -8,7 +8,7 @@ import {
   normalizeCreateEvent,
   updateEventSchema,
 } from '@/lib/validators/events';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { getSession } from '@/lib/auth/session';
 import { isCinematicId } from '@/components/invitation/cinematics/registry';
 import { isMusicTrackId } from '@/lib/invitation/music';
@@ -73,7 +73,7 @@ export async function createEventAction(formData: FormData): Promise<CreateEvent
   }
 
   const normalized = normalizeCreateEvent(parsed.data);
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
 
   const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
 
@@ -122,7 +122,7 @@ export async function broadcastInvitationsAction(
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     const result = await convex.action(convexApi.broadcastInvitations, {
       eventId,
@@ -176,7 +176,7 @@ export async function updateMessagingConfigAction(
     return { ok: false, error: 'PERSONAL_MESSAGE_TOO_LONG' };
   }
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     await convex.mutation(convexApi.updateEventMessagingConfig, {
       eventId,
@@ -312,7 +312,7 @@ export async function updateEventAction(
     }
   }
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     await convex.mutation(convexApi.updateEvent, {
       eventId,
@@ -351,7 +351,7 @@ export async function createEventMusicUploadUrlAction(
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
   try {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const res = await convex.action(convexApi.createInvitationMusicUploadUrl, {
       eventId,
       requesterId: session.userId,
@@ -375,7 +375,7 @@ export async function createEventInvitationPhotoUploadUrlAction(
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
   try {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const res = await convex.action(convexApi.createInvitationPhotoUploadUrl, {
       eventId,
       requesterId: session.userId,
@@ -400,7 +400,7 @@ export async function togglePublishActionWithResult(
     return { ok: false, error: 'INVALID_INPUT' };
   }
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     const result =
       action === 'publish'
@@ -470,7 +470,7 @@ export async function submitCustomTemplateAction(
     return { ok: false, error: 'INVALID_CHANNEL' };
   }
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
 
   let templateId: string;
   try {
@@ -539,7 +539,7 @@ export async function updateRsvpConfigAction(
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
 
   const clean = sanitizeRsvpConfig(config);
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     await convex.mutation(convexApi.updateRsvpConfig, {
       eventId,
@@ -586,7 +586,7 @@ export async function setFaceSearchEnabledAction(
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     const result = await convex.mutation(convexApi.setFaceSearchEnabled, {
       eventId,

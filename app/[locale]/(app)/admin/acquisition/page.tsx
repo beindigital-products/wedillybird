@@ -2,7 +2,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { ExternalLink, Eye, KeyRound, PlayCircle, TriangleAlert, Users } from 'lucide-react';
 import { redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import {
   getAcquisitionAnalytics,
   getRecentSessions,
@@ -48,7 +48,7 @@ export default async function AdminAcquisitionPage({
   const session = await getSession();
   if (!session) redirect({ href: '/sign-in', locale });
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const [user, data, sessions] = await Promise.all([
     convex.query(convexApi.currentUser, { userId: session!.userId }),
     getAcquisitionAnalytics(30),

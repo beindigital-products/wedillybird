@@ -9,7 +9,7 @@ import {
   verifyOtpSchema,
   onboardingSchema,
 } from '@/lib/validators/auth';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient, getConvexServerClient } from '@/lib/auth/convex-server';
 import { clearSessionCookie, getSession, setSessionCookie } from '@/lib/auth/session';
 import { isAgencyRole, resolvePostAuthDestination } from '@/lib/auth/post-auth-destination';
 import { asBudgetCurrency } from '@/lib/currency';
@@ -146,7 +146,7 @@ export async function completeOnboardingAction(formData: FormData): Promise<Acti
     };
   }
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const rawCurrency = formData.get('currency');
   const preferredCurrency =
     typeof rawCurrency === 'string' && rawCurrency.length > 0

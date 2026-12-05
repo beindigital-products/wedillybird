@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ArrowLeft } from 'lucide-react';
 import { Link, redirect } from '@/i18n/navigation';
 import { requireProContext } from '@/lib/pro/require-pro-context';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { RsvpQuestionsEditor } from '@/components/events/rsvp-questions-editor';
 import { effectiveProTier, eventHasPremiumOnlyFeature } from '@/lib/payments/entitlements';
@@ -26,7 +26,7 @@ export default async function ProWeddingRsvpPage({
   const { locale, eventId } = await params;
   setRequestLocale(locale);
   const { session, org, user } = await requireProContext(locale);
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
 
   const [event, orgEvents] = await Promise.all([
     convex.query(convexApi.getEventById, { eventId, requesterId: session.userId }),

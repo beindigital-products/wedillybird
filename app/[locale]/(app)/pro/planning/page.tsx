@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ListChecks } from 'lucide-react';
 import { requireProContext } from '@/lib/pro/require-pro-context';
 import { nowMs } from '@/lib/pro/format';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { PlanningBoard } from '@/components/pro/planning/planning-board';
 import { PlanRequiredBanner } from '@/components/pro/plan-required-banner';
@@ -34,7 +34,7 @@ export default async function ProPlanningPage({
   };
   const hasAccess = orgHasActiveAccess(org);
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const events = await convex.query(convexApi.listOrgEvents, {
     organizationId: org._id,
     requesterId: session.userId,

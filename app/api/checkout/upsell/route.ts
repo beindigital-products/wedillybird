@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getActiveSession } from '@/lib/auth/session';
 import { assertSameOrigin } from '@/lib/auth/csrf';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { getUpsellPrice } from '@/lib/payments/plans';
 import { detectCountryFromHeaders, routePayment } from '@/lib/payments/country';
 import {
@@ -44,7 +44,7 @@ export async function POST(req: Request): Promise<Response> {
     return NextResponse.json({ error: 'INVALID_INPUT' }, { status: 400 });
   }
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
 
   // Vérifie que le demandeur possède bien l'event ET qu'il est éligible :
   // l'upsell ne s'achète qu'une fois, sur un event déjà payé.

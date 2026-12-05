@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
 import { requireProContext } from '@/lib/pro/require-pro-context';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { nowMs } from '@/lib/pro/format';
 import { CouplePortal } from '@/components/portal/couple-portal';
 
@@ -37,7 +37,7 @@ export default async function EspaceMariesPage({
   setRequestLocale(locale);
   const t = await getTranslations('CoupleSpace');
   const { session, org } = await requireProContext(locale);
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
 
   const event = await convex.query(convexApi.getEventById, {
     eventId,

@@ -6,7 +6,7 @@ import { signOutAction } from '@/app/[locale]/(auth)/actions';
 import { LocaleSwitcher } from '@/components/layout/locale-switcher';
 import { WedillybirdLogo } from '@/components/brand/wedillybird-logo';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { NotificationBell } from '@/components/notifications/notification-bell';
 import { PartnerSpaceLink } from '@/components/partner/partner-space-link';
 
@@ -42,7 +42,7 @@ export async function AppShell({ children, nav, userName }: AppShellProps) {
   const [tCommon, isPartner] = await Promise.all([
     getTranslations('Common'),
     session
-      ? getConvexServerClient()
+      ? getAuthedConvexClient()
           .query(convexApi.isPartner, { userId: session.userId })
           .catch(() => false)
       : Promise.resolve(false),

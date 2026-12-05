@@ -1,6 +1,6 @@
 'use server';
 
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { getSession } from '@/lib/auth/session';
 import { revalidatePath } from 'next/cache';
 import {
@@ -37,7 +37,7 @@ type ActionResult = { ok: true } | { ok: false; error: string };
 async function requireAdmin(): Promise<string> {
   const session = await getSession();
   if (!session) throw new Error('UNAUTHENTICATED');
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const user = await convex.query(convexApi.currentUser, { userId: session.userId });
   if (!user || user.role !== 'admin') throw new Error('FORBIDDEN');
   return session.userId;
@@ -74,7 +74,7 @@ function deletionErrorCode(e: unknown): string {
 export async function adminUnsuspendUserAction(targetUserId: string): Promise<ActionResult> {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.adminUnsuspendUser, { adminId, targetUserId });
     revalidatePath('/admin/users');
     return { ok: true };
@@ -86,7 +86,7 @@ export async function adminUnsuspendUserAction(targetUserId: string): Promise<Ac
 export async function adminSuspendUserAction(targetUserId: string): Promise<ActionResult> {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.adminSuspendUser, { adminId, targetUserId });
     revalidatePath('/admin/users');
     return { ok: true };
@@ -101,7 +101,7 @@ export async function adminChangeUserRoleAction(
 ): Promise<ActionResult> {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.adminChangeUserRole, { adminId, targetUserId, newRole });
     revalidatePath('/admin/users');
     return { ok: true };
@@ -135,7 +135,7 @@ export async function adminUserDeletionPreviewAction(
 ): Promise<{ ok: true; preview: UserDeletionPreview } | { ok: false; error: string }> {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const preview = await convex.query(convexApi.adminUserDeletionPreview, {
       adminId,
       targetUserId,
@@ -160,7 +160,7 @@ export async function adminDeleteUserAction(
 ): Promise<ActionResult> {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.adminDeleteUser, { adminId, targetUserId, confirmLabel });
     revalidatePath('/admin/users');
     revalidatePath('/admin/events');
@@ -177,7 +177,7 @@ export async function adminUpdateEventStatusAction(
 ): Promise<ActionResult> {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.adminUpdateEventStatus, { adminId, eventId, newStatus });
     revalidatePath('/admin/events');
     return { ok: true };
@@ -189,7 +189,7 @@ export async function adminUpdateEventStatusAction(
 export async function adminDeleteEventAction(eventId: string): Promise<ActionResult> {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.adminDeleteEvent, { adminId, eventId });
     revalidatePath('/admin/events');
     return { ok: true };
@@ -204,7 +204,7 @@ export async function adminModeratePhotoAction(
 ): Promise<ActionResult> {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.adminModeratePhoto, { adminId, photoId, decision });
     revalidatePath('/admin/moderation');
     return { ok: true };
@@ -233,7 +233,7 @@ export async function adminRefundPaymentAction(
 ): Promise<RefundResult> {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const info = await convex.query(convexApi.adminGetPaymentRefundInfo, { adminId, paymentId });
 
     if (info.status !== 'succeeded' && info.status !== 'partially_refunded') {
@@ -288,7 +288,7 @@ export async function adminCancelSubscriptionAction(
 ): Promise<ActionResult> {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const info = await convex.query(convexApi.adminGetOrgSubscriptionInfo, {
       adminId,
       organizationId,
@@ -315,7 +315,7 @@ export async function adminReactivateSubscriptionAction(
 ): Promise<ActionResult> {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const info = await convex.query(convexApi.adminGetOrgSubscriptionInfo, {
       adminId,
       organizationId,
@@ -346,7 +346,7 @@ export async function adminListOrgInvoicesAction(
 ): Promise<OrgInvoicesResult> {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const info = await convex.query(convexApi.adminGetOrgSubscriptionInfo, {
       adminId,
       organizationId,
@@ -403,7 +403,7 @@ export type CreateCouponInput = {
 export async function adminCreateCouponAction(input: CreateCouponInput): Promise<ActionResult> {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
 
     const isTrial = input.kind === 'trial';
 
@@ -479,7 +479,7 @@ export async function adminCreateCouponAction(input: CreateCouponInput): Promise
 export async function adminDeleteCouponAction(couponId: string): Promise<ActionResult> {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await deleteCoupon(couponId);
     await convex.mutation(convexApi.adminLogAction, {
       adminId,
@@ -503,7 +503,7 @@ export async function adminCreatePromotionCodeAction(input: {
 }): Promise<ActionResult> {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const pc = await createPromotionCode(input);
     await convex.mutation(convexApi.adminLogAction, {
       adminId,
@@ -525,7 +525,7 @@ export async function adminSetPromotionCodeActiveAction(
 ): Promise<ActionResult> {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await setPromotionCodeActive(promotionCodeId, active);
     await convex.mutation(convexApi.adminLogAction, {
       adminId,
@@ -547,7 +547,7 @@ export async function adminApplyDiscountToOrgAction(
 ): Promise<ActionResult> {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const info = await convex.query(convexApi.adminGetOrgSubscriptionInfo, {
       adminId,
       organizationId,
@@ -571,7 +571,7 @@ export async function adminApplyDiscountToOrgAction(
 export async function adminRemoveOrgDiscountAction(organizationId: string): Promise<ActionResult> {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const info = await convex.query(convexApi.adminGetOrgSubscriptionInfo, {
       adminId,
       organizationId,
@@ -611,7 +611,7 @@ export async function adminListNewsletterCampaignsAction(): Promise<
 > {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const campaigns = await convex.query(convexApi.newsletterListCampaigns, { adminId });
     return { ok: true, campaigns };
   } catch (e: unknown) {
@@ -626,7 +626,7 @@ export async function adminSendNewsletterTestAction(
 ): Promise<{ ok: true; recipient: string } | { ok: false; error: string }> {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const me = await convex.query(convexApi.currentUser, { userId: adminId });
     const testEmail = me?.email;
     if (!testEmail) return { ok: false, error: 'NO_ADMIN_EMAIL' };
@@ -651,7 +651,7 @@ export async function adminSendNewsletterAction(
 ): Promise<{ ok: true; sentCount: number; failedCount: number } | { ok: false; error: string }> {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const res = await convex.action(convexApi.newsletterSendCampaign, {
       adminId,
       subject,
@@ -672,7 +672,7 @@ export async function adminUpdatePhotoBookStatusAction(
 ): Promise<ActionResult> {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.adminUpdatePhotoBookStatus, { adminId, orderId, status });
     revalidatePath('/admin/photo-books');
     return { ok: true };
@@ -691,7 +691,7 @@ export async function adminUpdateBugStatusAction(
 ): Promise<ActionResult> {
   try {
     const adminId = await requireAdmin();
-    await getConvexServerClient().mutation(convexApi.updateBugReportStatus, {
+    await getAuthedConvexClient().mutation(convexApi.updateBugReportStatus, {
       requesterId: adminId,
       reportId,
       status,
@@ -709,7 +709,7 @@ export async function adminGetBugScreenshotAction(
 ): Promise<{ ok: true; screenshot: string | null } | { ok: false; error: string }> {
   try {
     const adminId = await requireAdmin();
-    const report = await getConvexServerClient().query(convexApi.getBugReport, {
+    const report = await getAuthedConvexClient().query(convexApi.getBugReport, {
       requesterId: adminId,
       reportId,
     });
@@ -775,7 +775,7 @@ async function createPartnerCouponForAffiliate(
       (clash.expiresAt != null && clash.expiresAt <= Date.now()) ||
       existingCoupon.percentOff !== plan.percentOff;
     if (stale) throw new Error('STRIPE_CODE_STALE');
-    await getConvexServerClient().mutation(convexApi.setAffiliateStripeCoupon, {
+    await getAuthedConvexClient().mutation(convexApi.setAffiliateStripeCoupon, {
       adminId,
       affiliateId,
       stripeCouponId: existingCoupon.id,
@@ -818,7 +818,7 @@ async function createPartnerCouponForAffiliate(
     throw e;
   }
 
-  await getConvexServerClient().mutation(convexApi.setAffiliateStripeCoupon, {
+  await getAuthedConvexClient().mutation(convexApi.setAffiliateStripeCoupon, {
     adminId,
     affiliateId,
     stripeCouponId: coupon.id,
@@ -848,7 +848,7 @@ export async function adminSetAffiliateOwnerAction(
 ): Promise<ActionResult> {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.setAffiliateOwner, { adminId, affiliateId, ownerUserId });
     revalidatePath('/admin/users');
     revalidatePath('/admin/affiliates');
@@ -874,7 +874,7 @@ export async function adminCreatePartnerInviteAction(
 ): Promise<ActionResult & { token?: string }> {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     // Chaque champ n'est transmis que s'il est fourni : c'est le serveur qui
     // porte les défauts, et les recopier ici en ferait une seconde source.
     const res = await convex.mutation(convexApi.createPartnerInvite, {
@@ -907,7 +907,7 @@ export async function adminSendPartnerInviteAction(
 ): Promise<ActionResult & { to?: string }> {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const res = await convex.action(convexApi.sendPartnerInvite, {
       adminId,
       inviteId,
@@ -925,7 +925,7 @@ export async function adminSendPartnerInviteAction(
 export async function adminRevokePartnerInviteAction(inviteId: string): Promise<ActionResult> {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.revokePartnerInvite, {
       adminId,
       inviteId,
@@ -948,7 +948,7 @@ export async function adminCreateAffiliateAction(input: {
 }): Promise<ActionResult & { couponError?: string }> {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const created = await convex.mutation(convexApi.createAffiliate, {
       adminId,
       code: input.code,
@@ -990,7 +990,7 @@ export async function adminCreateAffiliateAction(input: {
 export async function adminEnsureAffiliateCouponAction(affiliateId: string): Promise<ActionResult> {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const affiliate = await convex.query(convexApi.getAffiliateForAdmin, { adminId, affiliateId });
     if (!affiliate) return { ok: false, error: 'AFFILIATE_NOT_FOUND' };
     if (affiliate.stripePromotionCodeId) return { ok: false, error: 'CODE_ALREADY_CREATED' };
@@ -1021,7 +1021,7 @@ export async function adminSetAffiliateContactAction(
 ): Promise<ActionResult> {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.setAffiliateContact, {
       adminId,
       affiliateId,
@@ -1041,7 +1041,7 @@ export async function adminSetAffiliateStatusAction(
 ): Promise<ActionResult> {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const before = await convex.query(convexApi.getAffiliateForAdmin, { adminId, affiliateId });
     await convex.mutation(convexApi.setAffiliateStatus, { adminId, affiliateId, status });
 
@@ -1080,7 +1080,7 @@ export async function adminDeleteAffiliateAction(
 ): Promise<ActionResult & { stripeError?: string }> {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const deleted = await convex.mutation(convexApi.deleteAffiliate, { adminId, affiliateId });
 
     let stripeError: string | undefined;
@@ -1112,7 +1112,7 @@ export async function adminMarkReferralPaidAction(
 ): Promise<ActionResult> {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.markReferralPaid, {
       adminId,
       referralId,
@@ -1137,7 +1137,7 @@ export async function adminGrantEventPlanAction(
 ): Promise<ActionResult> {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.adminGrantEventPlan, {
       adminId,
       eventId,
@@ -1157,7 +1157,7 @@ export async function adminRevokeEventPlanAction(
 ): Promise<ActionResult> {
   try {
     const adminId = await requireAdmin();
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.adminRevokeEventPlan, {
       adminId,
       eventId,

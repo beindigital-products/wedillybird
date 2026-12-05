@@ -3,7 +3,7 @@ import { cookies } from 'next/headers';
 import { z } from 'zod';
 import { getActiveSession } from '@/lib/auth/session';
 import { assertSameOrigin } from '@/lib/auth/csrf';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { PLANS } from '@/lib/payments/plans';
 import { detectCountryFromHeaders, routePayment } from '@/lib/payments/country';
 import { getPaymentDriver } from '@/lib/payments';
@@ -58,7 +58,7 @@ export async function POST(req: Request): Promise<Response> {
   const refCode = (await cookies()).get('wdb_ref')?.value;
   if (refCode) {
     try {
-      const aff = await getConvexServerClient().query(convexApi.getAffiliateByCode, {
+      const aff = await getAuthedConvexClient().query(convexApi.getAffiliateByCode, {
         code: refCode,
       });
       if (aff) {
@@ -89,7 +89,7 @@ export async function POST(req: Request): Promise<Response> {
       creditAvailableMinor: 0,
     });
     try {
-      const convex = getConvexServerClient();
+      const convex = getAuthedConvexClient();
       const reserved =
         creditBudgetMinor > 0
           ? await convex.mutation(convexApi.reserveCreditForCheckout, {
@@ -124,7 +124,7 @@ export async function POST(req: Request): Promise<Response> {
       console.error('[checkout] remise non appliquée', err);
       if (creditReserved) {
         try {
-          await getConvexServerClient().mutation(convexApi.releaseCreditReservation, {
+          await getAuthedConvexClient().mutation(convexApi.releaseCreditReservation, {
             reservationId,
           });
         } catch {
@@ -157,7 +157,7 @@ export async function POST(req: Request): Promise<Response> {
     // Session non créée → relâche le crédit réservé (sinon bloqué jusqu'au GC).
     if (creditReserved) {
       try {
-        await getConvexServerClient().mutation(convexApi.releaseCreditReservation, {
+        await getAuthedConvexClient().mutation(convexApi.releaseCreditReservation, {
           reservationId,
         });
       } catch {
@@ -169,7 +169,7 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   try {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.recordPaymentIntent, {
       userId: session.userId,
       eventId: parsed.eventId,
@@ -189,7 +189,7 @@ export async function POST(req: Request): Promise<Response> {
     // coupon, lui, a bien été consommé. Le crédit serait dépensé deux fois.
     if (creditReserved) {
       try {
-        await getConvexServerClient().mutation(convexApi.releaseCreditReservation, {
+        await getAuthedConvexClient().mutation(convexApi.releaseCreditReservation, {
           reservationId,
         });
       } catch {

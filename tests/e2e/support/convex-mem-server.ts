@@ -22,23 +22,12 @@ import { convexTest } from 'convex-test';
 import { makeFunctionReference } from 'convex/server';
 import { convexToJson, jsonToConvex, ConvexError, type Value } from 'convex/values';
 import schema from '../../../convex/schema';
+import { verifyConvexJwt, type JsonWebKeySet } from '../../../lib/auth/convex-jwt-core';
 import { clearEmails, readEmails } from './email-actions-double';
 
 /* -------------------------------------------------------------------------- */
 /*  Modules Convex                                                             */
 /* -------------------------------------------------------------------------- */
-
-/**
- * `import.meta.glob` vient de Vite, pas des types de `tsc`. Déclaration
- * volontairement identique (au caractère près) à celle de
- * `tests/integration/utils/convex-harness.ts` : deux augmentations d'une même
- * interface ne fusionnent que si les membres ont exactement le même type.
- */
-declare global {
-  interface ImportMeta {
-    glob: (pattern: string) => Record<string, () => Promise<unknown>>;
-  }
-}
 
 /**
  * Le glob DOIT rester écrit littéralement : Vite le réécrit statiquement en un
@@ -107,17 +96,51 @@ function reset(): void {
   clearEmails();
 }
 
-async function runUdf(type: UdfType, path: string, args: Record<string, Value>): Promise<unknown> {
+/**
+ * Identité de l'appelant, ou `null` (anonyme).
+ *
+ * Reproduit ce que fait le vrai backend avec `customJwt` : l'en-tête
+ * `Authorization: Bearer <jwt>` est VÉRIFIÉ (signature RS256 contre le JWKS
+ * `CONVEX_AUTH_JWKS`, `iss`, `aud`, expiration). Jeton absent, mal signé,
+ * expiré, ou JWKS non configuré → anonyme, jamais une erreur — comme en prod,
+ * où l'appel passe puis échoue sur `requireUserId`.
+ */
+interface CallerIdentity {
+  subject: string;
+}
+
+async function identityFromRequest(req: IncomingMessage): Promise<CallerIdentity | null> {
+  const header = req.headers.authorization;
+  const token = header?.startsWith('Bearer ') ? header.slice('Bearer '.length).trim() : '';
+  const rawJwks = process.env.CONVEX_AUTH_JWKS;
+  if (!token || !rawJwks) return null;
+  let jwks: JsonWebKeySet;
+  try {
+    jwks = JSON.parse(rawJwks) as JsonWebKeySet;
+  } catch {
+    return null;
+  }
+  const claims = await verifyConvexJwt(token, jwks);
+  return claims ? { subject: claims.sub } : null;
+}
+
+async function runUdf(
+  type: UdfType,
+  path: string,
+  args: Record<string, Value>,
+  identity: CallerIdentity | null = null,
+): Promise<unknown> {
+  const caller = identity ? harness.withIdentity({ subject: identity.subject }) : harness;
   switch (type) {
     case 'query':
-      return harness.query(makeFunctionReference<'query'>(path), args);
+      return caller.query(makeFunctionReference<'query'>(path), args);
     case 'mutation': {
-      const value = await harness.mutation(makeFunctionReference<'mutation'>(path), args);
+      const value = await caller.mutation(makeFunctionReference<'mutation'>(path), args);
       await drainScheduled();
       return value;
     }
     case 'action': {
-      const value = await harness.action(makeFunctionReference<'action'>(path), args);
+      const value = await caller.action(makeFunctionReference<'action'>(path), args);
       await drainScheduled();
       return value;
     }
@@ -237,7 +260,7 @@ async function handleUdf(
   const encoded = body.format === 'convex_encoded_json' || body.format === undefined;
   try {
     const args = decodeArgs(body, encoded);
-    const value = await runUdf(type, path, args);
+    const value = await runUdf(type, path, args, await identityFromRequest(req));
     sendJson(res, 200, { status: 'success', value: encode(value), logLines: [] });
   } catch (error) {
     udfError(res, error);

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Banknote } from 'lucide-react';
 import { requireProContext } from '@/lib/pro/require-pro-context';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { ModulePlaceholder } from '@/components/pro/module-placeholder';
 import { PaymentsBoard } from '@/components/pro/payments/payments-board';
@@ -47,7 +47,7 @@ export default async function ProPaymentsPage({ params }: { params: Promise<{ lo
     );
   }
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const [data, connect] = await Promise.all([
     convex.query(convexApi.paymentsOverview, {
       organizationId: org._id,
