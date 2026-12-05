@@ -43,6 +43,8 @@ const errorKey = (code: string) =>
 /** Lance un checkout Stripe (plan ou upsell HD) — redirection pleine page. */
 function useCheckout() {
   const event = useMonMariage((st) => st.event);
+  // Même devise que celle affichée : le serveur la revalide (EUR/USD/MAD).
+  const currency = useEffectiveCurrency('EUR');
   const [pendingKind, setPendingKind] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
@@ -57,7 +59,9 @@ function useCheckout() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(
-            isUpsell ? { eventId: event.id } : { eventId: event.id, plan: kind },
+            isUpsell
+              ? { eventId: event.id, currency }
+              : { eventId: event.id, plan: kind, currency },
           ),
         });
         if (!res.ok) {
