@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 import { PLANS, formatAmount, type Currency, type PlanTier } from '@/lib/payments/plans';
 import { checkoutAmountMinor } from '@/lib/payments/upgrade-pricing';
+import { GUEST_CAP_ESSENTIAL } from '@/convex/lib/guestCap';
 import { useEffectiveCurrency } from '@/stores/currency-store';
 
 /** Codes d'erreur de `/api/checkout` qui ont un message traduit ; le reste → `unknown`. */
@@ -16,6 +17,7 @@ const KNOWN_ERRORS = new Set([
   'payment_record_failed',
   'stripe_driver_not_configured',
   'plan_not_an_upgrade',
+  'guest_limit_exceeded',
   'event_not_found',
   'mock_payments_disabled',
   'network',
@@ -36,6 +38,8 @@ interface Props {
    * jamais la langue (FON-006).
    */
   currency: Currency;
+  /** Nombre d'invités déjà saisis : l'Essentiel est bloqué au-delà de 100 (FON2-001). */
+  guestCount?: number;
 }
 
 const UPGRADE_TARGETS: Record<'unpaid' | 'essential', PlanTier[]> = {
@@ -43,7 +47,12 @@ const UPGRADE_TARGETS: Record<'unpaid' | 'essential', PlanTier[]> = {
   essential: ['premium'],
 };
 
-export function UpgradeCard({ eventId, currentTier, currency: serverCurrency }: Props) {
+export function UpgradeCard({
+  eventId,
+  currentTier,
+  currency: serverCurrency,
+  guestCount = 0,
+}: Props) {
   const currency = useEffectiveCurrency(serverCurrency);
   const locale = useLocale();
   const t = useTranslations('Upgrade');
@@ -109,6 +118,7 @@ export function UpgradeCard({ eventId, currentTier, currency: serverCurrency }: 
           // neuf, la différence pour Essentiel → Premium, FON-009).
           const price = checkoutAmountMinor(plan, currentTier, currency);
           if (!price) return null;
+          const overCap = plan === 'essential' && guestCount > GUEST_CAP_ESSENTIAL;
           return (
             <li
               key={plan}
@@ -147,9 +157,22 @@ export function UpgradeCard({ eventId, currentTier, currency: serverCurrency }: 
                   </li>
                 ))}
               </ul>
+              {overCap ? (
+                <p
+                  role="alert"
+                  data-testid="essential-over-cap"
+                  className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+                >
+                  {t('essentialOverCap', {
+                    count: guestCount,
+                    cap: GUEST_CAP_ESSENTIAL,
+                    excess: guestCount - GUEST_CAP_ESSENTIAL,
+                  })}
+                </p>
+              ) : null}
               <Button
                 onClick={() => handleSelect(plan)}
-                disabled={pending}
+                disabled={pending || overCap}
                 data-testid={`upgrade-cta-${plan}`}
               >
                 {selecting === plan && pending ? t('redirecting') : t('selectPlan')}

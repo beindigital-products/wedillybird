@@ -470,7 +470,12 @@ export default async function EventDetailPage({
   const billingCurrency = await getRequestBillingCurrency();
   const upgradeSection = !eventNeedsConsumerPlan(event) ? null : (
     <div id="upgrade" className="flex scroll-mt-24 flex-col gap-4">
-      <UpgradeCard eventId={eventId} currentTier={event.planTier} currency={billingCurrency} />
+      <UpgradeCard
+        eventId={eventId}
+        currentTier={event.planTier}
+        currency={billingCurrency}
+        guestCount={event.guestCount}
+      />
       {/* Upsell HD post-event : réservé à un event Premium (l'Essentiel n'a pas
           de galerie à conserver ; le serveur le refuse aussi). */}
       {event.planTier === 'premium' ? (

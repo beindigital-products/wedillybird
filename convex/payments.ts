@@ -6,6 +6,7 @@ import { assertProviderAllowed } from './lib/mockPayments';
 import { internal } from './_generated/api';
 import { toIntlTag } from '../lib/i18n/locale-tags';
 import { assertOrgRead } from './lib/orgAuth';
+import { countEventGuests, GUEST_CAP_ESSENTIAL } from './lib/guestCap';
 import { proTierAtLeast } from './lib/entitlements';
 import {
   MS_PER_DAY,
@@ -79,6 +80,13 @@ export const recordIntent = mutation({
     if (!event) throw new Error('EVENT_NOT_FOUND');
     if (event.ownerId !== userId) throw new Error('FORBIDDEN');
     if (!isPlanUpgrade(event.planTier, args.plan)) throw new Error('PLAN_NOT_AN_UPGRADE');
+    // FON2-001 : l'Essentiel ne se paie pas au-dessus de son plafond d'invités.
+    if (
+      args.plan === 'essential' &&
+      (await countEventGuests(ctx, args.eventId)) > GUEST_CAP_ESSENTIAL
+    ) {
+      throw new Error('GUEST_LIMIT_EXCEEDED');
+    }
 
     const id = await ctx.db.insert('payments', {
       userId,

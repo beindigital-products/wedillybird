@@ -10,7 +10,10 @@ import { detectCountryFromHeaders, routePayment } from '@/lib/payments/country';
 import { getPaymentDriver } from '@/lib/payments';
 import { createOneTimeAmountCoupon } from '@/lib/payments/drivers/stripe';
 import { splitOrderDiscounts } from '@/lib/payments/affiliate-discount';
+import { GUEST_CAP_ESSENTIAL } from '@/convex/lib/guestCap';
 import { captureServer, EVENTS } from '@/lib/analytics/posthog-server';
+
+const PLAN_GUEST_CAP = { essential: GUEST_CAP_ESSENTIAL } as const;
 
 const bodySchema = z.object({
   eventId: z.string().min(1),
@@ -49,6 +52,16 @@ export async function POST(req: Request): Promise<Response> {
   if (!event) return NextResponse.json({ error: 'EVENT_NOT_FOUND' }, { status: 404 });
   if (event.ownerId !== session.userId) {
     return NextResponse.json({ error: 'FORBIDDEN' }, { status: 403 });
+  }
+
+  // FON2-001 : l'Essentiel ne s'achète pas au-dessus de son plafond d'invités
+  // (un event au Premium choisi accepte 250 invités tant que rien n'est payé).
+  const guestCount = event.guestCount ?? 0;
+  if (plan === 'essential' && guestCount > PLAN_GUEST_CAP.essential) {
+    return NextResponse.json(
+      { error: 'GUEST_LIMIT_EXCEEDED', guestCount, cap: PLAN_GUEST_CAP.essential },
+      { status: 409 },
+    );
   }
 
   const webhookSecret = process.env.CONVEX_WEBHOOK_SECRET;
@@ -233,6 +246,9 @@ export async function POST(req: Request): Promise<Response> {
     const message = err instanceof Error ? err.message : 'UNKNOWN';
     if (message.includes('FORBIDDEN')) {
       return NextResponse.json({ error: 'FORBIDDEN' }, { status: 403 });
+    }
+    if (message.includes('GUEST_LIMIT_EXCEEDED')) {
+      return NextResponse.json({ error: 'GUEST_LIMIT_EXCEEDED' }, { status: 409 });
     }
     if (message.includes('PLAN_NOT_AN_UPGRADE')) {
       return NextResponse.json({ error: 'PLAN_NOT_AN_UPGRADE' }, { status: 409 });

@@ -121,6 +121,49 @@ describe('POST /api/checkout', () => {
     expect(createCheckoutMock).not.toHaveBeenCalled();
   });
 
+  it('FON2-001 : Essentiel refusé (409) au-delà de 100 invités, sans ouvrir de session', async () => {
+    queryMock.mockResolvedValue({
+      _id: 'evt_1',
+      ownerId: 'user_1',
+      planTier: undefined,
+      pendingPlanTier: 'premium',
+      guestCount: 250,
+    });
+    const res = await post({ eventId: 'evt_1', plan: 'essential' }, 'FR');
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({
+      error: 'GUEST_LIMIT_EXCEEDED',
+      guestCount: 250,
+      cap: 100,
+    });
+    expect(createCheckoutMock).not.toHaveBeenCalled();
+    expect(mutationMock).not.toHaveBeenCalled();
+  });
+
+  it('FON2-001 : Essentiel accepté à exactement 100 invités ; Premium accepté à 250', async () => {
+    queryMock.mockResolvedValue({
+      _id: 'evt_1',
+      ownerId: 'user_1',
+      planTier: undefined,
+      guestCount: 100,
+    });
+    expect((await post({ eventId: 'evt_1', plan: 'essential' }, 'FR')).status).toBe(200);
+    queryMock.mockResolvedValue({
+      _id: 'evt_1',
+      ownerId: 'user_1',
+      planTier: undefined,
+      guestCount: 250,
+    });
+    expect((await post({ eventId: 'evt_1', plan: 'premium' }, 'FR')).status).toBe(200);
+  });
+
+  it('FON2-001 : GUEST_LIMIT_EXCEEDED levé par recordIntent → 409', async () => {
+    mutationMock.mockRejectedValue(new Error('Uncaught Error: GUEST_LIMIT_EXCEEDED'));
+    const res = await post({ eventId: 'evt_1', plan: 'essential' }, 'FR');
+    expect(res.status).toBe(409);
+    expect(await res.json()).toMatchObject({ error: 'GUEST_LIMIT_EXCEEDED' });
+  });
+
   it('FON-017 : event inexistant ou étranger → 404, aucune session ouverte', async () => {
     queryMock.mockResolvedValue(null);
     const res = await post({ eventId: 'zzz', plan: 'essential' }, 'FR');

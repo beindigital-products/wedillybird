@@ -39,6 +39,21 @@ import { pageTitle } from '@/lib/seo/page-title';
 
 export const generateMetadata = pageTitle('proBilling');
 
+const BILLING_ERROR_CODES = [
+  'forbidden',
+  'payments_not_configured',
+  'checkout_failed',
+  'invalid_tier',
+  'email_required',
+  'no_customer',
+] as const;
+
+/** Clé i18n (`Billing.errors.*`) d'un code d'erreur d'action de facturation. */
+function billingErrorKey(code: string | undefined) {
+  const known = (BILLING_ERROR_CODES as readonly string[]).includes(code ?? '');
+  return `errors.${known ? code : 'checkout_failed'}` as 'errors.checkout_failed';
+}
+
 const TIER_ORDER: readonly SubscriptionTier[] = ['starter', 'business', 'agency'];
 
 const TIER_META: TierMeta = {
@@ -172,7 +187,13 @@ function BillingCell({ Icon, k, v }: { Icon: LucideIcon; k: string; v: string })
 export default async function ProBillingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; kind?: string; plan?: string; billing?: string }>;
+  searchParams: Promise<{
+    status?: string;
+    kind?: string;
+    code?: string;
+    plan?: string;
+    billing?: string;
+  }>;
 }) {
   const session = await getSession();
   if (!session) redirect('/sign-in?next=%2Fpro%2Fbilling' as never);
@@ -187,6 +208,8 @@ export default async function ProBillingPage({
 
   const user = await convex.query(convexApi.currentUser, {});
   const params = await searchParams;
+  // SEC2-001 : abonnement, PAYG, portail et export réservés owner/admin.
+  const canManageBilling = org.myRole === 'owner' || org.myRole === 'admin';
   const intent = parsePlanIntent(params.plan, params.billing);
   const suggested = intent?.kind === 'pro' ? intent : null;
   const banner =
@@ -196,7 +219,9 @@ export default async function ProBillingPage({
         ? { kind: 'success' as const, text: tBilling('subscribeSuccessBanner') }
         : params.status === 'cancel'
           ? { kind: 'info' as const, text: tBilling('cancelledBanner') }
-          : null;
+          : params.status === 'error'
+            ? { kind: 'error' as const, text: tBilling(billingErrorKey(params.code)) }
+            : null;
 
   const paygCredits = (await convex.query(convexApi.getPaygCreditsByOrganization, {
     organizationId: org._id,
@@ -279,11 +304,14 @@ export default async function ProBillingPage({
 
         {banner ? (
           <div
-            role="status"
+            role={banner.kind === 'error' ? 'alert' : 'status'}
+            data-testid="billing-banner"
             className={`rounded-2xl border px-5 py-4 text-sm ${
               banner.kind === 'success'
                 ? 'border-[color:var(--color-sage-700)] bg-[oklch(26%_0.04_145)] text-[oklch(82%_0.07_145)]'
-                : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-foreground)]'
+                : banner.kind === 'error'
+                  ? 'border-[color:var(--color-danger)] text-[color:var(--color-danger-text,var(--color-danger))]'
+                  : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-foreground)]'
             }`}
           >
             {banner.text}
@@ -356,22 +384,24 @@ export default async function ProBillingPage({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              {org.stripeCustomerId ? (
+              {canManageBilling && org.stripeCustomerId ? (
                 <form action={openBillingPortalAction}>
                   <Button type="submit" variant="primary" size="md" data-testid="open-portal">
                     {tBilling('manageSubscription')}
                   </Button>
                 </form>
               ) : null}
-              <a
-                href="#plans"
-                className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-[color:var(--color-border-strong)] px-4 py-2 text-sm text-[color:var(--color-foreground)] transition-colors hover:border-[color:var(--color-blush-400)]"
-              >
-                <RefreshCw className="h-4 w-4" strokeWidth={1.9} aria-hidden />
-                {tp('billingChangePlan')}
-              </a>
+              {canManageBilling ? (
+                <a
+                  href="#plans"
+                  className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-[color:var(--color-border-strong)] px-4 py-2 text-sm text-[color:var(--color-foreground)] transition-colors hover:border-[color:var(--color-blush-400)]"
+                >
+                  <RefreshCw className="h-4 w-4" strokeWidth={1.9} aria-hidden />
+                  {tp('billingChangePlan')}
+                </a>
+              ) : null}
               <span className="flex-1" />
-              {org.stripeCustomerId && hasActive && org.myRole === 'owner' ? (
+              {canManageBilling && org.stripeCustomerId && hasActive && org.myRole === 'owner' ? (
                 <CancelSubscriptionButton
                   planLabel={SUBSCRIPTION_TIER_PRICES[currentTier].label}
                   renewalLabel={periodEndLabel ?? tp('billingEndOfPeriod')}
@@ -385,33 +415,47 @@ export default async function ProBillingPage({
             <span className="font-display text-xl text-[color:var(--color-foreground)] italic">
               {tBilling('noSubscription')}
             </span>
-            <a
-              href="#plans"
-              className="inline-flex items-center gap-1.5 text-sm text-[color:var(--color-blush-300)] hover:underline"
-            >
-              {tp('billingChoosePlan')}{' '}
-              <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden />
-            </a>
+            {canManageBilling ? (
+              <a
+                href="#plans"
+                className="inline-flex items-center gap-1.5 text-sm text-[color:var(--color-blush-300)] hover:underline"
+              >
+                {tp('billingChoosePlan')}{' '}
+                <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden />
+              </a>
+            ) : null}
           </section>
         )}
 
         {/* Consommation / quotas */}
         {currentTier && usage ? <QuotaGauges tier={currentTier} usage={usage} /> : null}
 
-        {/* Tier cards — bascule mensuel / annuel (−20 %) */}
-        <div id="plans" className="scroll-mt-6">
-          <PlanCards
-            plans={planCards}
-            hasActive={hasActive}
-            hasCurrentTier={!!currentTier}
-            locale={locale}
-            subscribeAction={subscribeAction}
-            currentTier={currentTier ?? null}
-            tierMeta={TIER_META}
-            initialBilling={suggested?.billing}
-            suggestedTier={suggested && suggested.plan !== 'payg' ? suggested.plan : undefined}
-          />
-        </div>
+        {!canManageBilling ? (
+          <p
+            role="note"
+            data-testid="billing-manager-only"
+            className="rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-5 py-4 text-sm text-[color:var(--color-muted-foreground)]"
+          >
+            {tBilling('managerOnlyNote')}
+          </p>
+        ) : (
+          <>
+            {/* Tier cards — bascule mensuel / annuel (−20 %) */}
+            <div id="plans" className="scroll-mt-6">
+              <PlanCards
+                plans={planCards}
+                hasActive={hasActive}
+                hasCurrentTier={!!currentTier}
+                locale={locale}
+                subscribeAction={subscribeAction}
+                currentTier={currentTier ?? null}
+                tierMeta={TIER_META}
+                initialBilling={suggested?.billing}
+                suggestedTier={suggested && suggested.plan !== 'payg' ? suggested.plan : undefined}
+              />
+            </div>
+          </>
+        )}
 
         {/* Pay-as-you-go — alternative à l'abonnement, paiement à l'événement. */}
         <section
@@ -443,11 +487,13 @@ export default async function ProBillingPage({
               })}
             </p>
           </div>
-          <BuyCreditButton
-            label={tBilling('buyCredit')}
-            priceLabel={formatPrice(PAYG_PRO_PRICE.amountMinor, locale)}
-            action={payAsYouGoAction}
-          />
+          {canManageBilling ? (
+            <BuyCreditButton
+              label={tBilling('buyCredit')}
+              priceLabel={formatPrice(PAYG_PRO_PRICE.amountMinor, locale)}
+              action={payAsYouGoAction}
+            />
+          ) : null}
         </section>
 
         {/* Historique des achats Pay-as-you-go (50 derniers, MVP sans pagination) */}
@@ -648,7 +694,7 @@ export default async function ProBillingPage({
         </section>
 
         {/* Export comptable mensuel */}
-        <AccountingExport months={exportMonths} />
+        {canManageBilling ? <AccountingExport months={exportMonths} /> : null}
 
         <footer className="text-center font-mono text-[10px] tracking-[0.24em] text-[color:var(--color-muted-foreground)] uppercase">
           {tBilling('securePaymentFooter')}

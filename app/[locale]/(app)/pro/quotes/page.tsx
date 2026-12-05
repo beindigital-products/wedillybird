@@ -58,7 +58,7 @@ export default async function ProQuotesPage({ params }: { params: Promise<{ loca
   ]);
 
   const canWrite = org.myRole !== 'viewer';
-  const connected = connect.accountId != null;
+  const connected = connect.connected;
 
   return (
     <ProSidebarShell current="quotes" org={shellOrg} user={{ name: user?.fullName }}>

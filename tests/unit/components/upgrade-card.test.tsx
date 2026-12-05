@@ -156,3 +156,33 @@ describe('UpgradeCard', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('errors.unknown');
   });
 });
+
+describe('UpgradeCard — dépassement du plafond Essentiel (FON2-001)', () => {
+  it('au-delà de 100 invités : alerte claire et CTA Essentiel désactivé, Premium reste actif', () => {
+    render(<UpgradeCard eventId="evt_1" currentTier={undefined} currency="EUR" guestCount={250} />);
+    expect(screen.getByTestId('essential-over-cap')).toHaveTextContent(
+      'essentialOverCap(count=250,cap=100,excess=150)',
+    );
+    expect(screen.getByTestId('upgrade-cta-essential')).toBeDisabled();
+    expect(screen.getByTestId('upgrade-cta-premium')).toBeEnabled();
+  });
+
+  it('à 100 invités ou moins : aucune alerte, CTA actif', () => {
+    render(<UpgradeCard eventId="evt_1" currentTier={undefined} currency="EUR" guestCount={100} />);
+    expect(screen.queryByTestId('essential-over-cap')).not.toBeInTheDocument();
+    expect(screen.getByTestId('upgrade-cta-essential')).toBeEnabled();
+  });
+
+  it('erreur serveur GUEST_LIMIT_EXCEEDED : message traduit dédié', async () => {
+    fetchMock.mockResolvedValue({
+      ok: false,
+      json: async () => ({ error: 'GUEST_LIMIT_EXCEEDED' }),
+    });
+    const user = userEvent.setup();
+    render(<UpgradeCard eventId="evt_1" currentTier={undefined} currency="EUR" />);
+    await user.click(screen.getByTestId('upgrade-cta-essential'));
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent('errors.guest_limit_exceeded'),
+    );
+  });
+});

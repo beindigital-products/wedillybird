@@ -56,6 +56,12 @@ export const broadcast = action({
       throw new Error('EVENT_NOT_PUBLISHED');
     }
 
+    // FON2-001 : défense en profondeur, jamais plus d'invitations que le
+    // plafond du forfait PAYÉ (un Essentiel acheté après 250 invités saisis).
+    if (event.guestCount > event.guestCap) {
+      throw new Error('INVITATION_LIMIT_EXCEEDED');
+    }
+
     const guests = await ctx.runQuery(internal.guests.listToInvite, { eventId });
     const styleId: InvitationStyleId =
       event.messagingConfig?.templateStyle ?? DEFAULT_INVITATION_STYLE;

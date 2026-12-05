@@ -9,7 +9,7 @@ import {
 } from './_generated/server';
 import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
-import { guestCapForEvent } from './lib/guestCap';
+import { assertWithinPaidGuestCap, countEventGuests, guestCapForEvent } from './lib/guestCap';
 import { galleryExpiresAtFor } from './lib/eventPlan';
 import { pickUniqueSlug } from './lib/uniqueSlug';
 import { eventQuotaForTier, eventHasFeature, orgHasActiveAccess } from './lib/entitlements';
@@ -630,7 +630,11 @@ export const getById = query({
       if (!collab) return null;
     }
     // Plafond réel de la grille (pas le `maxGuests` historique de 5000).
-    return { ...ev, maxGuests: guestCapForEvent(ev) };
+    return {
+      ...ev,
+      maxGuests: guestCapForEvent(ev),
+      guestCount: await countEventGuests(ctx, eventId),
+    };
   },
 });
 
@@ -778,6 +782,9 @@ export const publish = mutation({
     if (!decision.ok) {
       throw new Error(decision.error);
     }
+
+    // FON2-001 : le nombre d'invités doit tenir dans le plafond du forfait payé.
+    await assertWithinPaidGuestCap(ctx, ev);
 
     const now = Date.now();
     if (decision.consumeCredit && ev.organizationId) {
@@ -1064,6 +1071,8 @@ export const _getForBroadcast = internalQuery({
       timezone: ev.timezone,
       status: ev.status,
       messagingConfig: ev.messagingConfig,
+      guestCap: guestCapForEvent(ev),
+      guestCount: await countEventGuests(ctx, ev._id),
     };
   },
 });

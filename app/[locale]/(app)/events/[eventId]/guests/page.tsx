@@ -1,3 +1,4 @@
+import { GUEST_CAP_ESSENTIAL } from '@/convex/lib/guestCap';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ArrowLeft, Download } from 'lucide-react';
 import { Link, redirect } from '@/i18n/navigation';
@@ -61,6 +62,29 @@ export default async function GuestsPage({
               <p className="text-sm text-[color:var(--color-ink-500)] sm:text-base">
                 {t('summary', { total: guests.length, max: event.maxGuests })}
               </p>
+              {guests.length > event.maxGuests ? (
+                <p
+                  role="alert"
+                  data-testid="guests-over-cap"
+                  className="text-sm font-medium text-[color:var(--color-danger-text,var(--color-danger))]"
+                >
+                  {t('overCap', {
+                    count: guests.length,
+                    max: event.maxGuests,
+                    excess: guests.length - event.maxGuests,
+                  })}
+                </p>
+              ) : !event.planTier &&
+                !event.organizationId &&
+                guests.length > GUEST_CAP_ESSENTIAL ? (
+                <p
+                  role="note"
+                  data-testid="guests-premium-needed"
+                  className="text-sm text-[color:var(--color-ink-500)]"
+                >
+                  {t('premiumNeeded', { cap: GUEST_CAP_ESSENTIAL })}
+                </p>
+              ) : null}
             </div>
             <a
               href={`/api/events/${eventId}/guests.csv`}

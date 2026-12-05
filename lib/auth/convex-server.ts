@@ -215,6 +215,7 @@ const rawConvexApi = {
   getPaymentForInvoice: api.paymentsInvoice.getForInvoice,
   createOrganization: api.organizations.create,
   myOrganization: api.organizations.myOrganization,
+  billingContext: api.organizations.billingContext,
   updateNotificationPrefs: api.organizations.updateNotificationPrefs,
   updateMessagingDefaults: api.organizations.updateMessagingDefaults,
   updateWhiteLabel: api.organizations.updateWhiteLabel,

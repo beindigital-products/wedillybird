@@ -388,7 +388,7 @@ function HeroTile({
   );
 }
 
-const FINANCES_ERR_CODES = new Set(['NOT_CONNECTED']);
+const FINANCES_ERR_CODES = new Set(['NOT_CONNECTED', 'FORBIDDEN']);
 /** Hook : traduit un code d'erreur de récupération des finances connectées. */
 function useFinancesErr() {
   const t = useTranslations('Pro.payments');
@@ -419,7 +419,7 @@ function ConnectedFinancesSection({
   const t = useTranslations('Pro.payments');
   const financesErr = useFinancesErr();
   const refundErr = useRefundErr();
-  const [loading, setLoading] = useState(connected);
+  const [loading, setLoading] = useState(connected && canManage);
   const [data, setData] = useState<ConnectedFinances | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refundTarget, setRefundTarget] = useState<ConnectedPayment | null>(null);
@@ -444,7 +444,7 @@ function ConnectedFinancesSection({
   }
 
   useEffect(() => {
-    if (!connected) return;
+    if (!connected || !canManage) return;
     let active = true;
     getConnectedFinancesAction().then((res) => {
       if (!active) return;
@@ -459,12 +459,21 @@ function ConnectedFinancesSection({
     return () => {
       active = false;
     };
-  }, [connected]);
+  }, [connected, canManage]);
 
   return (
     <section className="flex flex-col gap-3">
       <SectionHead title={t('finances.title')} count={t('finances.count')} />
-      {!connected ? (
+      {connected && !canManage ? (
+        <div
+          role="note"
+          data-testid="finances-manager-only"
+          className="flex items-center gap-3 rounded-2xl border border-dashed border-[color:var(--color-border-strong)] bg-[color:var(--color-surface)]/40 px-6 py-7 text-sm text-[color:var(--color-muted-foreground)]"
+        >
+          <Landmark className="h-5 w-5 flex-shrink-0" strokeWidth={1.6} aria-hidden />
+          {t('finances.managerOnly')}
+        </div>
+      ) : !connected ? (
         <div className="flex items-center gap-3 rounded-2xl border border-dashed border-[color:var(--color-border-strong)] bg-[color:var(--color-surface)]/40 px-6 py-7 text-sm text-[color:var(--color-muted-foreground)]">
           <Landmark className="h-5 w-5 flex-shrink-0" strokeWidth={1.6} aria-hidden />
           {t('finances.notConnected')}

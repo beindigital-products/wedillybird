@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Coins, AlertTriangle, X, ShieldCheck, Info, XCircle, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { SubmitButton } from '@/components/pro/submit-button';
 
 /**
  * Dialogues de facturation (design Claude) — confirmations avant les actions
@@ -227,10 +228,10 @@ export function BuyCreditButton({
                 {t('billing.cancel')}
               </Button>
               <form action={action}>
-                <Button type="submit" variant="primary" size="md" data-testid="buy-payg-confirm">
+                <SubmitButton variant="primary" size="md" data-testid="buy-payg-confirm">
                   <Coins className="h-4 w-4" strokeWidth={1.9} aria-hidden />
                   {t('billing.pay', { price: priceLabel })}
-                </Button>
+                </SubmitButton>
               </form>
             </>
           }
@@ -294,8 +295,7 @@ export function CancelSubscriptionButton({
                 {t('billing.keepSubscription')}
               </Button>
               <form action={action}>
-                <Button
-                  type="submit"
+                <SubmitButton
                   variant="primary"
                   size="md"
                   data-testid="cancel-confirm"
@@ -303,7 +303,7 @@ export function CancelSubscriptionButton({
                 >
                   <XCircle className="h-4 w-4" strokeWidth={2} aria-hidden />
                   {t('billing.cancelViaStripe')}
-                </Button>
+                </SubmitButton>
               </form>
             </>
           }

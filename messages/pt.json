@@ -1185,7 +1185,9 @@
     "linkCopied": "Copiado",
     "linkHint": "Envie esta ligação ao convidado ou peça-lhe que leia o código QR à entrada.",
     "linkPending": "A ligação estará disponível dentro de instantes. Recarregue a página.",
-    "qrAlt": "Código QR de entrada de {name}"
+    "qrAlt": "Código QR de entrada de {name}",
+    "overCap": "{count, plural, one {# convidado excede} other {# convidados excedem}} o limite do seu plano ({max}). A publicação e o envio dos convites estão bloqueados: remova convidados ou passe ao Premium.",
+    "premiumNeeded": "Acima de {cap} convidados, é preciso o Premium para publicar."
   },
   "Invitation": {
     "qrEyebrow": "O seu acesso",
@@ -1950,11 +1952,13 @@
         "refundedSuffix": "reembolsado",
         "receipt": "Recibo",
         "refund": "Reembolsar",
-        "liveNote": "Dados lidos em tempo real na sua conta Stripe — a frequência das transferências define-se no seu painel Stripe."
+        "liveNote": "Dados lidos em tempo real na sua conta Stripe — a frequência das transferências define-se no seu painel Stripe.",
+        "managerOnly": "Os saldos e as transferências do Stripe estão reservados ao proprietário e aos administradores da agência."
       },
       "financesErrors": {
         "NOT_CONNECTED": "Ligue a sua conta Stripe para acompanhar o seu saldo e as suas transferências aqui.",
-        "generic": "Não foi possível obter os seus dados Stripe de momento."
+        "generic": "Não foi possível obter os seus dados Stripe de momento.",
+        "FORBIDDEN": "Reservado ao proprietário e aos administradores da agência."
       },
       "refundErrors": {
         "FORBIDDEN": "Apenas o proprietário e os administradores podem reembolsar.",
@@ -4162,7 +4166,8 @@
       "plan_not_an_upgrade": "Este evento já tem este plano ou um superior",
       "event_not_found": "Evento não encontrado",
       "mock_payments_disabled": "O pagamento de teste não está disponível",
-      "unknown": "Ocorreu um erro. Tenta de novo."
+      "unknown": "Ocorreu um erro. Tenta de novo.",
+      "guest_limit_exceeded": "O Essencial aceita no máximo 100 convidados. Escolha o Premium ou remova convidados."
     },
     "upsell": {
       "errors": {
@@ -4206,7 +4211,8 @@
         "submitting": "A enviar…",
         "cancel": "Cancelar"
       }
-    }
+    },
+    "essentialOverCap": "Este evento tem {count} convidados e o Essencial aceita no máximo {cap}. Escolha o Premium ou remova {excess} convidados."
   },
   "Invoice": {
     "title": "Fatura",
@@ -4355,6 +4361,15 @@
       "past_due": "Pagamento em atraso",
       "canceled": "Cancelado",
       "unpaid": "Não pago"
+    },
+    "managerOnlyNote": "A faturação (subscrição, Pay-as-you-go, portal Stripe, exportação contabilística) está reservada ao proprietário e aos administradores da agência. Peça a um deles.",
+    "errors": {
+      "forbidden": "Só o proprietário e os administradores da agência podem gerir a faturação.",
+      "payments_not_configured": "Os pagamentos ainda não estão configurados neste ambiente. Tente mais tarde.",
+      "checkout_failed": "Não foi possível contactar o serviço de pagamento. Tente novamente dentro de instantes.",
+      "invalid_tier": "Plano desconhecido. Escolha um plano da lista.",
+      "email_required": "Adicione um e-mail à sua conta antes de pagar.",
+      "no_customer": "Sem subscrição para gerir: nenhum cliente de pagamento está associado a esta agência."
     }
   },
   "Validation": {

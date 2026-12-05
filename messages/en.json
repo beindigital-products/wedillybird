@@ -1181,7 +1181,9 @@
     "linkCopied": "Copied",
     "linkHint": "Send this link to the guest, or have them scan the QR code at the entrance.",
     "linkPending": "The link will be available in a moment. Reload the page.",
-    "qrAlt": "Entrance QR code for {name}"
+    "qrAlt": "Entrance QR code for {name}",
+    "overCap": "{count, plural, one {# guest is} other {# guests are}} over your plan limit ({max}). Publishing and sending invitations are blocked: remove guests or upgrade to Premium.",
+    "premiumNeeded": "Above {cap} guests, you need Premium to publish."
   },
   "Invitation": {
     "qrEyebrow": "Your pass",
@@ -1946,11 +1948,13 @@
         "refundedSuffix": "refunded",
         "receipt": "Receipt",
         "refund": "Refund",
-        "liveNote": "Data read live from your Stripe account — payout frequency is set in your Stripe dashboard."
+        "liveNote": "Data read live from your Stripe account — payout frequency is set in your Stripe dashboard.",
+        "managerOnly": "Stripe balances and payouts are limited to the agency owner and admins."
       },
       "financesErrors": {
         "NOT_CONNECTED": "Connect your Stripe account to track your balance and payouts here.",
-        "generic": "Couldn't retrieve your Stripe data at the moment."
+        "generic": "Couldn't retrieve your Stripe data at the moment.",
+        "FORBIDDEN": "Limited to the agency owner and admins."
       },
       "refundErrors": {
         "FORBIDDEN": "Only the owner and admins can issue refunds.",
@@ -4158,7 +4162,8 @@
       "plan_not_an_upgrade": "This event already has this plan or a higher one",
       "event_not_found": "Event not found",
       "mock_payments_disabled": "Test payment is not available",
-      "unknown": "Something went wrong. Try again."
+      "unknown": "Something went wrong. Try again.",
+      "guest_limit_exceeded": "Essential allows 100 guests at most. Choose Premium or remove some guests."
     },
     "upsell": {
       "errors": {
@@ -4202,7 +4207,8 @@
         "submitting": "Sending…",
         "cancel": "Cancel"
       }
-    }
+    },
+    "essentialOverCap": "This event has {count} guests, and Essential allows {cap} at most. Choose Premium or remove {excess} guests."
   },
   "Invoice": {
     "title": "Invoice",
@@ -4351,6 +4357,15 @@
       "past_due": "Payment overdue",
       "canceled": "Cancelled",
       "unpaid": "Unpaid"
+    },
+    "managerOnlyNote": "Billing (subscription, Pay-as-you-go, Stripe portal, accounting export) is limited to the agency owner and admins. Ask one of them to do it.",
+    "errors": {
+      "forbidden": "Only the agency owner and admins can manage billing.",
+      "payments_not_configured": "Payments are not set up on this environment yet. Try again later.",
+      "checkout_failed": "We could not reach the payment service. Try again in a few moments.",
+      "invalid_tier": "Unknown plan. Pick a plan from the list.",
+      "email_required": "Add an email address to your account before paying.",
+      "no_customer": "No subscription to manage: no payment customer is linked to this agency."
     }
   },
   "Validation": {

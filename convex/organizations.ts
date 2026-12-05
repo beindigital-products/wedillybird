@@ -15,6 +15,7 @@ import { seatLimitForTier } from './lib/entitlements';
 import { newPurge, purgeOrganization } from './lib/purge';
 import { optionalUserId, requireUser, requireUserId } from './lib/identity';
 import { assertWebhookSecret } from './lib/webhookSecret';
+import { assertOrgManage } from './lib/orgAuth';
 
 const ROLE = v.union(
   v.literal('owner'),
@@ -425,7 +426,11 @@ export const myOrganization = query({
       messagingDefaults: org.messagingDefaults ?? null,
       paymentsMode: org.paymentsMode ?? null,
       payoutSchedule: org.payoutSchedule ?? null,
-      stripeCustomerId: org.stripeCustomerId,
+      // SEC2-001 : l'identifiant client Stripe n'est exposé qu'à owner/admin.
+      stripeCustomerId:
+        membership.role === 'owner' || membership.role === 'admin'
+          ? org.stripeCustomerId
+          : undefined,
       subscriptionTier: org.subscriptionTier,
       subscriptionStatus: org.subscriptionStatus,
       subscriptionPeriodEnd: org.subscriptionPeriodEnd,
@@ -436,6 +441,35 @@ export const myOrganization = query({
       // agence à qui l'on a ouvert un compte verrait la bannière « choisissez
       // un forfait » alors que le serveur la laisse entrer.
       compedSubscription: org.compedSubscription ?? null,
+      myRole: membership.role,
+    };
+  },
+});
+
+/**
+ * Contexte de facturation de l'agence de l'appelant (SEC2-001). Réservé aux
+ * owner/admin : `FORBIDDEN` pour planner/viewer. `null` si l'appelant n'a pas
+ * d'organisation active. Utilisé par les actions et routes serveur qui parlent
+ * à Stripe (abonnement, PAYG, portail, export, finances Connect).
+ */
+export const billingContext = query({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await requireUserId(ctx);
+    const membership = await ctx.db
+      .query('organizationMemberships')
+      .withIndex('by_user', (q) => q.eq('userId', userId))
+      .filter((q) => q.eq(q.field('status'), 'active'))
+      .first();
+    if (!membership) return null;
+    await assertOrgManage(ctx, membership.organizationId, userId);
+    const org = await ctx.db.get(membership.organizationId);
+    if (!org) return null;
+    return {
+      organizationId: org._id,
+      name: org.name,
+      stripeCustomerId: org.stripeCustomerId ?? null,
+      stripeConnectAccountId: org.stripeConnectAccountId ?? null,
       myRole: membership.role,
     };
   },
@@ -1045,11 +1079,14 @@ export const connectStatus = query({
   args: { organizationId: v.id('organizations') },
   handler: async (ctx, { organizationId }) => {
     const callerId = await requireUserId(ctx);
-    await assertCanRead(ctx, organizationId, callerId);
+    const membership = await assertCanRead(ctx, organizationId, callerId);
     const org = await ctx.db.get(organizationId);
     if (!org) throw new Error('NOT_FOUND');
+    const canSeeAccount = membership.role === 'owner' || membership.role === 'admin';
     return {
-      accountId: org.stripeConnectAccountId ?? null,
+      // SEC2-001 : l'identifiant du compte connecté n'est exposé qu'à owner/admin.
+      accountId: canSeeAccount ? (org.stripeConnectAccountId ?? null) : null,
+      connected: Boolean(org.stripeConnectAccountId),
       chargesEnabled: Boolean(org.stripeConnectChargesEnabled),
       payoutsEnabled: Boolean(org.stripeConnectPayoutsEnabled),
       detailsSubmitted: Boolean(org.stripeConnectDetailsSubmitted),

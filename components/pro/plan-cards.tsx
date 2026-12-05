@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Check, Sparkles, RefreshCw, ArrowUpRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { SubmitButton } from '@/components/pro/submit-button';
 import { BillingDialog, RecapCard, RecapRow } from '@/components/pro/billing-dialogs';
 import type { SubscriptionTier } from '@/lib/payments/subscriptions';
 
@@ -305,14 +306,14 @@ function ChangePlanDialog({
           <form action={subscribeAction}>
             <input type="hidden" name="tier" value={target.tier} />
             <input type="hidden" name="billing" value={billing} />
-            <Button type="submit" variant="primary" size="md" data-testid="confirm-change-plan">
+            <SubmitButton variant="primary" size="md" data-testid="confirm-change-plan">
               {isUp ? (
                 <ArrowUpRight className="h-4 w-4" strokeWidth={2} aria-hidden />
               ) : (
                 <RefreshCw className="h-4 w-4" strokeWidth={2} aria-hidden />
               )}
               {cta}
-            </Button>
+            </SubmitButton>
           </form>
         </>
       }

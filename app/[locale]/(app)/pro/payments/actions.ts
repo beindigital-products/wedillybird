@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { getSession } from '@/lib/auth/session';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
+import { loadBillingContext } from '@/lib/pro/billing-context';
 import { parseEurToMinor } from '@/lib/pro/format';
 import {
   createPaymentLinkCheckout,
@@ -133,19 +134,10 @@ export type FinancesResult = { ok: true; data: ConnectedFinances } | { ok: false
 export async function getConnectedFinancesAction(): Promise<FinancesResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
-  const convex = getAuthedConvexClient();
-  const org = await convex.query(convexApi.myOrganization, {});
-  if (!org) return { ok: false, error: 'NO_ORG' };
-
-  let accountId: string | null = null;
-  try {
-    const status = await convex.query(convexApi.orgConnectStatus, {
-      organizationId: org._id,
-    });
-    accountId = status.accountId;
-  } catch (e) {
-    return { ok: false, error: msg(e) };
-  }
+  // SEC2-001 : owner/admin uniquement, garde appliquée côté serveur Convex.
+  const res = await loadBillingContext(getAuthedConvexClient());
+  if (!res.ok) return { ok: false, error: res.error };
+  const accountId = res.ctx.stripeConnectAccountId;
   if (!accountId) return { ok: false, error: 'NOT_CONNECTED' };
 
   try {

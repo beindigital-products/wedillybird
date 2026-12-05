@@ -1185,7 +1185,9 @@
     "linkCopied": "Kopiert",
     "linkHint": "Senden Sie diesen Link an den Gast oder lassen Sie ihn am Eingang den QR-Code scannen.",
     "linkPending": "Der Link ist gleich verfügbar. Laden Sie die Seite neu.",
-    "qrAlt": "Eingangs-QR-Code von {name}"
+    "qrAlt": "Eingangs-QR-Code von {name}",
+    "overCap": "{count, plural, one {# Gast überschreitet} other {# Gäste überschreiten}} das Limit Ihres Pakets ({max}). Veröffentlichen und Einladungsversand sind gesperrt: Entfernen Sie Gäste oder wechseln Sie zu Premium.",
+    "premiumNeeded": "Ab mehr als {cap} Gästen brauchen Sie Premium zum Veröffentlichen."
   },
   "Invitation": {
     "qrEyebrow": "Ihr Einlass",
@@ -1950,11 +1952,13 @@
         "refundedSuffix": "erstattet",
         "receipt": "Beleg",
         "refund": "Erstatten",
-        "liveNote": "Daten werden live von deinem Stripe-Konto gelesen — die Häufigkeit der Auszahlungen stellst du in deinem Stripe-Dashboard ein."
+        "liveNote": "Daten werden live von deinem Stripe-Konto gelesen — die Häufigkeit der Auszahlungen stellst du in deinem Stripe-Dashboard ein.",
+        "managerOnly": "Stripe-Guthaben und Auszahlungen sind Inhabern und Admins der Agentur vorbehalten."
       },
       "financesErrors": {
         "NOT_CONNECTED": "Verbinde dein Stripe-Konto, um deinen Saldo und deine Auszahlungen hier zu verfolgen.",
-        "generic": "Deine Stripe-Daten können im Moment nicht abgerufen werden."
+        "generic": "Deine Stripe-Daten können im Moment nicht abgerufen werden.",
+        "FORBIDDEN": "Inhabern und Admins der Agentur vorbehalten."
       },
       "refundErrors": {
         "FORBIDDEN": "Nur der Inhaber und Admins können erstatten.",
@@ -4162,7 +4166,8 @@
       "plan_not_an_upgrade": "Dieses Event hat bereits dieses oder ein höheres Paket",
       "event_not_found": "Event nicht gefunden",
       "mock_payments_disabled": "Testzahlung nicht verfügbar",
-      "unknown": "Ein Fehler ist aufgetreten. Bitte erneut versuchen."
+      "unknown": "Ein Fehler ist aufgetreten. Bitte erneut versuchen.",
+      "guest_limit_exceeded": "Essential erlaubt höchstens 100 Gäste. Wählen Sie Premium oder entfernen Sie Gäste."
     },
     "upsell": {
       "errors": {
@@ -4206,7 +4211,8 @@
         "submitting": "Wird gesendet…",
         "cancel": "Abbrechen"
       }
-    }
+    },
+    "essentialOverCap": "Diese Veranstaltung hat {count} Gäste, Essential erlaubt höchstens {cap}. Wählen Sie Premium oder entfernen Sie {excess} Gäste."
   },
   "Invoice": {
     "title": "Rechnung",
@@ -4355,6 +4361,15 @@
       "past_due": "Zahlung überfällig",
       "canceled": "Gekündigt",
       "unpaid": "Unbezahlt"
+    },
+    "managerOnlyNote": "Die Abrechnung (Abo, Pay-as-you-go, Stripe-Portal, Buchhaltungsexport) ist Inhabern und Admins der Agentur vorbehalten. Bitten Sie eine dieser Personen darum.",
+    "errors": {
+      "forbidden": "Nur Inhaber und Admins der Agentur können die Abrechnung verwalten.",
+      "payments_not_configured": "Zahlungen sind in dieser Umgebung noch nicht eingerichtet. Versuchen Sie es später erneut.",
+      "checkout_failed": "Der Zahlungsdienst ist gerade nicht erreichbar. Versuchen Sie es in wenigen Augenblicken erneut.",
+      "invalid_tier": "Unbekanntes Paket. Wählen Sie ein Paket aus der Liste.",
+      "email_required": "Hinterlegen Sie vor der Zahlung eine E-Mail-Adresse in Ihrem Konto.",
+      "no_customer": "Kein Abo zu verwalten: Dieser Agentur ist kein Zahlungskunde zugeordnet."
     }
   },
   "Validation": {
