@@ -164,7 +164,10 @@ export function PostEventUpsellCard({
         </Button>
       </div>
       {error ? (
-        <p role="alert" className="text-sm text-[color:var(--color-destructive)]">
+        <p
+          role="alert"
+          className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+        >
           {t(`errors.${errorKey(error)}` as const)}
         </p>
       ) : null}

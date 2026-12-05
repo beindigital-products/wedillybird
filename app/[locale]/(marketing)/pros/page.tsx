@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
-import { OG_DEFAULT_IMAGES, TWITTER_DEFAULT_IMAGES } from '@/lib/seo/og';
-import { toOgLocale } from '@/lib/i18n/locale-tags';
+import { pageMetadata } from '@/lib/seo/alternates';
 import { Link } from '@/i18n/navigation';
 import { WedillybirdLogo } from '@/components/brand/wedillybird-logo';
 import { LocaleSwitcher } from '@/components/layout/locale-switcher';
 import { LandingFooterRich } from '@/components/landing/footer-rich';
+import { MobileMenu } from '@/components/landing/mobile-menu';
 import { HeaderCta } from '@/components/landing/header-cta';
 import { ProsHero } from '@/components/pros/pros-hero';
 import { ProsJourney } from '@/components/pros/pros-journey';
@@ -32,26 +32,7 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: 'Marketing.pros' });
   const title = t('metaTitle');
   const description = t('metaDescription');
-  return {
-    title,
-    description,
-    alternates: { canonical: '/pros' },
-    openGraph: {
-      type: 'website',
-      title,
-      description,
-      url: '/pros',
-      siteName: 'Wedillybird',
-      locale: toOgLocale(locale),
-      images: [...OG_DEFAULT_IMAGES],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-      images: [...TWITTER_DEFAULT_IMAGES],
-    },
-  };
+  return pageMetadata({ locale, path: '/pros', title, description });
 }
 
 export default async function ProsPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -99,6 +80,7 @@ export default async function ProsPage({ params }: { params: Promise<{ locale: s
                 agence déjà cliente n'a aucun point d'entrée pour revenir. */}
             <HeaderCta
               href="/sign-in"
+              hideWhenSignedIn
               label={tCommon('signIn')}
               source="pros_header"
               destination="/sign-in"
@@ -115,6 +97,9 @@ export default async function ProsPage({ params }: { params: Promise<{ locale: s
               billing="monthly"
               audience="pro"
             />
+            <div className="md:hidden">
+              <MobileMenu variant="pros" />
+            </div>
           </div>
         </div>
       </header>

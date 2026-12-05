@@ -120,6 +120,8 @@
   --color-danger: oklch(58% 0.19 25);
   --color-info: oklch(65% 0.11 220);
   --color-destructive: var(--color-danger);
+  /* Texte danger : même teinte en clair ; éclairci en dark pour tenir 4,5:1 (A11Y-005). */
+  --color-danger-text: oklch(58% 0.19 25);
 
   /* Fonds « soft » des status pills (badges) — thème-aware : clairs en light,
      charbon teinté en dark, pour ne pas trouer le back-office sombre avec des
@@ -230,6 +232,9 @@
   --color-success-soft: oklch(30% 0.04 150);
   --color-warning-soft: oklch(33% 0.055 80);
   --color-danger-soft: oklch(32% 0.06 25);
+  /* Le fond `--color-danger` (boutons) reste inchangé ; seul le TEXTE danger
+     s'éclaircit : #d33a3c sur #1a1110 = 3,92:1, ce token donne ≈ 6:1. */
+  --color-danger-text: oklch(74% 0.15 25);
   --color-info-soft: oklch(30% 0.05 235);
 
   /* Ombres — plus marquées sur fond dark pour lift sensible */

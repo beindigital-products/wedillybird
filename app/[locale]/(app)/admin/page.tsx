@@ -20,6 +20,9 @@ import { AdminBreakdown } from '@/components/admin/admin-breakdown';
 import { AdminPageHeader } from '@/components/admin/ui/page-header';
 import { AdminPage, AdminSection } from '@/components/admin/ui/section';
 import { AdminStat, AdminStatGrid } from '@/components/admin/ui/stat-card';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('adminHome');
 
 export default async function AdminDashboardPage({
   params,
@@ -191,7 +194,7 @@ function AlertBanner({ href, label, detail }: { href: string; label: string; det
       className="focus-ring group flex items-start gap-2.5 rounded-lg border border-[color:var(--color-danger)]/35 bg-[color:var(--color-danger-soft)]/60 px-3 py-2.5 transition-colors hover:border-[color:var(--color-danger)]/60"
     >
       <AlertTriangle
-        className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--color-danger)]"
+        className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--color-danger-text,var(--color-danger))]"
         strokeWidth={2}
         aria-hidden
       />

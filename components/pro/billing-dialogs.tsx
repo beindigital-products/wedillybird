@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Coins, AlertTriangle, X, ShieldCheck, Info, XCircle, type LucideIcon } from 'lucide-react';
@@ -33,13 +33,59 @@ export function BillingDialog({
   onClose: () => void;
 }) {
   const t = useTranslations('Pro.main');
+  const panelRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
   useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  // Modale accessible (INT-020) : le focus entre dans la boîte, Tab y reste
+  // piégé, Échap la ferme et le focus revient au bouton qui l'a ouverte.
+  useEffect(() => {
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const panel = panelRef.current;
+    const focusables = () =>
+      panel
+        ? Array.from(
+            panel.querySelectorAll<HTMLElement>(
+              'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+            ),
+          )
+        : [];
+    // Premier champ ou bouton d'action plutôt que la croix de fermeture.
+    const initial = focusables().find((el) => el.getAttribute('aria-label') === null) ?? panel;
+    initial?.focus();
+
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        onCloseRef.current();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const items = focusables();
+      if (items.length === 0) {
+        e.preventDefault();
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (!first || !last) return;
+      const active = document.activeElement;
+      if (e.shiftKey && (active === first || !panel?.contains(active))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (active === last || !panel?.contains(active))) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      previouslyFocused?.focus?.();
+    };
+  }, []);
 
   return (
     <div
@@ -53,7 +99,11 @@ export function BillingDialog({
         onClick={onClose}
         aria-hidden
       />
-      <div className="relative flex w-full max-w-md flex-col gap-4 rounded-t-3xl border border-[color:var(--color-border-strong)] bg-[color:var(--color-surface)] p-6 shadow-[var(--shadow-popover)] sm:rounded-3xl">
+      <div
+        ref={panelRef}
+        tabIndex={-1}
+        className="relative flex w-full max-w-md flex-col gap-4 rounded-t-3xl border border-[color:var(--color-border-strong)] bg-[color:var(--color-surface)] p-6 shadow-[var(--shadow-popover)] outline-none sm:rounded-3xl"
+      >
         <div className="flex items-start gap-3">
           <span
             className={

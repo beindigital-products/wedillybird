@@ -223,7 +223,10 @@ export function BroadcastInvitationsCard({
       ) : null}
 
       {state.kind === 'error' ? (
-        <p role="alert" className="text-sm text-[color:var(--color-destructive)]">
+        <p
+          role="alert"
+          className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+        >
           {state.message}
         </p>
       ) : null}

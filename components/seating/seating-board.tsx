@@ -339,7 +339,7 @@ export function SeatingBoard({ eventId, initial }: Props) {
 
         {error ? (
           <div
-            className="flex items-center justify-between gap-3 rounded-xl border border-[color:var(--color-danger)]/30 bg-[color:var(--color-danger)]/8 px-4 py-2.5 text-sm text-[color:var(--color-danger)]"
+            className="flex items-center justify-between gap-3 rounded-xl border border-[color:var(--color-danger)]/30 bg-[color:var(--color-danger)]/8 px-4 py-2.5 text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
             role="alert"
           >
             <span>{error}</span>
@@ -510,7 +510,7 @@ function TableCard({
           <span
             className={`inline-flex items-center gap-1 text-xs ${
               table.overCapacity
-                ? 'text-[color:var(--color-danger)]'
+                ? 'text-[color:var(--color-danger-text,var(--color-danger))]'
                 : 'text-[color:var(--color-ink-500)]'
             }`}
             data-testid="table-occupancy"
@@ -546,7 +546,7 @@ function TableCard({
             onClick={onDelete}
             aria-label={labels.del}
             data-testid="delete-table"
-            className="focus-ring flex h-7 w-7 items-center justify-center rounded-md text-[color:var(--color-ink-500)] transition-colors hover:bg-[color:var(--color-danger)]/10 hover:text-[color:var(--color-danger)]"
+            className="focus-ring flex h-7 w-7 items-center justify-center rounded-md text-[color:var(--color-ink-500)] transition-colors hover:bg-[color:var(--color-danger)]/10 hover:text-[color:var(--color-danger-text,var(--color-danger))]"
           >
             <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden />
           </button>

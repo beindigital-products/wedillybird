@@ -265,7 +265,7 @@ export async function InvitationContent({
               </span>
               <span
                 aria-hidden
-                className="text-lg text-[color:var(--color-ink-500)] transition-transform group-hover:translate-x-1"
+                className="rtl-flip text-lg text-[color:var(--color-ink-500)] transition-transform group-hover:translate-x-1"
               >
                 →
               </span>

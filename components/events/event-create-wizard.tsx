@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState, useTransition } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,7 +17,8 @@ import {
 } from '@/components/ui/select';
 import { cn } from '@/lib/cn';
 import { createEventAction } from '@/app/[locale]/(app)/events/actions';
-import { PLANS, formatAmount } from '@/lib/payments/plans';
+import { PLANS, formatAmount, type Currency } from '@/lib/payments/plans';
+import { useEffectiveCurrency } from '@/stores/currency-store';
 import { translateZodMessage } from '@/lib/validators/translate-zod';
 import { zonedLocalToUtcMs } from '@/lib/events/zoned-time';
 import { US_STATES, CA_PROVINCES, NOT_APPLICABLE_STATE_ID } from '@/lib/geo/regions';
@@ -89,9 +90,19 @@ interface Props {
    * heurtait au mur du forfait à la publication.
    */
   hasOrganization?: boolean;
+  /** Forfait présélectionné (`?plan=` de la page tarifs, INT-011). */
+  initialPlan?: PendingPlanTier;
+  /** Devise du pays de facturation, résolue côté serveur (jamais la langue). */
+  currency?: Currency;
 }
 
-export function EventCreateWizard({ hasOrganization = false }: Props) {
+export function EventCreateWizard({
+  hasOrganization = false,
+  initialPlan,
+  currency: serverCurrency = 'EUR',
+}: Props) {
+  const locale = useLocale();
+  const currency = useEffectiveCurrency(serverCurrency);
   const t = useTranslations('EventCreate');
   const tCommon = useTranslations('Common');
   const tPlans = useTranslations('Plans');
@@ -114,7 +125,7 @@ export function EventCreateWizard({ hasOrganization = false }: Props) {
     themePrimary: DEFAULT_THEME.primaryColor,
     themeAccent: DEFAULT_THEME.accentColor,
     themeFont: DEFAULT_THEME.fontFamily,
-    pendingPlanTier: null,
+    pendingPlanTier: initialPlan ?? null,
   });
   const [fieldErrors, setFieldErrors] = useState<Record<string, string | undefined>>({});
   const [error, setError] = useState<string | null>(null);
@@ -284,7 +295,7 @@ export function EventCreateWizard({ hasOrganization = false }: Props) {
               </SelectContent>
             </Select>
             {fieldErrors.timezone ? (
-              <p className="text-xs text-[color:var(--color-destructive)]">
+              <p className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]">
                 {fieldErrors.timezone}
               </p>
             ) : null}
@@ -439,7 +450,7 @@ export function EventCreateWizard({ hasOrganization = false }: Props) {
                       ) : null}
                     </div>
                     <span className="font-display text-lg font-semibold">
-                      {formatAmount(plan.prices.EUR, 'EUR')}
+                      {formatAmount(plan.prices[currency], currency, locale)}
                     </span>
                   </div>
                   <p className="text-xs text-[color:var(--color-muted)]">
@@ -464,7 +475,10 @@ export function EventCreateWizard({ hasOrganization = false }: Props) {
       ) : null}
 
       {error ? (
-        <p role="alert" className="text-sm text-[color:var(--color-destructive)]">
+        <p
+          role="alert"
+          className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+        >
           {error}
         </p>
       ) : null}
@@ -534,7 +548,9 @@ function Field({
         onChange={(e) => onChange(e.target.value)}
         aria-invalid={!!error}
       />
-      {error ? <p className="text-xs text-[color:var(--color-destructive)]">{error}</p> : null}
+      {error ? (
+        <p className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]">{error}</p>
+      ) : null}
     </div>
   );
 }
@@ -577,7 +593,9 @@ function ColorField({
         />
       </div>
       {valid ? null : (
-        <p className="text-xs text-[color:var(--color-destructive)]">{invalidLabel}</p>
+        <p className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]">
+          {invalidLabel}
+        </p>
       )}
     </div>
   );

@@ -18,7 +18,7 @@ import { LandingFooterRich } from '@/components/landing/footer-rich';
 import { SectionNav } from '@/components/landing/section-nav';
 import { WedillybirdLogo } from '@/components/brand/wedillybird-logo';
 import { LocaleSwitcher } from '@/components/layout/locale-switcher';
-import { defaultCurrencyForLocale } from '@/lib/payments/currency';
+import type { Currency } from '@/lib/payments/plans';
 import type { Locale } from '@/i18n/routing';
 
 // Mêmes clés que l'accordion client (faq-accordion.tsx). `africa3g` retiré du
@@ -81,7 +81,10 @@ export async function generateMetadata({
 export default async function LandingPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const defaultCurrency = defaultCurrencyForLocale(locale as Locale);
+  // Rendu serveur neutre (EUR) pour que la page reste statique : la devise du
+  // pays (cookie `wbb_ccy`) est lue côté client par `useEffectiveCurrency`.
+  // Jamais dérivée de la langue (règle devise v2.4).
+  const defaultCurrency: Currency = 'EUR';
 
   const tFaq = await getTranslations({ locale, namespace: 'Landing.faq.items' });
   const faqJsonLd = {
@@ -108,11 +111,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
   );
 }
 
-function LandingShell({
-  defaultCurrency,
-}: {
-  defaultCurrency: ReturnType<typeof defaultCurrencyForLocale>;
-}) {
+function LandingShell({ defaultCurrency }: { defaultCurrency: Currency }) {
   const tCommon = useTranslations('Common');
   const tm = useTranslations('Marketing.landing');
 
@@ -162,6 +161,7 @@ function LandingShell({
             <span aria-hidden className="hidden h-5 w-px bg-[color:var(--color-border)] md:block" />
             <HeaderCta
               href="/sign-in"
+              hideWhenSignedIn
               label={tCommon('signIn')}
               source="header"
               destination="/sign-in"

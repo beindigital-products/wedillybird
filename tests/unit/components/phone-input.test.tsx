@@ -36,6 +36,16 @@ describe('PhoneInput', () => {
     expect(input.value).toBe('612345678');
   });
 
+  it('keeps a typed leading + so an international number is detected char by char', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<PhoneInput />);
+    const input = screen.getByRole('textbox') as HTMLInputElement;
+    await user.type(input, '+221771234567');
+    const hidden = container.querySelector('input[type="hidden"]') as HTMLInputElement;
+    expect(hidden.value).toBe('+221771234567');
+    expect(screen.getByText('+221')).toBeInTheDocument();
+  });
+
   it('combines country code with local number in hidden input', async () => {
     const user = userEvent.setup();
     const { container } = render(<PhoneInput name="phone" />);

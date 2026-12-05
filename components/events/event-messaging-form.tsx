@@ -298,7 +298,10 @@ export function EventMessagingForm({
         </Section>
 
         {error ? (
-          <p role="alert" className="text-sm text-[color:var(--color-destructive)]">
+          <p
+            role="alert"
+            className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+          >
             {error}
           </p>
         ) : null}

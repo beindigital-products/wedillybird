@@ -17,6 +17,19 @@ describe('requestOtpSchema', () => {
     const result = requestOtpSchema.safeParse({ phone: 'abc' });
     expect(result.success).toBe(false);
   });
+
+  it('produces a single error for a too-short phone (INT-022)', () => {
+    const result = requestOtpSchema.safeParse({ phone: '123' });
+    expect(result.success).toBe(false);
+    if (!result.success)
+      expect(result.error.issues.map((i) => i.message)).toEqual(['Validation.phoneTooShort']);
+  });
+
+  it('produces a single error for a malformed phone (INT-022)', () => {
+    const result = requestOtpSchema.safeParse({ phone: 'abcdefghij' });
+    expect(result.success).toBe(false);
+    if (!result.success) expect(result.error.issues).toHaveLength(1);
+  });
 });
 
 describe('otpCodeSchema', () => {

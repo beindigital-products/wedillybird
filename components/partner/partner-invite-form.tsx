@@ -91,7 +91,10 @@ export function PartnerInviteForm({ token, defaultName, months, kind = 'pro' }: 
       ) : null}
 
       {error ? (
-        <p role="alert" className="text-sm text-[color:var(--color-destructive)]">
+        <p
+          role="alert"
+          className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+        >
           {error}
         </p>
       ) : null}

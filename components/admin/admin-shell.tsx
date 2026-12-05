@@ -159,7 +159,7 @@ function AdminAccountMenu({ adminName }: { adminName?: string }) {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          aria-label={t('shell.account')}
+          aria-label={adminName ? `${adminName} · ${t('shell.account')}` : t('shell.account')}
           className={cn(
             'focus-ring flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left transition-colors',
             'hover:bg-[color:var(--color-surface-elevated)]',

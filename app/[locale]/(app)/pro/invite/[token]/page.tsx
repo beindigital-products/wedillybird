@@ -5,6 +5,9 @@ import { getSession } from '@/lib/auth/session';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProShell } from '@/components/pro/pro-shell';
 import { AcceptInviteForm } from '@/components/pro/accept-invite-form';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('proInvite');
 
 export default async function AcceptInvitePage({
   params,

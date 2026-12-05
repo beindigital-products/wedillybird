@@ -327,7 +327,7 @@ export function OnboardingWizard({
                 aria-invalid={!!fieldErrors.fullName}
               />
               {fieldErrors.fullName ? (
-                <p className="text-xs text-[color:var(--color-destructive)]">
+                <p className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]">
                   {fieldErrors.fullName}
                 </p>
               ) : null}
@@ -356,7 +356,9 @@ export function OnboardingWizard({
                 </p>
               )}
               {fieldErrors.email ? (
-                <p className="text-xs text-[color:var(--color-destructive)]">{fieldErrors.email}</p>
+                <p className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]">
+                  {fieldErrors.email}
+                </p>
               ) : null}
             </div>
 
@@ -437,7 +439,10 @@ export function OnboardingWizard({
                     {t('phoneRequiredHint')}
                   </p>
                   {secureError ? (
-                    <p role="alert" className="text-xs text-[color:var(--color-destructive)]">
+                    <p
+                      role="alert"
+                      className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]"
+                    >
                       {secureError}
                     </p>
                   ) : null}
@@ -588,7 +593,10 @@ export function OnboardingWizard({
       {/* Erreur de soumission — hors AnimatePresence : selon le compte, le
           formulaire part du step `profile`, `secure` ou `role`. */}
       {error ? (
-        <p role="alert" className="text-sm text-[color:var(--color-destructive)]">
+        <p
+          role="alert"
+          className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+        >
           {error}
         </p>
       ) : null}

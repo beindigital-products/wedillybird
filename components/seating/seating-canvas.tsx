@@ -132,7 +132,7 @@ function TableNode({
         <span
           className={`inline-flex items-center gap-1 text-[11px] ${
             table.overCapacity
-              ? 'text-[color:var(--color-danger)]'
+              ? 'text-[color:var(--color-danger-text,var(--color-danger))]'
               : 'text-[color:var(--color-ink-500)]'
           }`}
         >
@@ -165,7 +165,7 @@ function TableNode({
           aria-label={labels.del}
           title={labels.del}
           data-testid="delete-table"
-          className="focus-ring flex h-6 w-6 items-center justify-center rounded text-[color:var(--color-ink-500)] hover:bg-[color:var(--color-danger)]/10 hover:text-[color:var(--color-danger)]"
+          className="focus-ring flex h-6 w-6 items-center justify-center rounded text-[color:var(--color-ink-500)] hover:bg-[color:var(--color-danger)]/10 hover:text-[color:var(--color-danger-text,var(--color-danger))]"
         >
           <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden />
         </button>

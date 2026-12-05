@@ -97,7 +97,10 @@ export function NewsletterForm() {
         </form>
       )}
       {state.kind === 'error' ? (
-        <p role="alert" className="text-xs text-[color:var(--color-destructive)]">
+        <p
+          role="alert"
+          className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]"
+        >
           {state.message}
         </p>
       ) : null}

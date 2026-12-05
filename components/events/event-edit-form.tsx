@@ -350,7 +350,9 @@ export function EventEditForm({
             </SelectContent>
           </Select>
           {fieldErrors.timezone ? (
-            <p className="text-xs text-[color:var(--color-destructive)]">{fieldErrors.timezone}</p>
+            <p className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]">
+              {fieldErrors.timezone}
+            </p>
           ) : null}
         </div>
       </Section>
@@ -628,7 +630,10 @@ export function EventEditForm({
       </Section>
 
       {error ? (
-        <p role="alert" className="text-sm text-[color:var(--color-destructive)]">
+        <p
+          role="alert"
+          className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+        >
           {error}
         </p>
       ) : null}
@@ -719,7 +724,9 @@ function Field({
         onChange={(e) => onChange(e.target.value)}
         aria-invalid={!!error}
       />
-      {error ? <p className="text-xs text-[color:var(--color-destructive)]">{error}</p> : null}
+      {error ? (
+        <p className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]">{error}</p>
+      ) : null}
     </div>
   );
 }
@@ -762,7 +769,9 @@ function ColorField({
         />
       </div>
       {valid ? null : (
-        <p className="text-xs text-[color:var(--color-destructive)]">{invalidLabel}</p>
+        <p className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]">
+          {invalidLabel}
+        </p>
       )}
     </div>
   );

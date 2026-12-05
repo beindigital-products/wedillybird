@@ -9,6 +9,9 @@ import { SeatingBoard } from '@/components/seating/seating-board';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 import { loadEventOrNotFound } from '@/lib/events/load-event';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('eventSeating');
 
 export default async function SeatingPage({
   params,

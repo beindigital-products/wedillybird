@@ -10,7 +10,6 @@ import { Icon } from './icons';
 import { McBtn, Fleuron, Ornament, QuotaGauge } from './parts';
 import {
   MC_PLANS,
-  MC_HD,
   MC_OVERAGES,
   mcEUR,
   mcDateLongNoWeekday,
@@ -24,14 +23,32 @@ import {
 import type { BudgetCurrency } from '@/lib/currency';
 import { toIsoDate, toMajor } from '@/lib/mon-mariage/adapt';
 import { useMonMariage } from '@/stores/mon-mariage';
+import { useEffectiveCurrency } from '@/stores/currency-store';
+import { PLANS, formatAmount, getUpsellPrice } from '@/lib/payments/plans';
+
+const KNOWN_ERRORS = new Set([
+  'invalid_input',
+  'invalid_plan_price',
+  'forbidden',
+  'payment_record_failed',
+  'stripe_driver_not_configured',
+  'plan_not_an_upgrade',
+  'event_not_found',
+  'mock_payments_disabled',
+  'network',
+]);
+const errorKey = (code: string) =>
+  KNOWN_ERRORS.has(code.toLowerCase()) ? code.toLowerCase() : 'unknown';
 
 /** Lance un checkout Stripe (plan ou upsell HD) — redirection pleine page. */
 function useCheckout() {
   const event = useMonMariage((st) => st.event);
   const [pendingKind, setPendingKind] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
   const launch = (kind: 'essential' | 'premium' | 'upsell') => {
     if (!event || pendingKind) return;
+    setError(null);
     setPendingKind(kind);
     startTransition(async () => {
       try {
@@ -40,23 +57,24 @@ function useCheckout() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(
-            isUpsell
-              ? { eventId: event.id, currency: event.currency }
-              : { eventId: event.id, plan: kind, currency: event.currency },
+            isUpsell ? { eventId: event.id } : { eventId: event.id, plan: kind },
           ),
         });
         if (!res.ok) {
+          const failure = (await res.json().catch(() => ({}))) as { error?: string };
+          setError(failure.error ?? 'unknown');
           setPendingKind(null);
           return;
         }
         const body = (await res.json()) as { redirectUrl: string };
         window.location.assign(body.redirectUrl);
       } catch {
+        setError('network');
         setPendingKind(null);
       }
     });
   };
-  return { launch, pendingKind };
+  return { launch, pendingKind, error };
 }
 
 /* ---------- (a) CHOIX — deux cartes premium ---------- */
@@ -65,7 +83,9 @@ function PlanCardBuy({ plan, currentId }: { plan: McPlan; currentId: McPlanId | 
   const tRoot = useTranslations('MonMariage');
   const tr = (key: string) => tRoot(key.replace(/^MonMariage\./, ''));
   const locale = useLocale();
-  const { launch, pendingKind } = useCheckout();
+  const { launch, pendingKind, error } = useCheckout();
+  const tUpgrade = useTranslations('Upgrade');
+  const currency = useEffectiveCurrency('EUR');
   const planKind = plan.id === 'premium' ? 'premium' : 'essential';
   const isCurrent = plan.id === currentId;
   const planName = tr(plan.name);
@@ -82,7 +102,9 @@ function PlanCardBuy({ plan, currentId }: { plan: McPlan; currentId: McPlanId | 
         <div className="ptag">{tr(plan.tagline)}</div>
       </div>
       <div className="mc-plan-price">
-        <span className="amt">{mcEUR(plan.price, locale, 'EUR')}</span>
+        <span className="amt">
+          {formatAmount(PLANS[planKind].prices[currency], currency, locale)}
+        </span>
         <span className="per">{t('once')}</span>
       </div>
       <ul className="mc-plan-feats">
@@ -110,6 +132,11 @@ function PlanCardBuy({ plan, currentId }: { plan: McPlan; currentId: McPlanId | 
           {t('choosePlan', { name: planName })}
         </McBtn>
       )}
+      {error ? (
+        <p role="alert" className="mc-plans-note">
+          {tUpgrade(`errors.${errorKey(error)}` as 'errors.unknown')}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -153,7 +180,9 @@ function ForfaitActif({ active, usage }: { active: McActive; usage: McUsage }) {
   const tRoot = useTranslations('MonMariage');
   const tr = (key: string) => tRoot(key.replace(/^MonMariage\./, ''));
   const locale = useLocale();
-  const { launch, pendingKind } = useCheckout();
+  const { launch, pendingKind, error } = useCheckout();
+  const tUpgrade = useTranslations('Upgrade');
+  const currency = useEffectiveCurrency('EUR');
   const invoices = useMonMariage((st) => st.invoices);
   const event = useMonMariage((st) => st.event);
   const hdPurchased = Boolean(event?.hdUpsellPurchasedAt);
@@ -243,39 +272,46 @@ function ForfaitActif({ active, usage }: { active: McActive; usage: McUsage }) {
         </div>
       )}
 
-      {/* upsell HD post-event */}
-      <div className="mc-upsell">
-        <span className="uv">
-          <Icon name="Archive" size={26} stroke={1.7} />
-        </span>
-        <div className="ub">
-          <span className="eb">{t('upsellEyebrow')}</span>
-          <h3>{t('upsellTitle')}</h3>
-          <p>{t('upsellDesc')}</p>
-        </div>
-        <div className="ua">
-          <span className="pr">
-            {mcEUR(MC_HD.price, locale, 'EUR')}
-            <small>{t('onceShort')}</small>
+      {/* upsell HD post-event : réservé à un event Premium (sans galerie, rien à conserver). */}
+      {active.planId === 'premium' ? (
+        <div className="mc-upsell">
+          <span className="uv">
+            <Icon name="Archive" size={26} stroke={1.7} />
           </span>
-          {hdPurchased ? (
-            <span className="mc-pill ok">
-              <span className="d" />
-              {t('upsellPurchased')}
+          <div className="ub">
+            <span className="eb">{t('upsellEyebrow')}</span>
+            <h3>{t('upsellTitle')}</h3>
+            <p>{t('upsellDesc')}</p>
+          </div>
+          <div className="ua">
+            <span className="pr">
+              {formatAmount(getUpsellPrice(currency), currency, locale)}
+              <small>{t('onceShort')}</small>
             </span>
-          ) : (
-            <McBtn
-              variant="halo"
-              size="md"
-              onClick={() => launch('upsell')}
-              disabled={pendingKind !== null}
-            >
-              <Icon name="Download" size={16} stroke={1.9} />
-              {t('archiveForever')}
-            </McBtn>
-          )}
+            {hdPurchased ? (
+              <span className="mc-pill ok">
+                <span className="d" />
+                {t('upsellPurchased')}
+              </span>
+            ) : (
+              <McBtn
+                variant="halo"
+                size="md"
+                onClick={() => launch('upsell')}
+                disabled={pendingKind !== null}
+              >
+                <Icon name="Download" size={16} stroke={1.9} />
+                {t('archiveForever')}
+              </McBtn>
+            )}
+          </div>
         </div>
-      </div>
+      ) : null}
+      {error ? (
+        <p role="alert" className="mc-plans-note">
+          {tUpgrade(`errors.${errorKey(error)}` as 'errors.unknown')}
+        </p>
+      ) : null}
 
       {/* factures */}
       <section className="mc-card">

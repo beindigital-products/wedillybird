@@ -146,7 +146,11 @@ export function OtpInput({
           />
         ))}
       </div>
-      {error ? <p className="mt-2 text-xs text-[color:var(--color-destructive)]">{error}</p> : null}
+      {error ? (
+        <p className="mt-2 text-xs text-[color:var(--color-danger-text,var(--color-danger))]">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }

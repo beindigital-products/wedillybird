@@ -13,6 +13,9 @@ import { taxExclusiveMinor } from '@/lib/payments/vat';
 import { PLANS } from '@/lib/payments/plans';
 import { cn } from '@/lib/cn';
 import { captureServer, EVENTS } from '@/lib/analytics/posthog-server';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('upgradeSuccess');
 
 function isProviderName(value: string | undefined): value is ProviderName {
   return value === 'stripe' || value === 'mock';
@@ -142,7 +145,10 @@ export default async function UpgradeSuccessPage({
               })}
         </p>
         {isPending && reconciliationFailed ? (
-          <p role="alert" className="text-sm text-[color:var(--color-destructive)]">
+          <p
+            role="alert"
+            className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+          >
             {t('errors.reconciliation')}
           </p>
         ) : null}

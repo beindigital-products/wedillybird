@@ -11,6 +11,9 @@ import { AdminFunnel, AdminMeter } from '@/components/admin/ui/meter';
 import { AdminPageHeader } from '@/components/admin/ui/page-header';
 import { AdminPage, AdminSection } from '@/components/admin/ui/section';
 import { AdminStat, AdminStatGrid } from '@/components/admin/ui/stat-card';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('adminAnalytics');
 
 /**
  * Variation relative sur 30 jours glissants. `null` quand la période précédente
@@ -343,7 +346,9 @@ function SubStat({ label, value, tone }: { label: string; value: number; tone?: 
       </p>
       <p
         className={`mt-0.5 text-xl font-semibold tabular-nums ${
-          tone === 'danger' && value > 0 ? 'text-[color:var(--color-danger)]' : ''
+          tone === 'danger' && value > 0
+            ? 'text-[color:var(--color-danger-text,var(--color-danger))]'
+            : ''
         }`}
       >
         {formatCount(value)}

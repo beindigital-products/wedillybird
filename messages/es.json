@@ -1252,7 +1252,9 @@
     "actOne": "Acto I",
     "passDate": "Fecha",
     "passGate": "Puerta",
-    "passSeat": "Asiento"
+    "passSeat": "Asiento",
+    "previewTitle": "{partnerA} y {partnerB} te invitan",
+    "previewDescription": "Abre tu invitación personal para ver los detalles y responder."
   },
   "OrgPublic": {
     "poweredBy": "Desarrollado con",
@@ -4258,7 +4260,8 @@
     "statusFailed": "Fallido",
     "statusCancelled": "Cancelado",
     "planEssential": "Esencial",
-    "planPremium": "Premium"
+    "planPremium": "Premium",
+    "lineUpsellHd": "Archivo HD posterior a la boda"
   },
   "EventCreate": {
     "title": "Crear tu boda",
@@ -5416,7 +5419,7 @@
       "eyebrow": "Vuestra fórmula",
       "choixTitle": "Elegid vuestro plan",
       "choixSubtitle": "Un pago único, nunca una suscripción. Todo incluido para vuestro gran día.",
-      "oneTimeNote": "Pago único · galería activa 12 meses tras la boda.",
+      "oneTimeNote": "Pago único · galería Premium activa 6 meses tras la boda.",
       "recommended": "Recomendado",
       "once": "pago único",
       "onceShort": "único",
@@ -6180,5 +6183,41 @@
     "guestName": "Lucía",
     "venueName": "Domaine des Lilas",
     "venueAddress": "Route de Gordes, 84220 Provenza, Francia"
+  },
+  "PageTitles": {
+    "adminHome": "Administración",
+    "adminAffiliates": "Afiliados",
+    "adminNewsletter": "Boletín",
+    "adminEvents": "Eventos",
+    "adminAnalytics": "Estadísticas",
+    "adminModeration": "Moderación",
+    "adminPayments": "Pagos",
+    "adminInvoices": "Facturas",
+    "adminAcquisition": "Adquisición",
+    "adminPhotoBooks": "Libros de fotos",
+    "adminAuditLog": "Registro de auditoría",
+    "adminSubscriptions": "Suscripciones",
+    "adminPromotions": "Promociones",
+    "adminBugReports": "Informes de errores",
+    "adminUsers": "Usuarios",
+    "coupleSpace": "Espacio de pareja",
+    "guestGallery": "Galería de fotos de invitados",
+    "publicOrg": "Agencia de bodas",
+    "eventDashboard": "Panel de la boda",
+    "eventSeating": "Plan de mesas",
+    "eventSeatingPrint": "Plan de mesas imprimible",
+    "eventMessaging": "Mensajes a los invitados",
+    "eventInvoice": "Facturas de la boda",
+    "eventGuests": "Invitados",
+    "eventCheckIn": "Check-in del día",
+    "eventGallery": "Galería de fotos",
+    "eventEdit": "Editar la boda",
+    "eventPreview": "Vista previa de la invitación",
+    "upgradeSuccess": "Pago confirmado",
+    "upgradeCancelled": "Pago cancelado",
+    "upsellSuccess": "Archivo HD activado",
+    "proTeam": "Equipo",
+    "proBilling": "Facturación",
+    "proInvite": "Invitación al equipo"
   }
 }

@@ -141,7 +141,10 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(
       }
       // Seuls les chiffres et les séparateurs usuels sont acceptés : le champ
       // laissait passer des lettres (INT-022).
-      setLocal(value.replace(/[^\d\s().-]/g, ''));
+      // Un « + » en tête est conservé : sans lui, taper +221… caractère par
+      // caractère perdrait l'indicatif international.
+      const lead = trimmed.startsWith('+') ? '+' : '';
+      setLocal(lead + value.replace(/[^\d\s().-]/g, ''));
     }
 
     return (
@@ -196,7 +199,10 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(
           <input type="hidden" name={name} value={fullPhone} />
         </div>
         {error ? (
-          <p id={describedBy} className="text-xs text-[color:var(--color-destructive)]">
+          <p
+            id={describedBy}
+            className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]"
+          >
             {error}
           </p>
         ) : null}

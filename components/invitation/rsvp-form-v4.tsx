@@ -380,7 +380,7 @@ export function RsvpFormV4({
               ))}
             </div>
             {fieldErrors.plusOnesNames ? (
-              <p className="text-xs text-[color:var(--color-destructive)]">
+              <p className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]">
                 {fieldErrors.plusOnesNames}
               </p>
             ) : null}
@@ -443,7 +443,11 @@ export function RsvpFormV4({
       ) : null}
 
       {error ? (
-        <p id="rsvp-error" role="alert" className="text-sm text-[color:var(--color-destructive)]">
+        <p
+          id="rsvp-error"
+          role="alert"
+          className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+        >
           {error}
         </p>
       ) : null}
@@ -586,7 +590,9 @@ function CustomQuestionField({
         </div>
       ) : null}
 
-      {error ? <p className="text-xs text-[color:var(--color-destructive)]">{error}</p> : null}
+      {error ? (
+        <p className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]">{error}</p>
+      ) : null}
     </fieldset>
   );
 }

@@ -1252,7 +1252,9 @@
     "actOne": "Akt I",
     "passDate": "Datum",
     "passGate": "Gate",
-    "passSeat": "Sitz"
+    "passSeat": "Sitz",
+    "previewTitle": "{partnerA} & {partnerB} laden dich ein",
+    "previewDescription": "Öffne deine persönliche Einladung, um die Details zu sehen und zu antworten."
   },
   "OrgPublic": {
     "poweredBy": "Bereitgestellt von",
@@ -4258,7 +4260,8 @@
     "statusFailed": "Fehlgeschlagen",
     "statusCancelled": "Abgebrochen",
     "planEssential": "Essentiel",
-    "planPremium": "Premium"
+    "planPremium": "Premium",
+    "lineUpsellHd": "HD-Archiv nach der Hochzeit"
   },
   "EventCreate": {
     "title": "Erstelle deine Hochzeit",
@@ -5416,7 +5419,7 @@
       "eyebrow": "Ihr Tarif",
       "choixTitle": "Wählen Sie Ihr Paket",
       "choixSubtitle": "Eine einmalige Zahlung, niemals ein Abo. Alles für Ihren großen Tag inklusive.",
-      "oneTimeNote": "Einmalige Zahlung · Galerie 12 Monate nach der Hochzeit aktiv.",
+      "oneTimeNote": "Einmalige Zahlung · Premium-Galerie 6 Monate nach der Hochzeit aktiv.",
       "recommended": "Empfohlen",
       "once": "einmalig",
       "onceShort": "einmalig",
@@ -6180,5 +6183,41 @@
     "guestName": "Mia",
     "venueName": "Domaine des Lilas",
     "venueAddress": "Route de Gordes, 84220 Provence, Frankreich"
+  },
+  "PageTitles": {
+    "adminHome": "Administration",
+    "adminAffiliates": "Affiliates",
+    "adminNewsletter": "Newsletter",
+    "adminEvents": "Veranstaltungen",
+    "adminAnalytics": "Statistiken",
+    "adminModeration": "Moderation",
+    "adminPayments": "Zahlungen",
+    "adminInvoices": "Rechnungen",
+    "adminAcquisition": "Akquise",
+    "adminPhotoBooks": "Fotobücher",
+    "adminAuditLog": "Prüfprotokoll",
+    "adminSubscriptions": "Abonnements",
+    "adminPromotions": "Aktionen",
+    "adminBugReports": "Fehlermeldungen",
+    "adminUsers": "Nutzer",
+    "coupleSpace": "Paarbereich",
+    "guestGallery": "Fotogalerie der Gäste",
+    "publicOrg": "Hochzeitsagentur",
+    "eventDashboard": "Hochzeits-Dashboard",
+    "eventSeating": "Sitzplan",
+    "eventSeatingPrint": "Druckbarer Sitzplan",
+    "eventMessaging": "Nachrichten an Gäste",
+    "eventInvoice": "Rechnungen zur Hochzeit",
+    "eventGuests": "Gäste",
+    "eventCheckIn": "Check-in am Hochzeitstag",
+    "eventGallery": "Fotogalerie",
+    "eventEdit": "Hochzeit bearbeiten",
+    "eventPreview": "Vorschau der Einladung",
+    "upgradeSuccess": "Zahlung bestätigt",
+    "upgradeCancelled": "Zahlung abgebrochen",
+    "upsellSuccess": "HD-Archiv aktiviert",
+    "proTeam": "Team",
+    "proBilling": "Abrechnung",
+    "proInvite": "Einladung ins Team"
   }
 }

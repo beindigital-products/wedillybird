@@ -16,6 +16,19 @@ describe('isValidEmail', () => {
     expect(isValidEmail('alice+wedding@example.com')).toBe(true);
   });
 
+  it('rejects markup and quotes in the local part or domain', () => {
+    expect(isValidEmail('<script>@x.test')).toBe(false);
+    expect(isValidEmail('a"b@x.test')).toBe(false);
+    expect(isValidEmail('a@x<y>.test')).toBe(false);
+    expect(isValidEmail('a@.test')).toBe(false);
+    expect(isValidEmail('a@x..test')).toBe(false);
+  });
+
+  it('keeps legitimate addresses', () => {
+    expect(isValidEmail("o'brien@example.co.uk")).toBe(true);
+    expect(isValidEmail('a_b-c@my-domain.io')).toBe(true);
+  });
+
   it('rejects empty string', () => {
     expect(isValidEmail('')).toBe(false);
   });

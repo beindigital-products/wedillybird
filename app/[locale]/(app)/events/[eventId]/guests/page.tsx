@@ -6,6 +6,9 @@ import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { AppShell } from '@/components/app/app-shell';
 import { GuestsManager } from '@/components/guests/guests-manager';
 import { loadEventOrNotFound } from '@/lib/events/load-event';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('eventGuests');
 
 export default async function GuestsPage({
   params,

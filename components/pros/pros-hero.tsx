@@ -30,9 +30,9 @@ export function ProsHero() {
         }}
       />
       <div className="container-page relative">
-        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Texte */}
-          <div className="flex flex-col gap-6 lg:col-span-5">
+          <div className="flex min-w-0 flex-col gap-6 lg:col-span-5">
             <motion.span
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
@@ -128,7 +128,7 @@ export function ProsHero() {
             initial={{ opacity: 0, y: 24, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.8, ease: EASE_OUT_QUINT, delay: 0.2 }}
-            className="lg:col-span-7"
+            className="min-w-0 lg:col-span-7"
           >
             <BrowserFrame url="studio-lumiere.wedillybird.com/cockpit">
               <CockpitMock />

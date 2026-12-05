@@ -23,12 +23,15 @@ import { LiveGuestStats } from '@/components/events/live-guest-stats';
 import { NotificationsPanel } from '@/components/notifications/notifications-panel';
 import { UpgradeCard } from '@/components/payments/upgrade-card';
 import { PostEventUpsellCard } from '@/components/payments/post-event-upsell-card';
-import { routePayment } from '@/lib/payments/country';
+import { getRequestBillingCurrency } from '@/lib/payments/billing-currency-server';
 import { eventNeedsConsumerPlan } from '@/lib/payments/entitlements';
 import { isCompActive } from '@/lib/payments/comped-trial';
 import { togglePublishAction } from '@/app/[locale]/(app)/events/actions';
 import { cn } from '@/lib/cn';
 import { loadEventOrNotFound } from '@/lib/events/load-event';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('eventDashboard');
 
 type EventStatus = 'draft' | 'active' | 'archived' | 'cancelled';
 
@@ -476,18 +479,16 @@ export default async function EventDetailPage({
   // Un mariage porté par une agence est couvert par l'abonnement (ou le compte
   // offert) de l'organisation : lui proposer un forfait particulier ferait dire
   // à l'écran l'inverse de ce que fait `decidePublishGate`.
+  const billingCurrency = await getRequestBillingCurrency();
   const upgradeSection = !eventNeedsConsumerPlan(event) ? null : (
     <div id="upgrade" className="flex scroll-mt-24 flex-col gap-4">
-      <UpgradeCard
-        eventId={eventId}
-        currentTier={event.planTier}
-        currency={routePayment(undefined).currency}
-      />
-      {/* Upsell HD post-event : proposé uniquement sur un event déjà payé. */}
-      {event.planTier ? (
+      <UpgradeCard eventId={eventId} currentTier={event.planTier} currency={billingCurrency} />
+      {/* Upsell HD post-event : réservé à un event Premium (l'Essentiel n'a pas
+          de galerie à conserver ; le serveur le refuse aussi). */}
+      {event.planTier === 'premium' ? (
         <PostEventUpsellCard
           eventId={eventId}
-          currency={routePayment(undefined).currency}
+          currency={billingCurrency}
           purchased={event.hdUpsellPurchasedAt !== undefined}
           photoBook={photoBookOrder ? { status: photoBookOrder.status } : null}
         />

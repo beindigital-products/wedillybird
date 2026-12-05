@@ -6,6 +6,9 @@ import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { TeamManager } from '@/components/pro/team-manager';
 import { effectiveProTier } from '@/lib/payments/entitlements';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('proTeam');
 
 export default async function ProTeamPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

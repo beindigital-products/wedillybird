@@ -187,7 +187,7 @@ export function FaceSearchPrivacySection({
       {isBanned ? (
         <div className="flex items-start gap-3 rounded-2xl border border-[color:var(--color-destructive)]/30 bg-[color:var(--color-destructive)]/5 px-4 py-3">
           <ShieldAlert
-            className="mt-0.5 h-4 w-4 flex-shrink-0 text-[color:var(--color-destructive)]"
+            className="mt-0.5 h-4 w-4 flex-shrink-0 text-[color:var(--color-danger-text,var(--color-danger))]"
             strokeWidth={1.75}
             aria-hidden
           />
@@ -215,7 +215,10 @@ export function FaceSearchPrivacySection({
           </p>
         ) : null}
         {status === 'error' ? (
-          <p className="text-sm text-[color:var(--color-destructive)] sm:mr-auto" role="alert">
+          <p
+            className="text-sm text-[color:var(--color-danger-text,var(--color-danger))] sm:mr-auto"
+            role="alert"
+          >
             {t(errorCode)}
           </p>
         ) : null}

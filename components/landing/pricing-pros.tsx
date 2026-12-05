@@ -75,6 +75,11 @@ type LandingPricingProsProps = {
    * autonome. Optionnel pour que l'usage landing reste strictement inchangé.
    */
   eyebrow?: string;
+  /**
+   * Sans eyebrow ni titre de section, et avec moins d'espace en haut : pour la
+   * page `/forfaits-pros`, dont le mini-hero porte déjà le h1 (VIS-006).
+   */
+  compact?: boolean;
 };
 
 /**
@@ -91,6 +96,7 @@ type LandingPricingProsProps = {
 export function LandingPricingPros({
   defaultCurrency = 'EUR',
   eyebrow,
+  compact = false,
 }: LandingPricingProsProps = {}) {
   const t = useTranslations('Landing');
   const tPlans = useTranslations('Plans');
@@ -131,44 +137,51 @@ export function LandingPricingPros({
   return (
     <section
       id="pricing-pros"
-      className="paper-grain relative bg-[color:var(--color-surface)] py-32"
+      className={cn(
+        'paper-grain relative bg-[color:var(--color-surface)]',
+        compact ? 'pt-10 pb-24' : 'py-32',
+      )}
     >
       <div className="container-page">
         {/* Eyebrow chapitre */}
-        <motion.span
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={inViewOnce}
-          className="mb-12 inline-block font-mono text-[11px] tracking-[0.32em] text-[color:var(--color-ink-500)] uppercase"
-        >
-          {resolvedEyebrow}
-        </motion.span>
+        {compact ? null : (
+          <motion.span
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={inViewOnce}
+            className="mb-12 inline-block font-mono text-[11px] tracking-[0.32em] text-[color:var(--color-ink-500)] uppercase"
+          >
+            {resolvedEyebrow}
+          </motion.span>
+        )}
 
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={inViewOnce}
-          variants={scrollRevealParent}
-          className="mx-auto mb-10 flex max-w-3xl flex-col items-center gap-3 text-center"
-        >
-          <motion.h2
-            variants={scrollReveal}
-            className="font-display text-balance italic"
-            style={{
-              fontSize: 'clamp(2rem, 5vw, 3.5rem)',
-              lineHeight: 1.05,
-              letterSpacing: '-0.022em',
-            }}
+        {compact ? null : (
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={inViewOnce}
+            variants={scrollRevealParent}
+            className="mx-auto mb-10 flex max-w-3xl flex-col items-center gap-3 text-center"
           >
-            {t('pricing.prosTitle')}
-          </motion.h2>
-          <motion.p
-            variants={scrollReveal}
-            className="max-w-xl text-base text-[color:var(--color-ink-500)]"
-          >
-            {t('pricing.prosSubtitle')}
-          </motion.p>
-        </motion.div>
+            <motion.h2
+              variants={scrollReveal}
+              className="font-display text-balance italic"
+              style={{
+                fontSize: 'clamp(2rem, 5vw, 3.5rem)',
+                lineHeight: 1.05,
+                letterSpacing: '-0.022em',
+              }}
+            >
+              {t('pricing.prosTitle')}
+            </motion.h2>
+            <motion.p
+              variants={scrollReveal}
+              className="max-w-xl text-base text-[color:var(--color-ink-500)]"
+            >
+              {t('pricing.prosSubtitle')}
+            </motion.p>
+          </motion.div>
+        )}
 
         {/* Toggle Mensuel / Annuel */}
         <motion.div

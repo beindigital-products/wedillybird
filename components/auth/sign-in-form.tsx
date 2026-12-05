@@ -98,7 +98,11 @@ export function SignInForm({ next = null }: { next?: string | null }) {
       </div>
 
       {error ? (
-        <p id="auth-error" role="alert" className="text-sm text-[color:var(--color-destructive)]">
+        <p
+          id="auth-error"
+          role="alert"
+          className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+        >
           {error}
         </p>
       ) : null}

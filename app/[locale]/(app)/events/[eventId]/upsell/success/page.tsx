@@ -8,6 +8,9 @@ import { buttonVariants } from '@/components/ui/button';
 import { AppShell } from '@/components/app/app-shell';
 import { retrievePostEventUpsellSessionStatus } from '@/lib/payments/drivers/stripe';
 import { cn } from '@/lib/cn';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('upsellSuccess');
 
 /**
  * Page de succès de l'upsell HD post-event. Si le webhook Stripe n'est pas
@@ -101,7 +104,10 @@ export default async function UpsellSuccessPage({
           {isApplied ? t('successBody') : t('processingBody')}
         </p>
         {!isApplied && reconciliationFailed ? (
-          <p role="alert" className="text-sm text-[color:var(--color-destructive)]">
+          <p
+            role="alert"
+            className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+          >
             {t('reconciliation')}
           </p>
         ) : null}

@@ -7,6 +7,9 @@ import { AdminShell } from '@/components/admin/admin-shell';
 import { AdminBugReportsTable } from '@/components/admin/admin-bug-reports-table';
 import { AdminPageHeader } from '@/components/admin/ui/page-header';
 import { AdminPage } from '@/components/admin/ui/section';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('adminBugReports');
 
 /**
  * /admin/bug-reports — triage des signalements de bug soumis depuis l'app

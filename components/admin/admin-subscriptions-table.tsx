@@ -187,7 +187,7 @@ function CancelDialog({ org: o }: { org: Org }) {
       <DialogTrigger asChild>
         <button
           type="button"
-          className="focus-ring inline-flex h-8 items-center rounded-md px-2 text-xs font-medium text-[color:var(--color-danger)] transition-colors hover:bg-[color:var(--color-danger-soft)]"
+          className="focus-ring inline-flex h-8 items-center rounded-md px-2 text-xs font-medium text-[color:var(--color-danger-text,var(--color-danger))] transition-colors hover:bg-[color:var(--color-danger-soft)]"
         >
           {t('common.cancel')}
         </button>
@@ -236,7 +236,11 @@ function CancelDialog({ org: o }: { org: Org }) {
           </label>
         </div>
 
-        {error ? <p className="mt-3 text-sm text-[color:var(--color-danger)]">{error}</p> : null}
+        {error ? (
+          <p className="mt-3 text-sm text-[color:var(--color-danger-text,var(--color-danger))]">
+            {error}
+          </p>
+        ) : null}
 
         <DialogFooter>
           <DialogClose asChild>
@@ -277,7 +281,10 @@ function ReactivateButton({ org: o }: { org: Org }) {
         {pending ? t('subscriptions.reactivate.submitting') : t('subscriptions.reactivate.submit')}
       </button>
       {error ? (
-        <span role="alert" className="text-xs text-[color:var(--color-danger)]">
+        <span
+          role="alert"
+          className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]"
+        >
           {error}
         </span>
       ) : null}
@@ -322,7 +329,9 @@ function InvoicesDialog({ org: o }: { org: Org }) {
             {t('common.loading')}
           </p>
         ) : data && !data.ok ? (
-          <p className="text-sm text-[color:var(--color-danger)]">{data.error}</p>
+          <p className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]">
+            {data.error}
+          </p>
         ) : data && data.ok && data.invoices.length === 0 ? (
           <p className="text-sm text-[color:var(--color-muted-foreground)]">
             {t('subscriptions.invoices.empty')}

@@ -19,6 +19,9 @@ import { AdminFunnel } from '@/components/admin/ui/meter';
 import { AdminPageHeader } from '@/components/admin/ui/page-header';
 import { AdminPage, AdminSection } from '@/components/admin/ui/section';
 import { AdminStat, AdminStatGrid } from '@/components/admin/ui/stat-card';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('adminAcquisition');
 
 /** Libellés lisibles des ids de section de la landing (`section_viewed.id`). */
 const SECTION_LABELS: Record<string, string> = {

@@ -135,7 +135,10 @@ export function PhotoBookOrderDialog({ eventId }: { eventId: string }) {
           </Field>
         </div>
         {error ? (
-          <p role="alert" className="mt-3 text-sm text-[color:var(--color-destructive)]">
+          <p
+            role="alert"
+            className="mt-3 text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+          >
             {t(`errors.${error.toLowerCase()}` as const)}
           </p>
         ) : null}

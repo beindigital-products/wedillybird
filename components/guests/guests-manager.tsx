@@ -437,7 +437,7 @@ function EditGuestForm({
             aria-invalid={!!fieldErrors.plusOnesAllowed}
           />
           {fieldErrors.plusOnesAllowed ? (
-            <p className="text-xs text-[color:var(--color-destructive)]">
+            <p className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]">
               {fieldErrors.plusOnesAllowed}
             </p>
           ) : null}
@@ -451,7 +451,10 @@ function EditGuestForm({
         />
       </div>
       {error ? (
-        <p role="alert" className="text-sm text-[color:var(--color-destructive)]">
+        <p
+          role="alert"
+          className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+        >
           {error}
         </p>
       ) : null}
@@ -581,7 +584,7 @@ function AddGuestForm({
             aria-invalid={!!fieldErrors.plusOnesAllowed}
           />
           {fieldErrors.plusOnesAllowed ? (
-            <p className="text-xs text-[color:var(--color-destructive)]">
+            <p className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]">
               {fieldErrors.plusOnesAllowed}
             </p>
           ) : null}
@@ -599,7 +602,7 @@ function AddGuestForm({
         <p
           id="add-guest-error"
           role="alert"
-          className="text-sm text-[color:var(--color-destructive)]"
+          className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
         >
           {error}
         </p>
@@ -648,7 +651,9 @@ function Field({
         defaultValue={defaultValue}
         aria-invalid={!!error}
       />
-      {error ? <p className="text-xs text-[color:var(--color-destructive)]">{error}</p> : null}
+      {error ? (
+        <p className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]">{error}</p>
+      ) : null}
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { Drawer, DrawerContent, DrawerTitle, DrawerTrigger } from '@/components/
 import { LOCALE_FLAGS, LOCALE_NATIVE_NAMES, routing, type Locale } from '@/i18n/routing';
 import { cn } from '@/lib/cn';
 import { analytics } from '@/lib/analytics/posthog-client';
+import { useSignedIn } from '@/lib/auth/use-signed-in';
 
 type NavItem = { href: string; labelKey: 'features' | 'pricing' | 'faq' | 'pros' | 'couples' };
 
@@ -50,6 +51,7 @@ export function MobileMenu({ variant = 'landing' }: { variant?: 'landing' | 'pro
   const [isPending, startTransition] = useTransition();
   const closeRef = useRef<HTMLButtonElement>(null);
   const items = variant === 'pros' ? PROS_ITEMS : LANDING_ITEMS;
+  const signedIn = useSignedIn();
 
   function labelFor(key: NavItem['labelKey']): string {
     return key === 'pros' || key === 'couples' ? t(key) : tNav(key);
@@ -105,20 +107,22 @@ export function MobileMenu({ variant = 'landing' }: { variant?: 'landing' | 'pro
           <span className="mb-3 inline-block font-mono text-[10px] tracking-[0.32em] text-[color:var(--color-ink-500)] uppercase">
             {t('account')}
           </span>
-          <Link
-            href="/sign-in"
-            onClick={() => {
-              analytics.ctaClicked({ source: 'mobile_menu', destination: '/sign-in' });
-              setOpen(false);
-            }}
-            className={cn(
-              buttonVariants({ variant: 'outline', size: 'lg' }),
-              'w-full justify-center',
-            )}
-          >
-            <LogIn className="h-4 w-4" strokeWidth={1.75} aria-hidden />
-            {tCommon('signIn')}
-          </Link>
+          {signedIn ? null : (
+            <Link
+              href="/sign-in"
+              onClick={() => {
+                analytics.ctaClicked({ source: 'mobile_menu', destination: '/sign-in' });
+                setOpen(false);
+              }}
+              className={cn(
+                buttonVariants({ variant: 'outline', size: 'lg' }),
+                'w-full justify-center',
+              )}
+            >
+              <LogIn className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+              {tCommon('signIn')}
+            </Link>
+          )}
           <Link
             href="/sign-up"
             onClick={() => {

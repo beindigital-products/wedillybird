@@ -13,6 +13,9 @@ import { WeddingCountdown } from '@/components/invitation/wedding-countdown';
 import { LandingFooterRich } from '@/components/landing/footer-rich';
 import { InvitationFooter } from '@/components/invitation/invitation-footer';
 import { loadEventOrNotFound } from '@/lib/events/load-event';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('eventPreview');
 
 export const dynamic = 'force-dynamic';
 

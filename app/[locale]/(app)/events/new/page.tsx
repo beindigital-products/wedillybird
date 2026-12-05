@@ -5,6 +5,8 @@ import { Link, redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { AppShell } from '@/components/app/app-shell';
+import { parsePlanIntent } from '@/lib/auth/plan-intent';
+import { getRequestBillingCurrency } from '@/lib/payments/billing-currency-server';
 import { EventCreateWizard } from '@/components/events/event-create-wizard';
 
 export async function generateMetadata({
@@ -17,8 +19,17 @@ export async function generateMetadata({
   return { title: t('title') };
 }
 
-export default async function NewEventPage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function NewEventPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ plan?: string }>;
+}) {
   const { locale } = await params;
+  const { plan } = await searchParams;
+  const intent = parsePlanIntent(plan, undefined);
+  const initialPlan = intent?.kind === 'consumer' ? intent.plan : undefined;
   setRequestLocale(locale);
 
   const session = await getSession();
@@ -66,7 +77,11 @@ export default async function NewEventPage({ params }: { params: Promise<{ local
           </p>
         </div>
 
-        <EventCreateWizard hasOrganization={Boolean(organization)} />
+        <EventCreateWizard
+          hasOrganization={Boolean(organization)}
+          initialPlan={initialPlan}
+          currency={await getRequestBillingCurrency()}
+        />
       </div>
     </AppShell>
   );

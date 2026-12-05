@@ -9,6 +9,7 @@ vi.mock('@/app/[locale]/(app)/events/actions', () => ({
 }));
 
 vi.mock('next-intl', () => ({
+  useLocale: () => 'fr',
   useTranslations: (namespace?: string) => (key: string, vars?: Record<string, unknown>) => {
     const base = `${namespace ?? 'T'}.${key}`;
     if (!vars) return base;
@@ -79,6 +80,20 @@ describe('EventCreateWizard — couple', () => {
 
     await user.click(screen.getByTestId('plan-option-essential'));
     expect(submit).toBeEnabled();
+  });
+
+  it('preselects the plan from ?plan= (INT-011) and shows prices in the billing currency', async () => {
+    const user = userEvent.setup();
+    render(<EventCreateWizard hasOrganization={false} initialPlan="premium" currency="USD" />);
+
+    await fillStepsUpToPlan(user);
+
+    expect(screen.getByTestId('plan-option-premium')).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByTestId('plan-option-essential')).toHaveAttribute('aria-checked', 'false');
+    expect(screen.getByRole('button', { name: 'EventCreate.submit' })).toBeEnabled();
+    expect(screen.getByTestId('plan-option-premium')).toHaveTextContent('80,00');
+    expect(screen.getByTestId('plan-option-essential')).toHaveTextContent('40,00');
+    expect(screen.getByTestId('plan-option-essential')).not.toHaveTextContent('€');
   });
 
   it('submits with the selected pendingPlanTier', async () => {

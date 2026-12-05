@@ -5,6 +5,9 @@ import { getSession } from '@/lib/auth/session';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { PrintButton } from '@/components/seating/print-button';
 import { loadEventOrNotFound } from '@/lib/events/load-event';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('eventSeatingPrint');
 
 /**
  * Vue imprimable du plan de table (traiteur + jour J). Document propre sans

@@ -330,7 +330,9 @@ function FaceSearchModalInner({ onClose, onResult, search }: FaceSearchModalProp
 
         {stage === 'result_error' ? (
           <div className="flex flex-col gap-4" role="alert" data-testid="face-search-result-error">
-            <p className="text-base text-[color:var(--color-danger)]">{errorLabel(errorMessage)}</p>
+            <p className="text-base text-[color:var(--color-danger-text,var(--color-danger))]">
+              {errorLabel(errorMessage)}
+            </p>
             <Button
               type="button"
               size="lg"
@@ -471,7 +473,10 @@ function CaptureStep({
             </Button>
           ) : null}
           {cameraError ? (
-            <p className="text-xs text-[color:var(--color-danger)]" role="alert">
+            <p
+              className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]"
+              role="alert"
+            >
               {cameraError}
             </p>
           ) : null}

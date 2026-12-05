@@ -26,7 +26,7 @@ export default async function DevLoginPage({ params }: { params: Promise<{ local
         <p className="text-sm text-[color:var(--color-muted)]">
           Choisissez un utilisateur test pour créer une session sans passer par WhatsApp.
         </p>
-        <p className="text-xs text-[color:var(--color-destructive)]">
+        <p className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]">
           Cette page est désactivée en production.
         </p>
       </header>

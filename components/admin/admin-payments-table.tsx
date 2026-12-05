@@ -274,7 +274,7 @@ function RefundDialog({ payment: p, remaining }: { payment: Payment; remaining: 
       <DialogTrigger asChild>
         <button
           type="button"
-          className="focus-ring inline-flex h-8 items-center rounded-md px-2 text-xs font-medium text-[color:var(--color-danger)] transition-colors hover:bg-[color:var(--color-danger-soft)]"
+          className="focus-ring inline-flex h-8 items-center rounded-md px-2 text-xs font-medium text-[color:var(--color-danger-text,var(--color-danger))] transition-colors hover:bg-[color:var(--color-danger-soft)]"
         >
           {t('payments.refund.trigger')}
         </button>
@@ -322,7 +322,10 @@ function RefundDialog({ payment: p, remaining }: { payment: Payment; remaining: 
           ) : null}
 
           {error ? (
-            <p role="alert" className="text-sm text-[color:var(--color-danger)]">
+            <p
+              role="alert"
+              className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+            >
               {error}
             </p>
           ) : null}

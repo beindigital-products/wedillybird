@@ -428,7 +428,7 @@ function Dashboard({
                     className={cn(
                       'font-mono text-[11px] tabular-nums',
                       task.daysUntil < 0
-                        ? 'text-[color:var(--color-danger)]'
+                        ? 'text-[color:var(--color-danger-text,var(--color-danger))]'
                         : task.daysUntil <= 7
                           ? 'text-[color:var(--color-warning)]'
                           : 'text-[color:var(--color-muted-foreground)]',

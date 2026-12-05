@@ -10,6 +10,9 @@ import { NotificationsPanel } from '@/components/notifications/notifications-pan
 import { RsvpQuestionsEditor } from '@/components/events/rsvp-questions-editor';
 import { eventHasPremiumOnlyFeature } from '@/lib/payments/entitlements';
 import { nowMs } from '@/lib/pro/format';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('coupleSpace');
 
 const PAY_TONE = {
   pending: { bg: 'var(--color-accent-soft)', fg: 'var(--color-gold-500)' },

@@ -7,6 +7,9 @@ import { AdminShell } from '@/components/admin/admin-shell';
 import { AdminAuditLogTable } from '@/components/admin/admin-audit-log-table';
 import { AdminPageHeader } from '@/components/admin/ui/page-header';
 import { AdminPage } from '@/components/admin/ui/section';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('adminAuditLog');
 
 export default async function AdminAuditLogPage({
   params,

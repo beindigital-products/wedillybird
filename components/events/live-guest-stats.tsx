@@ -56,7 +56,7 @@ function Stat({
     accent: 'text-[color:var(--color-accent)]',
     primary: 'text-[color:var(--color-primary)]',
     neutral: 'text-[color:var(--color-muted)]',
-    destructive: 'text-[color:var(--color-destructive)]',
+    destructive: 'text-[color:var(--color-danger-text,var(--color-danger))]',
   }[tone];
 
   return (

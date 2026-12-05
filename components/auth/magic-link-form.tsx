@@ -144,12 +144,18 @@ export function MagicLinkForm({ next = null }: { next?: string | null }) {
           aria-describedby={error ? 'magic-error' : undefined}
         />
         {emailError ? (
-          <p className="text-xs text-[color:var(--color-destructive)]">{emailError}</p>
+          <p className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]">
+            {emailError}
+          </p>
         ) : null}
       </div>
 
       {error ? (
-        <p id="magic-error" role="alert" className="text-sm text-[color:var(--color-destructive)]">
+        <p
+          id="magic-error"
+          role="alert"
+          className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+        >
           {error}
         </p>
       ) : null}

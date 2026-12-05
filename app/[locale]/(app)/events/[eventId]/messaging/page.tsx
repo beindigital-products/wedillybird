@@ -7,6 +7,9 @@ import { AppShell } from '@/components/app/app-shell';
 import { EventMessagingForm } from '@/components/events/event-messaging-form';
 import { DEFAULT_INVITATION_STYLE } from '@/lib/whatsapp/templates';
 import { loadEventOrNotFound } from '@/lib/events/load-event';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('eventMessaging');
 
 /**
  * Page de personnalisation du message d'invitation WhatsApp.

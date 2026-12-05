@@ -8,6 +8,9 @@ import { AppShell } from '@/components/app/app-shell';
 import { buttonVariants } from '@/components/ui/button';
 import { formatAmount } from '@/lib/payments/plans';
 import { cn } from '@/lib/cn';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('eventInvoice');
 
 type PaymentStatus = 'pending' | 'succeeded' | 'failed' | 'cancelled';
 type PlanTier = 'essential' | 'premium';

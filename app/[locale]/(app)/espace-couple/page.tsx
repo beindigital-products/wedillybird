@@ -4,6 +4,9 @@ import { getSession } from '@/lib/auth/session';
 import { Link, redirect } from '@/i18n/navigation';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { AppShell } from '@/components/app/app-shell';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('coupleSpace');
 
 /**
  * Espace couple — liste des mariages où l'utilisateur est rattaché comme `couple`

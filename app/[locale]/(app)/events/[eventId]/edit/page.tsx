@@ -11,6 +11,9 @@ import { FaceSearchPrivacySection } from '@/components/events/face-search-privac
 import { eventHasPremiumOnlyFeature } from '@/lib/payments/entitlements';
 import { utcMsToZonedLocal } from '@/lib/events/zoned-time';
 import { loadEventOrNotFound } from '@/lib/events/load-event';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('eventEdit');
 
 /**
  * Page d'édition des détails d'un événement.

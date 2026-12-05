@@ -1248,7 +1248,9 @@
     "actOne": "الفصل الأول",
     "passDate": "التاريخ",
     "passGate": "البوابة",
-    "passSeat": "المقعد"
+    "passSeat": "المقعد",
+    "previewTitle": "{partnerA} و{partnerB} يدعوانك",
+    "previewDescription": "افتح دعوتك الشخصية لمعرفة التفاصيل والرد."
   },
   "OrgPublic": {
     "poweredBy": "مُقدَّم من",
@@ -4254,7 +4256,8 @@
     "statusFailed": "فشل",
     "statusCancelled": "ملغاة",
     "planEssential": "Essentiel",
-    "planPremium": "Premium"
+    "planPremium": "Premium",
+    "lineUpsellHd": "أرشيف عالي الدقة بعد الزفاف"
   },
   "EventCreate": {
     "title": "أنشئ زفافك",
@@ -5412,7 +5415,7 @@
       "eyebrow": "صيغتكم",
       "choixTitle": "اختاروا باقتكم",
       "choixSubtitle": "دفعة واحدة، دون أي اشتراك. كل شيء مشمول ليومكم الكبير.",
-      "oneTimeNote": "دفعة واحدة · المعرض نشط 12 شهرًا بعد الزفاف.",
+      "oneTimeNote": "دفعة واحدة · معرض بريميوم نشط 6 أشهر بعد الزفاف.",
       "recommended": "موصى به",
       "once": "مرة واحدة",
       "onceShort": "مرة واحدة",
@@ -6176,5 +6179,41 @@
     "guestName": "سارة",
     "venueName": "Domaine des Lilas",
     "venueAddress": "Route de Gordes, 84220 Provence، فرنسا"
+  },
+  "PageTitles": {
+    "adminHome": "الإدارة",
+    "adminAffiliates": "الشركاء المسوّقون",
+    "adminNewsletter": "النشرة البريدية",
+    "adminEvents": "الفعاليات",
+    "adminAnalytics": "الإحصاءات",
+    "adminModeration": "المراجعة",
+    "adminPayments": "المدفوعات",
+    "adminInvoices": "الفواتير",
+    "adminAcquisition": "اكتساب العملاء",
+    "adminPhotoBooks": "ألبومات الصور",
+    "adminAuditLog": "سجل التدقيق",
+    "adminSubscriptions": "الاشتراكات",
+    "adminPromotions": "العروض",
+    "adminBugReports": "بلاغات الأخطاء",
+    "adminUsers": "المستخدمون",
+    "coupleSpace": "مساحة الزوجين",
+    "guestGallery": "معرض صور الضيوف",
+    "publicOrg": "وكالة زفاف",
+    "eventDashboard": "لوحة الزفاف",
+    "eventSeating": "توزيع الطاولات",
+    "eventSeatingPrint": "توزيع الطاولات للطباعة",
+    "eventMessaging": "رسائل الضيوف",
+    "eventInvoice": "فواتير الزفاف",
+    "eventGuests": "الضيوف",
+    "eventCheckIn": "تسجيل الحضور يوم الزفاف",
+    "eventGallery": "معرض الصور",
+    "eventEdit": "تعديل الزفاف",
+    "eventPreview": "معاينة الدعوة",
+    "upgradeSuccess": "تم تأكيد الدفع",
+    "upgradeCancelled": "تم إلغاء الدفع",
+    "upsellSuccess": "تم تفعيل الأرشيف عالي الدقة",
+    "proTeam": "الفريق",
+    "proBilling": "الفوترة",
+    "proInvite": "دعوة للانضمام إلى الفريق"
   }
 }

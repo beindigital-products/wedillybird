@@ -7,6 +7,9 @@ import { AdminShell } from '@/components/admin/admin-shell';
 import { AdminPaymentsTable } from '@/components/admin/admin-payments-table';
 import { AdminPageHeader } from '@/components/admin/ui/page-header';
 import { AdminPage } from '@/components/admin/ui/section';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('adminPayments');
 
 export default async function AdminPaymentsPage({
   params,

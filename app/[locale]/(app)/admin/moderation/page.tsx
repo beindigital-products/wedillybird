@@ -7,6 +7,9 @@ import { AdminShell } from '@/components/admin/admin-shell';
 import { AdminModerationPanel } from '@/components/admin/admin-moderation-panel';
 import { AdminPageHeader } from '@/components/admin/ui/page-header';
 import { AdminPage } from '@/components/admin/ui/section';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('adminModeration');
 
 export default async function AdminModerationPage({
   params,

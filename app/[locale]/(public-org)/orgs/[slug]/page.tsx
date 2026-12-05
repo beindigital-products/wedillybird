@@ -1,6 +1,9 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('publicOrg');
 
 export const dynamic = 'force-dynamic';
 

@@ -9,6 +9,7 @@ import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { WeddingHubClient } from '@/components/pro/weddings/wedding-hub';
 import { CoupleLinkCard } from '@/components/pro/couple-link-card';
 import { PRO_TIER_LIMITS, effectiveProTier } from '@/lib/payments/entitlements';
+import { loadEventOrNotFound } from '@/lib/events/load-event';
 import { nowMs } from '@/lib/pro/format';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -33,11 +34,9 @@ export default async function ProWeddingHubPage({
   const { session, org, user } = await requireProContext(locale);
   const convex = getAuthedConvexClient();
 
-  const event = await convex.query(convexApi.getEventById, {
-    eventId,
-    requesterId: session.userId,
-  });
-  if (!event || event.organizationId !== org._id) {
+  // Id mal formé → 404 (INT-012), pas un 500.
+  const event = await loadEventOrNotFound(convex, eventId, session.userId);
+  if (event.organizationId !== org._id) {
     redirect({ href: '/pro/weddings', locale });
   }
 

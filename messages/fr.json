@@ -1252,7 +1252,9 @@
     "actOne": "Acte I",
     "passDate": "Date",
     "passGate": "Porte",
-    "passSeat": "Place"
+    "passSeat": "Place",
+    "previewTitle": "{partnerA} & {partnerB} vous invitent",
+    "previewDescription": "Ouvrez votre invitation personnelle pour découvrir les détails et répondre."
   },
   "OrgPublic": {
     "poweredBy": "Propulsé par",
@@ -4258,7 +4260,8 @@
     "statusFailed": "Échoué",
     "statusCancelled": "Annulé",
     "planEssential": "Essentiel",
-    "planPremium": "Premium"
+    "planPremium": "Premium",
+    "lineUpsellHd": "Archive HD post-mariage"
   },
   "EventCreate": {
     "title": "Créer votre mariage",
@@ -5416,7 +5419,7 @@
       "eyebrow": "Votre formule",
       "choixTitle": "Choisissez votre forfait",
       "choixSubtitle": "Un paiement unique, jamais d’abonnement. Tout est inclus pour votre grand jour.",
-      "oneTimeNote": "Paiement unique · galerie active 12 mois après le mariage.",
+      "oneTimeNote": "Paiement unique · galerie Premium active 6 mois après le mariage.",
       "recommended": "Recommandé",
       "once": "une fois",
       "onceShort": "une fois",
@@ -6180,5 +6183,41 @@
     "guestName": "Camille",
     "venueName": "Domaine des Lilas",
     "venueAddress": "Route de Gordes, 84220 Provence"
+  },
+  "PageTitles": {
+    "adminHome": "Administration",
+    "adminAffiliates": "Affiliés",
+    "adminNewsletter": "Newsletter",
+    "adminEvents": "Événements",
+    "adminAnalytics": "Statistiques",
+    "adminModeration": "Modération",
+    "adminPayments": "Paiements",
+    "adminInvoices": "Factures",
+    "adminAcquisition": "Acquisition",
+    "adminPhotoBooks": "Livres photo",
+    "adminAuditLog": "Journal d'audit",
+    "adminSubscriptions": "Abonnements",
+    "adminPromotions": "Promotions",
+    "adminBugReports": "Signalements de bugs",
+    "adminUsers": "Utilisateurs",
+    "coupleSpace": "Espace couple",
+    "guestGallery": "Galerie photo des invités",
+    "publicOrg": "Agence de mariage",
+    "eventDashboard": "Tableau de bord du mariage",
+    "eventSeating": "Plan de table",
+    "eventSeatingPrint": "Plan de table imprimable",
+    "eventMessaging": "Messages aux invités",
+    "eventInvoice": "Factures du mariage",
+    "eventGuests": "Invités",
+    "eventCheckIn": "Check-in du jour J",
+    "eventGallery": "Galerie photo",
+    "eventEdit": "Modifier le mariage",
+    "eventPreview": "Aperçu de l'invitation",
+    "upgradeSuccess": "Paiement confirmé",
+    "upgradeCancelled": "Paiement annulé",
+    "upsellSuccess": "Archive HD activée",
+    "proTeam": "Équipe",
+    "proBilling": "Facturation",
+    "proInvite": "Invitation à rejoindre l'équipe"
   }
 }

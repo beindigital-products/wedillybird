@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/cn';
 import { PLANS, formatAmount, type Currency, type PlanTier } from '@/lib/payments/plans';
 import { checkoutAmountMinor } from '@/lib/payments/upgrade-pricing';
 import { useEffectiveCurrency } from '@/stores/currency-store';
@@ -95,7 +96,14 @@ export function UpgradeCard({ eventId, currentTier, currency: serverCurrency }: 
         <h2 className="font-display text-xl font-semibold">{t('title')}</h2>
         <p className="text-sm text-[color:var(--color-muted)]">{t('subtitle')}</p>
       </header>
-      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <ul
+        className={cn(
+          'grid grid-cols-1 gap-3',
+          // Une seule carte à proposer (Essentiel → Premium) : pleine largeur,
+          // pas une colonne vide à côté (VIS-018).
+          upgrades.length > 1 && 'sm:grid-cols-2',
+        )}
+      >
         {upgrades.map((plan) => {
           // Un SEUL montant : ce qu'il reste à payer (le prix plein pour un forfait
           // neuf, la différence pour Essentiel → Premium, FON-009).
@@ -122,9 +130,13 @@ export function UpgradeCard({ eventId, currentTier, currency: serverCurrency }: 
                   })}
                 </p>
               ) : null}
-              <p className="text-sm font-medium">
-                {t('galleryRetention', { days: PLANS[plan].galleryRetentionDays })}
-              </p>
+              {PLANS[plan].galleryRetentionDays > 0 ? (
+                <p className="text-sm font-medium">
+                  {t('galleryRetention', { days: PLANS[plan].galleryRetentionDays })}
+                </p>
+              ) : (
+                <p className="text-sm font-medium">{tPlans('retentionShort', { days: 0 })}</p>
+              )}
               <ul className="flex flex-col gap-1.5 text-xs">
                 {PLANS[plan].featureKeys.map((key) => (
                   <li key={key} className="flex items-start gap-1.5">
@@ -147,7 +159,10 @@ export function UpgradeCard({ eventId, currentTier, currency: serverCurrency }: 
         })}
       </ul>
       {error ? (
-        <p role="alert" className="text-sm text-[color:var(--color-destructive)]">
+        <p
+          role="alert"
+          className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+        >
           {t(`errors.${errorKey(error)}` as const)}
         </p>
       ) : null}

@@ -6,6 +6,9 @@ import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { AppShell } from '@/components/app/app-shell';
 import { CheckInManager } from '@/components/checkin/checkin-manager';
 import { loadEventOrNotFound } from '@/lib/events/load-event';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('eventCheckIn');
 
 export default async function CheckInPage({
   params,

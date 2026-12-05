@@ -45,6 +45,28 @@ describe('UpgradeCard', () => {
     expect(screen.getByTestId('upgrade-plan-premium')).toBeInTheDocument();
   });
 
+  it('lays a single upgrade card out full width, without an empty column (VIS-018)', () => {
+    const { rerender } = render(
+      <UpgradeCard eventId="evt_1" currentTier="essential" currency="EUR" />,
+    );
+    const grid = screen.getByTestId('upgrade-plan-premium').parentElement!;
+    expect(grid.className).not.toContain('sm:grid-cols-2');
+    rerender(<UpgradeCard eventId="evt_1" currentTier={undefined} currency="EUR" />);
+    expect(screen.getByTestId('upgrade-plan-essential').parentElement!.className).toContain(
+      'sm:grid-cols-2',
+    );
+  });
+
+  it('does not announce a gallery duration for Essential, which has no shared gallery', () => {
+    render(<UpgradeCard eventId="evt_1" currentTier={undefined} currency="EUR" />);
+    expect(screen.getByTestId('upgrade-plan-essential')).not.toHaveTextContent(
+      'galleryRetention(days=0)',
+    );
+    expect(screen.getByTestId('upgrade-plan-premium')).toHaveTextContent(
+      'galleryRetention(days=180)',
+    );
+  });
+
   it('shows premium-already message when current tier is premium', () => {
     render(<UpgradeCard eventId="evt_1" currentTier="premium" currency="EUR" />);
     expect(screen.queryByTestId('upgrade-card')).not.toBeInTheDocument();

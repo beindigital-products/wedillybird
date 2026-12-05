@@ -47,6 +47,8 @@ export function PlanCards({
   subscribeAction,
   currentTier = null,
   tierMeta,
+  initialBilling,
+  suggestedTier,
 }: {
   plans: ReadonlyArray<PlanCardData>;
   hasActive: boolean;
@@ -55,11 +57,15 @@ export function PlanCards({
   subscribeAction: (formData: FormData) => void | Promise<void>;
   currentTier?: SubscriptionTier | null;
   tierMeta?: TierMeta;
+  /** Fréquence choisie sur la page tarifs (`?billing=`), sinon mensuel. */
+  initialBilling?: 'monthly' | 'annual';
+  /** Forfait visé depuis la page tarifs (`?plan=`) : mis en avant. */
+  suggestedTier?: SubscriptionTier;
 }) {
   const tBilling = useTranslations('Billing');
   const tPlans = useTranslations('Plans');
   const tMain = useTranslations('Pro.main');
-  const [billing, setBilling] = useState<'monthly' | 'annual'>('monthly');
+  const [billing, setBilling] = useState<'monthly' | 'annual'>(initialBilling ?? 'monthly');
   const [confirm, setConfirm] = useState<PlanCardData | null>(null);
 
   const current = currentTier ? (plans.find((p) => p.tier === currentTier) ?? null) : null;
@@ -104,8 +110,9 @@ export function PlanCards({
               key={plan.tier}
               data-testid={`tier-card-${plan.tier}`}
               data-current={plan.isCurrent ? 'true' : undefined}
+              data-suggested={suggestedTier === plan.tier ? 'true' : undefined}
               className={`relative flex flex-col gap-5 overflow-hidden rounded-3xl border p-7 transition-[transform,border-color] duration-300 ${
-                plan.isCurrent
+                plan.isCurrent || suggestedTier === plan.tier
                   ? 'border-[color:var(--color-blush-400)] bg-[color:var(--color-surface)] shadow-[var(--shadow-blush)]'
                   : plan.isMid
                     ? 'border-[color:var(--color-border-strong)] bg-[color:var(--color-surface)] [@media(hover:hover)]:hover:-translate-y-1'

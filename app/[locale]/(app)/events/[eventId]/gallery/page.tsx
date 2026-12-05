@@ -10,6 +10,9 @@ import { canDownloadGalleryZip } from '@/lib/gallery/zip-access';
 import { galleryAccessFor, galleryGraceDaysLeft } from '@/lib/payments/entitlements';
 import { cn } from '@/lib/cn';
 import { loadEventOrNotFound } from '@/lib/events/load-event';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('eventGallery');
 
 export default async function GalleryPage({
   params,

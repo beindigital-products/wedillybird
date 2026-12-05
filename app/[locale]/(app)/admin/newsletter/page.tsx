@@ -9,6 +9,9 @@ import { AdminNewsletterComposer } from '@/components/admin/admin-newsletter-com
 import { adminListNewsletterCampaignsAction } from '@/app/[locale]/(app)/admin/actions';
 import { AdminPageHeader } from '@/components/admin/ui/page-header';
 import { AdminPage } from '@/components/admin/ui/section';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('adminNewsletter');
 
 export default async function AdminNewsletterPage({
   params,

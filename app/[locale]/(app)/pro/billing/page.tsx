@@ -11,6 +11,7 @@ import {
   Receipt,
   type LucideIcon,
 } from 'lucide-react';
+import { parsePlanIntent } from '@/lib/auth/plan-intent';
 import { getSession } from '@/lib/auth/session';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import {
@@ -34,6 +35,9 @@ import {
 } from '@/lib/pro/billing-export';
 import { nowMs } from '@/lib/pro/format';
 import { subscribeAction, openBillingPortalAction, payAsYouGoAction } from './actions';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('proBilling');
 
 const TIER_ORDER: readonly SubscriptionTier[] = ['starter', 'business', 'agency'];
 
@@ -168,7 +172,7 @@ function BillingCell({ Icon, k, v }: { Icon: LucideIcon; k: string; v: string })
 export default async function ProBillingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; kind?: string }>;
+  searchParams: Promise<{ status?: string; kind?: string; plan?: string; billing?: string }>;
 }) {
   const session = await getSession();
   if (!session) redirect('/sign-in?next=%2Fpro%2Fbilling' as never);
@@ -183,6 +187,8 @@ export default async function ProBillingPage({
 
   const user = await convex.query(convexApi.currentUser, { userId: session.userId });
   const params = await searchParams;
+  const intent = parsePlanIntent(params.plan, params.billing);
+  const suggested = intent?.kind === 'pro' ? intent : null;
   const banner =
     params.status === 'success' && params.kind === 'payg'
       ? { kind: 'success' as const, text: tBilling('paygSuccessBanner') }
@@ -406,6 +412,8 @@ export default async function ProBillingPage({
             subscribeAction={subscribeAction}
             currentTier={currentTier ?? null}
             tierMeta={TIER_META}
+            initialBilling={suggested?.billing}
+            suggestedTier={suggested && suggested.plan !== 'payg' ? suggested.plan : undefined}
           />
         </div>
 

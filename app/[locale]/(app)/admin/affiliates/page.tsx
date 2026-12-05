@@ -6,6 +6,9 @@ import { AdminShell } from '@/components/admin/admin-shell';
 import { AdminAffiliatesBoard } from '@/components/admin/admin-affiliates-board';
 import { AdminPage } from '@/components/admin/ui/section';
 import { AdminPageHeader } from '@/components/admin/ui/page-header';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('adminAffiliates');
 
 /**
  * Admin affiliation (FR-only, comme le reste de /admin). Crée des affiliés

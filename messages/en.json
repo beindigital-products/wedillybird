@@ -1248,7 +1248,9 @@
     "actOne": "Act I",
     "passDate": "Date",
     "passGate": "Gate",
-    "passSeat": "Seat"
+    "passSeat": "Seat",
+    "previewTitle": "{partnerA} & {partnerB} are inviting you",
+    "previewDescription": "Open your personal invitation to see the details and reply."
   },
   "OrgPublic": {
     "poweredBy": "Powered by",
@@ -4254,7 +4256,8 @@
     "statusFailed": "Failed",
     "statusCancelled": "Cancelled",
     "planEssential": "Essential",
-    "planPremium": "Premium"
+    "planPremium": "Premium",
+    "lineUpsellHd": "Post-wedding HD archive"
   },
   "EventCreate": {
     "title": "Create your wedding",
@@ -5412,7 +5415,7 @@
       "eyebrow": "Your plan",
       "choixTitle": "Choose your plan",
       "choixSubtitle": "A one-time payment, never a subscription. Everything is included for your big day.",
-      "oneTimeNote": "One-time payment · gallery active for 12 months after the wedding.",
+      "oneTimeNote": "One-time payment · Premium gallery active for 6 months after the wedding.",
       "recommended": "Recommended",
       "once": "one-time",
       "onceShort": "one-time",
@@ -6176,5 +6179,41 @@
     "guestName": "Sam",
     "venueName": "Domaine des Lilas",
     "venueAddress": "Route de Gordes, 84220 Provence, France"
+  },
+  "PageTitles": {
+    "adminHome": "Administration",
+    "adminAffiliates": "Affiliates",
+    "adminNewsletter": "Newsletter",
+    "adminEvents": "Events",
+    "adminAnalytics": "Analytics",
+    "adminModeration": "Moderation",
+    "adminPayments": "Payments",
+    "adminInvoices": "Invoices",
+    "adminAcquisition": "Acquisition",
+    "adminPhotoBooks": "Photo books",
+    "adminAuditLog": "Audit log",
+    "adminSubscriptions": "Subscriptions",
+    "adminPromotions": "Promotions",
+    "adminBugReports": "Bug reports",
+    "adminUsers": "Users",
+    "coupleSpace": "Couple space",
+    "guestGallery": "Guest photo gallery",
+    "publicOrg": "Wedding agency",
+    "eventDashboard": "Wedding dashboard",
+    "eventSeating": "Seating plan",
+    "eventSeatingPrint": "Printable seating plan",
+    "eventMessaging": "Guest messages",
+    "eventInvoice": "Wedding invoices",
+    "eventGuests": "Guests",
+    "eventCheckIn": "Day-of check-in",
+    "eventGallery": "Photo gallery",
+    "eventEdit": "Edit wedding",
+    "eventPreview": "Invitation preview",
+    "upgradeSuccess": "Payment confirmed",
+    "upgradeCancelled": "Payment cancelled",
+    "upsellSuccess": "HD archive activated",
+    "proTeam": "Team",
+    "proBilling": "Billing",
+    "proInvite": "Team invitation"
   }
 }

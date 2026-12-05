@@ -3,6 +3,7 @@
 import { Link } from '@/i18n/navigation';
 import { buttonVariants, type ButtonProps } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
+import { useSignedIn } from '@/lib/auth/use-signed-in';
 import { analytics } from '@/lib/analytics/posthog-client';
 import type { AnalyticsAudience, BillingPeriod } from '@/lib/analytics/events';
 
@@ -34,6 +35,8 @@ interface Props {
    * proposer deux actions de même poids visuel.
    */
   variant?: ButtonProps['variant'];
+  /** Masque le lien une fois la session connue (« Se connecter », INT-021). */
+  hideWhenSignedIn?: boolean;
 }
 
 export function HeaderCta({
@@ -46,7 +49,10 @@ export function HeaderCta({
   audience,
   destination = '/sign-up',
   variant = 'primary',
+  hideWhenSignedIn = false,
 }: Props) {
+  const signedIn = useSignedIn(hideWhenSignedIn);
+  if (hideWhenSignedIn && signedIn) return null;
   return (
     <Link
       href={href as never}

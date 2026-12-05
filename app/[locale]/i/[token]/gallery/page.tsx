@@ -4,6 +4,9 @@ import { Link } from '@/i18n/navigation';
 import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
 import { GuestGallery } from '@/components/gallery/guest-gallery';
 import { TrackOnMount } from '@/components/analytics/track-on-mount';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('guestGallery');
 
 export const dynamic = 'force-dynamic';
 
