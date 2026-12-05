@@ -9,7 +9,7 @@ import { isCurrency } from '../plans';
 import { assertMockPaymentAllowed } from '../mock-guard';
 
 function randomId(prefix: string): string {
-  return `${prefix}_${Math.random().toString(36).slice(2, 12)}`;
+  return `${prefix}_${globalThis.crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
 }
 
 export const mockDriver: PaymentDriver = {
