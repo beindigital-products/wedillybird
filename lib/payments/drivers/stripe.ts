@@ -1334,7 +1334,7 @@ function mapCoupon(c: Stripe.Coupon): AdminCoupon {
     percentOff: c.percent_off ?? null,
     amountOffMinor: c.amount_off ?? null,
     currency: c.currency ? c.currency.toUpperCase() : null,
-    duration: c.duration,
+    duration: c.duration as 'once' | 'repeating' | 'forever',
     durationInMonths: c.duration_in_months ?? null,
     maxRedemptions: c.max_redemptions ?? null,
     timesRedeemed: c.times_redeemed ?? 0,
