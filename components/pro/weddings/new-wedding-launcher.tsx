@@ -183,7 +183,11 @@ export function NewWeddingLauncher({
               />
             </Field>
 
-            {error ? <p className="text-sm text-[color:var(--color-danger)]">{error}</p> : null}
+            {error ? (
+              <p className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]">
+                {error}
+              </p>
+            ) : null}
 
             <div className="flex justify-end gap-2">
               <button

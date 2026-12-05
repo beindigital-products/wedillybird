@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo/alternates';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
 import { useTranslations } from 'next-intl';
 import { ArrowLeft } from 'lucide-react';
-import { OG_DEFAULT_IMAGES, TWITTER_DEFAULT_IMAGES } from '@/lib/seo/og';
-import { toOgLocale } from '@/lib/i18n/locale-tags';
 import { Link } from '@/i18n/navigation';
 import { WedillybirdLogo } from '@/components/brand/wedillybird-logo';
 import { LandingFaqAccordion } from '@/components/landing/faq-accordion';
@@ -27,26 +26,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'Metadata.faq' });
-  return {
+  return pageMetadata({
+    locale,
+    path: '/faq',
     title: t('title'),
     description: t('description'),
-    alternates: { canonical: '/faq' },
-    openGraph: {
-      type: 'website',
-      title: t('title'),
-      description: t('description'),
-      url: '/faq',
-      siteName: 'Wedillybird',
-      locale: toOgLocale(locale),
-      images: [...OG_DEFAULT_IMAGES],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: t('title'),
-      description: t('description'),
-      images: [...TWITTER_DEFAULT_IMAGES],
-    },
-  };
+  });
 }
 
 /**
@@ -106,7 +91,7 @@ function FaqShell() {
             href="/"
             className="focus-ring inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.24em] text-[color:var(--color-ink-500)] uppercase transition-colors hover:text-[color:var(--color-ink-900)]"
           >
-            <ArrowLeft className="h-3 w-3" strokeWidth={2.25} aria-hidden />
+            <ArrowLeft className="rtl-flip h-3 w-3" strokeWidth={2.25} aria-hidden />
             {tCommon('back')}
           </Link>
         </div>

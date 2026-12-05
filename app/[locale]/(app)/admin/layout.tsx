@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 
 export default async function AdminLayout({
   children,
@@ -16,8 +16,8 @@ export default async function AdminLayout({
     redirect({ href: '/sign-in', locale });
   }
 
-  const convex = getConvexServerClient();
-  const user = await convex.query(convexApi.currentUser, { userId: session!.userId });
+  const convex = getAuthedConvexClient();
+  const user = await convex.query(convexApi.currentUser, {});
 
   if (!user || user.role !== 'admin') {
     redirect({ href: '/dashboard', locale });

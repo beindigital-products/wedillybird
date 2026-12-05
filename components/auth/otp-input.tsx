@@ -46,38 +46,53 @@ export function OtpInput({
     }
   }, [value, digits, length, onChange, onComplete]);
 
+  // Miroir synchrone de `digits` : deux frappes très rapprochées arrivent avant
+  // le prochain rendu. Lire l'état React donnerait une valeur périmée et la
+  // seconde frappe écraserait la première (INT-023).
+  const digitsRef = useRef<string[]>(digits);
+
+  const commit = useCallback((next: string[]) => {
+    digitsRef.current = next;
+    setDigits(next);
+  }, []);
+
   const setDigit = useCallback(
     (index: number, raw: string) => {
       const clean = raw.replace(/\D/g, '');
       if (!clean) {
-        setDigits((prev) => {
-          const next = [...prev];
-          next[index] = '';
-          return next;
-        });
+        const next = [...digitsRef.current];
+        next[index] = '';
+        commit(next);
         return;
       }
-      setDigits((prev) => {
-        const next = [...prev];
-        const chars = clean.split('').slice(0, length - index);
-        for (let i = 0; i < chars.length; i++) next[index + i] = chars[i]!;
-        return next;
-      });
-      const nextIndex = Math.min(index + clean.length, length - 1);
+      const next = [...digitsRef.current];
+      // Pas de `maxLength` : si le focus n'a pas encore quitté une case déjà
+      // remplie, elle reçoit « ancien + nouveau ». Le nouveau chiffre est celui
+      // que la personne tape après : il va dans la case suivante, au lieu
+      // d'être jeté par le navigateur.
+      const previous = next[index] ?? '';
+      let start = index;
+      let typed = clean;
+      if (previous && clean.length === 2 && clean.includes(previous)) {
+        start = Math.min(index + 1, length - 1);
+        typed = clean[0] === previous ? clean.slice(1) : clean.slice(0, 1);
+      }
+      const chars = typed.split('').slice(0, length - start);
+      for (let i = 0; i < chars.length; i++) next[start + i] = chars[i]!;
+      commit(next);
+      const nextIndex = Math.min(start + chars.length, length - 1);
       refs.current[nextIndex]?.focus();
     },
-    [length],
+    [length, commit],
   );
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>, index: number) => {
-    if (e.key === 'Backspace' && !digits[index] && index > 0) {
+    if (e.key === 'Backspace' && !digitsRef.current[index] && index > 0) {
       e.preventDefault();
       refs.current[index - 1]?.focus();
-      setDigits((prev) => {
-        const next = [...prev];
-        next[index - 1] = '';
-        return next;
-      });
+      const next = [...digitsRef.current];
+      next[index - 1] = '';
+      commit(next);
     }
     if (e.key === 'ArrowLeft' && index > 0) {
       e.preventDefault();
@@ -114,7 +129,7 @@ export function OtpInput({
             type="text"
             inputMode="numeric"
             autoComplete={i === 0 ? 'one-time-code' : 'off'}
-            maxLength={1}
+            onFocus={(e) => e.currentTarget.select()}
             value={digit}
             onChange={(e: ChangeEvent<HTMLInputElement>) => setDigit(i, e.target.value)}
             onKeyDown={(e) => handleKeyDown(e, i)}
@@ -131,7 +146,11 @@ export function OtpInput({
           />
         ))}
       </div>
-      {error ? <p className="mt-2 text-xs text-[color:var(--color-destructive)]">{error}</p> : null}
+      {error ? (
+        <p className="mt-2 text-xs text-[color:var(--color-danger-text,var(--color-danger))]">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }

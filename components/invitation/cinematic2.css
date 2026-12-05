@@ -169,6 +169,11 @@
 }
 
 .card3d {
+  /* `left` / `top` ne s'appliquent qu'à un élément positionné : sans cette
+     ligne la carte restait dans le flux (x = 0, y = 0), donc décalée de 40 px à
+     gauche et coupée en haut sur mobile (VIS-003). Elle est centrée dans la
+     scène de 360 px : 40 + 280 + 40. */
+  position: absolute;
   left: 40px;
   top: 236px;
   width: 280px;

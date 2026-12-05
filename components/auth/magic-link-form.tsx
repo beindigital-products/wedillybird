@@ -42,9 +42,17 @@ export function MagicLinkForm({ next = null }: { next?: string | null }) {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[] | undefined>>({});
   const [sentTo, setSentTo] = useState<string | null>(null);
 
-  function handleSubmit(formData: FormData) {
+  function clearErrors() {
     setError(null);
     setFieldErrors({});
+  }
+
+  function handleSubmit(formData: FormData) {
+    clearErrors();
+    if (!String(formData.get('email') ?? '').trim()) {
+      setFieldErrors({ email: ['Auth.errors.emailRequired'] });
+      return;
+    }
     startTransition(async () => {
       // Le lien recu par e-mail doit ramener la partenaire sur son invitation,
       // pas sur l'onboarding generique : `next` part avec la demande et sera
@@ -55,8 +63,12 @@ export function MagicLinkForm({ next = null }: { next?: string | null }) {
         setSentTo(result.email ?? '');
         return;
       }
+      // Une erreur de champ suffit : l'afficher aussi en bandeau la doublait.
+      if (result.fieldErrors) {
+        setFieldErrors(result.fieldErrors);
+        return;
+      }
       setError(mapError(result.error, t));
-      if (result.fieldErrors) setFieldErrors(result.fieldErrors);
     });
   }
 
@@ -109,7 +121,10 @@ export function MagicLinkForm({ next = null }: { next?: string | null }) {
     );
   }
 
-  const emailError = translateZodMessage(fieldErrors.email?.[0], (k) => tRoot(k as never));
+  const firstEmailError = fieldErrors.email?.[0];
+  const emailError = firstEmailError?.startsWith('Auth.')
+    ? tRoot(firstEmailError as never)
+    : translateZodMessage(firstEmailError, (k) => tRoot(k as never));
 
   return (
     <form action={handleSubmit} className="flex flex-col gap-5" noValidate>
@@ -124,16 +139,23 @@ export function MagicLinkForm({ next = null }: { next?: string | null }) {
           autoFocus
           placeholder={t('emailPlaceholder')}
           required
+          onChange={clearErrors}
           aria-invalid={!!emailError}
           aria-describedby={error ? 'magic-error' : undefined}
         />
         {emailError ? (
-          <p className="text-xs text-[color:var(--color-destructive)]">{emailError}</p>
+          <p className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]">
+            {emailError}
+          </p>
         ) : null}
       </div>
 
       {error ? (
-        <p id="magic-error" role="alert" className="text-sm text-[color:var(--color-destructive)]">
+        <p
+          id="magic-error"
+          role="alert"
+          className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+        >
           {error}
         </p>
       ) : null}

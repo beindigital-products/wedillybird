@@ -13,7 +13,8 @@ import { isExpectedProdConvexUrl } from '@/lib/convex-deployment';
  *   1. `NEXT_PUBLIC_CONVEX_URL` pointe le déploiement prod attendu (en prod
  *      uniquement — pas de contrainte en preview/dev).
  *   2. `CONVEX_WEBHOOK_SECRET` fait un aller-retour réussi jusqu'à Convex
- *      (`health.verifyWebhookSecret`, une query, aucune écriture).
+ *      (`health.probeWebhookBridge`, comparaison en temps constant, échecs plafonnés ;
+ *      ne révèle jamais le secret — SEC-011).
  *
  * GET /api/health/webhook-secret → 200 si tout va bien, 500 sinon (avec
  * `reason` explicite). À appeler après chaque déploiement prod — voir le
@@ -28,6 +29,7 @@ type HealthReason =
   | 'SECRET_NOT_CONFIGURED'
   | 'NOT_CONFIGURED'
   | 'MISMATCH'
+  | 'RATE_LIMITED'
   | 'CONVEX_UNREACHABLE';
 
 function unhealthy(reason: HealthReason, extra?: Record<string, unknown>): Response {
@@ -49,7 +51,7 @@ export async function GET(): Promise<Response> {
 
   try {
     const convex = getConvexServerClient();
-    const result = await convex.query(convexApi.verifyWebhookSecretHealth, { secret });
+    const result = await convex.mutation(convexApi.verifyWebhookSecretHealth, { secret });
     if (!result.ok) {
       return unhealthy(result.reason);
     }

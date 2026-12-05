@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import { useTranslations } from 'next-intl';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
-import { OG_DEFAULT_IMAGES, TWITTER_DEFAULT_IMAGES } from '@/lib/seo/og';
-import { toOgLocale } from '@/lib/i18n/locale-tags';
+import { pageMetadata } from '@/lib/seo/alternates';
 import { Link } from '@/i18n/navigation';
 import { LenisProvider } from '@/components/landing/lenis-provider';
 import { HeaderCta } from '@/components/landing/header-cta';
@@ -19,7 +18,7 @@ import { LandingFooterRich } from '@/components/landing/footer-rich';
 import { SectionNav } from '@/components/landing/section-nav';
 import { WedillybirdLogo } from '@/components/brand/wedillybird-logo';
 import { LocaleSwitcher } from '@/components/layout/locale-switcher';
-import { defaultCurrencyForLocale } from '@/lib/payments/currency';
+import type { Currency } from '@/lib/payments/plans';
 import type { Locale } from '@/i18n/routing';
 
 // Mêmes clés que l'accordion client (faq-accordion.tsx). `africa3g` retiré du
@@ -35,8 +34,6 @@ const FAQ_KEYS = [
   'data',
 ] as const;
 
-const BASE_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://wedillybird.com';
-
 export async function generateMetadata({
   params,
 }: {
@@ -44,26 +41,14 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'Metadata.landing' });
-  return {
+  const base = pageMetadata({
+    locale,
+    path: '/',
     title: t('title'),
     description: t('description'),
-    alternates: { canonical: '/' },
-    openGraph: {
-      type: 'website',
-      url: BASE_URL,
-      siteName: 'Wedillybird',
-      title: t('title'),
-      description: t('description'),
-      locale: toOgLocale(locale),
-      images: [...OG_DEFAULT_IMAGES],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: t('title'),
-      description: t('description'),
-      images: [...TWITTER_DEFAULT_IMAGES],
-    },
-  };
+  });
+  // L'accueil porte déjà la marque dans son titre : pas de gabarit « · Wedillybird ».
+  return { ...base, title: { absolute: t('title') } };
 }
 
 /**
@@ -96,7 +81,10 @@ export async function generateMetadata({
 export default async function LandingPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const defaultCurrency = defaultCurrencyForLocale(locale as Locale);
+  // Rendu serveur neutre (EUR) pour que la page reste statique : la devise du
+  // pays (cookie `wbb_ccy`) est lue côté client par `useEffectiveCurrency`.
+  // Jamais dérivée de la langue (règle devise v2.4).
+  const defaultCurrency: Currency = 'EUR';
 
   const tFaq = await getTranslations({ locale, namespace: 'Landing.faq.items' });
   const faqJsonLd = {
@@ -123,11 +111,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
   );
 }
 
-function LandingShell({
-  defaultCurrency,
-}: {
-  defaultCurrency: ReturnType<typeof defaultCurrencyForLocale>;
-}) {
+function LandingShell({ defaultCurrency }: { defaultCurrency: Currency }) {
   const tCommon = useTranslations('Common');
   const tm = useTranslations('Marketing.landing');
 
@@ -177,6 +161,7 @@ function LandingShell({
             <span aria-hidden className="hidden h-5 w-px bg-[color:var(--color-border)] md:block" />
             <HeaderCta
               href="/sign-in"
+              hideWhenSignedIn
               label={tCommon('signIn')}
               source="header"
               destination="/sign-in"

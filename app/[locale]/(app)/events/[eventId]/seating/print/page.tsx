@@ -2,8 +2,12 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { PrintButton } from '@/components/seating/print-button';
+import { loadEventOrNotFound } from '@/lib/events/load-event';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('eventSeatingPrint');
 
 /**
  * Vue imprimable du plan de table (traiteur + jour J). Document propre sans
@@ -24,12 +28,8 @@ export default async function SeatingPrintPage({
     redirect({ href: '/sign-in', locale });
   }
 
-  const convex = getConvexServerClient();
-  const event = await convex.query(convexApi.getEventById, {
-    eventId,
-    requesterId: session!.userId,
-  });
-  if (!event) notFound();
+  const convex = getAuthedConvexClient();
+  const event = await loadEventOrNotFound(convex, eventId);
 
   // Même gate que la page seating : Premium/Pro uniquement.
   const canUseSeating = event.planTier === 'premium' || Boolean(event.organizationId);
@@ -37,7 +37,6 @@ export default async function SeatingPrintPage({
 
   const plan = await convex.query(convexApi.getSeatingPlan, {
     eventId,
-    requesterId: session!.userId,
   });
   const t = await getTranslations('Seating');
 

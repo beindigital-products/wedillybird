@@ -50,14 +50,16 @@ describe('resolveOnboardingRole — anti-rétrogradation', () => {
 });
 
 describe('isSettledRole', () => {
-  it('guest et absence de rôle ne sont pas établis', () => {
+  // FON-001 : tout compte neuf est créé `couple` (verifyOtp / verifyMagicLink).
+  // Le tenir pour « établi » masquait le step rôle : plus aucun accès à « agence ».
+  it('guest, couple (rôle par défaut d’un compte neuf) et absence de rôle ne sont pas établis', () => {
+    expect(isSettledRole('couple')).toBe(false);
     expect(isSettledRole('guest')).toBe(false);
     expect(isSettledRole(null)).toBe(false);
     expect(isSettledRole(undefined)).toBe(false);
   });
 
-  it('couple, pro et admin sont établis → le wizard masque le step rôle', () => {
-    expect(isSettledRole('couple')).toBe(true);
+  it('pro et admin sont établis → le wizard masque le step rôle', () => {
     expect(isSettledRole('pro')).toBe(true);
     expect(isSettledRole('admin')).toBe(true);
   });

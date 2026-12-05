@@ -66,6 +66,19 @@ function convexConnectSources(): string[] {
   }
 }
 
+/**
+ * Pages qui ne doivent jamais être indexées. L'en-tête `X-Robots-Tag` remplace
+ * le blocage par robots.txt : un robot interdit ne lit pas `noindex` et peut
+ * indexer l'URL « sans contenu » (SEO-008 / SEO-009). Couvre aussi la version
+ * préfixée par la langue (`/en/sign-in`).
+ */
+const LOCALE_PREFIX = '/:locale(fr|en|es|it|pt|de|ar)?';
+const noindexSources = [
+  `${LOCALE_PREFIX}/:page(sign-in|sign-up|verify|capture-mm)`,
+  `${LOCALE_PREFIX}/pay/:path*`,
+  `${LOCALE_PREFIX}/i/:path*`,
+];
+
 const securityHeaders = [
   {
     key: 'Strict-Transport-Security',
@@ -85,6 +98,13 @@ const securityHeaders = [
       "img-src 'self' https://*.cloudfront.net https://media.wedillybird.com https://images.unsplash.com https://plus.unsplash.com https://www.facebook.com data: blob:",
       `script-src 'self' 'unsafe-inline'${devScriptDirectives} https://js.stripe.com https://connect.facebook.net`,
       "worker-src 'self' blob:",
+      // Durcissement (SEC-014) : pas de <base> détourné, pas de plugins, pas de
+      // formulaire vers un tiers (sauf les pages hébergées Stripe, atteintes par
+      // redirection après un envoi de formulaire), pas d'iframe de notre site.
+      "base-uri 'self'",
+      "object-src 'none'",
+      "form-action 'self' https://checkout.stripe.com https://billing.stripe.com",
+      "frame-ancestors 'none'",
       [
         "connect-src 'self' https://*.convex.cloud https://*.convex.site wss://*.convex.cloud https://api.stripe.com https://*.s3.eu-west-3.amazonaws.com https://www.facebook.com",
         ...convexConnectSources(),
@@ -100,6 +120,12 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   typedRoutes: true,
+  // Plusieurs `pnpm-workspace.yaml` (worktrees, dépôt parent) rendaient la
+  // racine Turbopack ambiguë (PERF-009) : on la fixe au dossier du projet.
+  turbopack: { root: process.cwd() },
+  // Page 404 globale (URL qui ne correspond à aucune route) : le layout racine
+  // est dynamique (`[locale]`), `app/global-not-found.tsx` est donc requis.
+  experimental: { globalNotFound: true },
   // Reverse proxy PostHog : l'ingestion analytics passe par `/ingest` (même
   // origine) plutôt que par `*.posthog.com`, pour déjouer les bloqueurs de
   // pub/tracking. Reste compatible avec la CSP (`connect-src 'self'`) puisque
@@ -129,6 +155,10 @@ const nextConfig: NextConfig = {
         source: '/:path*',
         headers: securityHeaders,
       },
+      ...noindexSources.map((source) => ({
+        source,
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      })),
     ];
   },
   images: {

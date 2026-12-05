@@ -8,7 +8,7 @@ import {
   normalizeCreateEvent,
   updateEventSchema,
 } from '@/lib/validators/events';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { getSession } from '@/lib/auth/session';
 import { isCinematicId } from '@/components/invitation/cinematics/registry';
 import { isMusicTrackId } from '@/lib/invitation/music';
@@ -73,14 +73,13 @@ export async function createEventAction(formData: FormData): Promise<CreateEvent
   }
 
   const normalized = normalizeCreateEvent(parsed.data);
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
 
-  const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
+  const org = await convex.query(convexApi.myOrganization, {});
 
   let slug: string;
   try {
     const result = await convex.mutation(convexApi.createEvent, {
-      ownerId: session.userId,
       ...normalized,
       ...(org ? { organizationId: org._id } : {}),
     });
@@ -122,11 +121,10 @@ export async function broadcastInvitationsAction(
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     const result = await convex.action(convexApi.broadcastInvitations, {
       eventId,
-      requesterId: session.userId,
     });
     revalidatePath(`/fr/events/${eventId}`);
     return {
@@ -176,11 +174,10 @@ export async function updateMessagingConfigAction(
     return { ok: false, error: 'PERSONAL_MESSAGE_TOO_LONG' };
   }
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     await convex.mutation(convexApi.updateEventMessagingConfig, {
       eventId,
-      requesterId: session.userId,
       templateStyle: templateStyle as 'classic' | 'warm' | 'african' | 'minimal' | 'festive',
       ...(personalMessage ? { personalMessage } : {}),
       preferredChannel: preferredChannel as 'whatsapp' | 'email' | 'both',
@@ -218,12 +215,26 @@ export async function updateEventAction(
   const rawThemeAccent = formData.get('themeAccent');
   const rawThemeFont = formData.get('themeFont');
 
+  // L'heure saisie est une heure murale : sans fuseau dans le formulaire, on lit
+  // celui de l'événement (jamais celui du serveur).
+  let timezoneForDate = rawTimezone ? String(rawTimezone) : undefined;
+  if (rawDate && !timezoneForDate) {
+    try {
+      const current = await getAuthedConvexClient().query(convexApi.getEventById, {
+        eventId,
+      });
+      timezoneForDate = current?.timezone;
+    } catch {
+      // Event introuvable : le validateur refusera la date sans fuseau.
+    }
+  }
+
   const parsed = updateEventSchema.safeParse({
     title: rawTitle ? String(rawTitle) : undefined,
     partnerA: rawPartnerA ? String(rawPartnerA) : undefined,
     partnerB: rawPartnerB ? String(rawPartnerB) : undefined,
     eventDate: rawDate ? String(rawDate) : undefined,
-    timezone: rawTimezone ? String(rawTimezone) : undefined,
+    timezone: timezoneForDate,
     venueName: rawVenueName ? String(rawVenueName) : undefined,
     venueAddress: rawVenueAddress ? String(rawVenueAddress) : undefined,
     clearVenue: rawClearVenue || undefined,
@@ -312,11 +323,10 @@ export async function updateEventAction(
     }
   }
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     await convex.mutation(convexApi.updateEvent, {
       eventId,
-      requesterId: session.userId,
       ...(ceremonySchedule !== undefined ? { ceremonySchedule } : {}),
       ...(data.title !== undefined ? { title: data.title } : {}),
       ...(data.partnerA !== undefined ? { partnerA: data.partnerA } : {}),
@@ -351,10 +361,9 @@ export async function createEventMusicUploadUrlAction(
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
   try {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const res = await convex.action(convexApi.createInvitationMusicUploadUrl, {
       eventId,
-      requesterId: session.userId,
       contentType,
     });
     return { ok: true, ...res };
@@ -375,10 +384,9 @@ export async function createEventInvitationPhotoUploadUrlAction(
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
   try {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const res = await convex.action(convexApi.createInvitationPhotoUploadUrl, {
       eventId,
-      requesterId: session.userId,
       contentType,
     });
     return { ok: true, ...res };
@@ -400,17 +408,15 @@ export async function togglePublishActionWithResult(
     return { ok: false, error: 'INVALID_INPUT' };
   }
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     const result =
       action === 'publish'
         ? await convex.mutation(convexApi.publishEvent, {
             eventId,
-            requesterId: session.userId,
           })
         : await convex.mutation(convexApi.unpublishEvent, {
             eventId,
-            requesterId: session.userId,
           });
     revalidatePath(`/fr/events/${eventId}`);
     return { ok: true, status: result.status };
@@ -470,13 +476,12 @@ export async function submitCustomTemplateAction(
     return { ok: false, error: 'INVALID_CHANNEL' };
   }
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
 
   let templateId: string;
   try {
     const created = await convex.mutation(convexApi.createWhatsappTemplate, {
       eventId,
-      requesterId: session.userId,
       bodyText,
       ctaLabel,
     });
@@ -490,7 +495,6 @@ export async function submitCustomTemplateAction(
   try {
     const submitted = await convex.action(convexApi.submitWhatsappTemplateToMeta, {
       templateId,
-      requesterId: session.userId,
     });
     if (!submitted.ok) {
       return { ok: false, error: submitted.error ?? 'SUBMIT_FAILED' };
@@ -507,7 +511,6 @@ export async function submitCustomTemplateAction(
   try {
     await convex.mutation(convexApi.updateEventMessagingConfig, {
       eventId,
-      requesterId: session.userId,
       customTemplateId: templateId,
       templateNotifyChannel: templateNotifyChannel as 'whatsapp' | 'email' | 'both',
     });
@@ -539,11 +542,10 @@ export async function updateRsvpConfigAction(
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
 
   const clean = sanitizeRsvpConfig(config);
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     await convex.mutation(convexApi.updateRsvpConfig, {
       eventId,
-      requesterId: session.userId,
       config: clean,
     });
     revalidatePath(`/fr/events/${eventId}/edit`);
@@ -586,11 +588,10 @@ export async function setFaceSearchEnabledAction(
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     const result = await convex.mutation(convexApi.setFaceSearchEnabled, {
       eventId,
-      requesterId: session.userId,
       enabled,
       ...(weddingState !== undefined ? { weddingState } : {}),
     });

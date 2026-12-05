@@ -1,12 +1,15 @@
 import { setRequestLocale } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { formatCount } from '@/lib/admin/format';
 import { AdminShell } from '@/components/admin/admin-shell';
 import { AdminUsersTable } from '@/components/admin/admin-users-table';
 import { AdminPageHeader } from '@/components/admin/ui/page-header';
 import { AdminPage } from '@/components/admin/ui/section';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('adminUsers');
 
 export default async function AdminUsersPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -15,11 +18,11 @@ export default async function AdminUsersPage({ params }: { params: Promise<{ loc
   const session = await getSession();
   if (!session) redirect({ href: '/sign-in', locale });
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const [user, users, affiliates] = await Promise.all([
-    convex.query(convexApi.currentUser, { userId: session!.userId }),
-    convex.query(convexApi.adminListUsers, { adminId: session!.userId }),
-    convex.query(convexApi.listAffiliates, { adminId: session!.userId }),
+    convex.query(convexApi.currentUser, {}),
+    convex.query(convexApi.adminListUsers, {}),
+    convex.query(convexApi.listAffiliates, {}),
   ]);
   // Les comptes d'administration ne sont pas des clients : les compter ici
   // gonflerait un chiffre qui se lit comme « combien de gens utilisent

@@ -86,6 +86,8 @@ export function AuthMethodSwitcher({
           exit={{ opacity: 0, y: reduced ? 0 : -8 }}
           transition={{ duration: 0.25, ease: 'easeOut' }}
           role="tabpanel"
+          id={`auth-panel-${method}`}
+          aria-labelledby={`auth-tab-${method}`}
         >
           {method === 'whatsapp' ? <SignInForm next={next} /> : <MagicLinkForm next={next} />}
         </motion.div>
@@ -107,8 +109,11 @@ function MethodButton({ method, active, onClick, Icon, label }: MethodButtonProp
     <button
       type="button"
       role="tab"
+      id={`auth-tab-${method}`}
       aria-selected={active}
-      aria-controls={`auth-panel-${method}`}
+      // Un seul panneau est monté à la fois : seul l'onglet actif peut pointer
+      // vers un id existant (A11Y-001).
+      aria-controls={active ? `auth-panel-${method}` : undefined}
       onClick={onClick}
       className={cn(
         'focus-ring relative flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-medium transition-colors',

@@ -235,7 +235,6 @@ export function EventMessagingForm({
         <Section
           title={t('messagingPersonalSectionTitle')}
           description={t('messagingPersonalSectionDescription', {
-            placeholder: '{{5}}',
             max: PERSONAL_MESSAGE_MAX,
           })}
         >
@@ -299,7 +298,10 @@ export function EventMessagingForm({
         </Section>
 
         {error ? (
-          <p role="alert" className="text-sm text-[color:var(--color-destructive)]">
+          <p
+            role="alert"
+            className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+          >
             {error}
           </p>
         ) : null}

@@ -1,12 +1,15 @@
 import { setRequestLocale } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { formatCount } from '@/lib/admin/format';
 import { AdminShell } from '@/components/admin/admin-shell';
 import { AdminAuditLogTable } from '@/components/admin/admin-audit-log-table';
 import { AdminPageHeader } from '@/components/admin/ui/page-header';
 import { AdminPage } from '@/components/admin/ui/section';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('adminAuditLog');
 
 export default async function AdminAuditLogPage({
   params,
@@ -19,10 +22,10 @@ export default async function AdminAuditLogPage({
   const session = await getSession();
   if (!session) redirect({ href: '/sign-in', locale });
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const [user, logs] = await Promise.all([
-    convex.query(convexApi.currentUser, { userId: session!.userId }),
-    convex.query(convexApi.adminListAuditLog, { adminId: session!.userId }),
+    convex.query(convexApi.currentUser, {}),
+    convex.query(convexApi.adminListAuditLog, {}),
   ]);
 
   return (

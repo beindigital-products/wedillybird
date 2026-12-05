@@ -161,10 +161,10 @@ export async function getActiveSession(): Promise<SessionPayload | null> {
   if (!session) return null;
 
   try {
-    const { convexApi, getConvexServerClient } = await import('@/lib/auth/convex-server');
-    const user = await getConvexServerClient().query(convexApi.currentUser, {
-      userId: session.userId,
-    });
+    const { convexApi, getConvexClientForSession } = await import('@/lib/auth/convex-server');
+    // Authentifié AVEC la session en cours de vérification (pas de relecture du
+    // cookie, pas de récursion) : `currentUser` exigera l'identité en phase 2.
+    const user = await getConvexClientForSession(session).query(convexApi.currentUser, {});
     // Compte introuvable (supprimé) ou suspendu → plus de session.
     if (!user || user.suspendedAt != null) return null;
   } catch {

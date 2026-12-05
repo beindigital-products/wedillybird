@@ -1,28 +1,43 @@
+import type { Metadata } from 'next';
+import { parsePlanIntent, intentToQuery } from '@/lib/auth/plan-intent';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProShell } from '@/components/pro/pro-shell';
 import { OrgOnboardingForm } from '@/components/pro/org-onboarding-form';
 
-export default async function ProOnboardingPage({
+export async function generateMetadata({
   params,
 }: {
   params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'Pro' });
+  return { title: t('onboardingTitle') };
+}
+
+export default async function ProOnboardingPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ plan?: string; billing?: string }>;
 }) {
   const { locale } = await params;
+  const { plan, billing } = await searchParams;
+  const intent = parsePlanIntent(plan, billing);
+  const proIntent = intent?.kind === 'pro' ? intent : null;
   setRequestLocale(locale);
 
   const session = await getSession();
   if (!session) redirect({ href: '/sign-in', locale });
 
-  const convex = getConvexServerClient();
-  const existing = await convex.query(convexApi.myOrganization, {
-    userId: session!.userId,
-  });
+  const convex = getAuthedConvexClient();
+  const existing = await convex.query(convexApi.myOrganization, {});
   if (existing) redirect({ href: '/pro/dashboard', locale });
 
-  const user = await convex.query(convexApi.currentUser, { userId: session!.userId });
+  const user = await convex.query(convexApi.currentUser, {});
   if (!user || (user.role !== 'pro' && user.role !== 'admin')) {
     redirect({ href: '/dashboard', locale });
   }
@@ -52,7 +67,7 @@ export default async function ProOnboardingPage({
             {t('onboardingSubtitle')}
           </p>
         </header>
-        <OrgOnboardingForm />
+        <OrgOnboardingForm planQuery={proIntent ? intentToQuery(proIntent) : undefined} />
       </div>
     </ProShell>
   );

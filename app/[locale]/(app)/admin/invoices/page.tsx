@@ -1,11 +1,14 @@
 import { setRequestLocale } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { AdminShell } from '@/components/admin/admin-shell';
 import { AdminInvoicesTable } from '@/components/admin/admin-invoices-table';
 import { AdminPageHeader } from '@/components/admin/ui/page-header';
 import { AdminPage } from '@/components/admin/ui/section';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('adminInvoices');
 
 export default async function AdminInvoicesPage({
   params,
@@ -18,10 +21,10 @@ export default async function AdminInvoicesPage({
   const session = await getSession();
   if (!session) redirect({ href: '/sign-in', locale });
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const [user, payments] = await Promise.all([
-    convex.query(convexApi.currentUser, { userId: session!.userId }),
-    convex.query(convexApi.adminListAllPayments, { adminId: session!.userId }),
+    convex.query(convexApi.currentUser, {}),
+    convex.query(convexApi.adminListAllPayments, {}),
   ]);
 
   return (

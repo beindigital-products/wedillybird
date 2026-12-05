@@ -1,4 +1,5 @@
 import { v } from 'convex/values';
+import { optionalUserId, requireUserId } from './lib/identity';
 import {
   internalMutation,
   internalQuery,
@@ -8,6 +9,7 @@ import {
 } from './_generated/server';
 import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
+import { assertWithinPaidGuestCap, countEventGuests, guestCapForEvent } from './lib/guestCap';
 import { galleryExpiresAtFor } from './lib/eventPlan';
 import { pickUniqueSlug } from './lib/uniqueSlug';
 import { eventQuotaForTier, eventHasFeature, orgHasActiveAccess } from './lib/entitlements';
@@ -34,22 +36,23 @@ function toSlugBase(partnerA: string, partnerB: string): string {
   return raw || 'event';
 }
 
-// Anti-abuse cap, uniform across plans (B2C is now feature-based, not capacity-based).
-const ANTI_ABUSE_GUEST_CAP = 5000;
-
 export const reconcileMaxGuests = mutation({
-  args: { eventId: v.id('events'), requesterId: v.id('users') },
-  handler: async (ctx, { eventId, requesterId }) => {
+  args: { eventId: v.id('events') },
+  handler: async (ctx, { eventId }) => {
+    const requesterId = await requireUserId(ctx);
     const ev = await ctx.db.get(eventId);
     if (!ev) throw new Error('EVENT_NOT_FOUND');
     if (ev.ownerId !== requesterId) throw new Error('FORBIDDEN');
-    if (ev.maxGuests === ANTI_ABUSE_GUEST_CAP) return { ok: true as const, changed: false };
-    await ctx.db.patch(eventId, { maxGuests: ANTI_ABUSE_GUEST_CAP, updatedAt: Date.now() });
+    // `maxGuests` stocké n'est plus qu'un miroir : le plafond appliqué est dérivé
+    // du forfait (`guestCapForEvent`). On le réaligne pour les lecteurs directs.
+    const cap = guestCapForEvent(ev);
+    if (ev.maxGuests === cap) return { ok: true as const, changed: false };
+    await ctx.db.patch(eventId, { maxGuests: cap, updatedAt: Date.now() });
     return {
       ok: true as const,
       changed: true,
       planTier: ev.planTier,
-      maxGuests: ANTI_ABUSE_GUEST_CAP,
+      maxGuests: cap,
     };
   },
 });
@@ -57,7 +60,6 @@ export const reconcileMaxGuests = mutation({
 export const update = mutation({
   args: {
     eventId: v.id('events'),
-    requesterId: v.id('users'),
     title: v.optional(v.string()),
     partnerA: v.optional(v.string()),
     partnerB: v.optional(v.string()),
@@ -104,9 +106,10 @@ export const update = mutation({
     ),
   },
   handler: async (ctx, args) => {
+    const requesterId = await requireUserId(ctx);
     const ev = await ctx.db.get(args.eventId);
     if (!ev) throw new Error('EVENT_NOT_FOUND');
-    if (ev.ownerId !== args.requesterId) throw new Error('FORBIDDEN');
+    if (ev.ownerId !== requesterId) throw new Error('FORBIDDEN');
     assertInvitationDesignAllowed(ev, {
       cinematic: args.invitationCinematic,
       music: args.invitationMusic,
@@ -205,7 +208,6 @@ export const update = mutation({
 export const updateMessagingConfig = mutation({
   args: {
     eventId: v.id('events'),
-    requesterId: v.id('users'),
     templateStyle: v.optional(
       v.union(
         v.literal('classic'),
@@ -226,9 +228,10 @@ export const updateMessagingConfig = mutation({
     ),
   },
   handler: async (ctx, args) => {
+    const requesterId = await requireUserId(ctx);
     const ev = await ctx.db.get(args.eventId);
     if (!ev) throw new Error('EVENT_NOT_FOUND');
-    if (ev.ownerId !== args.requesterId) throw new Error('FORBIDDEN');
+    if (ev.ownerId !== requesterId) throw new Error('FORBIDDEN');
 
     const personalMessage = args.personalMessage?.trim() ?? undefined;
     if (personalMessage !== undefined && personalMessage.length > 60) {
@@ -281,7 +284,6 @@ export const updateMessagingConfig = mutation({
 export const updateRsvpConfig = mutation({
   args: {
     eventId: v.id('events'),
-    requesterId: v.id('users'),
     config: v.object({
       askDietary: v.optional(v.boolean()),
       dietaryLabel: v.optional(v.string()),
@@ -310,10 +312,11 @@ export const updateRsvpConfig = mutation({
     }),
   },
   handler: async (ctx, args) => {
-    const event = await assertEventAccess(ctx, args.eventId, args.requesterId, { write: true });
+    const requesterId = await requireUserId(ctx);
+    const event = await assertEventAccess(ctx, args.eventId, requesterId, { write: true });
     if (!eventHasFeature(event, 'customRsvpQuestions')) throw new Error('FEATURE_LOCKED');
 
-    const isOwner = event.ownerId === args.requesterId;
+    const isOwner = event.ownerId === requesterId;
 
     // Le couple rattaché (collaborateur rôle `couple`) ne peut modifier le
     // questionnaire que si l'agence l'y a autorisé. Le personnel d'agence
@@ -322,9 +325,7 @@ export const updateRsvpConfig = mutation({
     if (!isOwner) {
       const collab = await ctx.db
         .query('eventCollaborators')
-        .withIndex('by_event_user', (q) =>
-          q.eq('eventId', args.eventId).eq('userId', args.requesterId),
-        )
+        .withIndex('by_event_user', (q) => q.eq('eventId', args.eventId).eq('userId', requesterId))
         .first();
       isDelegateCouple = collab?.role === 'couple';
     }
@@ -356,12 +357,12 @@ export const updateRsvpConfig = mutation({
 
     // Le couple a modifié le questionnaire d'un event d'agence → prévenir l'agence.
     if (isDelegateCouple && event.organizationId) {
-      const actor = await ctx.db.get(args.requesterId);
+      const actor = await ctx.db.get(requesterId);
       await notifyEventParties(ctx, {
         eventId: args.eventId,
         type: 'rsvp_config_changed',
         data: actor?.fullName ? { actorName: actor.fullName } : undefined,
-        excludeUserId: args.requesterId,
+        excludeUserId: requesterId,
         includeCouple: false,
       });
     }
@@ -403,11 +404,11 @@ export const updateRsvpConfig = mutation({
 export const setFaceSearchEnabled = mutation({
   args: {
     eventId: v.id('events'),
-    requesterId: v.id('users'),
     enabled: v.boolean(),
     weddingState: v.optional(v.string()),
   },
-  handler: async (ctx, { eventId, requesterId, enabled, weddingState }) => {
+  handler: async (ctx, { eventId, enabled, weddingState }) => {
+    const requesterId = await requireUserId(ctx);
     const event = await assertEventAccess(ctx, eventId, requesterId, { write: true });
 
     const nextWeddingState =
@@ -458,7 +459,6 @@ export const setFaceSearchEnabled = mutation({
 
 export const create = mutation({
   args: {
-    ownerId: v.id('users'),
     title: v.string(),
     partnerA: v.string(),
     partnerB: v.string(),
@@ -489,7 +489,8 @@ export const create = mutation({
     weddingState: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    const owner = await ctx.db.get(args.ownerId);
+    const ownerId = await requireUserId(ctx);
+    const owner = await ctx.db.get(ownerId);
     if (!owner) throw new Error('OWNER_NOT_FOUND');
 
     // Devise du budget : explicite > devise de l'org > préférence du couple.
@@ -502,7 +503,7 @@ export const create = mutation({
     // s'abonner. Miroir du publish gate ; le parcours couple (sans orga) n'est
     // pas concerné.
     if (args.organizationId) {
-      await assertOrgWrite(ctx, args.organizationId, args.ownerId);
+      await assertOrgWrite(ctx, args.organizationId, ownerId);
       if (!orgHasActiveAccess(orgForCurrency)) throw new Error('SUBSCRIPTION_REQUIRED');
     }
 
@@ -547,7 +548,7 @@ export const create = mutation({
       : {};
 
     const id = await ctx.db.insert('events', {
-      ownerId: args.ownerId,
+      ownerId,
       slug,
       title,
       coupleNames: { partnerA, partnerB },
@@ -567,14 +568,18 @@ export const create = mutation({
       ...(args.weddingState?.trim()
         ? { weddingState: args.weddingState.trim().toUpperCase() }
         : {}),
-      maxGuests: ANTI_ABUSE_GUEST_CAP,
+      maxGuests: guestCapForEvent({
+        planTier: comped?.tier,
+        pendingPlanTier: args.pendingPlanTier,
+        organizationId: args.organizationId,
+      }),
       createdAt: now,
       updatedAt: now,
     });
 
     // La créance est à usage unique : on l'efface une fois posée sur l'event.
     if (comped) {
-      await ctx.db.patch(args.ownerId, { compedEventPlan: undefined });
+      await ctx.db.patch(ownerId, { compedEventPlan: undefined });
     }
 
     return { id, slug };
@@ -582,8 +587,9 @@ export const create = mutation({
 });
 
 export const listByOwner = query({
-  args: { ownerId: v.id('users') },
-  handler: async (ctx, { ownerId }) => {
+  args: {},
+  handler: async (ctx) => {
+    const ownerId = await requireUserId(ctx);
     const rows = await ctx.db
       .query('events')
       .withIndex('by_owner', (q) => q.eq('ownerId', ownerId))
@@ -599,7 +605,7 @@ export const listByOwner = query({
       status: e.status,
       planTier: e.planTier,
       pendingPlanTier: e.pendingPlanTier,
-      maxGuests: e.maxGuests,
+      maxGuests: guestCapForEvent(e),
       venue: e.venue,
       updatedAt: e.updatedAt,
     }));
@@ -607,8 +613,9 @@ export const listByOwner = query({
 });
 
 export const getById = query({
-  args: { eventId: v.id('events'), requesterId: v.id('users') },
-  handler: async (ctx, { eventId, requesterId }) => {
+  args: { eventId: v.id('events') },
+  handler: async (ctx, { eventId }) => {
+    const requesterId = await requireUserId(ctx);
     const ev = await ctx.db.get(eventId);
     if (!ev) return null;
     if (ev.ownerId !== requesterId) {
@@ -622,7 +629,12 @@ export const getById = query({
       // l'existence de l'event (pas de distinction not-found / forbidden).
       if (!collab) return null;
     }
-    return ev;
+    // Plafond réel de la grille (pas le `maxGuests` historique de 5000).
+    return {
+      ...ev,
+      maxGuests: guestCapForEvent(ev),
+      guestCount: await countEventGuests(ctx, eventId),
+    };
   },
 });
 
@@ -728,8 +740,9 @@ export function decidePublishGate(input: PaygPublishGateInput): PaygPublishGateD
  * crédit n'est pas touché.
  */
 export const publish = mutation({
-  args: { eventId: v.id('events'), requesterId: v.id('users') },
-  handler: async (ctx, { eventId, requesterId }) => {
+  args: { eventId: v.id('events') },
+  handler: async (ctx, { eventId }) => {
+    const requesterId = await requireUserId(ctx);
     const ev = await ctx.db.get(eventId);
     if (!ev) throw new Error('EVENT_NOT_FOUND');
     if (ev.ownerId !== requesterId) throw new Error('FORBIDDEN');
@@ -770,6 +783,9 @@ export const publish = mutation({
       throw new Error(decision.error);
     }
 
+    // FON2-001 : le nombre d'invités doit tenir dans le plafond du forfait payé.
+    await assertWithinPaidGuestCap(ctx, ev);
+
     const now = Date.now();
     if (decision.consumeCredit && ev.organizationId) {
       await ctx.db.patch(ev.organizationId, {
@@ -793,8 +809,9 @@ export const publish = mutation({
  * Le compte exclut l'event courant (celui qu'on s'apprête à publier).
  */
 export const orgPublishQuotaStatus = query({
-  args: { eventId: v.id('events'), requesterId: v.id('users') },
-  handler: async (ctx, { eventId, requesterId }) => {
+  args: { eventId: v.id('events') },
+  handler: async (ctx, { eventId }) => {
+    const requesterId = await requireUserId(ctx);
     const event = await ctx.db.get(eventId);
     if (!event || !event.organizationId) return { applicable: false as const };
     const orgId = event.organizationId;
@@ -876,8 +893,9 @@ async function cleanupEventFaceCollection(
  * true }` sans rien faire.
  */
 export const archive = mutation({
-  args: { eventId: v.id('events'), requesterId: v.id('users') },
-  handler: async (ctx, { eventId, requesterId }) => {
+  args: { eventId: v.id('events') },
+  handler: async (ctx, { eventId }) => {
+    const requesterId = await requireUserId(ctx);
     const ev = await ctx.db.get(eventId);
     if (!ev) throw new Error('EVENT_NOT_FOUND');
     if (ev.ownerId !== requesterId) throw new Error('FORBIDDEN');
@@ -937,8 +955,9 @@ export const purgeExpiredBiometricData = internalMutation({
 });
 
 export const unpublish = mutation({
-  args: { eventId: v.id('events'), requesterId: v.id('users') },
-  handler: async (ctx, { eventId, requesterId }) => {
+  args: { eventId: v.id('events') },
+  handler: async (ctx, { eventId }) => {
+    const requesterId = await requireUserId(ctx);
     const ev = await ctx.db.get(eventId);
     if (!ev) throw new Error('EVENT_NOT_FOUND');
     if (ev.ownerId !== requesterId) throw new Error('FORBIDDEN');
@@ -955,6 +974,19 @@ export const getBySlug = query({
       .withIndex('by_slug', (q) => q.eq('slug', slug))
       .first();
     if (!ev) return null;
+    // SEC-016 : un brouillon n'est visible que de ses organisateurs (le slug,
+    // dérivé des prénoms, est devinable). Anonyme ou tiers → comme inexistant.
+    if (ev.status === 'draft') {
+      const viewerId = await optionalUserId(ctx);
+      if (!viewerId) return null;
+      if (ev.ownerId !== viewerId) {
+        const collab = await ctx.db
+          .query('eventCollaborators')
+          .withIndex('by_event_user', (q) => q.eq('eventId', ev._id).eq('userId', viewerId))
+          .first();
+        if (!collab) return null;
+      }
+    }
     return {
       _id: ev._id,
       slug: ev.slug,
@@ -965,7 +997,7 @@ export const getBySlug = query({
       venue: ev.venue,
       theme: ev.theme,
       status: ev.status,
-      maxGuests: ev.maxGuests,
+      maxGuests: guestCapForEvent(ev),
     };
   },
 });
@@ -1039,6 +1071,8 @@ export const _getForBroadcast = internalQuery({
       timezone: ev.timezone,
       status: ev.status,
       messagingConfig: ev.messagingConfig,
+      guestCap: guestCapForEvent(ev),
+      guestCount: await countEventGuests(ctx, ev._id),
     };
   },
 });
@@ -1069,12 +1103,13 @@ export type EventListItem = {
  * cf. auth.verifyOtp). Réservé à l'agence propriétaire du mariage (org-write).
  */
 export const linkCouple = mutation({
-  args: { eventId: v.id('events'), requesterId: v.id('users'), phone: v.string() },
+  args: { eventId: v.id('events'), phone: v.string() },
   handler: async (ctx, args) => {
+    const requesterId = await requireUserId(ctx);
     const event = await ctx.db.get(args.eventId);
     if (!event) throw new Error('EVENT_NOT_FOUND');
     if (!event.organizationId) throw new Error('NOT_AN_ORG_EVENT');
-    await assertOrgWrite(ctx, event.organizationId, args.requesterId);
+    await assertOrgWrite(ctx, event.organizationId, requesterId);
 
     const normalized = normalizePhone(args.phone);
     if (!normalized || !isValidE164(normalized)) throw new Error('INVALID_PHONE');
@@ -1108,7 +1143,7 @@ export const linkCouple = mutation({
       eventId: args.eventId,
       userId: user._id,
       role: 'couple',
-      invitedBy: args.requesterId,
+      invitedBy: requesterId,
       invitedAt: now,
       acceptedAt: now,
     });
@@ -1118,8 +1153,9 @@ export const linkCouple = mutation({
 
 /** Détache le couple d'un mariage (retire les collaborateurs rôle `couple`). Org-write. */
 export const unlinkCouple = mutation({
-  args: { eventId: v.id('events'), requesterId: v.id('users') },
-  handler: async (ctx, { eventId, requesterId }) => {
+  args: { eventId: v.id('events') },
+  handler: async (ctx, { eventId }) => {
+    const requesterId = await requireUserId(ctx);
     const event = await ctx.db.get(eventId);
     if (!event) throw new Error('EVENT_NOT_FOUND');
     if (!event.organizationId) throw new Error('NOT_AN_ORG_EVENT');
@@ -1135,8 +1171,9 @@ export const unlinkCouple = mutation({
 
 /** Le ou les couples rattachés à un mariage (affichage agence). Org-read implicite via owner. */
 export const coupleLinks = query({
-  args: { eventId: v.id('events'), requesterId: v.id('users') },
-  handler: async (ctx, { eventId, requesterId }) => {
+  args: { eventId: v.id('events') },
+  handler: async (ctx, { eventId }) => {
+    const requesterId = await requireUserId(ctx);
     const event = await ctx.db.get(eventId);
     if (!event || !event.organizationId) return [];
     await assertOrgWrite(ctx, event.organizationId, requesterId);
@@ -1161,8 +1198,9 @@ export const coupleLinks = query({
  * PAS le budget ni les marges de l'agence.
  */
 export const coupleOverview = query({
-  args: { eventId: v.id('events'), requesterId: v.id('users') },
-  handler: async (ctx, { eventId, requesterId }) => {
+  args: { eventId: v.id('events') },
+  handler: async (ctx, { eventId }) => {
+    const requesterId = await requireUserId(ctx);
     const event = await assertEventAccess(ctx, eventId, requesterId);
     const guests = await ctx.db
       .query('guests')
@@ -1183,8 +1221,9 @@ export const coupleOverview = query({
 
 /** Mariages où l'user est rattaché comme `couple` — entrée de l'espace couple. */
 export const listMineAsCouple = query({
-  args: { userId: v.id('users') },
-  handler: async (ctx, { userId }) => {
+  args: {},
+  handler: async (ctx) => {
+    const userId = await requireUserId(ctx);
     const collabs = await ctx.db
       .query('eventCollaborators')
       .withIndex('by_user', (q) => q.eq('userId', userId))
@@ -1199,6 +1238,7 @@ export const listMineAsCouple = query({
         title: e.title,
         coupleNames: e.coupleNames,
         eventDate: e.eventDate,
+        timezone: e.timezone,
         venue: e.venue ?? null,
         status: e.status,
       }));

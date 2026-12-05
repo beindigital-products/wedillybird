@@ -3,44 +3,63 @@ import { internalQuery, mutation, query } from './_generated/server';
 import { isValidEmail } from './lib/email';
 import { BUDGET_CURRENCY } from './lib/currency';
 import { resolveOnboardingRole } from './lib/onboardingRole';
-import { isSuspended } from './lib/accountStatus';
+import { requireUser } from './lib/identity';
 
 export const completeOnboarding = mutation({
   args: {
-    userId: v.id('users'),
     fullName: v.string(),
     // Optionnel : le wizard masque le step « rôle » quand le compte en a déjà
     // un (admin promu, partenaire ayant consommé son invitation).
     role: v.optional(v.union(v.literal('couple'), v.literal('pro'))),
-    email: v.string(),
+    // Optionnel : un compte créé par téléphone n'a pas d'e-mail vérifié. Une
+    // adresse saisie ici n'est écrite que si elle a été confirmée par code.
+    email: v.optional(v.string()),
     preferredCurrency: v.optional(BUDGET_CURRENCY),
   },
-  handler: async (ctx, { userId, fullName, role, email, preferredCurrency }) => {
-    const user = await ctx.db.get(userId);
-    if (!user) throw new Error('USER_NOT_FOUND');
-    // Un compte suspendu ne repasse pas par l'onboarding : c'était la voie de
-    // retour qui rendait la sanction annulable par la personne suspendue.
-    if (isSuspended(user)) throw new Error('ACCOUNT_SUSPENDED');
+  handler: async (ctx, { fullName, role, email, preferredCurrency }) => {
+    // `requireUser` rejette l'anonyme, le compte supprimé et le compte suspendu
+    // (la voie de retour qui rendait la sanction annulable).
+    const user = await requireUser(ctx);
+    const userId = user._id;
 
     const trimmed = fullName.trim();
     if (trimmed.length < 2 || trimmed.length > 80) {
       throw new Error('INVALID_NAME');
     }
 
-    const normalizedEmail = email.trim().toLowerCase();
-    if (!isValidEmail(normalizedEmail)) {
+    const normalizedEmail = email?.trim().toLowerCase() ?? '';
+    if (normalizedEmail && !isValidEmail(normalizedEmail)) {
       throw new Error('INVALID_EMAIL');
     }
 
-    // Strict ownership : si un autre user possède déjà cet email → block.
-    // Le user qui s'est connecté via magic link a déjà cet email sur son
-    // record (cas légitime), donc on autorise quand existing._id === userId.
-    const conflict = await ctx.db
-      .query('users')
-      .withIndex('by_email', (q) => q.eq('email', normalizedEmail))
-      .first();
-    if (conflict && conflict._id !== userId) {
-      throw new Error('EMAIL_TAKEN');
+    // Prise de compte par e-mail (SEC-001) : écrire une adresse NON vérifiée
+    // sur un compte permet ensuite de se connecter à ce compte par lien
+    // magique avec l'adresse d'un tiers. On n'écrit donc l'adresse que si
+    //  - le compte n'en a pas encore (jamais de réécriture d'un e-mail posé) ;
+    //  - et elle a été confirmée par le bon code (`verifiedAt`, jamais
+    //    `consumedAt`, aussi posé quand les tentatives sont épuisées).
+    // Sinon elle est ignorée : le tableau de bord propose de la lier et la
+    // vérifier (`LinkMethodCard`).
+    let emailToWrite: string | null = null;
+    if (!user.email && normalizedEmail) {
+      const verified = await ctx.db
+        .query('linkVerifications')
+        .withIndex('by_user_kind', (q) => q.eq('userId', userId).eq('targetKind', 'email'))
+        .filter((q) =>
+          q.and(
+            q.eq(q.field('targetValue'), normalizedEmail),
+            q.neq(q.field('verifiedAt'), undefined),
+          ),
+        )
+        .first();
+      if (verified) {
+        const conflict = await ctx.db
+          .query('users')
+          .withIndex('by_email', (q) => q.eq('email', normalizedEmail))
+          .first();
+        if (conflict && conflict._id !== userId) throw new Error('EMAIL_TAKEN');
+        emailToWrite = normalizedEmail;
+      }
     }
 
     // Ne jamais rétrograder : un admin plateforme reste admin, un partenaire
@@ -50,19 +69,19 @@ export const completeOnboarding = mutation({
     await ctx.db.patch(userId, {
       fullName: trimmed,
       role: resolvedRole,
-      email: normalizedEmail,
+      ...(emailToWrite ? { email: emailToWrite } : {}),
       ...(preferredCurrency ? { preferredCurrency } : {}),
     });
 
-    return { ok: true as const };
+    return { ok: true as const, emailSaved: Boolean(emailToWrite ?? user.email) };
   },
 });
 
 export const getById = query({
-  args: { userId: v.id('users') },
-  handler: async (ctx, { userId }) => {
-    const user = await ctx.db.get(userId);
-    if (!user) return null;
+  // Renvoie le compte de l'appelant, jamais celui d'un tiers (identité = ctx.auth).
+  args: {},
+  handler: async (ctx) => {
+    const user = await requireUser(ctx);
     return {
       _id: user._id,
       phone: user.phone,

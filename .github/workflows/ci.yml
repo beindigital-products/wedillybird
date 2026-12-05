@@ -171,10 +171,27 @@ jobs:
           path: playwright-report
           retention-days: 14
 
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Fails on high/critical advisories in production dependencies only.
+      # Moderate and low advisories are reported by `pnpm audit` but do not block.
+      - run: pnpm audit --prod --audit-level=high
+
   ci-success:
     name: CI success
     if: always()
-    needs: [format, lint, typecheck, unit, i18n, build, e2e]
+    needs: [format, lint, typecheck, unit, i18n, build, e2e, audit]
     runs-on: ubuntu-latest
     steps:
       - if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}

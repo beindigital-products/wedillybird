@@ -2,13 +2,16 @@ import { setRequestLocale } from 'next-intl/server';
 import { AlertTriangle } from 'lucide-react';
 import { redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { AdminShell } from '@/components/admin/admin-shell';
 import { AdminPromotionsBoard } from '@/components/admin/admin-promotions-board';
 import { adminListPromotionsAction } from '@/app/[locale]/(app)/admin/actions';
 import { AdminEmptyState } from '@/components/admin/ui/empty-state';
 import { AdminPageHeader } from '@/components/admin/ui/page-header';
 import { AdminPage } from '@/components/admin/ui/section';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('adminPromotions');
 
 export default async function AdminPromotionsPage({
   params,
@@ -21,11 +24,11 @@ export default async function AdminPromotionsPage({
   const session = await getSession();
   if (!session) redirect({ href: '/sign-in', locale });
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const [user, promos, orgs] = await Promise.all([
-    convex.query(convexApi.currentUser, { userId: session!.userId }),
+    convex.query(convexApi.currentUser, {}),
     adminListPromotionsAction(),
-    convex.query(convexApi.adminListAllOrganizations, { adminId: session!.userId }),
+    convex.query(convexApi.adminListAllOrganizations, {}),
   ]);
 
   // Seules les orgs avec un abonnement Stripe peuvent recevoir une remise directe.

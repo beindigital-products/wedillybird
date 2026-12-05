@@ -36,7 +36,10 @@ function AuthAside() {
   const t = useTranslations('Landing.hero');
   const tAuth = useTranslations('Auth');
   return (
-    <aside className="relative hidden overflow-hidden lg:block" aria-hidden>
+    // Pas d'`aria-hidden` : le lien « accueil » ci-dessous est focalisable, et un
+    // contenu focalisable caché aux lecteurs d'écran est un défaut WCAG 4.1.2
+    // (A11Y-006). L'image est décorative (`alt=""`), le reste est du vrai contenu.
+    <aside className="relative hidden overflow-hidden lg:block">
       <Image
         src="https://images.unsplash.com/photo-1606216794074-735e91aa2c92?auto=format&fit=crop&w=1600&q=85"
         alt=""

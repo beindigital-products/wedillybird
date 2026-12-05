@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { SettingsShell } from '@/components/pro/settings-shell';
 import { effectiveProTier } from '@/lib/payments/entitlements';
@@ -36,16 +36,15 @@ export default async function ProSettingsPage({ params }: { params: Promise<{ lo
   const session = await getSession();
   if (!session) redirect({ href: '/sign-in', locale });
 
-  const convex = getConvexServerClient();
-  const org = await convex.query(convexApi.myOrganization, { userId: session!.userId });
+  const convex = getAuthedConvexClient();
+  const org = await convex.query(convexApi.myOrganization, {});
   if (!org) redirect({ href: '/pro/onboarding', locale });
 
-  const user = await convex.query(convexApi.currentUser, { userId: session!.userId });
+  const user = await convex.query(convexApi.currentUser, {});
   const members =
     org!.myRole === 'owner'
       ? await convex.query(convexApi.listOrgMembers, {
           organizationId: org!._id,
-          requesterId: session!.userId,
         })
       : [];
 

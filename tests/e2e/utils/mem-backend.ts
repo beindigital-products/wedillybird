@@ -89,11 +89,13 @@ export async function callConvex<T = unknown>(
   type: 'query' | 'mutation' | 'action',
   path: string,
   args: Record<string, unknown> = {},
+  /** Identité `ctx.auth` de l'appel (`users._id`) ; absent = anonyme. */
+  asUserId?: string,
 ): Promise<T> {
   const res = await fetch(`${MEM_BACKEND_URL}/__test__/call`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ type, path, args }),
+    body: JSON.stringify({ type, path, args, asUserId }),
   });
   const body = (await res.json()) as { status?: string; value?: T; errorMessage?: string };
   if (!res.ok || body.status === 'error') {

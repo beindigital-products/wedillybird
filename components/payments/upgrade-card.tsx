@@ -1,15 +1,45 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/cn';
 import { PLANS, formatAmount, type Currency, type PlanTier } from '@/lib/payments/plans';
+import { checkoutAmountMinor } from '@/lib/payments/upgrade-pricing';
+import { GUEST_CAP_ESSENTIAL } from '@/convex/lib/guestCap';
+import { useEffectiveCurrency } from '@/stores/currency-store';
+
+/** Codes d'erreur de `/api/checkout` qui ont un message traduit ; le reste → `unknown`. */
+const KNOWN_ERRORS = new Set([
+  'invalid_input',
+  'invalid_plan_price',
+  'forbidden',
+  'payment_record_failed',
+  'stripe_driver_not_configured',
+  'plan_not_an_upgrade',
+  'guest_limit_exceeded',
+  'event_not_found',
+  'mock_payments_disabled',
+  'network',
+]);
+
+function errorKey(code: string): string {
+  const key = code.toLowerCase();
+  return KNOWN_ERRORS.has(key) ? key : 'unknown';
+}
 
 interface Props {
   eventId: string;
   /** Current event plan. Undefined = unpaid draft (must purchase before publishing). */
   currentTier: PlanTier | undefined;
+  /**
+   * Devise par défaut du rendu serveur. Côté client, la devise effective suit le
+   * pays de facturation (cookie `wbb_ccy`) ou le choix explicite du visiteur —
+   * jamais la langue (FON-006).
+   */
   currency: Currency;
+  /** Nombre d'invités déjà saisis : l'Essentiel est bloqué au-delà de 100 (FON2-001). */
+  guestCount?: number;
 }
 
 const UPGRADE_TARGETS: Record<'unpaid' | 'essential', PlanTier[]> = {
@@ -17,7 +47,14 @@ const UPGRADE_TARGETS: Record<'unpaid' | 'essential', PlanTier[]> = {
   essential: ['premium'],
 };
 
-export function UpgradeCard({ eventId, currentTier, currency }: Props) {
+export function UpgradeCard({
+  eventId,
+  currentTier,
+  currency: serverCurrency,
+  guestCount = 0,
+}: Props) {
+  const currency = useEffectiveCurrency(serverCurrency);
+  const locale = useLocale();
   const t = useTranslations('Upgrade');
   const tPlans = useTranslations('Plans');
   const [pending, startTransition] = useTransition();
@@ -68,9 +105,20 @@ export function UpgradeCard({ eventId, currentTier, currency }: Props) {
         <h2 className="font-display text-xl font-semibold">{t('title')}</h2>
         <p className="text-sm text-[color:var(--color-muted)]">{t('subtitle')}</p>
       </header>
-      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <ul
+        className={cn(
+          'grid grid-cols-1 gap-3',
+          // Une seule carte à proposer (Essentiel → Premium) : pleine largeur,
+          // pas une colonne vide à côté (VIS-018).
+          upgrades.length > 1 && 'sm:grid-cols-2',
+        )}
+      >
         {upgrades.map((plan) => {
-          const price = PLANS[plan].prices[currency];
+          // Un SEUL montant : ce qu'il reste à payer (le prix plein pour un forfait
+          // neuf, la différence pour Essentiel → Premium, FON-009).
+          const price = checkoutAmountMinor(plan, currentTier, currency);
+          if (!price) return null;
+          const overCap = plan === 'essential' && guestCount > GUEST_CAP_ESSENTIAL;
           return (
             <li
               key={plan}
@@ -79,11 +127,26 @@ export function UpgradeCard({ eventId, currentTier, currency }: Props) {
             >
               <div className="flex items-baseline justify-between">
                 <span className="font-display text-lg font-semibold">{t(`plans.${plan}`)}</span>
-                <span className="font-display text-lg">{formatAmount(price, currency)}</span>
+                <span className="font-display text-lg" data-testid={`upgrade-price-${plan}`}>
+                  {formatAmount(price.amountMinor, currency, locale)}
+                </span>
               </div>
-              <p className="text-sm font-medium">
-                {t('galleryRetention', { days: PLANS[plan].galleryRetentionDays })}
-              </p>
+              {price.credit > 0 ? (
+                <p className="text-sm font-medium" data-testid="upgrade-remaining">
+                  {t('upgradeRemaining', {
+                    paid: formatAmount(price.credit, currency, locale),
+                    amount: formatAmount(price.amountMinor, currency, locale),
+                    total: formatAmount(price.fullMinor, currency, locale),
+                  })}
+                </p>
+              ) : null}
+              {PLANS[plan].galleryRetentionDays > 0 ? (
+                <p className="text-sm font-medium">
+                  {t('galleryRetention', { days: PLANS[plan].galleryRetentionDays })}
+                </p>
+              ) : (
+                <p className="text-sm font-medium">{tPlans('retentionShort', { days: 0 })}</p>
+              )}
               <ul className="flex flex-col gap-1.5 text-xs">
                 {PLANS[plan].featureKeys.map((key) => (
                   <li key={key} className="flex items-start gap-1.5">
@@ -94,9 +157,22 @@ export function UpgradeCard({ eventId, currentTier, currency }: Props) {
                   </li>
                 ))}
               </ul>
+              {overCap ? (
+                <p
+                  role="alert"
+                  data-testid="essential-over-cap"
+                  className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+                >
+                  {t('essentialOverCap', {
+                    count: guestCount,
+                    cap: GUEST_CAP_ESSENTIAL,
+                    excess: guestCount - GUEST_CAP_ESSENTIAL,
+                  })}
+                </p>
+              ) : null}
               <Button
                 onClick={() => handleSelect(plan)}
-                disabled={pending}
+                disabled={pending || overCap}
                 data-testid={`upgrade-cta-${plan}`}
               >
                 {selecting === plan && pending ? t('redirecting') : t('selectPlan')}
@@ -106,8 +182,11 @@ export function UpgradeCard({ eventId, currentTier, currency }: Props) {
         })}
       </ul>
       {error ? (
-        <p role="alert" className="text-sm text-[color:var(--color-destructive)]">
-          {t(`errors.${error.toLowerCase()}` as const)}
+        <p
+          role="alert"
+          className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+        >
+          {t(`errors.${errorKey(error)}` as const)}
         </p>
       ) : null}
     </section>

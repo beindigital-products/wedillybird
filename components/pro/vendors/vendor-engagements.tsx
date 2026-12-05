@@ -66,6 +66,7 @@ export function VendorEngagements({
   canWrite: boolean;
 }) {
   const t = useTranslations('Pro.vendorsBoard');
+  const tc = useTranslations('Common');
   const router = useRouter();
   const [selectedEventId, setSelectedEventId] = useState<string>(events[0]?._id ?? '');
   const [attachOpen, setAttachOpen] = useState(false);
@@ -208,7 +209,9 @@ export function VendorEngagements({
                 <th className="px-4 py-3 font-medium">{t('cols.rating')}</th>
                 <th className="px-4 py-3 font-medium">{t('cols.linkedBudget')}</th>
                 <th className="px-4 py-3 font-medium">{t('cols.status')}</th>
-                <th className="px-4 py-3" />
+                <th scope="col" className="px-4 py-3">
+                  <span className="sr-only">{tc('rowActions')}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -295,7 +298,7 @@ export function VendorEngagements({
                         type="button"
                         onClick={() => onDetach(row)}
                         aria-label={t('engagements.detachNamed', { name: row.vendorName })}
-                        className="focus-ring rounded-md p-1 text-[color:var(--color-muted-foreground)] hover:text-[color:var(--color-danger)]"
+                        className="focus-ring rounded-md p-1 text-[color:var(--color-muted-foreground)] hover:text-[color:var(--color-danger-text,var(--color-danger))]"
                       >
                         <Trash2 className="h-3.5 w-3.5" strokeWidth={1.85} />
                       </button>
@@ -492,7 +495,10 @@ function AttachDialog({
         </div>
 
         {error ? (
-          <p role="alert" className="text-sm text-[color:var(--color-danger)]">
+          <p
+            role="alert"
+            className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+          >
             {error}
           </p>
         ) : null}

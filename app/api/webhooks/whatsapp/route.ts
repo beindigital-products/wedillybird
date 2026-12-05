@@ -12,7 +12,7 @@
  *   On walke `entry[].changes[]` à la recherche de
  *   `field === "message_template_status_update"`. Pour chaque, on appelle
  *   la mutation Convex `applyWhatsappTemplateWebhook` (idempotente) puis
- *   on déclenche `dispatchTemplateNotifications` (best-effort).
+ *   la notification du propriétaire est planifiée côté Convex (SEC-011).
  *
  * Meta retry plusieurs fois en cas de 4xx/5xx, donc l'endpoint répond 200
  * dès que le payload est bien signé, même si certains templates n'existent
@@ -139,15 +139,6 @@ export async function POST(req: Request): Promise<Response> {
         console.error('[webhooks/whatsapp] mutation failed', err);
       }
       processed += 1;
-    }
-  }
-
-  // Best-effort dispatch des notifs en attente (idempotent côté Convex).
-  if (touched > 0) {
-    try {
-      await convex.action(convexApi.dispatchTemplateNotifications, {});
-    } catch (err) {
-      console.error('[webhooks/whatsapp] dispatch failed', err);
     }
   }
 

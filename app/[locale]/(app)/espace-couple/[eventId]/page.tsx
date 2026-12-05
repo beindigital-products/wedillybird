@@ -3,13 +3,16 @@ import { notFound } from 'next/navigation';
 import { Calendar, MapPin, Users, CreditCard, ExternalLink, CheckCircle2 } from 'lucide-react';
 import { getSession } from '@/lib/auth/session';
 import { redirect } from '@/i18n/navigation';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { AppShell } from '@/components/app/app-shell';
 import { GuestsManager } from '@/components/guests/guests-manager';
 import { NotificationsPanel } from '@/components/notifications/notifications-panel';
 import { RsvpQuestionsEditor } from '@/components/events/rsvp-questions-editor';
 import { eventHasPremiumOnlyFeature } from '@/lib/payments/entitlements';
 import { nowMs } from '@/lib/pro/format';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('coupleSpace');
 
 const PAY_TONE = {
   pending: { bg: 'var(--color-accent-soft)', fg: 'var(--color-gold-500)' },
@@ -37,21 +40,20 @@ export default async function CoupleEventPage({
   const session = await getSession();
   if (!session) redirect({ href: '/sign-in', locale });
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   let overview;
   try {
     overview = await convex.query(convexApi.coupleOverview, {
       eventId,
-      requesterId: session!.userId,
     });
   } catch {
     notFound();
   }
   const [guests, payments, user, event] = await Promise.all([
-    convex.query(convexApi.listGuestsByEvent, { eventId, requesterId: session!.userId }),
-    convex.query(convexApi.listPaymentLinksForEvent, { eventId, requesterId: session!.userId }),
-    convex.query(convexApi.currentUser, { userId: session!.userId }),
-    convex.query(convexApi.getEventById, { eventId, requesterId: session!.userId }),
+    convex.query(convexApi.listGuestsByEvent, { eventId }),
+    convex.query(convexApi.listPaymentLinksForEvent, { eventId }),
+    convex.query(convexApi.currentUser, {}),
+    convex.query(convexApi.getEventById, { eventId }),
   ]);
 
   const t = await getTranslations('CoupleSpace');
@@ -71,6 +73,7 @@ export default async function CoupleEventPage({
     day: 'numeric',
     month: 'long',
     year: 'numeric',
+    timeZone: overview.timezone,
   });
   const s = overview.guestStats;
 
@@ -132,7 +135,7 @@ export default async function CoupleEventPage({
         </section>
 
         {/* Notifications du couple (réponses invités, infos de l'agence…) */}
-        <NotificationsPanel userId={session!.userId} />
+        <NotificationsPanel />
 
         {/* Invités (capacité 2) — composant partagé */}
         <section className="flex flex-col gap-5">

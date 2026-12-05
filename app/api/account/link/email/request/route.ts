@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { emailSchema } from '@/lib/validators/auth';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { getActiveSession } from '@/lib/auth/session';
 import { assertSameOrigin } from '@/lib/auth/csrf';
 
@@ -36,8 +36,7 @@ export async function POST(request: Request) {
 
   try {
     const ip = clientIp(request);
-    await getConvexServerClient().action(convexApi.requestLinkEmail, {
-      userId: session.userId,
+    await getAuthedConvexClient().action(convexApi.requestLinkEmail, {
       email: parsed.data.email,
       ...(ip ? { ipAddress: ip } : {}),
     });
@@ -55,6 +54,7 @@ export async function POST(request: Request) {
 function mapErrorCode(message: string): string {
   if (message.includes('EMAIL_TAKEN')) return 'EMAIL_TAKEN';
   if (message.includes('ALREADY_LINKED')) return 'ALREADY_LINKED';
+  if (message.includes('EMAIL_ALREADY_SET')) return 'EMAIL_ALREADY_SET';
   if (message.includes('RATE_LIMITED')) return 'RATE_LIMITED';
   if (message.includes('INVALID_EMAIL')) return 'INVALID_EMAIL';
   return 'UNKNOWN';

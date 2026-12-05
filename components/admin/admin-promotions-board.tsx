@@ -386,7 +386,11 @@ function DiscountSection({
               </Button>
             </div>
           </div>
-          {error ? <p className="text-sm text-[color:var(--color-danger)]">{error}</p> : null}
+          {error ? (
+            <p className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]">
+              {error}
+            </p>
+          ) : null}
           {ok ? <p className="text-sm text-[color:var(--color-success)]">{ok}</p> : null}
         </>
       )}
@@ -643,7 +647,11 @@ function CreateCouponDialog({ onDone }: { onDone: () => void }) {
           )}
         </div>
 
-        {error ? <p className="mt-3 text-sm text-[color:var(--color-danger)]">{error}</p> : null}
+        {error ? (
+          <p className="mt-3 text-sm text-[color:var(--color-danger-text,var(--color-danger))]">
+            {error}
+          </p>
+        ) : null}
 
         <DialogFooter>
           <DialogClose asChild>
@@ -671,7 +679,7 @@ function DeleteCouponButton({ couponId, onDone }: { couponId: string; onDone: ()
         })
       }
       disabled={pending}
-      className="rounded-md px-2 py-1 text-xs font-medium text-[color:var(--color-danger)] transition-colors hover:bg-[color:var(--color-danger)]/10 disabled:opacity-50"
+      className="rounded-md px-2 py-1 text-xs font-medium text-[color:var(--color-danger-text,var(--color-danger))] transition-colors hover:bg-[color:var(--color-danger)]/10 disabled:opacity-50"
     >
       {pending ? '…' : 'Supprimer'}
     </button>

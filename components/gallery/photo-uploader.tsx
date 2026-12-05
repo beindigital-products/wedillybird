@@ -138,6 +138,8 @@ export function PhotoUploader(props: PhotoUploaderProps) {
         type="file"
         accept="image/jpeg,image/png,image/webp"
         multiple
+        aria-label={t('dropzoneTitle')}
+        tabIndex={-1}
         className="sr-only"
         onChange={handleInputChange}
         data-testid="photo-uploader-input"
@@ -146,7 +148,6 @@ export function PhotoUploader(props: PhotoUploaderProps) {
         role="button"
         tabIndex={pending ? -1 : 0}
         aria-disabled={pending}
-        aria-label={t('dropzoneTitle')}
         onClick={openPicker}
         onKeyDown={(event) => {
           if (event.key === 'Enter' || event.key === ' ') {
@@ -199,7 +200,10 @@ export function PhotoUploader(props: PhotoUploaderProps) {
         </p>
       ) : null}
       {error ? (
-        <p role="alert" className="text-sm text-[color:var(--color-destructive)]">
+        <p
+          role="alert"
+          className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+        >
           {error}
         </p>
       ) : null}

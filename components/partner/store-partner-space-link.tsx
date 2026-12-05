@@ -22,7 +22,7 @@ import { cn } from '@/lib/cn';
 export function StorePartnerSpaceLink({ className }: { className?: string }) {
   const t = useTranslations('Partner');
   const userId = useSessionStore((s) => s.user?.id);
-  const isPartner = useQuery(clientApi.isPartner, userId ? { userId } : 'skip');
+  const isPartner = useQuery(clientApi.isPartner, userId ? {} : 'skip');
   if (!userId || !isPartner) return null;
 
   return (

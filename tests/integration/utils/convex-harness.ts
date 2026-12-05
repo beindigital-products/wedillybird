@@ -15,18 +15,6 @@ import schema from '../../../convex/schema';
 import type { Id } from '../../../convex/_generated/dataModel';
 
 /**
- * `import.meta.glob` est fourni par Vite (le transformeur de Vitest) et n'est
- * donc pas dans les types de `ImportMeta` que voit `tsc`. On le déclare ici
- * plutôt que d'ajouter `vite/client` aux types du projet — ce fichier est le
- * seul à s'en servir.
- */
-declare global {
-  interface ImportMeta {
-    glob: (pattern: string) => Record<string, () => Promise<unknown>>;
-  }
-}
-
-/**
  * Le glob DOIT être écrit littéralement ici : Vite le réécrit statiquement,
  * une variable ne marcherait pas.
  */

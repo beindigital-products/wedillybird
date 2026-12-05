@@ -147,7 +147,7 @@ function DeleteUserBody({
           {blocked ? (
             <div
               role="alert"
-              className="flex gap-2 rounded-lg border border-[color:var(--color-danger)]/40 bg-[color:var(--color-danger)]/8 p-3 text-sm text-[color:var(--color-danger)]"
+              className="flex gap-2 rounded-lg border border-[color:var(--color-danger)]/40 bg-[color:var(--color-danger)]/8 p-3 text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
             >
               <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2} aria-hidden />
               <span>
@@ -179,7 +179,10 @@ function DeleteUserBody({
       ) : null}
 
       {error ? (
-        <p role="alert" className="mt-3 text-sm text-[color:var(--color-danger)]">
+        <p
+          role="alert"
+          className="mt-3 text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+        >
           {t('users.deleteError', { code: error })}
         </p>
       ) : null}

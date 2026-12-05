@@ -59,15 +59,15 @@ describe('payments/plans — canonical grid v2', () => {
     expect(getUpsellPrice('EUR')).toBe(POST_EVENT_UPSELL.prices.EUR);
   });
 
-  it('gallery retention is feature-tiered (J+30 essential, J+180 premium)', () => {
-    expect(getGalleryRetentionDays('essential')).toBe(30);
+  it('gallery retention: Essentiel sans galerie (FON-011), Premium J+180', () => {
+    expect(getGalleryRetentionDays('essential')).toBe(0);
     expect(getGalleryRetentionDays('premium')).toBe(180);
   });
 
   it('computeGalleryExpiresAt adds the retention window to the event date', () => {
     const eventDate = Date.parse('2026-06-15T12:00:00Z');
     const MS_PER_DAY = 86_400_000;
-    expect(computeGalleryExpiresAt(eventDate, 'essential')).toBe(eventDate + 30 * MS_PER_DAY);
+    expect(computeGalleryExpiresAt(eventDate, 'essential')).toBeUndefined();
     expect(computeGalleryExpiresAt(eventDate, 'premium')).toBe(eventDate + 180 * MS_PER_DAY);
     expect(computeGalleryExpiresAtAfterUpsell(eventDate)).toBe(eventDate + 5 * 365 * MS_PER_DAY);
   });
@@ -152,5 +152,43 @@ describe('priceIdForPlan / priceIdForPostEventUpsell', () => {
     expect(priceIdForPostEventUpsell('MAD')).toBe('price_upsell_MAD_TEST');
     expect(priceIdForPostEventUpsell('XOF')).toBeUndefined();
     expect(priceIdForPostEventUpsell('TND')).toBeUndefined();
+  });
+});
+
+describe('formatAmount — mise en forme selon la langue, devise inchangée (FON-019)', () => {
+  it('euros en anglais : €29.00 (pas « 29,00 € »)', async () => {
+    const { formatAmount } = await import('@/lib/payments/plans');
+    expect(formatAmount(2900, 'EUR', 'en')).toBe('€29.00');
+  });
+  it('euros en français : 29,00 €', async () => {
+    const { formatAmount } = await import('@/lib/payments/plans');
+    expect(formatAmount(2900, 'EUR', 'fr').replace(/\s/g, ' ')).toBe('29,00 €');
+  });
+  it('dollars en français : la devise reste USD', async () => {
+    const { formatAmount } = await import('@/lib/payments/plans');
+    expect(formatAmount(4000, 'USD', 'fr')).toMatch(/40,00.*\$|\$.*40/);
+  });
+  it('sans langue : comportement historique inchangé', async () => {
+    const { formatAmount } = await import('@/lib/payments/plans');
+    expect(formatAmount(4000, 'USD')).toBe('$40.00');
+  });
+});
+
+describe('priceFontSizeClamp — bornes exactes (mutant survivant de la revue senior)', () => {
+  it('8 caractères restent « grands », 9 passent à l’échelle moyenne', async () => {
+    const { priceFontSizeClamp } = await import('@/lib/payments/plans');
+    expect(priceFontSizeClamp('12345678')).toBe('clamp(2.75rem, 5vw, 3.75rem)');
+    expect(priceFontSizeClamp('123456789')).toBe('clamp(2rem, 3.6vw, 2.75rem)');
+    expect(priceFontSizeClamp('12345678', 'card-compact')).toBe('clamp(2.5rem, 4vw, 3.25rem)');
+    expect(priceFontSizeClamp('123456789', 'card-compact')).toBe('clamp(1.85rem, 3vw, 2.5rem)');
+  });
+  it('11 caractères restent à l’échelle moyenne, 12 passent à la petite', async () => {
+    const { priceFontSizeClamp } = await import('@/lib/payments/plans');
+    expect(priceFontSizeClamp('12345678901')).toBe('clamp(2rem, 3.6vw, 2.75rem)');
+    expect(priceFontSizeClamp('123456789012')).toBe('clamp(1.5rem, 2.8vw, 2rem)');
+    expect(priceFontSizeClamp('12345678901', 'card-compact')).toBe('clamp(1.85rem, 3vw, 2.5rem)');
+    expect(priceFontSizeClamp('123456789012', 'card-compact')).toBe(
+      'clamp(1.4rem, 2.4vw, 1.85rem)',
+    );
   });
 });

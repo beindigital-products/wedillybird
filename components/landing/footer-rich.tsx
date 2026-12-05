@@ -1,9 +1,10 @@
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
-import { Send } from 'lucide-react';
 import { WedillybirdLogo } from '@/components/brand/wedillybird-logo';
 import { LocaleSwitcher } from '@/components/layout/locale-switcher';
 import { CurrencySwitcher } from '@/components/layout/currency-switcher';
+import { FooterSwitch } from '@/components/layout/footer-switch';
+import { NewsletterForm } from '@/components/landing/newsletter-form';
 
 // Un lien = une page qui existe et qui tient sa promesse. Les entrées « API &
 // intégrations », « Lieux de réception », « Agences » (toutes vers /pros) et le
@@ -32,7 +33,33 @@ const LEGAL_LINKS = [
   { key: 'rgpd', href: '/legal/privacy' as const },
 ] as const;
 
+/**
+ * Pied de page du site. Sur la page d'un invité et sur l'aperçu couple, il
+ * cède la place à une ligne discrète (VIS-005 / INT-029).
+ */
 export function LandingFooterRich() {
+  return <FooterSwitch rich={<FooterRichFull />} minimal={<InvitationMinimalFooter />} />;
+}
+
+function InvitationMinimalFooter() {
+  const t = useTranslations('Landing.footer');
+  const tCommon = useTranslations('Common');
+  return (
+    <footer className="border-t border-[color:var(--color-border)] bg-[color:var(--color-ivory-100)]">
+      <div className="container-page flex flex-col items-center justify-between gap-3 py-6 text-center text-sm text-[color:var(--color-ink-500)] sm:flex-row sm:text-start">
+        <p>{t('invitationNote')}</p>
+        <Link
+          href="/"
+          className="focus-ring font-medium text-[color:var(--color-ink-900)] underline underline-offset-4 hover:text-[color:var(--color-blush-700)]"
+        >
+          {tCommon('appName')}
+        </Link>
+      </div>
+    </footer>
+  );
+}
+
+function FooterRichFull() {
   const t = useTranslations('Landing.footer');
   const tCommon = useTranslations('Common');
   const year = new Date().getFullYear();
@@ -56,37 +83,14 @@ export function LandingFooterRich() {
           </div>
 
           <div className="flex flex-col gap-4">
-            <h3
+            <h2
               className="font-display text-2xl italic"
               style={{ letterSpacing: '-0.018em', lineHeight: 1.1, color: 'var(--color-ink-900)' }}
             >
               {t('newsletterTitle')}
-            </h3>
+            </h2>
             <p className="text-sm text-[color:var(--color-ink-500)]">{t('newsletterSubtitle')}</p>
-            <form
-              className="flex flex-col gap-2 sm:flex-row"
-              action="/api/newsletter"
-              method="POST"
-            >
-              <label className="sr-only" htmlFor="footer-newsletter-email">
-                {t('emailLabel')}
-              </label>
-              <input
-                id="footer-newsletter-email"
-                type="email"
-                name="email"
-                required
-                placeholder={t('newsletterPlaceholder')}
-                className="focus-ring flex-1 rounded-full border border-[color:var(--color-border-strong)] bg-white px-5 py-3 text-sm text-[color:var(--color-ink-900)] placeholder:text-[color:var(--color-ink-400)]"
-              />
-              <button
-                type="submit"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[color:var(--color-blush-700)] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[color:var(--color-blush-800)]"
-              >
-                {t('newsletterCta')}
-                <Send className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />
-              </button>
-            </form>
+            <NewsletterForm />
           </div>
         </div>
 
@@ -142,7 +146,7 @@ export function LandingFooterRich() {
         </div>
 
         {/* Copyright */}
-        <div className="mt-10 border-t border-[color:var(--color-border)] pt-8 font-mono text-[10px] tracking-[0.24em] text-[color:var(--color-ink-400)] uppercase">
+        <div className="mt-10 border-t border-[color:var(--color-border)] pt-8 font-mono text-[10px] tracking-[0.24em] text-[color:var(--color-ink-500)] uppercase">
           © {year} Wedillybird · {t('rights')}
         </div>
       </div>
@@ -159,18 +163,18 @@ function FooterColumn({
 }) {
   return (
     <div className="flex flex-col gap-3">
-      <h4 className="font-mono text-[11px] font-semibold tracking-[0.24em] text-[color:var(--color-ink-900)] uppercase">
+      <h3 className="font-mono text-[11px] font-semibold tracking-[0.24em] text-[color:var(--color-ink-900)] uppercase">
         {title}
-      </h4>
+      </h3>
       <ul className="flex flex-col gap-2">
         {links.map((link) => (
           <li key={link.key}>
-            <a
+            <Link
               href={link.href}
               className="text-sm text-[color:var(--color-ink-500)] transition-colors hover:text-[color:var(--color-blush-700)]"
             >
               {link.label}
-            </a>
+            </Link>
           </li>
         ))}
       </ul>

@@ -18,6 +18,10 @@ import {
 } from '@/lib/rsvp/questions';
 import { submitRsvpAction, type RsvpActionResult } from '@/app/[locale]/i/[token]/actions';
 
+/** Mêmes bornes que `convex/rsvps.ts` (le serveur tronque au-delà). */
+const RSVP_NOTES_MAX = 500;
+const RSVP_DIETARY_MAX = 200;
+
 type RsvpStatus = 'attending' | 'declined' | 'maybe';
 
 interface Props {
@@ -256,7 +260,9 @@ export function RsvpFormV4({
     >
       <fieldset className="flex flex-col gap-4">
         <legend
-          className="font-display text-balance italic"
+          // `gap` d'un fieldset flex ne s'applique pas à la légende : sans marge
+          // propre, elle touchait le haut des tuiles de réponse (VIS-013).
+          className="font-display mb-4 text-balance italic"
           style={{
             fontSize: 'clamp(1.25rem, 2vw, 1.625rem)',
             lineHeight: 1.2,
@@ -285,7 +291,11 @@ export function RsvpFormV4({
                   name="rsvpStatus"
                   value={value}
                   checked={selected}
-                  onChange={() => setStatus(value)}
+                  onChange={() => {
+                    setStatus(value);
+                    // Le « choisissez une option » n'a plus lieu d'être (INT-033).
+                    setError(null);
+                  }}
                   className="sr-only"
                   data-testid={`rsvp-option-${value}`}
                 />
@@ -370,7 +380,7 @@ export function RsvpFormV4({
               ))}
             </div>
             {fieldErrors.plusOnesNames ? (
-              <p className="text-xs text-[color:var(--color-destructive)]">
+              <p className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]">
                 {fieldErrors.plusOnesNames}
               </p>
             ) : null}
@@ -391,6 +401,7 @@ export function RsvpFormV4({
               id="dietaryRestrictions"
               name="dietaryRestrictions"
               placeholder={t('dietaryPlaceholder')}
+              maxLength={RSVP_DIETARY_MAX}
               value={dietary}
               onChange={(e) => setDietary(e.target.value)}
             />
@@ -424,6 +435,7 @@ export function RsvpFormV4({
             id="notes"
             name="notes"
             placeholder={t('notesPlaceholder')}
+            maxLength={RSVP_NOTES_MAX}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
           />
@@ -431,7 +443,11 @@ export function RsvpFormV4({
       ) : null}
 
       {error ? (
-        <p id="rsvp-error" role="alert" className="text-sm text-[color:var(--color-destructive)]">
+        <p
+          id="rsvp-error"
+          role="alert"
+          className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+        >
           {error}
         </p>
       ) : null}
@@ -574,7 +590,9 @@ function CustomQuestionField({
         </div>
       ) : null}
 
-      {error ? <p className="text-xs text-[color:var(--color-destructive)]">{error}</p> : null}
+      {error ? (
+        <p className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]">{error}</p>
+      ) : null}
     </fieldset>
   );
 }

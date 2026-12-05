@@ -12,7 +12,8 @@ function redirectUnsafe(url: string): never {
   return redirect(url as never);
 }
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { loadBillingContext } from '@/lib/pro/billing-context';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import {
   createSubscriptionCheckout,
   createPaygCheckout,
@@ -64,40 +65,69 @@ async function appOrigin(): Promise<string> {
   return `${proto}://${host}`;
 }
 
-export async function subscribeAction(formData: FormData): Promise<void> {
+const BILLING_URL = '/pro/billing';
+
+function billingError(code: string): never {
+  return redirectUnsafe(`${BILLING_URL}?status=error&code=${code}`);
+}
+
+/** Traduit une erreur Stripe/serveur en code d'erreur affichable (INT2-004). */
+function checkoutErrorCode(e: unknown): string {
+  const m = e instanceof Error ? e.message : '';
+  return m === 'STRIPE_DRIVER_NOT_CONFIGURED' ? 'payments_not_configured' : 'checkout_failed';
+}
+
+/**
+ * Garde commune (SEC2-001) : session, puis contexte de facturation Convex
+ * réservé owner/admin. Redirige sinon ; ne renvoie que pour un owner/admin.
+ */
+async function requireBillingManager() {
   const session = await getSession();
-  if (!session) redirectUnsafe('/login?next=/pro/billing');
+  if (!session) redirectUnsafe('/sign-in?next=%2Fpro%2Fbilling');
+  const convex = getAuthedConvexClient();
+  const res = await loadBillingContext(convex);
+  if (!res.ok) {
+    if (res.error === 'NO_ORG') redirectUnsafe('/pro/onboarding');
+    billingError(res.error === 'FORBIDDEN' ? 'forbidden' : 'checkout_failed');
+  }
+  return { session, convex, billing: res.ctx };
+}
+
+export async function subscribeAction(formData: FormData): Promise<void> {
+  const { session, convex, billing: org } = await requireBillingManager();
 
   const tierRaw = formData.get('tier');
   if (typeof tierRaw !== 'string' || !isSubscriptionTier(tierRaw)) {
-    redirectUnsafe('/pro/billing?status=error&code=invalid_tier');
+    billingError('invalid_tier');
   }
   const tier: SubscriptionTier = tierRaw;
 
   const billingRaw = formData.get('billing');
   const billing: SubscriptionBilling = isSubscriptionBilling(billingRaw) ? billingRaw : 'monthly';
 
-  const convex = getConvexServerClient();
-  const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
-  if (!org) redirectUnsafe('/pro/onboarding');
-
-  const user = await convex.query(convexApi.getUserById, { userId: session.userId });
-  if (!user?.email) redirectUnsafe('/pro/billing?status=error&code=email_required');
-
-  const currency = await resolveProBillingCurrency(tier, billing);
-  const origin = await appOrigin();
-  const checkout = await createSubscriptionCheckout({
-    organizationId: org._id,
-    requesterId: session.userId,
-    tier,
-    billing,
-    currency,
-    customerEmail: user.email,
-    stripeCustomerId: org.stripeCustomerId,
-    successUrl: `${origin}/pro/billing?status=success`,
-    cancelUrl: `${origin}/pro/billing?status=cancel`,
-  });
-  redirectUnsafe(checkout.redirectUrl);
+  let url: string;
+  try {
+    const user = await convex.query(convexApi.getUserById, {});
+    if (!user?.email) return billingError('email_required');
+    const currency = await resolveProBillingCurrency(tier, billing);
+    const origin = await appOrigin();
+    const checkout = await createSubscriptionCheckout({
+      organizationId: org.organizationId,
+      requesterId: session.userId,
+      tier,
+      billing,
+      currency,
+      customerEmail: user.email,
+      stripeCustomerId: org.stripeCustomerId ?? undefined,
+      successUrl: `${origin}/pro/billing?status=success`,
+      cancelUrl: `${origin}/pro/billing?status=cancel`,
+    });
+    url = checkout.redirectUrl;
+  } catch (e) {
+    console.error('[billing] subscribe failed:', e);
+    return billingError(checkoutErrorCode(e));
+  }
+  redirectUnsafe(url);
 }
 
 /**
@@ -106,43 +136,46 @@ export async function subscribeAction(formData: FormData): Promise<void> {
  * appelle `paygPurchases:markPurchase` côté Convex.
  */
 export async function payAsYouGoAction(): Promise<void> {
-  const session = await getSession();
-  if (!session) redirectUnsafe('/login?next=/pro/billing');
+  const { session, convex, billing: org } = await requireBillingManager();
 
-  const convex = getConvexServerClient();
-  const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
-  if (!org) redirectUnsafe('/pro/onboarding');
-
-  const user = await convex.query(convexApi.getUserById, { userId: session.userId });
-  if (!user?.email) redirectUnsafe('/pro/billing?status=error&code=email_required');
-
-  const origin = await appOrigin();
-  // Devise = pays de facturation (géoIP), avec fallback EUR si le Price PAYG USD
-  // n'est pas configuré (même logique de sécurité que les abonnements).
-  const preferred = routePayment(detectCountryFromHeaders(await headers())).currency;
-  const currency: Currency =
-    preferred === 'USD' && process.env.STRIPE_PRICE_PAYG_EVENT_USD ? 'USD' : 'EUR';
-  const checkout = await createPaygCheckout({
-    organizationId: org._id,
-    requesterId: session.userId,
-    currency,
-    customerEmail: user.email,
-    stripeCustomerId: org.stripeCustomerId,
-    successUrl: `${origin}/pro/billing?status=success&kind=payg`,
-    cancelUrl: `${origin}/pro/billing?status=cancel`,
-  });
-  redirectUnsafe(checkout.redirectUrl);
+  let url: string;
+  try {
+    const user = await convex.query(convexApi.getUserById, {});
+    if (!user?.email) return billingError('email_required');
+    const origin = await appOrigin();
+    // Devise = pays de facturation (géoIP), avec fallback EUR si le Price PAYG USD
+    // n'est pas configuré (même logique de sécurité que les abonnements).
+    const preferred = routePayment(detectCountryFromHeaders(await headers())).currency;
+    const currency: Currency =
+      preferred === 'USD' && process.env.STRIPE_PRICE_PAYG_EVENT_USD ? 'USD' : 'EUR';
+    const checkout = await createPaygCheckout({
+      organizationId: org.organizationId,
+      requesterId: session.userId,
+      currency,
+      customerEmail: user.email,
+      stripeCustomerId: org.stripeCustomerId ?? undefined,
+      successUrl: `${origin}/pro/billing?status=success&kind=payg`,
+      cancelUrl: `${origin}/pro/billing?status=cancel`,
+    });
+    url = checkout.redirectUrl;
+  } catch (e) {
+    console.error('[billing] payg failed:', e);
+    return billingError(checkoutErrorCode(e));
+  }
+  redirectUnsafe(url);
 }
 
 export async function openBillingPortalAction(): Promise<void> {
-  const session = await getSession();
-  if (!session) redirectUnsafe('/login?next=/pro/billing');
+  const { billing: org } = await requireBillingManager();
+  if (!org.stripeCustomerId) billingError('no_customer');
 
-  const convex = getConvexServerClient();
-  const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
-  if (!org?.stripeCustomerId) redirectUnsafe('/pro/billing?status=error&code=no_customer');
-
-  const origin = await appOrigin();
-  const { url } = await openCustomerPortal(org.stripeCustomerId, `${origin}/pro/billing`);
+  let url: string;
+  try {
+    const origin = await appOrigin();
+    ({ url } = await openCustomerPortal(org.stripeCustomerId, `${origin}/pro/billing`));
+  } catch (e) {
+    console.error('[billing] portal failed:', e);
+    return billingError(checkoutErrorCode(e));
+  }
   redirectUnsafe(url);
 }

@@ -1,6 +1,9 @@
 import { v } from 'convex/values';
 import { mutation, query, type MutationCtx } from './_generated/server';
 import type { Doc, Id } from './_generated/dataModel';
+import { requireUserId } from './lib/identity';
+import { assertWebhookSecret } from './lib/webhookSecret';
+import { assertStripeCheckoutUrl } from './lib/checkoutUrl';
 import { assertOrgRead, assertOrgWrite } from './lib/orgAuth';
 import { assertEventAccess } from './lib/eventAuth';
 import { proTierAtLeast } from './lib/entitlements';
@@ -17,12 +20,6 @@ import { totalMinor } from './quotes';
  * Réservé Business+ (comme le budget). Distinct de `budgetPayments` (budget interne).
  */
 
-function assertWebhookSecret(secret: string): void {
-  const expected = process.env.CONVEX_WEBHOOK_SECRET;
-  if (!expected) throw new Error('WEBHOOK_SECRET_NOT_CONFIGURED');
-  if (secret !== expected) throw new Error('INVALID_WEBHOOK_SECRET');
-}
-
 /** Compte Stripe connecté de l'agence, ou null si pas (encore) connecté. */
 function connectedAccountId(org: Doc<'organizations'> | null): string | null {
   return org?.stripeConnectAccountId && org.stripeConnectChargesEnabled
@@ -38,7 +35,6 @@ function connectedAccountId(org: Doc<'organizations'> | null): string | null {
 export const createIntent = mutation({
   args: {
     organizationId: v.id('organizations'),
-    requesterId: v.id('users'),
     kind: v.union(v.literal('invoice'), v.literal('free')),
     invoiceDocId: v.optional(v.id('quoteDocs')),
     invoiceMilestoneIndex: v.optional(v.number()),
@@ -47,7 +43,8 @@ export const createIntent = mutation({
     clientName: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    await assertOrgWrite(ctx, args.organizationId, args.requesterId);
+    const requesterId = await requireUserId(ctx);
+    await assertOrgWrite(ctx, args.organizationId, requesterId);
     const org = await ctx.db.get(args.organizationId);
     if (!org) throw new Error('NOT_FOUND');
     if (!proTierAtLeast(org.subscriptionTier, 'business')) throw new Error('FEATURE_NOT_IN_PLAN');
@@ -104,7 +101,7 @@ export const createIntent = mutation({
       status: 'pending',
       provider: 'stripe',
       stripeConnectAccountId: connectAccountId,
-      createdBy: args.requesterId,
+      createdBy: requesterId,
       createdAt: now,
       updatedAt: now,
     });
@@ -116,14 +113,16 @@ export const createIntent = mutation({
 export const attachSession = mutation({
   args: {
     paymentLinkId: v.id('paymentLinks'),
-    requesterId: v.id('users'),
     providerSessionId: v.string(),
     checkoutUrl: v.string(),
   },
-  handler: async (ctx, { paymentLinkId, requesterId, providerSessionId, checkoutUrl }) => {
+  handler: async (ctx, { paymentLinkId, providerSessionId, checkoutUrl }) => {
+    const requesterId = await requireUserId(ctx);
     const row = await ctx.db.get(paymentLinkId);
     if (!row) throw new Error('NOT_FOUND');
     await assertOrgWrite(ctx, row.organizationId, requesterId);
+    // SEC-012 : le lien est affiché comme bouton « Payer » — Stripe Checkout seulement.
+    assertStripeCheckoutUrl(checkoutUrl);
     await ctx.db.patch(paymentLinkId, { providerSessionId, checkoutUrl, updatedAt: Date.now() });
     return { ok: true as const };
   },
@@ -131,8 +130,9 @@ export const attachSession = mutation({
 
 /** Supprime un lien en attente (nettoyage si la création Checkout échoue). */
 export const remove = mutation({
-  args: { paymentLinkId: v.id('paymentLinks'), requesterId: v.id('users') },
-  handler: async (ctx, { paymentLinkId, requesterId }) => {
+  args: { paymentLinkId: v.id('paymentLinks') },
+  handler: async (ctx, { paymentLinkId }) => {
+    const requesterId = await requireUserId(ctx);
     const row = await ctx.db.get(paymentLinkId);
     if (!row) return { ok: true as const };
     await assertOrgWrite(ctx, row.organizationId, requesterId);
@@ -226,8 +226,9 @@ async function settleLinkedInvoice(ctx: MutationCtx, row: Doc<'paymentLinks'>): 
 
 /** Liste les liens de paiement récents d'une agence (cockpit). Business+ implicite. */
 export const listByOrg = query({
-  args: { organizationId: v.id('organizations'), requesterId: v.id('users') },
-  handler: async (ctx, { organizationId, requesterId }) => {
+  args: { organizationId: v.id('organizations') },
+  handler: async (ctx, { organizationId }) => {
+    const requesterId = await requireUserId(ctx);
     await assertOrgRead(ctx, organizationId, requesterId);
     const rows = await ctx.db
       .query('paymentLinks')
@@ -257,8 +258,9 @@ export const listByOrg = query({
  * (montant, libellé, statut, lien Checkout) ; aucune info interne agence.
  */
 export const listForEvent = query({
-  args: { eventId: v.id('events'), requesterId: v.id('users') },
-  handler: async (ctx, { eventId, requesterId }) => {
+  args: { eventId: v.id('events') },
+  handler: async (ctx, { eventId }) => {
+    const requesterId = await requireUserId(ctx);
     await assertEventAccess(ctx, eventId, requesterId);
     const rows = await ctx.db
       .query('paymentLinks')

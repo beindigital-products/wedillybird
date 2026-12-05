@@ -2,8 +2,11 @@ import { getFormatter, getTranslations, setRequestLocale } from 'next-intl/serve
 import { Calendar, MapPin, ArrowRight, Heart } from 'lucide-react';
 import { getSession } from '@/lib/auth/session';
 import { Link, redirect } from '@/i18n/navigation';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { AppShell } from '@/components/app/app-shell';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('coupleSpace');
 
 /**
  * Espace couple — liste des mariages où l'utilisateur est rattaché comme `couple`
@@ -16,10 +19,10 @@ export default async function CoupleSpacePage({ params }: { params: Promise<{ lo
   const session = await getSession();
   if (!session) redirect({ href: '/sign-in', locale });
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const [weddings, user] = await Promise.all([
-    convex.query(convexApi.listMineAsCouple, { userId: session!.userId }),
-    convex.query(convexApi.currentUser, { userId: session!.userId }),
+    convex.query(convexApi.listMineAsCouple, {}),
+    convex.query(convexApi.currentUser, {}),
   ]);
 
   if (weddings.length === 1) {
@@ -75,6 +78,7 @@ export default async function CoupleSpacePage({ params }: { params: Promise<{ lo
                       day: 'numeric',
                       month: 'long',
                       year: 'numeric',
+                      timeZone: w.timezone,
                     })}
                   </span>
                   {w.venue ? (

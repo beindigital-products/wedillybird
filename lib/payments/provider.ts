@@ -22,6 +22,12 @@ export interface CheckoutInput {
   /** Optional — token de réservation du crédit (posé en metadata de session,
    *  consommé à la confirmation). */
   creditReservationId?: string;
+  /**
+   * Forfait que l'event possède déjà : l'achat est alors une montée en gamme
+   * facturée à la différence (le montant n'est plus le prix catalogue, donc pas
+   * de Price Stripe stable).
+   */
+  upgradeFrom?: PlanTier;
 }
 
 export interface CheckoutSession {

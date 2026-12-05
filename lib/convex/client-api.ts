@@ -26,24 +26,22 @@ export interface NotificationItem {
 export const clientApi = {
   countGuestsByEvent: makeFunctionReference<
     'query',
-    { eventId: string; requesterId: string },
+    { eventId: string },
     { total: number; attending: number; declined: number; pending: number; maybe: number }
   >('guests:countByEvent'),
   notificationsForUser: makeFunctionReference<
     'query',
-    { userId: string },
+    Record<string, never>,
     { unread: number; items: NotificationItem[] }
   >('notifications:listForUser'),
   markAllNotificationsRead: makeFunctionReference<
     'mutation',
-    { userId: string },
+    Record<string, never>,
     { ok: true; marked: number }
   >('notifications:markAllRead'),
-  markNotificationRead: makeFunctionReference<
-    'mutation',
-    { notificationId: string; userId: string },
-    { ok: true }
-  >('notifications:markRead'),
+  markNotificationRead: makeFunctionReference<'mutation', { notificationId: string }, { ok: true }>(
+    'notifications:markRead',
+  ),
   /** Booléen minuscule : la navigation n'affiche l'espace partenaire qu'à un partenaire. */
-  isPartner: makeFunctionReference<'query', { userId: string }, boolean>('affiliate:isPartner'),
+  isPartner: makeFunctionReference<'query', Record<string, never>, boolean>('affiliate:isPartner'),
 };

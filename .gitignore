@@ -63,3 +63,6 @@ next-env.d.ts
 
 # CodeGraph index (local)
 .codegraph/
+
+# QA campaign artifacts (/qa-complet)
+qa-report/

@@ -1,6 +1,8 @@
 import type { CSSProperties } from 'react';
 import type { Metadata } from 'next';
-import { setRequestLocale } from 'next-intl/server';
+import { cache } from 'react';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { invitationPreviewMetadata } from '@/lib/seo/alternates';
 import { notFound } from 'next/navigation';
 import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
 import { InvitationShell } from '@/components/invitation/invitation-shell';
@@ -14,26 +16,34 @@ import { TrackOnMount } from '@/components/analytics/track-on-mount';
 // jour immédiatement sans attendre l'expiration du cache.
 export const revalidate = 30;
 
+// Une seule lecture Convex par rendu, partagée entre `generateMetadata` et la page.
+const loadInvitation = cache(async (token: string) =>
+  getConvexServerClient().query(convexApi.getGuestByToken, { token }),
+);
+
 /**
- * Metadata invitation personnelle — `noindex` strict.
- *
- * Une page invitation est nominative (token unique par invité) et ne doit
- * jamais apparaître en SERP : robots `index: false, follow: false` + pas
- * de canonical (la page n'a pas vocation à être la version "canonique" de
- * quoi que ce soit).
+ * Metadata invitation personnelle — `noindex` strict, mais un aperçu de lien
+ * lisible (WhatsApp, iMessage) : titre avec les prénoms du couple + image
+ * Open Graph (SEO-004). La page n'a pas de canonical : c'est un jeton personnel.
  */
-export const metadata: Metadata = {
-  robots: {
-    index: false,
-    follow: false,
-    nocache: true,
-    googleBot: {
-      index: false,
-      follow: false,
-      noimageindex: true,
-    },
-  },
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string; token: string }>;
+}): Promise<Metadata> {
+  const { locale, token } = await params;
+  const data = await loadInvitation(token);
+  const t = await getTranslations({ locale, namespace: 'Invitation' });
+  if (!data) return { robots: { index: false, follow: false, nocache: true } };
+  const { partnerA, partnerB } = data.event.coupleNames;
+  return invitationPreviewMetadata({
+    locale,
+    partnerA,
+    partnerB,
+    title: t('previewTitle', { partnerA, partnerB }),
+    description: t('previewDescription'),
+  });
+}
 
 /**
  * Page invitation publique V4 — l'épée signature de Wedillybird.
@@ -56,8 +66,7 @@ export default async function InvitationPage({
   const { locale, token } = await params;
   setRequestLocale(locale);
 
-  const convex = getConvexServerClient();
-  const data = await convex.query(convexApi.getGuestByToken, { token });
+  const data = await loadInvitation(token);
   if (!data) notFound();
 
   const { guest, event } = data;

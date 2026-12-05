@@ -2,7 +2,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { ExternalLink, Eye, KeyRound, PlayCircle, TriangleAlert, Users } from 'lucide-react';
 import { redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import {
   getAcquisitionAnalytics,
   getRecentSessions,
@@ -19,6 +19,9 @@ import { AdminFunnel } from '@/components/admin/ui/meter';
 import { AdminPageHeader } from '@/components/admin/ui/page-header';
 import { AdminPage, AdminSection } from '@/components/admin/ui/section';
 import { AdminStat, AdminStatGrid } from '@/components/admin/ui/stat-card';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('adminAcquisition');
 
 /** Libellés lisibles des ids de section de la landing (`section_viewed.id`). */
 const SECTION_LABELS: Record<string, string> = {
@@ -48,9 +51,9 @@ export default async function AdminAcquisitionPage({
   const session = await getSession();
   if (!session) redirect({ href: '/sign-in', locale });
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const [user, data, sessions] = await Promise.all([
-    convex.query(convexApi.currentUser, { userId: session!.userId }),
+    convex.query(convexApi.currentUser, {}),
     getAcquisitionAnalytics(30),
     getRecentSessions(8),
   ]);

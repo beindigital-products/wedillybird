@@ -4,6 +4,9 @@ import { Link } from '@/i18n/navigation';
 import { buttonVariants } from '@/components/ui/button';
 import { AppShell } from '@/components/app/app-shell';
 import { cn } from '@/lib/cn';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('upgradeCancelled');
 
 export default async function UpgradeCancelledPage({
   params,

@@ -139,7 +139,10 @@ function PhotoBookCard({ order }: { order: Order }) {
           </p>
         ) : null}
         {error ? (
-          <p role="alert" className="text-xs text-[color:var(--color-destructive)]">
+          <p
+            role="alert"
+            className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]"
+          >
             {error}
           </p>
         ) : null}

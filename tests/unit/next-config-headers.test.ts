@@ -81,3 +81,21 @@ describe('next.config.ts — security headers (F-03)', () => {
     expect(configSrc).toMatch(/geolocation=\(\)/);
   });
 });
+
+describe('next.config.ts — durcissement CSP et noindex (SEC-014, SEO-008/009)', () => {
+  const src = readFileSync(resolve(__dirname, '..', '..', 'next.config.ts'), 'utf-8');
+
+  it('CSP pose base-uri, object-src, form-action et frame-ancestors', () => {
+    expect(src).toContain("base-uri 'self'");
+    expect(src).toContain("object-src 'none'");
+    expect(src).toMatch(/form-action 'self'/);
+    expect(src).toContain("frame-ancestors 'none'");
+  });
+
+  it('pose X-Robots-Tag noindex sur connexion, inscription, paiement et invitation', () => {
+    expect(src).toContain('X-Robots-Tag');
+    expect(src).toMatch(/sign-in\|sign-up/);
+    expect(src).toContain('/pay/:path*');
+    expect(src).toContain('/i/:path*');
+  });
+});

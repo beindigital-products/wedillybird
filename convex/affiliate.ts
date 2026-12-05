@@ -17,6 +17,7 @@ import {
 } from './_generated/server';
 import type { Doc, Id } from './_generated/dataModel';
 import { isValidEmail } from './lib/email';
+import { optionalUserId, requireAdmin, requireUserId } from './lib/identity';
 import {
   DEFAULT_RATE_BPS,
   isRewardConfigSafe,
@@ -33,16 +34,6 @@ import {
   type ReferralStatus,
 } from './lib/affiliate';
 
-/** Garde admin (miroir de `admin.ts`, volontairement convex-local). */
-async function assertAdmin(
-  ctx: { db: { get: (id: Id<'users'>) => Promise<{ role: string } | null> } },
-  adminId: Id<'users'>,
-) {
-  const user = await ctx.db.get(adminId);
-  if (!user || user.role !== 'admin') throw new Error('FORBIDDEN: admin role required');
-  return user;
-}
-
 /** Récompense imposée par la nature de l'affilié. */
 function expectedRewardType(kind: 'referral' | 'partner'): 'credit' | 'cash' {
   return kind === 'partner' ? 'cash' : 'credit';
@@ -57,7 +48,6 @@ function expectedRewardType(kind: 'referral' | 'partner'): 'credit' | 'cash' {
  */
 export const createAffiliate = mutation({
   args: {
-    adminId: v.id('users'),
     code: v.string(),
     kind: v.union(v.literal('referral'), v.literal('partner')),
     rewardType: v.union(v.literal('credit'), v.literal('cash')),
@@ -68,7 +58,7 @@ export const createAffiliate = mutation({
     displayName: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    await assertAdmin(ctx, args.adminId);
+    await requireAdmin(ctx);
 
     const code = normalizeAffiliateCode(args.code);
     if (!isValidAffiliateCode(code)) throw new Error('INVALID_CODE');
@@ -122,13 +112,12 @@ export const createAffiliate = mutation({
  */
 export const setAffiliateOwner = mutation({
   args: {
-    adminId: v.id('users'),
     affiliateId: v.id('affiliates'),
     /** `null` détache. */
     ownerUserId: v.union(v.id('users'), v.null()),
   },
-  handler: async (ctx, { adminId, affiliateId, ownerUserId }) => {
-    await assertAdmin(ctx, adminId);
+  handler: async (ctx, { affiliateId, ownerUserId }) => {
+    const adminId = (await requireAdmin(ctx))._id;
     const affiliate = await ctx.db.get(affiliateId);
     if (!affiliate) throw new Error('AFFILIATE_NOT_FOUND');
 
@@ -181,15 +170,14 @@ export const setAffiliateOwner = mutation({
  */
 export const setAffiliateContact = mutation({
   args: {
-    adminId: v.id('users'),
     affiliateId: v.id('affiliates'),
     /** `null` efface l'adresse. */
     ownerEmail: v.union(v.string(), v.null()),
     /** `null` efface le nom affiché. */
     displayName: v.union(v.string(), v.null()),
   },
-  handler: async (ctx, { adminId, affiliateId, ownerEmail, displayName }) => {
-    await assertAdmin(ctx, adminId);
+  handler: async (ctx, { affiliateId, ownerEmail, displayName }) => {
+    const adminId = (await requireAdmin(ctx))._id;
     const affiliate = await ctx.db.get(affiliateId);
     if (!affiliate) throw new Error('AFFILIATE_NOT_FOUND');
 
@@ -224,12 +212,11 @@ export const setAffiliateContact = mutation({
 /** Active/désactive un affilié (admin). */
 export const setAffiliateStatus = mutation({
   args: {
-    adminId: v.id('users'),
     affiliateId: v.id('affiliates'),
     status: v.union(v.literal('active'), v.literal('disabled')),
   },
-  handler: async (ctx, { adminId, affiliateId, status }) => {
-    await assertAdmin(ctx, adminId);
+  handler: async (ctx, { affiliateId, status }) => {
+    await requireAdmin(ctx);
     await ctx.db.patch(affiliateId, { status, updatedAt: Date.now() });
     return null;
   },
@@ -251,9 +238,9 @@ export const setAffiliateStatus = mutation({
  * à un affilié disparu n'ouvre plus rien.
  */
 export const deleteAffiliate = mutation({
-  args: { adminId: v.id('users'), affiliateId: v.id('affiliates') },
-  handler: async (ctx, { adminId, affiliateId }) => {
-    await assertAdmin(ctx, adminId);
+  args: { affiliateId: v.id('affiliates') },
+  handler: async (ctx, { affiliateId }) => {
+    const adminId = (await requireAdmin(ctx))._id;
     const affiliate = await ctx.db.get(affiliateId);
     if (!affiliate) throw new Error('AFFILIATE_NOT_FOUND');
 
@@ -308,13 +295,12 @@ export const deleteAffiliate = mutation({
  */
 export const setAffiliateStripeCoupon = mutation({
   args: {
-    adminId: v.id('users'),
     affiliateId: v.id('affiliates'),
     stripeCouponId: v.string(),
     stripePromotionCodeId: v.string(),
   },
-  handler: async (ctx, { adminId, affiliateId, stripeCouponId, stripePromotionCodeId }) => {
-    await assertAdmin(ctx, adminId);
+  handler: async (ctx, { affiliateId, stripeCouponId, stripePromotionCodeId }) => {
+    await requireAdmin(ctx);
     const aff = await ctx.db.get(affiliateId);
     if (!aff) throw new Error('AFFILIATE_NOT_FOUND');
     await ctx.db.patch(affiliateId, {
@@ -331,9 +317,9 @@ export const setAffiliateStripeCoupon = mutation({
  * (on a besoin du code et du taux de remise côté server action).
  */
 export const getAffiliateForAdmin = query({
-  args: { adminId: v.id('users'), affiliateId: v.id('affiliates') },
-  handler: async (ctx, { adminId, affiliateId }) => {
-    await assertAdmin(ctx, adminId);
+  args: { affiliateId: v.id('affiliates') },
+  handler: async (ctx, { affiliateId }) => {
+    await requireAdmin(ctx);
     const aff = await ctx.db.get(affiliateId);
     if (!aff) return null;
     return {
@@ -544,9 +530,9 @@ export const vestDueReferrals = internalMutation({
 /* ============================ Lecture admin ============================ */
 
 export const listAffiliates = query({
-  args: { adminId: v.id('users') },
-  handler: async (ctx, { adminId }) => {
-    await assertAdmin(ctx, adminId);
+  args: {},
+  handler: async (ctx) => {
+    await requireAdmin(ctx);
     const rows = await ctx.db.query('affiliates').order('desc').collect();
     return rows.map((a) => ({
       id: a._id,
@@ -572,7 +558,6 @@ export const listAffiliates = query({
  */
 export const listReferrals = query({
   args: {
-    adminId: v.id('users'),
     status: v.optional(
       v.union(
         v.literal('pending'),
@@ -583,8 +568,8 @@ export const listReferrals = query({
       ),
     ),
   },
-  handler: async (ctx, { adminId, status }) => {
-    await assertAdmin(ctx, adminId);
+  handler: async (ctx, { status }) => {
+    await requireAdmin(ctx);
     const rows = status
       ? await ctx.db
           .query('affiliateReferrals')
@@ -615,8 +600,9 @@ export const listReferrals = query({
  * (coupon Stripe généré à la volée) au prochain checkout — phase suivante.
  */
 export const referrerCreditMinor = query({
-  args: { userId: v.id('users'), currency: v.string() },
-  handler: async (ctx, { userId, currency }) => {
+  args: { currency: v.string() },
+  handler: async (ctx, { currency }) => {
+    const userId = await requireUserId(ctx);
     const affiliates = await ctx.db
       .query('affiliates')
       .withIndex('by_owner', (q) => q.eq('ownerUserId', userId))
@@ -734,14 +720,15 @@ export async function ensureReferralAffiliate(
 
 /** Mutation publique : l'espace couple garantit/récupère son code de parrainage. */
 export const ensureReferralCode = mutation({
-  args: { userId: v.id('users') },
-  handler: (ctx, { userId }) => ensureReferralAffiliate(ctx, userId),
+  args: {},
+  handler: async (ctx) => ensureReferralAffiliate(ctx, await requireUserId(ctx)),
 });
 
 /** Code de parrainage + crédit disponible d'un user (espace couple). */
 export const referralForUser = query({
-  args: { userId: v.id('users'), currency: v.string() },
-  handler: async (ctx, { userId, currency }) => {
+  args: { currency: v.string() },
+  handler: async (ctx, { currency }) => {
+    const userId = await requireUserId(ctx);
     const affiliates = await ctx.db
       .query('affiliates')
       .withIndex('by_owner', (q) => q.eq('ownerUserId', userId))
@@ -764,12 +751,12 @@ export const referralForUser = query({
  */
 export const reserveCreditForCheckout = mutation({
   args: {
-    userId: v.id('users'),
     reservationId: v.string(),
     currency: v.string(),
     orderMinor: v.number(),
   },
-  handler: async (ctx, { userId, reservationId, currency, orderMinor }) => {
+  handler: async (ctx, { reservationId, currency, orderMinor }) => {
+    const userId = await requireUserId(ctx);
     const empty = { appliedMinor: 0, referralIds: [] as Id<'affiliateReferrals'>[] };
     const dup = await ctx.db
       .query('pendingCreditApplications')
@@ -886,7 +873,17 @@ export async function releaseCreditReservation(
 /** Mutation publique : la route relâche la réservation si le checkout échoue. */
 export const releaseCreditReservationMutation = mutation({
   args: { reservationId: v.string() },
-  handler: (ctx, { reservationId }) => releaseCreditReservation(ctx, reservationId),
+  handler: async (ctx, { reservationId }) => {
+    const userId = await requireUserId(ctx);
+    // On ne relâche que SA réservation : l'id suffisait avant à vider celle
+    // d'un autre acheteur.
+    const pending = await ctx.db
+      .query('pendingCreditApplications')
+      .withIndex('by_reservation', (q) => q.eq('reservationId', reservationId))
+      .first();
+    if (pending && pending.userId !== userId) throw new Error('FORBIDDEN');
+    return releaseCreditReservation(ctx, reservationId);
+  },
 });
 
 /**
@@ -954,13 +951,12 @@ export const releaseStaleCreditReservations = internalMutation({
  */
 export const markReferralPaid = mutation({
   args: {
-    adminId: v.id('users'),
     referralId: v.id('affiliateReferrals'),
     /** Référence du virement (IBAN partiel, id de virement, n° de facture…). */
     payoutReference: v.optional(v.string()),
   },
-  handler: async (ctx, { adminId, referralId, payoutReference }) => {
-    await assertAdmin(ctx, adminId);
+  handler: async (ctx, { referralId, payoutReference }) => {
+    const adminId = (await requireAdmin(ctx))._id;
     const ref = await ctx.db.get(referralId);
     if (!ref) throw new Error('REFERRAL_NOT_FOUND');
     // Un crédit ne se VERSE pas : il se dépense à un achat, ce qui le fait
@@ -1004,8 +1000,10 @@ export const markReferralPaid = mutation({
  * commissions par affilié pour n'en tirer qu'un booléen.
  */
 export const isPartner = query({
-  args: { userId: v.id('users') },
-  handler: async (ctx, { userId }) => {
+  args: {},
+  handler: async (ctx) => {
+    const userId = await optionalUserId(ctx);
+    if (!userId) return false;
     const owned = await ctx.db
       .query('affiliates')
       .withIndex('by_owner', (q) => q.eq('ownerUserId', userId))
@@ -1023,8 +1021,9 @@ export const isPartner = query({
  * du statut, pas de l'identité de ses filleuls.
  */
 export const partnerDashboard = query({
-  args: { userId: v.id('users') },
-  handler: async (ctx, { userId }) => {
+  args: {},
+  handler: async (ctx) => {
+    const userId = await requireUserId(ctx);
     const affiliates = await ctx.db
       .query('affiliates')
       .withIndex('by_owner', (q) => q.eq('ownerUserId', userId))

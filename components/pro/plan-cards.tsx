@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Check, Sparkles, RefreshCw, ArrowUpRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { SubmitButton } from '@/components/pro/submit-button';
 import { BillingDialog, RecapCard, RecapRow } from '@/components/pro/billing-dialogs';
 import type { SubscriptionTier } from '@/lib/payments/subscriptions';
 
@@ -47,6 +48,8 @@ export function PlanCards({
   subscribeAction,
   currentTier = null,
   tierMeta,
+  initialBilling,
+  suggestedTier,
 }: {
   plans: ReadonlyArray<PlanCardData>;
   hasActive: boolean;
@@ -55,11 +58,15 @@ export function PlanCards({
   subscribeAction: (formData: FormData) => void | Promise<void>;
   currentTier?: SubscriptionTier | null;
   tierMeta?: TierMeta;
+  /** Fréquence choisie sur la page tarifs (`?billing=`), sinon mensuel. */
+  initialBilling?: 'monthly' | 'annual';
+  /** Forfait visé depuis la page tarifs (`?plan=`) : mis en avant. */
+  suggestedTier?: SubscriptionTier;
 }) {
   const tBilling = useTranslations('Billing');
   const tPlans = useTranslations('Plans');
   const tMain = useTranslations('Pro.main');
-  const [billing, setBilling] = useState<'monthly' | 'annual'>('monthly');
+  const [billing, setBilling] = useState<'monthly' | 'annual'>(initialBilling ?? 'monthly');
   const [confirm, setConfirm] = useState<PlanCardData | null>(null);
 
   const current = currentTier ? (plans.find((p) => p.tier === currentTier) ?? null) : null;
@@ -104,8 +111,9 @@ export function PlanCards({
               key={plan.tier}
               data-testid={`tier-card-${plan.tier}`}
               data-current={plan.isCurrent ? 'true' : undefined}
+              data-suggested={suggestedTier === plan.tier ? 'true' : undefined}
               className={`relative flex flex-col gap-5 overflow-hidden rounded-3xl border p-7 transition-[transform,border-color] duration-300 ${
-                plan.isCurrent
+                plan.isCurrent || suggestedTier === plan.tier
                   ? 'border-[color:var(--color-blush-400)] bg-[color:var(--color-surface)] shadow-[var(--shadow-blush)]'
                   : plan.isMid
                     ? 'border-[color:var(--color-border-strong)] bg-[color:var(--color-surface)] [@media(hover:hover)]:hover:-translate-y-1'
@@ -298,14 +306,14 @@ function ChangePlanDialog({
           <form action={subscribeAction}>
             <input type="hidden" name="tier" value={target.tier} />
             <input type="hidden" name="billing" value={billing} />
-            <Button type="submit" variant="primary" size="md" data-testid="confirm-change-plan">
+            <SubmitButton variant="primary" size="md" data-testid="confirm-change-plan">
               {isUp ? (
                 <ArrowUpRight className="h-4 w-4" strokeWidth={2} aria-hidden />
               ) : (
                 <RefreshCw className="h-4 w-4" strokeWidth={2} aria-hidden />
               )}
               {cta}
-            </Button>
+            </SubmitButton>
           </form>
         </>
       }

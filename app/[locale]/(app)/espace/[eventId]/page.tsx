@@ -2,9 +2,10 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
 import { requireProContext } from '@/lib/pro/require-pro-context';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { nowMs } from '@/lib/pro/format';
 import { CouplePortal } from '@/components/portal/couple-portal';
+import { isInvalidIdError } from '@/lib/events/load-event';
 
 export async function generateMetadata({
   params,
@@ -36,12 +37,13 @@ export default async function EspaceMariesPage({
   const { locale, eventId } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('CoupleSpace');
-  const { session, org } = await requireProContext(locale);
-  const convex = getConvexServerClient();
+  const { org } = await requireProContext(locale);
+  const convex = getAuthedConvexClient();
 
-  const event = await convex.query(convexApi.getEventById, {
-    eventId,
-    requesterId: session.userId,
+  // Identifiant mal formé = événement introuvable, pas une erreur 500 (INT-012).
+  const event = await convex.query(convexApi.getEventById, { eventId }).catch((err: unknown) => {
+    if (isInvalidIdError(err)) return null;
+    throw err;
   });
   if (!event || event.organizationId !== org._id) {
     redirect({ href: '/pro/weddings', locale });
@@ -49,20 +51,18 @@ export default async function EspaceMariesPage({
 
   const [counts, budget, planning, organization, guests, quotesRes, contractsRes, user] =
     await Promise.all([
-      convex.query(convexApi.countGuestsByEvent, { eventId, requesterId: session.userId }),
-      convex.query(convexApi.budgetListByEvent, { eventId, requesterId: session.userId }),
-      convex.query(convexApi.planningListByEvent, { eventId, requesterId: session.userId }),
-      convex.query(convexApi.myOrganization, { userId: session.userId }),
-      convex.query(convexApi.listGuestsByEvent, { eventId, requesterId: session.userId }),
+      convex.query(convexApi.countGuestsByEvent, { eventId }),
+      convex.query(convexApi.budgetListByEvent, { eventId }),
+      convex.query(convexApi.planningListByEvent, { eventId }),
+      convex.query(convexApi.myOrganization, {}),
+      convex.query(convexApi.listGuestsByEvent, { eventId }),
       convex.query(convexApi.quotesListByOrg, {
         organizationId: org._id,
-        requesterId: session.userId,
       }),
       convex.query(convexApi.contractsListByOrg, {
         organizationId: org._id,
-        requesterId: session.userId,
       }),
-      convex.query(convexApi.currentUser, { userId: session.userId }),
+      convex.query(convexApi.currentUser, {}),
     ]);
 
   const now = nowMs();

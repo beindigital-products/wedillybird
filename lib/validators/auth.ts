@@ -9,13 +9,23 @@ import { emailSchema } from '@/lib/validators/email';
  * avant l'affichage. Cf. `lib/validators/translate-zod.ts`.
  */
 
+/**
+ * Une seule erreur par champ (INT-022) : trop court OU invalide, jamais les deux.
+ */
 export const phoneSchema = z
   .string()
   .trim()
-  .min(8, 'Validation.phoneTooShort')
-  .transform((val) => normalizePhoneE164(val))
-  .refine((val): val is string => val !== null && isValidE164(val), {
-    message: 'Validation.phoneInvalid',
+  .transform((val, ctx): string => {
+    if (val.length < 8) {
+      ctx.issues.push({ code: 'custom', message: 'Validation.phoneTooShort', input: val });
+      return z.NEVER;
+    }
+    const normalized = normalizePhoneE164(val);
+    if (normalized === null || !isValidE164(normalized)) {
+      ctx.issues.push({ code: 'custom', message: 'Validation.phoneInvalid', input: val });
+      return z.NEVER;
+    }
+    return normalized;
   });
 
 export const otpCodeSchema = z

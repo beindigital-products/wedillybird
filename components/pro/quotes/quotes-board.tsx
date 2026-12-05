@@ -55,6 +55,7 @@ import {
   removeDocAction,
   recordPaymentAction,
 } from '@/app/[locale]/(app)/pro/quotes/actions';
+import { toast } from '@/components/ui/toast';
 
 export interface QuoteDoc {
   _id: string;
@@ -156,6 +157,7 @@ export function QuotesBoard({
   connected: boolean;
 }) {
   const t = useTranslations('Pro.quotesBoard');
+  const tc = useTranslations('Common');
   const router = useRouter();
   const [docs, setDocs] = useState<QuoteDoc[]>(initialDocs);
   const [view, setView] = useState<View>({ kind: 'list' });
@@ -272,7 +274,10 @@ export function QuotesBoard({
 
       {/* tabs + search + action */}
       <div className="flex flex-wrap items-center gap-2.5">
-        <div className="flex items-center rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-0.5">
+        <div
+          role="tablist"
+          className="flex items-center rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-0.5"
+        >
           {(['quote', 'invoice'] as const).map((tabKind) => (
             <button
               key={tabKind}
@@ -356,7 +361,9 @@ export function QuotesBoard({
                 <th className="px-4 py-3 font-medium">
                   {tab === 'quote' ? t('cols.validity') : t('cols.dueDate')}
                 </th>
-                <th className="px-4 py-3" />
+                <th scope="col" className="px-4 py-3">
+                  <span className="sr-only">{tc('rowActions')}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -423,7 +430,7 @@ export function QuotesBoard({
                           startTransition(async () => {
                             const res = await convertDocAction(d._id);
                             if (res.ok) refresh();
-                            else alert(errLabel(t, res.error));
+                            else toast.error(errLabel(t, res.error));
                           });
                         }}
                         onDelete={() => {
@@ -590,7 +597,9 @@ function MenuBtn({
       onClick={onClick}
       className={cn(
         'flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm hover:bg-[color:var(--color-surface)]',
-        danger ? 'text-[color:var(--color-danger)]' : 'text-[color:var(--color-foreground)]',
+        danger
+          ? 'text-[color:var(--color-danger-text,var(--color-danger))]'
+          : 'text-[color:var(--color-foreground)]',
       )}
     >
       <Icon className="h-3.5 w-3.5 flex-shrink-0" strokeWidth={1.85} aria-hidden />
@@ -817,7 +826,7 @@ function QuoteBuilder({
                   <button
                     onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))}
                     aria-label={t('builder.removeLineAria')}
-                    className="focus-ring flex items-center justify-center rounded-md p-1 text-[color:var(--color-muted-foreground)] hover:text-[color:var(--color-danger)]"
+                    className="focus-ring flex items-center justify-center rounded-md p-1 text-[color:var(--color-muted-foreground)] hover:text-[color:var(--color-danger-text,var(--color-danger))]"
                   >
                     <Trash2 className="h-3.5 w-3.5" strokeWidth={1.8} />
                   </button>
@@ -899,7 +908,10 @@ function QuoteBuilder({
           ) : null}
 
           {error ? (
-            <p role="alert" className="text-sm text-[color:var(--color-danger)]">
+            <p
+              role="alert"
+              className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+            >
               {error}
             </p>
           ) : null}

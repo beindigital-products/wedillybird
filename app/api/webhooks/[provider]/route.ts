@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
 import { captureServer, EVENTS } from '@/lib/analytics/posthog-server';
 import { getPaymentDriver } from '@/lib/payments';
+import { isMockPaymentAllowed } from '@/lib/payments/mock-guard';
 import type { ProviderName } from '@/lib/payments/country';
 import { taxExclusiveMinor } from '@/lib/payments/vat';
 import {
@@ -54,6 +55,10 @@ export async function POST(
   if (!isProviderName(provider)) {
     return NextResponse.json({ error: 'UNKNOWN_PROVIDER' }, { status: 404 });
   }
+  // SEC-002 : le webhook « mock » (signature constante) n'existe pas en production.
+  if (provider === 'mock' && !isMockPaymentAllowed()) {
+    return NextResponse.json({ error: 'UNKNOWN_PROVIDER' }, { status: 404 });
+  }
 
   const rawBody = await req.text();
   const signature = readSignatureHeader(req.headers, provider);
@@ -97,16 +102,10 @@ export async function POST(
         }
 
         if (subscriptionEvent.kind === 'subscription.deleted') {
-          const org = await convex.query(convexApi.findOrgByStripeSubscription, {
+          await convex.mutation(convexApi.cancelOrgSubscriptionByStripeId, {
+            webhookSecret,
             stripeSubscriptionId: subscriptionEvent.stripeSubscriptionId,
           });
-          if (org) {
-            await convex.mutation(convexApi.updateOrgSubscriptionFromWebhook, {
-              webhookSecret,
-              organizationId: org._id,
-              subscriptionStatus: 'canceled',
-            });
-          }
           return NextResponse.json({ ok: true, kind: 'subscription.deleted' });
         }
 
@@ -277,6 +276,11 @@ export async function POST(
       // Stripe events we don't handle yet (e.g. subscription_schedule.*) — ack 200.
       return NextResponse.json({ ok: true, ignored: true });
     }
+    // SEN-002 : une recherche Stripe en échec (timeout, 429, 5xx) est transitoire.
+    // 503 → Stripe redélivre ; l'acquitter en 200 perdait le remboursement pour de bon.
+    if (message === 'STRIPE_LOOKUP_FAILED') {
+      return respondError(provider, 503, message);
+    }
     return respondError(provider, 400, message);
   }
 
@@ -310,6 +314,7 @@ export async function POST(
       // pour ne pas polluer l'analytics avec les paiements de test.
       if (provider === 'stripe' && !result.alreadyApplied) {
         const payment = await convex.query(convexApi.findPaymentBySession, {
+          webhookSecret,
           provider,
           providerSessionId: event.providerSessionId,
         });

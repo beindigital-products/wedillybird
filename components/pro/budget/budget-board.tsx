@@ -944,11 +944,12 @@ export function BudgetBoard({
                                   <button
                                     type="button"
                                     onClick={() => toggleExpanded(l._id)}
-                                    aria-label={
+                                    // Le nom accessible commence par le nombre affiché (WCAG 2.5.3).
+                                    aria-label={`${payCount} · ${
                                       isOpen
                                         ? t('row.hidePaymentsAria', { label: l.label })
                                         : t('row.showPaymentsAria', { label: l.label })
-                                    }
+                                    }`}
                                     aria-expanded={isOpen}
                                     className="focus-ring -ml-1 inline-flex flex-shrink-0 items-center gap-0.5 rounded-md px-1 py-0.5 font-mono text-[10px] text-[color:var(--color-muted-foreground)] transition-colors hover:text-[color:var(--color-foreground)]"
                                   >
@@ -1020,7 +1021,7 @@ export function BudgetBoard({
                                     type="button"
                                     onClick={() => onRemove(l)}
                                     aria-label={t('row.removeAria', { label: l.label })}
-                                    className="focus-ring rounded-md p-1.5 text-[color:var(--color-muted-foreground)] hover:bg-[color:var(--color-surface-elevated)] hover:text-[color:var(--color-danger)]"
+                                    className="focus-ring rounded-md p-1.5 text-[color:var(--color-muted-foreground)] hover:bg-[color:var(--color-surface-elevated)] hover:text-[color:var(--color-danger-text,var(--color-danger))]"
                                   >
                                     <Trash2 className="h-3.5 w-3.5" strokeWidth={1.85} />
                                   </button>
@@ -1158,7 +1159,10 @@ export function BudgetBoard({
             </div>
 
             {formError ? (
-              <p role="alert" className="text-sm text-[color:var(--color-danger)]">
+              <p
+                role="alert"
+                className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+              >
                 {formError}
               </p>
             ) : null}
@@ -1294,7 +1298,10 @@ export function BudgetBoard({
                   </div>
 
                   {formError ? (
-                    <p role="alert" className="text-sm text-[color:var(--color-danger)]">
+                    <p
+                      role="alert"
+                      className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+                    >
                       {formError}
                     </p>
                   ) : null}
@@ -1388,7 +1395,10 @@ export function BudgetBoard({
                   </p>
 
                   {formError ? (
-                    <p role="alert" className="text-sm text-[color:var(--color-danger)]">
+                    <p
+                      role="alert"
+                      className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+                    >
                       {formError}
                     </p>
                   ) : null}
@@ -1552,7 +1562,7 @@ function PaymentHistory({
                 title={
                   pendingOnline ? t('payHistory.cancelLinkTitle') : t('payHistory.removeTitle')
                 }
-                className="focus-ring ml-auto rounded-md p-1 text-[color:var(--color-muted-foreground)] transition-colors hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-danger)]"
+                className="focus-ring ml-auto rounded-md p-1 text-[color:var(--color-muted-foreground)] transition-colors hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-danger-text,var(--color-danger))]"
               >
                 <Trash2 className="h-3 w-3" strokeWidth={1.85} />
               </button>
@@ -1863,7 +1873,7 @@ function BarsCard({
                   <b
                     className={
                       over
-                        ? 'text-[color:var(--color-danger)]'
+                        ? 'text-[color:var(--color-danger-text,var(--color-danger))]'
                         : 'text-[color:var(--color-foreground)]'
                     }
                   >

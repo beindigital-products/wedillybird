@@ -20,7 +20,12 @@ export type GatedFeature =
   | 'pdfAlbumFinal'
   | 'cinematicInvitation'
   | 'seatingPlan'
-  | 'customRsvpQuestions';
+  | 'customRsvpQuestions'
+  /**
+   * Galerie partagée (dépôt invités + album du couple). Décision fondateur
+   * FON-011 : l'Essentiel est SANS galerie partagée (grille canonique).
+   */
+  | 'sharedGallery';
 
 /** Features Premium-only (absentes d'Essentiel). */
 const PREMIUM_ONLY: ReadonlySet<GatedFeature> = new Set<GatedFeature>([
@@ -30,6 +35,7 @@ const PREMIUM_ONLY: ReadonlySet<GatedFeature> = new Set<GatedFeature>([
   'cinematicInvitation',
   'seatingPlan',
   'customRsvpQuestions',
+  'sharedGallery',
 ]);
 
 /**

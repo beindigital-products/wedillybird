@@ -3,11 +3,14 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, Download } from 'lucide-react';
 import { Link, redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { AppShell } from '@/components/app/app-shell';
 import { buttonVariants } from '@/components/ui/button';
 import { formatAmount } from '@/lib/payments/plans';
 import { cn } from '@/lib/cn';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('eventInvoice');
 
 type PaymentStatus = 'pending' | 'succeeded' | 'failed' | 'cancelled';
 type PlanTier = 'essential' | 'premium';
@@ -58,19 +61,17 @@ export default async function EventInvoicePage({
   const session = await getSession();
   if (!session) redirect({ href: '/sign-in', locale });
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const event = await convex.query(convexApi.getEventById, {
     eventId,
-    requesterId: session!.userId,
   });
   if (!event) notFound();
 
   const payments = await convex.query(convexApi.listPaymentsByEvent, {
     eventId,
-    requesterId: session!.userId,
   });
 
-  const user = await convex.query(convexApi.currentUser, { userId: session!.userId });
+  const user = await convex.query(convexApi.currentUser, {});
   const t = await getTranslations('InvoicePage');
 
   const succeeded = payments.filter(

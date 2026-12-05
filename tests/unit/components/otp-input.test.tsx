@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ComponentProps } from 'react';
@@ -94,6 +94,47 @@ describe('OtpInput', () => {
     await user.paste('987654');
     const hidden = document.querySelector('input[name="code"][type="hidden"]') as HTMLInputElement;
     expect(hidden.value).toBe('987654');
+  });
+
+  // INT-023 : une frappe rapide perdait des chiffres (« 123456 » → « 1 »).
+  it('keeps every digit when "123456" is typed in one go', async () => {
+    const user = userEvent.setup({ delay: null });
+    const onComplete = vi.fn();
+    renderOtp({ onComplete });
+    await user.keyboard('123456');
+    expect(getCells().map((c) => c.value)).toEqual(['1', '2', '3', '4', '5', '6']);
+    expect(onComplete).toHaveBeenCalledWith('123456');
+  });
+
+  it('keeps digits when several change events land before React re-renders', () => {
+    renderOtp();
+    const cells = getCells();
+    // Trois frappes dans le même tick : aucun re-rendu entre deux événements.
+    act(() => {
+      fireEvent.change(cells[0]!, { target: { value: '1' } });
+      fireEvent.change(cells[1]!, { target: { value: '2' } });
+      fireEvent.change(cells[2]!, { target: { value: '3' } });
+    });
+    expect(
+      getCells()
+        .map((c) => c.value)
+        .join(''),
+    ).toBe('123');
+  });
+
+  it('replaces the digit when a second character lands in an already filled cell', () => {
+    renderOtp();
+    const cells = getCells();
+    act(() => {
+      fireEvent.change(cells[0]!, { target: { value: '1' } });
+      // Le focus n'a pas encore bougé : la case reçoit « 12 » (ancien + nouveau).
+      fireEvent.change(cells[0]!, { target: { value: '12' } });
+    });
+    expect(
+      getCells()
+        .map((c) => c.value)
+        .join(''),
+    ).toBe('12');
   });
 
   it('marks cells invalid and shows the error message', () => {

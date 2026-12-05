@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { Link, redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
 import { redirectForSignedInVisitor } from '@/lib/auth/signed-in-visitor';
+import { intentOnboardingPath, parsePlanIntent } from '@/lib/auth/plan-intent';
 import { AuthCard } from '@/components/auth/auth-card';
 import { AuthMethodSwitcher } from '@/components/auth/auth-method-switcher';
 
@@ -53,6 +54,12 @@ export default async function SignUpPage({
   const rawBilling = Array.isArray(sp.billing) ? sp.billing[0] : sp.billing;
   const billing = rawBilling === 'monthly' || rawBilling === 'annual' ? rawBilling : undefined;
 
+  // INT-011 : le forfait choisi doit survivre à la connexion (OTP ou lien
+  // magique) jusqu'à l'onboarding. On le porte dans `next`, comme le fait déjà
+  // l'invitation partenaire ; `safeNextPath` le revalide à chaque étape.
+  const intent = parsePlanIntent(plan, billing);
+  const next = intent ? intentOnboardingPath(intent) : null;
+
   return (
     <AuthCard
       eyebrow={t('stepOneEyebrow')}
@@ -66,7 +73,7 @@ export default async function SignUpPage({
         </p>
       }
     >
-      <AuthMethodSwitcher intent="signup" plan={plan} billing={billing} />
+      <AuthMethodSwitcher intent="signup" plan={plan} billing={billing} next={next} />
     </AuthCard>
   );
 }

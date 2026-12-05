@@ -85,7 +85,9 @@ export function AdminModerationPanel({
         <div className="flex flex-col items-start gap-1">
           <StatusPill tone={TEMPLATE_STATUS_TONE[tpl.status] ?? 'neutral'}>{tpl.status}</StatusPill>
           {tpl.rejectionReason ? (
-            <p className="text-xs text-[color:var(--color-danger)]">{tpl.rejectionReason}</p>
+            <p className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]">
+              {tpl.rejectionReason}
+            </p>
           ) : null}
         </div>
       ),

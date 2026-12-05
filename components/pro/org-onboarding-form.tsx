@@ -17,7 +17,7 @@ import {
 import { createOrganizationAction } from '@/app/[locale]/(app)/pro/actions';
 import { currencyForLocale, currencyOptions } from '@/lib/currency';
 
-export function OrgOnboardingForm() {
+export function OrgOnboardingForm({ planQuery }: { planQuery?: string }) {
   const t = useTranslations('Pro');
   const tCommon = useTranslations('Common');
   const tCurrency = useTranslations('CurrencySwitcher');
@@ -35,7 +35,7 @@ export function OrgOnboardingForm() {
         // l'agence DOIT choisir un forfait avant d'accéder aux fonctionnalités
         // (créer un mariage, rétroplanning…). Sans forfait actif, le back-office
         // reste verrouillé côté serveur.
-        router.push('/pro/billing' as Route);
+        router.push((planQuery ? `/pro/billing?${planQuery}#plans` : '/pro/billing') as Route);
         router.refresh();
         return;
       }
@@ -85,7 +85,10 @@ export function OrgOnboardingForm() {
         </Select>
       </div>
       {error ? (
-        <p role="alert" className="text-sm text-[color:var(--color-destructive)]">
+        <p
+          role="alert"
+          className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+        >
           {error}
         </p>
       ) : null}

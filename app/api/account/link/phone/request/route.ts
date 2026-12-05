@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { phoneSchema } from '@/lib/validators/auth';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { getActiveSession } from '@/lib/auth/session';
 import { assertSameOrigin } from '@/lib/auth/csrf';
 
@@ -36,8 +36,7 @@ export async function POST(request: Request) {
 
   try {
     const ip = clientIp(request);
-    await getConvexServerClient().action(convexApi.requestLinkPhone, {
-      userId: session.userId,
+    await getAuthedConvexClient().action(convexApi.requestLinkPhone, {
       phone: parsed.data.phone,
       ...(ip ? { ipAddress: ip } : {}),
     });
@@ -55,6 +54,7 @@ export async function POST(request: Request) {
 function mapErrorCode(message: string): string {
   if (message.includes('PHONE_TAKEN')) return 'PHONE_TAKEN';
   if (message.includes('ALREADY_LINKED')) return 'ALREADY_LINKED';
+  if (message.includes('PHONE_ALREADY_SET')) return 'PHONE_ALREADY_SET';
   if (message.includes('RATE_LIMITED')) return 'RATE_LIMITED';
   if (message.includes('INVALID_PHONE')) return 'INVALID_PHONE';
   if (message.includes('WHATSAPP_SEND_FAILED')) return 'SEND_FAILED';

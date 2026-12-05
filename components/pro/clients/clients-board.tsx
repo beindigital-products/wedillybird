@@ -55,6 +55,7 @@ import {
   type ClientStage,
 } from '@/lib/pro/clients';
 import { parseEurToMinor } from '@/lib/pro/format';
+import { toast } from '@/components/ui/toast';
 import {
   useStageLabel,
   useStagePluralLabel,
@@ -80,6 +81,7 @@ export type { ClientRow } from '@/components/pro/clients/types';
 const ERROR_KEY: Record<string, string> = {
   INVALID_PARTNER_A: 'invalidPartnerA',
   INVALID_BUDGET: 'invalidBudget',
+  INVALID_PHONE: 'invalidPhone',
   FEATURE_NOT_IN_PLAN: 'featureNotInPlan',
   FORBIDDEN: 'forbidden',
   NEEDS_FUTURE_DATE: 'needsFutureDate',
@@ -423,6 +425,7 @@ export function ClientsBoard({
   autoCreate?: boolean;
 }) {
   const t = useTranslations('Pro.clientsBoard');
+  const tc = useTranslations('Common');
   const stageLabel = useStageLabel();
   const formatEur = useEurFormat();
   const formatDate = useDateFormat();
@@ -582,7 +585,7 @@ export function ClientsBoard({
     startTransition(async () => {
       const res = await convertClientAction(c._id);
       if (res.ok && res.eventId) intlRouter.push(`/pro/weddings/${res.eventId}` as never);
-      else if (!res.ok) alert(errLabel(res.error));
+      else if (!res.ok) toast.error(errLabel(res.error));
     });
   }
 
@@ -840,7 +843,7 @@ export function ClientsBoard({
           <button
             type="button"
             onClick={bulkDelete}
-            className="inline-flex items-center gap-1.5 text-xs text-[color:var(--color-danger)] hover:opacity-80"
+            className="inline-flex items-center gap-1.5 text-xs text-[color:var(--color-danger-text,var(--color-danger))] hover:opacity-80"
           >
             <Trash2 className="h-3.5 w-3.5" strokeWidth={1.9} /> {t('delete')}
           </button>
@@ -867,7 +870,11 @@ export function ClientsBoard({
           <table className="w-full min-w-[820px] border-collapse text-sm">
             <thead>
               <tr className="border-b border-[color:var(--color-border)] text-left font-mono text-[9px] tracking-[0.18em] text-[color:var(--color-muted-foreground)] uppercase">
-                {canWrite ? <th className="w-10 px-4 py-3" /> : null}
+                {canWrite ? (
+                  <th scope="col" className="w-10 px-4 py-3">
+                    <span className="sr-only">{tc('rowActions')}</span>
+                  </th>
+                ) : null}
                 <th className="px-4 py-3 font-medium">{t('cols.client')}</th>
                 <th className="px-4 py-3 font-medium">{t('cols.stage')}</th>
                 <th className="px-4 py-3 font-medium">{t('cols.wedding')}</th>
@@ -1295,7 +1302,10 @@ function ClientForm({
       ) : null}
 
       {error ? (
-        <p role="alert" className="text-sm text-[color:var(--color-danger)]">
+        <p
+          role="alert"
+          className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+        >
           {error}
         </p>
       ) : null}

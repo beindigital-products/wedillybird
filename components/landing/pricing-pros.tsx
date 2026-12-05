@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { motion } from 'motion/react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Check, Sparkles, Star } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { buttonVariants } from '@/components/ui/button';
@@ -14,6 +14,7 @@ import {
   type SubscriptionTier,
 } from '@/lib/payments/subscriptions';
 import { formatAmount, priceFontSizeClamp, type Currency } from '@/lib/payments/plans';
+import { annualMonthlyEquivalentMinor, formatProExtra } from '@/lib/payments/pro-extras';
 import { useEffectiveCurrency } from '@/stores/currency-store';
 import { cn } from '@/lib/cn';
 import { inViewOnce, scrollReveal, scrollRevealParent } from '@/lib/motion/presets';
@@ -74,6 +75,11 @@ type LandingPricingProsProps = {
    * autonome. Optionnel pour que l'usage landing reste strictement inchangé.
    */
   eyebrow?: string;
+  /**
+   * Sans eyebrow ni titre de section, et avec moins d'espace en haut : pour la
+   * page `/forfaits-pros`, dont le mini-hero porte déjà le h1 (VIS-006).
+   */
+  compact?: boolean;
 };
 
 /**
@@ -90,10 +96,12 @@ type LandingPricingProsProps = {
 export function LandingPricingPros({
   defaultCurrency = 'EUR',
   eyebrow,
+  compact = false,
 }: LandingPricingProsProps = {}) {
   const t = useTranslations('Landing');
   const tPlans = useTranslations('Plans');
   const currency = useEffectiveCurrency(defaultCurrency);
+  const locale = useLocale();
 
   const resolvedEyebrow = eyebrow ?? t('pricing.prosChapter');
 
@@ -113,60 +121,67 @@ export function LandingPricingPros({
   // subscriptions.ts) — ne pas reconvertir l'EUR en direct.
   function getMonthlyEquivalentLabel(tier: SubscriptionTier): string {
     if (billing === 'monthly') {
-      return formatAmount(SUBSCRIPTION_TIER_PRICES[tier].prices[currency], currency);
+      return formatAmount(SUBSCRIPTION_TIER_PRICES[tier].prices[currency], currency, locale);
     }
+    // Annuel : 79 / 175 / 359 par mois comme la grille (FON-018), pas 79,25…
     const annualMinor = SUBSCRIPTION_TIER_ANNUAL_PRICES[tier].prices[currency];
-    const monthlyEquivMinor = Math.round(annualMinor / 12);
-    return formatAmount(monthlyEquivMinor, currency);
+    return formatAmount(annualMonthlyEquivalentMinor(annualMinor), currency, locale);
   }
 
   function getAnnualBilledLabel(tier: SubscriptionTier): string {
-    return formatAmount(SUBSCRIPTION_TIER_ANNUAL_PRICES[tier].prices[currency], currency);
+    return formatAmount(SUBSCRIPTION_TIER_ANNUAL_PRICES[tier].prices[currency], currency, locale);
   }
 
-  const paygLabel = formatAmount(PAYG_PRO_PRICE.prices[currency], currency);
+  const paygLabel = formatAmount(PAYG_PRO_PRICE.prices[currency], currency, locale);
 
   return (
     <section
       id="pricing-pros"
-      className="paper-grain relative bg-[color:var(--color-surface)] py-32"
+      className={cn(
+        'paper-grain relative bg-[color:var(--color-surface)]',
+        compact ? 'pt-10 pb-24' : 'py-32',
+      )}
     >
       <div className="container-page">
         {/* Eyebrow chapitre */}
-        <motion.span
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={inViewOnce}
-          className="mb-12 inline-block font-mono text-[11px] tracking-[0.32em] text-[color:var(--color-ink-500)] uppercase"
-        >
-          {resolvedEyebrow}
-        </motion.span>
+        {compact ? null : (
+          <motion.span
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={inViewOnce}
+            className="mb-12 inline-block font-mono text-[11px] tracking-[0.32em] text-[color:var(--color-ink-500)] uppercase"
+          >
+            {resolvedEyebrow}
+          </motion.span>
+        )}
 
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={inViewOnce}
-          variants={scrollRevealParent}
-          className="mx-auto mb-10 flex max-w-3xl flex-col items-center gap-3 text-center"
-        >
-          <motion.h2
-            variants={scrollReveal}
-            className="font-display text-balance italic"
-            style={{
-              fontSize: 'clamp(2rem, 5vw, 3.5rem)',
-              lineHeight: 1.05,
-              letterSpacing: '-0.022em',
-            }}
+        {compact ? null : (
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={inViewOnce}
+            variants={scrollRevealParent}
+            className="mx-auto mb-10 flex max-w-3xl flex-col items-center gap-3 text-center"
           >
-            {t('pricing.prosTitle')}
-          </motion.h2>
-          <motion.p
-            variants={scrollReveal}
-            className="max-w-xl text-base text-[color:var(--color-ink-500)]"
-          >
-            {t('pricing.prosSubtitle')}
-          </motion.p>
-        </motion.div>
+            <motion.h2
+              variants={scrollReveal}
+              className="font-display text-balance italic"
+              style={{
+                fontSize: 'clamp(2rem, 5vw, 3.5rem)',
+                lineHeight: 1.05,
+                letterSpacing: '-0.022em',
+              }}
+            >
+              {t('pricing.prosTitle')}
+            </motion.h2>
+            <motion.p
+              variants={scrollReveal}
+              className="max-w-xl text-base text-[color:var(--color-ink-500)]"
+            >
+              {t('pricing.prosSubtitle')}
+            </motion.p>
+          </motion.div>
+        )}
 
         {/* Toggle Mensuel / Annuel */}
         <motion.div
@@ -456,7 +471,9 @@ export function LandingPricingPros({
           viewport={inViewOnce}
           className="mx-auto mt-8 max-w-6xl text-center text-sm text-[color:var(--color-ink-500)]"
         >
-          {tPlans('pro.addons')}
+          {tPlans('pro.addons', {
+            amount: formatProExtra('concurrentEventMonth', currency, locale),
+          })}
         </motion.p>
 
         {/* Dépassements — bloc complet, une ligne par type (grille v3) */}
@@ -470,10 +487,24 @@ export function LandingPricingPros({
             {tPlans('pro.overflow.title')}
           </p>
           <ul className="grid gap-x-10 gap-y-1.5 font-mono text-[10px] leading-relaxed text-[color:var(--color-ink-400)] sm:grid-cols-2">
-            <li>{tPlans('pro.overflow.whatsapp')}</li>
-            <li>{tPlans('pro.overflow.guests')}</li>
-            <li>{tPlans('pro.overflow.storage')}</li>
-            <li>{tPlans('pro.overflow.event')}</li>
+            <li>
+              {tPlans('pro.overflow.whatsapp', {
+                price: formatProExtra('message', currency, locale),
+              })}
+            </li>
+            <li>
+              {tPlans('pro.overflow.guests', { price: formatProExtra('guest', currency, locale) })}
+            </li>
+            <li>
+              {tPlans('pro.overflow.storage', {
+                price: formatProExtra('storageGbMonth', currency, locale),
+              })}
+            </li>
+            <li>
+              {tPlans('pro.overflow.event', {
+                price: formatProExtra('concurrentEventMonth', currency, locale),
+              })}
+            </li>
           </ul>
         </motion.div>
 

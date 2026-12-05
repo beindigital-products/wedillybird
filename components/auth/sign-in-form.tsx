@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useCallback, useState, useTransition } from 'react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
@@ -42,9 +42,19 @@ export function SignInForm({ next = null }: { next?: string | null }) {
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[] | undefined>>({});
 
-  function handleSubmit(formData: FormData) {
+  // L'erreur affichée correspond à ce qui est à l'écran : dès que la personne
+  // retouche le numéro, on l'efface au lieu de la laisser périmée (INT-022).
+  const clearErrors = useCallback(() => {
     setError(null);
     setFieldErrors({});
+  }, []);
+
+  function handleSubmit(formData: FormData) {
+    clearErrors();
+    if (!String(formData.get('phone') ?? '').trim()) {
+      setFieldErrors({ phone: ['Auth.errors.phoneRequired'] });
+      return;
+    }
     startTransition(async () => {
       const result = await requestOtpAction(formData);
       if (result.ok) {
@@ -57,12 +67,20 @@ export function SignInForm({ next = null }: { next?: string | null }) {
         });
         return;
       }
+      // Une erreur de champ suffit : l'afficher aussi en bandeau doublait le
+      // message (« Numéro trop court » + « Numéro de téléphone invalide »).
+      if (result.fieldErrors) {
+        setFieldErrors(result.fieldErrors);
+        return;
+      }
       setError(mapError(result.error, t));
-      if (result.fieldErrors) setFieldErrors(result.fieldErrors);
     });
   }
 
-  const phoneError = translateZodMessage(fieldErrors.phone?.[0], (k) => tRoot(k as never));
+  const firstPhoneError = fieldErrors.phone?.[0];
+  const phoneError = firstPhoneError?.startsWith('Auth.')
+    ? tRoot(firstPhoneError as never)
+    : translateZodMessage(firstPhoneError, (k) => tRoot(k as never));
 
   return (
     <form action={handleSubmit} className="flex flex-col gap-5" noValidate>
@@ -74,12 +92,17 @@ export function SignInForm({ next = null }: { next?: string | null }) {
           autoFocus
           required
           error={phoneError}
+          onValueChange={clearErrors}
           aria-describedby={error ? 'auth-error' : undefined}
         />
       </div>
 
       {error ? (
-        <p id="auth-error" role="alert" className="text-sm text-[color:var(--color-destructive)]">
+        <p
+          id="auth-error"
+          role="alert"
+          className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+        >
           {error}
         </p>
       ) : null}

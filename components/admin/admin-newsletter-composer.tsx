@@ -109,7 +109,7 @@ export function AdminNewsletterComposer({
       sortValue: (c) => c.failedCount,
       cell: (c) =>
         c.failedCount > 0 ? (
-          <span className="font-mono text-[color:var(--color-danger)] tabular-nums">
+          <span className="font-mono text-[color:var(--color-danger-text,var(--color-danger))] tabular-nums">
             {c.failedCount}
           </span>
         ) : (
@@ -170,7 +170,7 @@ export function AdminNewsletterComposer({
 
         {feedback ? (
           <p
-            className={`text-sm ${feedback.kind === 'ok' ? 'text-[color:var(--color-success)]' : 'text-[color:var(--color-danger)]'}`}
+            className={`text-sm ${feedback.kind === 'ok' ? 'text-[color:var(--color-success)]' : 'text-[color:var(--color-danger-text,var(--color-danger))]'}`}
           >
             {feedback.text}
           </p>

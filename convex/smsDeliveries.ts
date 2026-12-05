@@ -1,4 +1,5 @@
 import { v } from 'convex/values';
+import { requireUserId } from './lib/identity';
 import { internal } from './_generated/api';
 import type { Id } from './_generated/dataModel';
 import {
@@ -211,8 +212,9 @@ export const summaryForEvent = internalQuery({
  * (délivrés / en attente / non délivrés). Gardée par `assertEventAccess`.
  */
 export const deliveryForEvent = query({
-  args: { eventId: v.id('events'), requesterId: v.id('users') },
-  handler: async (ctx, { eventId, requesterId }) => {
+  args: { eventId: v.id('events') },
+  handler: async (ctx, { eventId }) => {
+    const requesterId = await requireUserId(ctx);
     await assertEventAccess(ctx, eventId, requesterId);
     const rows = await ctx.db
       .query('smsDeliveries')

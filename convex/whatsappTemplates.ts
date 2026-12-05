@@ -18,10 +18,12 @@ import {
   internalQuery,
   mutation,
   query,
+  type MutationCtx,
 } from './_generated/server';
 import { internal } from './_generated/api';
 import type { Id } from './_generated/dataModel';
 import { assertWebhookSecret } from './lib/webhookSecret';
+import { requireUserId } from './lib/identity';
 
 // Meta : nom de template = 1-512 chars, lowercase alphanumeric + underscore.
 const NAME_MAX = 512;
@@ -81,15 +83,15 @@ function validateCtaLabel(label: string): string {
 export const create = mutation({
   args: {
     eventId: v.id('events'),
-    requesterId: v.id('users'),
     bodyText: v.string(),
     ctaLabel: v.string(),
     nameHint: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
+    const requesterId = await requireUserId(ctx);
     const ev = await ctx.db.get(args.eventId);
     if (!ev) throw new Error('EVENT_NOT_FOUND');
-    if (ev.ownerId !== args.requesterId) throw new Error('FORBIDDEN');
+    if (ev.ownerId !== requesterId) throw new Error('FORBIDDEN');
 
     const body = validateBody(args.bodyText);
     const ctaLabel = validateCtaLabel(args.ctaLabel);
@@ -105,7 +107,7 @@ export const create = mutation({
     const now = Date.now();
 
     const id = await ctx.db.insert('whatsappTemplates', {
-      ownerId: args.requesterId,
+      ownerId: requesterId,
       eventId: args.eventId,
       name,
       language: 'fr' as const,
@@ -125,14 +127,14 @@ export const create = mutation({
 export const updateDraft = mutation({
   args: {
     templateId: v.id('whatsappTemplates'),
-    requesterId: v.id('users'),
     bodyText: v.optional(v.string()),
     ctaLabel: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
+    const requesterId = await requireUserId(ctx);
     const tpl = await ctx.db.get(args.templateId);
     if (!tpl) throw new Error('TEMPLATE_NOT_FOUND');
-    if (tpl.ownerId !== args.requesterId) throw new Error('FORBIDDEN');
+    if (tpl.ownerId !== requesterId) throw new Error('FORBIDDEN');
     if (tpl.status !== 'draft') throw new Error('TEMPLATE_NOT_EDITABLE');
 
     const patch: Record<string, unknown> = { updatedAt: Date.now() };
@@ -213,14 +215,14 @@ type SubmitResult =
 export const submitToMeta = action({
   args: {
     templateId: v.id('whatsappTemplates'),
-    requesterId: v.id('users'),
   },
   handler: async (ctx, args): Promise<SubmitResult> => {
+    const requesterId = await requireUserId(ctx);
     const tpl: TemplateRecord | null = await ctx.runQuery(
       internal.whatsappTemplates._getForSubmission,
       {
         templateId: args.templateId,
-        requesterId: args.requesterId,
+        requesterId,
       },
     );
     if (!tpl) throw new Error('TEMPLATE_NOT_FOUND_OR_FORBIDDEN');
@@ -345,8 +347,9 @@ export const _getForSubmission = internalQuery({
 });
 
 export const listByEvent = query({
-  args: { eventId: v.id('events'), requesterId: v.id('users') },
-  handler: async (ctx, { eventId, requesterId }) => {
+  args: { eventId: v.id('events') },
+  handler: async (ctx, { eventId }) => {
+    const requesterId = await requireUserId(ctx);
     const ev = await ctx.db.get(eventId);
     if (!ev) throw new Error('EVENT_NOT_FOUND');
     if (ev.ownerId !== requesterId) {
@@ -378,7 +381,7 @@ export const listByEvent = query({
   },
 });
 
-export const getByMetaId = query({
+export const getByMetaId = internalQuery({
   args: { metaTemplateId: v.string() },
   handler: async (ctx, { metaTemplateId }) => {
     return ctx.db
@@ -404,6 +407,26 @@ export const applyWebhookStatusUpdate = mutation({
   },
   handler: async (ctx, args) => {
     assertWebhookSecret(args.webhookSecret);
+    const result = await applyWebhookStatus(ctx, args);
+    // Notification immédiate du propriétaire (SEC-011) : planifiée côté Convex,
+    // l'action de dispatch n'est plus appelable depuis l'extérieur. Le cron
+    // reste le filet de rattrapage (idempotent).
+    if (result.ok && result.changed) {
+      await ctx.scheduler.runAfter(
+        0,
+        internal.whatsappTemplateNotifications.dispatchPendingNotifications,
+        {},
+      );
+    }
+    return result;
+  },
+});
+
+async function applyWebhookStatus(
+  ctx: MutationCtx,
+  args: { metaTemplateId: string; metaName?: string; status: string; reason?: string },
+) {
+  {
     const tpl = await ctx.db
       .query('whatsappTemplates')
       .withIndex('by_meta_id', (q) => q.eq('metaTemplateId', args.metaTemplateId))
@@ -425,8 +448,8 @@ export const applyWebhookStatusUpdate = mutation({
       return { ok: false as const, error: 'TEMPLATE_NOT_FOUND' as const };
     }
     return await applyStatus(ctx, tpl._id, args.status, args.reason);
-  },
-});
+  }
+}
 
 async function applyStatus(
   ctx: {
@@ -480,7 +503,7 @@ export const markNotified = internalMutation({
  * mais qui n'ont pas encore été notifiés à leur owner. Utilisé par le
  * dispatcher de notifications.
  */
-export const listPendingNotifications = query({
+export const listPendingNotifications = internalQuery({
   args: {},
   handler: async (ctx) => {
     const rows = await ctx.db

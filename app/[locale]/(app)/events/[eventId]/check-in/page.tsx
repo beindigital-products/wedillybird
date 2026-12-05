@@ -1,11 +1,14 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { Link, redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { AppShell } from '@/components/app/app-shell';
 import { CheckInManager } from '@/components/checkin/checkin-manager';
+import { loadEventOrNotFound } from '@/lib/events/load-event';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('eventCheckIn');
 
 export default async function CheckInPage({
   params,
@@ -20,19 +23,14 @@ export default async function CheckInPage({
     redirect({ href: '/sign-in', locale });
   }
 
-  const convex = getConvexServerClient();
-  const event = await convex.query(convexApi.getEventById, {
-    eventId,
-    requesterId: session!.userId,
-  });
-  if (!event) notFound();
+  const convex = getAuthedConvexClient();
+  const event = await loadEventOrNotFound(convex, eventId);
 
   const guests = await convex.query(convexApi.listGuestsForCheckIn, {
     eventId,
-    requesterId: session!.userId,
   });
 
-  const user = await convex.query(convexApi.currentUser, { userId: session!.userId });
+  const user = await convex.query(convexApi.currentUser, {});
   const t = await getTranslations('Checkin');
 
   return (

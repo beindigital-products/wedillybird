@@ -52,11 +52,11 @@ export const MC_PLANS: Record<McPlanId, McPlan> = {
     guestCap: 100,
     storageCap: 5,
     feats: [
+      // Essentiel : SANS galerie partagée (grille canonique, FON-011).
       ['MonMariage.data.plans.essentiel.feats.guests', 1],
-      ['MonMariage.data.plans.essentiel.feats.gallery', 1],
       ['MonMariage.data.plans.essentiel.feats.invitations', 0],
       ['MonMariage.data.plans.essentiel.feats.rsvp', 0],
-      ['MonMariage.data.plans.essentiel.feats.galleryLink', 0],
+      ['MonMariage.data.plans.essentiel.feats.qr', 0],
     ],
   },
   premium: {

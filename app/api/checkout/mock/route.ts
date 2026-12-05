@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { isMockPaymentAllowed } from '@/lib/payments/mock-guard';
 
 // Auto-success endpoint used by the mock driver in dev/E2E. The real
 // stripe driver redirects users to its own checkout page.
@@ -21,6 +22,11 @@ export async function GET(req: Request): Promise<Response> {
 
   if (!sessionId || !successUrl || !cancelUrl) {
     return NextResponse.json({ error: 'INVALID_PARAMS' }, { status: 400 });
+  }
+
+  // SEC-002 : même hors NODE_ENV=production, le mock exige le mode test.
+  if (!isMockPaymentAllowed()) {
+    return NextResponse.json({ error: 'DISABLED_IN_PRODUCTION' }, { status: 403 });
   }
 
   const status = url.searchParams.get('result') === 'cancelled' ? 'cancelled' : 'succeeded';

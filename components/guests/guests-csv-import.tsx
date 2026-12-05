@@ -188,7 +188,10 @@ export function GuestsCsvImport({ eventId, existing, remaining, onClose }: Props
       </ol>
 
       {error ? (
-        <p role="alert" className="text-sm text-[color:var(--color-destructive)]">
+        <p
+          role="alert"
+          className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+        >
           {error}
         </p>
       ) : null}
@@ -298,7 +301,9 @@ export function GuestsCsvImport({ eventId, existing, remaining, onClose }: Props
           </label>
 
           {!hasName ? (
-            <p className="text-sm text-[color:var(--color-destructive)]">{t('needName')}</p>
+            <p className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]">
+              {t('needName')}
+            </p>
           ) : (
             <>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-[color:var(--color-muted)]">
@@ -321,7 +326,9 @@ export function GuestsCsvImport({ eventId, existing, remaining, onClose }: Props
                     {t.rich('errorsCount', {
                       count: errorCount,
                       b: (chunks) => (
-                        <b className="text-[color:var(--color-destructive)]">{chunks}</b>
+                        <b className="text-[color:var(--color-danger-text,var(--color-danger))]">
+                          {chunks}
+                        </b>
                       ),
                     })}
                   </span>
@@ -329,7 +336,10 @@ export function GuestsCsvImport({ eventId, existing, remaining, onClose }: Props
               </div>
 
               {overQuota ? (
-                <p role="alert" className="text-sm text-[color:var(--color-destructive)]">
+                <p
+                  role="alert"
+                  className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+                >
                   {t('quota', { remaining, count: okRows.length })}
                 </p>
               ) : null}
@@ -358,7 +368,7 @@ export function GuestsCsvImport({ eventId, existing, remaining, onClose }: Props
                               {t('duplicateBadge')}
                             </span>
                           ) : r.status === 'error' ? (
-                            <span className="text-[color:var(--color-destructive)]">
+                            <span className="text-[color:var(--color-danger-text,var(--color-danger))]">
                               {t('lineError', {
                                 line: r.line,
                                 error: translateZodMessage(r.error, (k) => tRoot(k as never)),

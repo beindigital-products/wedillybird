@@ -4,11 +4,12 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ClipboardList, ArrowUpRight } from 'lucide-react';
 import { Link, redirect } from '@/i18n/navigation';
 import { requireProContext } from '@/lib/pro/require-pro-context';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { WeddingHubClient } from '@/components/pro/weddings/wedding-hub';
 import { CoupleLinkCard } from '@/components/pro/couple-link-card';
 import { PRO_TIER_LIMITS, effectiveProTier } from '@/lib/payments/entitlements';
+import { loadEventOrNotFound } from '@/lib/events/load-event';
 import { nowMs } from '@/lib/pro/format';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -30,33 +31,28 @@ export default async function ProWeddingHubPage({
 }) {
   const { locale, eventId } = await params;
   setRequestLocale(locale);
-  const { session, org, user } = await requireProContext(locale);
-  const convex = getConvexServerClient();
+  const { org, user } = await requireProContext(locale);
+  const convex = getAuthedConvexClient();
 
-  const event = await convex.query(convexApi.getEventById, {
-    eventId,
-    requesterId: session.userId,
-  });
-  if (!event || event.organizationId !== org._id) {
+  // Id mal formé → 404 (INT-012), pas un 500.
+  const event = await loadEventOrNotFound(convex, eventId);
+  if (event.organizationId !== org._id) {
     redirect({ href: '/pro/weddings', locale });
   }
 
   const [counts, budget, planning, orgEvents, guests, cockpit, seatingPlan, coupleLinks] =
     await Promise.all([
-      convex.query(convexApi.countGuestsByEvent, { eventId, requesterId: session.userId }),
-      convex.query(convexApi.budgetListByEvent, { eventId, requesterId: session.userId }),
-      convex.query(convexApi.planningListByEvent, { eventId, requesterId: session.userId }),
+      convex.query(convexApi.countGuestsByEvent, { eventId }),
+      convex.query(convexApi.budgetListByEvent, { eventId }),
+      convex.query(convexApi.planningListByEvent, { eventId }),
       convex.query(convexApi.listOrgEvents, {
         organizationId: org._id,
-        requesterId: session.userId,
       }),
-      convex.query(convexApi.listGuestsByEvent, { eventId, requesterId: session.userId }),
-      convex.query(convexApi.proCockpit, { userId: session.userId }),
+      convex.query(convexApi.listGuestsByEvent, { eventId }),
+      convex.query(convexApi.proCockpit, {}),
       // Le plan de table requiert l'entitlement seatingPlan ; on dégrade en null sinon.
-      convex
-        .query(convexApi.getSeatingPlan, { eventId, requesterId: session.userId })
-        .catch(() => null),
-      convex.query(convexApi.coupleLinks, { eventId, requesterId: session.userId }).catch(() => []),
+      convex.query(convexApi.getSeatingPlan, { eventId }).catch(() => null),
+      convex.query(convexApi.coupleLinks, { eventId }).catch(() => []),
     ]);
 
   const tier = effectiveProTier(org);
@@ -102,6 +98,11 @@ export default async function ProWeddingHubPage({
           plan: tier ? TIER_LABEL[tier] : '—',
           eventNo: activeCount,
           eventCap: tier ? PRO_TIER_LIMITS[tier].activeEvents : null,
+          publishBlocked:
+            event!.status !== 'active' &&
+            tier !== null &&
+            PRO_TIER_LIMITS[tier].activeEvents != null &&
+            activeCount >= PRO_TIER_LIMITS[tier].activeEvents,
           guestCap: tier ? PRO_TIER_LIMITS[tier].guestsPerEvent : 150,
           guestTotal: counts.total,
           rsvp: { confirmed: counts.attending, declined: counts.declined, pending: counts.pending },

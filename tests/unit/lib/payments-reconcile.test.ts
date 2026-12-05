@@ -2,84 +2,83 @@ import { describe, expect, it } from 'vitest';
 import {
   GALLERY_RETENTION_DAYS,
   MS_PER_DAY,
+  POST_EVENT_UPSELL_RETENTION_DAYS,
   computeEventReconciliation,
-} from '@/lib/payments/reconcile';
+} from '../../../convex/lib/eventPlan';
 
+/**
+ * Ces tests portent sur la fonction que `convex/payments.ts:markSucceeded`
+ * exécute réellement (il n'existe plus de copie dans `lib/`, cf. SEN-003).
+ * Règle (FON-002) : un forfait ne régresse jamais par réconciliation.
+ */
 const NOW = Date.parse('2026-04-27T10:00:00Z');
 const EVENT_DATE = Date.parse('2026-06-15T12:00:00Z');
-const ESSENTIAL_EXPIRES = EVENT_DATE + GALLERY_RETENTION_DAYS.essential * MS_PER_DAY;
-const PREMIUM_EXPIRES = EVENT_DATE + GALLERY_RETENTION_DAYS.premium * MS_PER_DAY;
+const PREMIUM_EXPIRES = EVENT_DATE + 180 * MS_PER_DAY;
+const HD_EXPIRES = EVENT_DATE + POST_EVENT_UPSELL_RETENTION_DAYS * MS_PER_DAY;
 
 describe('computeEventReconciliation', () => {
-  it('returns the full patch when the event has no planTier yet', () => {
+  it('Essentiel (FON-011) : pose le forfait et la date de paiement, aucune galerie', () => {
     const patch = computeEventReconciliation({
       event: { eventDate: EVENT_DATE },
       payment: { plan: 'essential' },
       now: NOW,
     });
+    expect(patch).toEqual({ planTier: 'essential', paidAt: NOW, galleryExpiresAt: undefined });
+    expect(GALLERY_RETENTION_DAYS.essential).toBe(0);
+  });
+
+  it('Premium : galerie = date de l’événement + 180 jours', () => {
+    const patch = computeEventReconciliation({
+      event: { eventDate: EVENT_DATE },
+      payment: { plan: 'premium' },
+      now: NOW,
+    });
     expect(patch).toEqual({
-      planTier: 'essential',
+      planTier: 'premium',
       paidAt: NOW,
-      galleryExpiresAt: ESSENTIAL_EXPIRES,
+      galleryExpiresAt: PREMIUM_EXPIRES,
     });
   });
 
-  it('repairs the bug case: planTier=essential but paidAt + galleryExpiresAt are undefined', () => {
-    // Reproduces the real production state observed on dev event
-    // j976etx4y2d17jrsws0v9vsjp185gayh : tier was set on event creation but
-    // the markSucceeded guard short-circuited before the date fields landed.
+  it('répare un Premium dont paidAt et galleryExpiresAt manquent', () => {
     const patch = computeEventReconciliation({
-      event: { planTier: 'essential', eventDate: EVENT_DATE },
-      payment: { plan: 'essential' },
+      event: { planTier: 'premium', eventDate: EVENT_DATE },
+      payment: { plan: 'premium' },
       now: NOW,
     });
     expect(patch).toEqual({
-      planTier: 'essential',
+      planTier: 'premium',
       paidAt: NOW,
-      galleryExpiresAt: ESSENTIAL_EXPIRES,
+      galleryExpiresAt: PREMIUM_EXPIRES,
     });
   });
 
-  it('returns null when essential event is already fully consistent', () => {
-    const patch = computeEventReconciliation({
-      event: {
-        planTier: 'essential',
-        paidAt: NOW - 1_000,
-        galleryExpiresAt: ESSENTIAL_EXPIRES,
-        eventDate: EVENT_DATE,
-      },
-      payment: { plan: 'essential' },
-      now: NOW,
-    });
-    expect(patch).toBeNull();
+  it('renvoie null quand un Premium est déjà cohérent', () => {
+    expect(
+      computeEventReconciliation({
+        event: {
+          planTier: 'premium',
+          paidAt: NOW - 60_000,
+          galleryExpiresAt: PREMIUM_EXPIRES,
+          eventDate: EVENT_DATE,
+        },
+        payment: { plan: 'premium' },
+        now: NOW,
+      }),
+    ).toBeNull();
   });
 
-  it('rewrites galleryExpiresAt when the stored value diverges from the canonical retention', () => {
-    // Simulates a legacy event whose galleryExpiresAt was computed under an
-    // older retention window (e.g. 7 days). The reconciliation must trust
-    // the current GALLERY_RETENTION_DAYS table, not the stored value.
-    const legacyExpires = EVENT_DATE + 7 * MS_PER_DAY;
-    const paidAt = NOW - 5 * MS_PER_DAY;
-    const patch = computeEventReconciliation({
-      event: {
-        planTier: 'essential',
-        paidAt,
-        galleryExpiresAt: legacyExpires,
-        eventDate: EVENT_DATE,
-      },
-      payment: { plan: 'essential' },
-      now: NOW,
-    });
-    expect(patch).toEqual({
-      planTier: 'essential',
-      paidAt,
-      galleryExpiresAt: ESSENTIAL_EXPIRES,
-    });
+  it('renvoie null quand un Essentiel est déjà cohérent (sans galerie)', () => {
+    expect(
+      computeEventReconciliation({
+        event: { planTier: 'essential', paidAt: NOW - 1_000, eventDate: EVENT_DATE },
+        payment: { plan: 'essential' },
+        now: NOW,
+      }),
+    ).toBeNull();
   });
 
-  it('downgrades planTier when the event holds premium but the payment is essential', () => {
-    // Defensive case — should not occur, but if it ever does, the payment row
-    // is the source of truth so the event must follow.
+  it('ne rétrograde JAMAIS un Premium quand on rejoue le paiement Essentiel (FON-002)', () => {
     const patch = computeEventReconciliation({
       event: {
         planTier: 'premium',
@@ -90,57 +89,74 @@ describe('computeEventReconciliation', () => {
       payment: { plan: 'essential' },
       now: NOW,
     });
-    expect(patch).toEqual({
-      planTier: 'essential',
-      paidAt: NOW - 10_000,
-      galleryExpiresAt: ESSENTIAL_EXPIRES,
-    });
+    expect(patch).toBeNull();
   });
 
-  it('preserves an existing paidAt instead of overwriting it with now', () => {
-    const t0 = NOW - 7 * MS_PER_DAY;
-    const patch = computeEventReconciliation({
-      event: {
-        planTier: 'essential',
-        paidAt: t0,
-        // galleryExpiresAt missing → forces a patch
-        eventDate: EVENT_DATE,
-      },
-      payment: { plan: 'essential' },
-      now: NOW,
-    });
-    expect(patch).not.toBeNull();
-    expect(patch?.paidAt).toBe(t0);
-    expect(patch?.galleryExpiresAt).toBe(ESSENTIAL_EXPIRES);
-  });
-
-  it('computes Essentiel = eventDate + 30j and Premium = eventDate + 180j', () => {
-    const essentialPatch = computeEventReconciliation({
-      event: { eventDate: EVENT_DATE },
-      payment: { plan: 'essential' },
-      now: NOW,
-    });
-    expect(essentialPatch?.galleryExpiresAt).toBe(EVENT_DATE + 30 * MS_PER_DAY);
-
-    const premiumPatch = computeEventReconciliation({
-      event: { eventDate: EVENT_DATE },
-      payment: { plan: 'premium' },
-      now: NOW,
-    });
-    expect(premiumPatch?.galleryExpiresAt).toBe(EVENT_DATE + 180 * MS_PER_DAY);
-  });
-
-  it('returns null when premium event is already fully consistent', () => {
+  it('un Premium dont la galerie est plus courte que prévu est remonté, pas l’inverse', () => {
     const patch = computeEventReconciliation({
       event: {
         planTier: 'premium',
-        paidAt: NOW - 60_000,
-        galleryExpiresAt: PREMIUM_EXPIRES,
+        paidAt: NOW - 10_000,
+        galleryExpiresAt: EVENT_DATE + 7 * MS_PER_DAY,
+        eventDate: EVENT_DATE,
+      },
+      payment: { plan: 'premium' },
+      now: NOW,
+    });
+    expect(patch?.galleryExpiresAt).toBe(PREMIUM_EXPIRES);
+  });
+
+  it('conserve la galerie 5 ans de l’upsell HD quand on rejoue le forfait', () => {
+    const patch = computeEventReconciliation({
+      event: {
+        planTier: 'premium',
+        paidAt: NOW - 10_000,
+        galleryExpiresAt: HD_EXPIRES,
         eventDate: EVENT_DATE,
       },
       payment: { plan: 'premium' },
       now: NOW,
     });
     expect(patch).toBeNull();
+  });
+
+  it('passer Essentiel → Premium monte le forfait et ouvre la galerie, paidAt conservé', () => {
+    const paidAt = NOW - 5 * MS_PER_DAY;
+    const patch = computeEventReconciliation({
+      event: { planTier: 'essential', paidAt, eventDate: EVENT_DATE },
+      payment: { plan: 'premium' },
+      now: NOW,
+    });
+    expect(patch).toEqual({
+      planTier: 'premium',
+      paidAt,
+      galleryExpiresAt: PREMIUM_EXPIRES,
+    });
+  });
+
+  it('conserve une galerie héritée d’un ancien Essentiel (pas de retrait rétroactif)', () => {
+    const legacy = EVENT_DATE + 30 * MS_PER_DAY;
+    expect(
+      computeEventReconciliation({
+        event: {
+          planTier: 'essential',
+          paidAt: NOW - 1_000,
+          galleryExpiresAt: legacy,
+          eventDate: EVENT_DATE,
+        },
+        payment: { plan: 'essential' },
+        now: NOW,
+      }),
+    ).toBeNull();
+  });
+
+  it('préserve paidAt au lieu de l’écraser par now', () => {
+    const t0 = NOW - 7 * MS_PER_DAY;
+    const patch = computeEventReconciliation({
+      event: { planTier: 'premium', paidAt: t0, eventDate: EVENT_DATE },
+      payment: { plan: 'premium' },
+      now: NOW,
+    });
+    expect(patch?.paidAt).toBe(t0);
   });
 });

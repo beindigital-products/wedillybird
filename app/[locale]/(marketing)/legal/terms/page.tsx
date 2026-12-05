@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
-import { OG_DEFAULT_IMAGES } from '@/lib/seo/og';
-import { toOgLocale } from '@/lib/i18n/locale-tags';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { pageMetadata } from '@/lib/seo/alternates';
 import { EditorialPage, EditorialSection } from '@/components/marketing/editorial-page';
 
 export async function generateMetadata({
@@ -11,25 +10,21 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'Metadata.legalTerms' });
-  return {
+  return pageMetadata({
+    locale,
+    path: '/legal/terms',
     title: t('title'),
     description: t('description'),
-    alternates: { canonical: '/legal/terms' },
-    openGraph: {
-      type: 'article',
-      title: t('title'),
-      description: t('description'),
-      url: '/legal/terms',
-      siteName: 'Wedillybird',
-      locale: toOgLocale(locale),
-      images: [...OG_DEFAULT_IMAGES],
-    },
-  };
+  });
 }
 
-export default async function TermsPage() {
-  const t = await getTranslations('Legal.terms');
-  const tm = await getTranslations('Marketing.legal');
+export default async function TermsPage({ params }: { params: Promise<{ locale: string }> }) {
+  // Locale explicite : sans elle, `getTranslations` lit les en-têtes de la
+  // requête et la page devient dynamique.
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations({ locale, namespace: 'Legal.terms' });
+  const tm = await getTranslations({ locale, namespace: 'Marketing.legal' });
   return (
     <EditorialPage eyebrow={tm('eyebrow')} title={t('title')} lastUpdated={t('lastUpdated')}>
       <EditorialSection title={t('article1Title')} body={t('article1Body')} />

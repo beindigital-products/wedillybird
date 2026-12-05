@@ -6,7 +6,6 @@ import { clientApi } from '@/lib/convex/client-api';
 
 interface Props {
   eventId: string;
-  requesterId: string;
   initialCounts: {
     total: number;
     attending: number;
@@ -17,9 +16,9 @@ interface Props {
   maxGuests: number;
 }
 
-export function LiveGuestStats({ eventId, requesterId, initialCounts, maxGuests }: Props) {
+export function LiveGuestStats({ eventId, initialCounts, maxGuests }: Props) {
   const t = useTranslations('EventStats');
-  const live = useQuery(clientApi.countGuestsByEvent, { eventId, requesterId });
+  const live = useQuery(clientApi.countGuestsByEvent, { eventId });
   const counts = live ?? initialCounts;
 
   return (
@@ -56,7 +55,7 @@ function Stat({
     accent: 'text-[color:var(--color-accent)]',
     primary: 'text-[color:var(--color-primary)]',
     neutral: 'text-[color:var(--color-muted)]',
-    destructive: 'text-[color:var(--color-destructive)]',
+    destructive: 'text-[color:var(--color-danger-text,var(--color-danger))]',
   }[tone];
 
   return (

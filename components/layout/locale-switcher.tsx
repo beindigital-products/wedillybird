@@ -5,7 +5,6 @@ import { useEffect, useRef, useState, useTransition } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { LOCALE_FLAGS, LOCALE_NATIVE_NAMES, routing, type Locale } from '@/i18n/routing';
-import { useCurrencyStore } from '@/stores/currency-store';
 import { cn } from '@/lib/cn';
 
 export function LocaleSwitcher({ className }: { className?: string }) {
@@ -37,9 +36,9 @@ export function LocaleSwitcher({ className }: { className?: string }) {
   function onSelect(next: Locale) {
     setOpen(false);
     if (next === locale) return;
-    // Changer de langue réinitialise l'override devise : la nouvelle locale
-    // impose sa devise par défaut (en → USD, langues européennes → EUR).
-    useCurrencyStore.getState().clearCurrency();
+    // Changer de langue ne touche JAMAIS à la devise (règle v2.4) : le sélecteur
+    // de langue ne change que la traduction ; la devise suit le pays de
+    // facturation ou le choix explicite du sélecteur de devise.
     startTransition(() => {
       router.replace(pathname, { locale: next });
     });

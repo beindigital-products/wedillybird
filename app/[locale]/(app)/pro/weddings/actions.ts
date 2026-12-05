@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 
 export type WeddingActionResult =
   | { ok: true; status: 'draft' | 'active' | 'archived' | 'cancelled' }
@@ -15,11 +15,11 @@ export async function togglePublishAction(
 ): Promise<WeddingActionResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     const r = publish
-      ? await convex.mutation(convexApi.publishEvent, { eventId, requesterId: session.userId })
-      : await convex.mutation(convexApi.unpublishEvent, { eventId, requesterId: session.userId });
+      ? await convex.mutation(convexApi.publishEvent, { eventId })
+      : await convex.mutation(convexApi.unpublishEvent, { eventId });
     revalidatePath(`/pro/weddings/${eventId}`);
     return { ok: true, status: r.status };
   } catch (e) {

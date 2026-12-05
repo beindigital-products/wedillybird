@@ -7,7 +7,7 @@ import type {
   VerifiedWebhookEvent,
 } from '../provider';
 import type { Currency } from '../plans';
-import { isCurrency, priceIdForPlan, priceIdForPostEventUpsell } from '../plans';
+import { getPlanPrice, isCurrency, priceIdForPlan, priceIdForPostEventUpsell } from '../plans';
 import {
   priceIdForTier,
   tierForPriceId,
@@ -33,12 +33,18 @@ const PLAN_LABEL: Record<string, string> = {
   premium: 'Wedillybird — Premium',
 };
 
+const PLAN_NAME: Record<'essential' | 'premium', string> = {
+  essential: 'Essentiel',
+  premium: 'Premium',
+};
+
 // Description affichée sur Stripe Checkout. Les forfaits particuliers sont
-// désormais features-based (galerie 30j vs 6 mois + album PDF) — pas de quota
-// invitations.
+// features-based (galerie partagée 6 mois + album PDF réservés au Premium) —
+// pas de quota invitations.
 const PLAN_STRIPE_DESCRIPTION: Record<string, string> = {
+  // Essentiel : SANS galerie partagée (grille canonique, FON-011).
   essential:
-    'Invitations WhatsApp + RSVP temps réel + check-in offline + tableau de bord + galerie partagée 30 jours après le mariage.',
+    'Invitations WhatsApp + RSVP temps réel + check-in offline + tableau de bord. Sans galerie partagée.',
   premium:
     "Tout l'Essentiel + galerie partagée 6 mois après le mariage + album PDF final imprimable.",
 };
@@ -66,7 +72,10 @@ export const stripeDriver: PaymentDriver = {
     // Si l'env var n'est pas configurée, tombe sur price_data inline pour ne
     // pas bloquer le checkout en dev. Couvre EUR + MAD + TND. XOF n'a pas de
     // processeur de paiement et n'arrive normalement jamais ici.
-    const stablePrice = priceIdForPlan(input.plan, input.currency);
+    // Montée en gamme (Essentiel → Premium) : le montant est la DIFFÉRENCE, pas
+    // le prix du Price stable (FON-009) — on passe alors par `price_data`.
+    const isCatalogAmount = input.amountMinor === getPlanPrice(input.plan, input.currency);
+    const stablePrice = isCatalogAmount ? priceIdForPlan(input.plan, input.currency) : undefined;
     const lineItem = stablePrice
       ? { quantity: 1, price: stablePrice }
       : {
@@ -75,7 +84,10 @@ export const stripeDriver: PaymentDriver = {
             currency: input.currency.toLowerCase(),
             unit_amount: toStripeAmount(input.amountMinor, input.currency),
             product_data: {
-              name: PLAN_LABEL[input.plan] ?? input.plan,
+              name:
+                input.upgradeFrom && !isCatalogAmount
+                  ? `Wedillybird — Passage ${PLAN_NAME[input.upgradeFrom]} → ${PLAN_NAME[input.plan]}`
+                  : (PLAN_LABEL[input.plan] ?? input.plan),
               description: PLAN_STRIPE_DESCRIPTION[input.plan],
               metadata: {
                 plan: input.plan,
@@ -1334,7 +1346,7 @@ function mapCoupon(c: Stripe.Coupon): AdminCoupon {
     percentOff: c.percent_off ?? null,
     amountOffMinor: c.amount_off ?? null,
     currency: c.currency ? c.currency.toUpperCase() : null,
-    duration: c.duration,
+    duration: c.duration as 'once' | 'repeating' | 'forever',
     durationInMonths: c.duration_in_months ?? null,
     maxRedemptions: c.max_redemptions ?? null,
     timesRedeemed: c.times_redeemed ?? 0,
@@ -1354,9 +1366,24 @@ async function chargeOfDispute(dispute: Stripe.Dispute): Promise<Stripe.Charge |
   if (typeof c !== 'string') return c;
   try {
     return await getStripe().charges.retrieve(c);
-  } catch {
-    return null;
+  } catch (err) {
+    return lookupFailed(err, 'charges.retrieve');
   }
+}
+
+/**
+ * Une recherche Stripe qui échoue n'est PAS « événement non géré » (SEN-002).
+ * Avant, `catch { return null }` convertissait un timeout ou un 429 en
+ * `UNSUPPORTED_EVENT`, acquitté en 200 : Stripe ne redélivrait jamais et le
+ * remboursement ou le litige n'était jamais appliqué. Seule une ressource
+ * réellement absente (`resource_missing`) vaut « rien à faire » ; toute autre
+ * erreur lève `STRIPE_LOOKUP_FAILED`, que le webhook transforme en 5xx.
+ */
+function lookupFailed(err: unknown, op: string): null {
+  const code = (err as { code?: string } | null)?.code;
+  if (code === 'resource_missing') return null;
+  console.error(`[stripe] ${op} a échoué — le webhook répond 5xx pour que Stripe réessaie`, err);
+  throw new Error('STRIPE_LOOKUP_FAILED');
 }
 
 /**
@@ -1371,8 +1398,8 @@ async function sessionOfCharge(charge: Stripe.Charge): Promise<Stripe.Checkout.S
   try {
     const list = await getStripe().checkout.sessions.list({ payment_intent: pi, limit: 1 });
     return list.data[0] ?? null;
-  } catch {
-    return null;
+  } catch (err) {
+    return lookupFailed(err, 'checkout.sessions.list');
   }
 }
 

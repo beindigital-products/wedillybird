@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Link, redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { AppShell } from '@/components/app/app-shell';
 import { PartnerDashboard } from '@/components/partner/partner-dashboard';
 
@@ -30,8 +30,8 @@ export default async function PartnerPage({ params }: { params: Promise<{ locale
   const session = await getSession();
   if (!session) redirect({ href: '/sign-in', locale });
 
-  const convex = getConvexServerClient();
-  const data = await convex.query(convexApi.partnerDashboard, { userId: session!.userId });
+  const convex = getAuthedConvexClient();
+  const data = await convex.query(convexApi.partnerDashboard, {});
   // Pas partenaire = page inexistante (plutôt qu'une page vide qui révèle
   // l'existence du programme à qui n'y est pas).
   if (!data.isPartner) notFound();

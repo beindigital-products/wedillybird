@@ -17,7 +17,9 @@ describe('le contact d’un affilié est corrigible', () => {
   const body = fn.slice(0, fn.indexOf('\n});'));
 
   it('la mutation existe et est réservée aux admins', () => {
-    expect(body).toContain('await assertAdmin(ctx, adminId)');
+    // Identité = ctx.auth (SEC-001) : plus d'adminId lu en argument.
+    expect(body).toContain('await requireAdmin(ctx)');
+    expect(body).not.toContain('await assertAdmin(ctx, adminId)');
   });
 
   it('elle refuse une adresse invalide plutôt que de la stocker', () => {

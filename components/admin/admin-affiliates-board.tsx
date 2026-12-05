@@ -164,7 +164,13 @@ function CapMeter({ combinedBps }: { combinedBps: number }) {
       <div className="flex items-baseline justify-between gap-3 text-xs">
         <span className="text-[color:var(--color-muted-foreground)]">Charge combinée</span>
         <span className="font-mono tabular-nums">
-          <span className={over ? 'text-[color:var(--color-danger)]' : undefined}>{pct} %</span>
+          <span
+            className={
+              over ? 'text-[color:var(--color-danger-text,var(--color-danger))]' : undefined
+            }
+          >
+            {pct} %
+          </span>
           <span className="text-[color:var(--color-muted-foreground)]"> / {capPct} % max</span>
         </span>
       </div>
@@ -989,7 +995,7 @@ export function AdminAffiliatesBoard({
               >
                 <CapMeter combinedBps={combinedBps} />
                 {overCap ? (
-                  <p className="flex items-start gap-1.5 text-xs text-[color:var(--color-danger)]">
+                  <p className="flex items-start gap-1.5 text-xs text-[color:var(--color-danger-text,var(--color-danger))]">
                     <AlertTriangle
                       className="mt-0.5 h-3.5 w-3.5 shrink-0"
                       strokeWidth={2}

@@ -1,5 +1,4 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { notFound } from 'next/navigation';
 import {
   ArrowLeft,
   Calendar,
@@ -16,7 +15,7 @@ import {
 } from 'lucide-react';
 import { Link, redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { AppShell } from '@/components/app/app-shell';
 import { BroadcastInvitationsCard } from '@/components/events/broadcast-invitations-card';
@@ -24,11 +23,15 @@ import { LiveGuestStats } from '@/components/events/live-guest-stats';
 import { NotificationsPanel } from '@/components/notifications/notifications-panel';
 import { UpgradeCard } from '@/components/payments/upgrade-card';
 import { PostEventUpsellCard } from '@/components/payments/post-event-upsell-card';
-import { routePayment } from '@/lib/payments/country';
+import { getRequestBillingCurrency } from '@/lib/payments/billing-currency-server';
 import { eventNeedsConsumerPlan } from '@/lib/payments/entitlements';
 import { isCompActive } from '@/lib/payments/comped-trial';
 import { togglePublishAction } from '@/app/[locale]/(app)/events/actions';
 import { cn } from '@/lib/cn';
+import { loadEventOrNotFound } from '@/lib/events/load-event';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('eventDashboard');
 
 type EventStatus = 'draft' | 'active' | 'archived' | 'cancelled';
 
@@ -75,12 +78,8 @@ export default async function EventDetailPage({
     redirect({ href: '/sign-in', locale });
   }
 
-  const convex = getConvexServerClient();
-  const event = await convex.query(convexApi.getEventById, {
-    eventId,
-    requesterId: session!.userId,
-  });
-  if (!event) notFound();
+  const convex = getAuthedConvexClient();
+  const event = await loadEventOrNotFound(convex, eventId);
 
   // Un couple rattaché à une agence (collaborateur, pas propriétaire) ne doit pas voir
   // cette page « propriétaire » B2C (upgrade, publication…) : on l'envoie sur son espace.
@@ -90,7 +89,6 @@ export default async function EventDetailPage({
 
   const counts = await convex.query(convexApi.countGuestsByEvent, {
     eventId,
-    requesterId: session!.userId,
   });
 
   // Livraison SMS RÉELLE (délivrés / en attente / non délivrés) — remplace le
@@ -98,15 +96,13 @@ export default async function EventDetailPage({
   // broadcast, mis à jour par le webhook StatusCallback + le cron de secours.
   const delivery = await convex.query(convexApi.deliveryForEvent, {
     eventId,
-    requesterId: session!.userId,
   });
 
-  const user = await convex.query(convexApi.currentUser, { userId: session!.userId });
+  const user = await convex.query(convexApi.currentUser, {});
   // Commande de livre photo : seulement pertinente une fois l'upsell HD acheté.
   const photoBookOrder = event.hdUpsellPurchasedAt
     ? await convex.query(convexApi.getPhotoBookOrder, {
         eventId,
-        requesterId: session!.userId,
       })
     : null;
   const t = await getTranslations('EventDetail');
@@ -137,12 +133,9 @@ export default async function EventDetailPage({
     const credits = await convex
       .query(convexApi.getPaygCreditsByOrganization, {
         organizationId: orgId,
-        requesterId: session!.userId,
       })
       .catch(() => null);
-    const orgRole = await convex
-      .query(convexApi.myOrganization, { userId: session!.userId })
-      .catch(() => null);
+    const orgRole = await convex.query(convexApi.myOrganization, {}).catch(() => null);
     // Miroir de `decidePublishGate` : un **compte offert** vaut abonnement tant
     // qu'il court. Sans cette branche, une partenaire à qui l'on vient d'ouvrir
     // six mois voyait « achetez un crédit » et un bouton Publier grisé, alors
@@ -159,7 +152,6 @@ export default async function EventDetailPage({
       const quotaStatus = await convex
         .query(convexApi.orgPublishQuotaStatus, {
           eventId,
-          requesterId: session!.userId,
         })
         .catch(() => null);
       if (quotaStatus?.applicable && quotaStatus.atQuota) {
@@ -469,29 +461,27 @@ export default async function EventDetailPage({
   );
 
   const statsSection = (
-    <LiveGuestStats
-      eventId={eventId}
-      requesterId={session!.userId}
-      initialCounts={counts}
-      maxGuests={event.maxGuests}
-    />
+    <LiveGuestStats eventId={eventId} initialCounts={counts} maxGuests={event.maxGuests} />
   );
 
   // Un mariage porté par une agence est couvert par l'abonnement (ou le compte
   // offert) de l'organisation : lui proposer un forfait particulier ferait dire
   // à l'écran l'inverse de ce que fait `decidePublishGate`.
+  const billingCurrency = await getRequestBillingCurrency();
   const upgradeSection = !eventNeedsConsumerPlan(event) ? null : (
     <div id="upgrade" className="flex scroll-mt-24 flex-col gap-4">
       <UpgradeCard
         eventId={eventId}
         currentTier={event.planTier}
-        currency={routePayment(undefined).currency}
+        currency={billingCurrency}
+        guestCount={event.guestCount}
       />
-      {/* Upsell HD post-event : proposé uniquement sur un event déjà payé. */}
-      {event.planTier ? (
+      {/* Upsell HD post-event : réservé à un event Premium (l'Essentiel n'a pas
+          de galerie à conserver ; le serveur le refuse aussi). */}
+      {event.planTier === 'premium' ? (
         <PostEventUpsellCard
           eventId={eventId}
-          currency={routePayment(undefined).currency}
+          currency={billingCurrency}
           purchased={event.hdUpsellPurchasedAt !== undefined}
           photoBook={photoBookOrder ? { status: photoBookOrder.status } : null}
         />
@@ -512,7 +502,7 @@ export default async function EventDetailPage({
               (stats live, broadcast quotidien) et les actions invités. */}
         {headerSection}
         {detailsSection}
-        <NotificationsPanel userId={session!.userId} />
+        <NotificationsPanel />
         {isDraft ? (
           <>
             {pilotSection}

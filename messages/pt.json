@@ -327,6 +327,7 @@
     "remove": "Remover este momento"
   },
   "Common": {
+    "rowActions": "Ações",
     "confirm": "Confirmar",
     "appName": "Wedillybird",
     "tagline": "O teu casamento, organizado sem stress",
@@ -371,7 +372,7 @@
       "article3Title": "3. Conta e acesso",
       "article3Body": "O acesso ao Serviço requer a criação de uma conta através da verificação de um número WhatsApp. O Utilizador é responsável pela confidencialidade do seu número e por qualquer ação efetuada a partir da sua conta. Qualquer utilização não autorizada deve ser comunicada de imediato.",
       "article4Title": "4. Preços e pagamento",
-      "article4Body": "O Serviço é disponibilizado sem opção gratuita. Para particulares que organizam um casamento, existem duas modalidades em pagamento único: Essencial (29 €, funcionalidades base + galeria 30 dias) e Premium (59 €, Essencial + galeria 6 meses + álbum PDF). Um upsell pós-casamento (+29 €) prolonga a galeria para 5 anos e adiciona o livro fotográfico HD. Para profissionais, há subscrição mensal ou anual (Starter 99 €/mês, Business 219 €/mês, Agency 449 €/mês, -20 % na modalidade anual) ou pagamento por evento (79 €). Os pagamentos são processados pela Stripe. Reembolso integral até 7 dias se o evento ainda não tiver sido enviado. Em caso de cancelamento do casamento, adiamento gratuito para outra data.",
+      "article4Body": "O Serviço é disponibilizado sem opção gratuita. Para particulares que organizam um casamento, existem duas modalidades em pagamento único: Essencial (29 €, funcionalidades base, sem galeria partilhada) e Premium (59 €, Essencial + galeria 6 meses + álbum PDF). Passar de Essencial a Premium custa apenas a diferença de preço (30 €). Um upsell pós-casamento, reservado a eventos Premium (+29 €), prolonga a galeria para 5 anos e adiciona o livro fotográfico HD. Para profissionais, há subscrição mensal ou anual (Starter 99 €/mês, Business 219 €/mês, Agency 449 €/mês, -20 % na modalidade anual) ou pagamento por evento (79 €). Os pagamentos são processados pela Stripe. Reembolso integral até 7 dias se o evento ainda não tiver sido enviado. Em caso de cancelamento do casamento, adiamento gratuito para outra data.",
       "article5Title": "5. Propriedade intelectual",
       "article5Body": "O Utilizador conserva a propriedade dos conteúdos que carrega. Concede à Wedillybird uma licença não exclusiva de utilização desses conteúdos exclusivamente para o funcionamento do Serviço. A Wedillybird mantém a propriedade da plataforma, do código e da marca.",
       "article6Title": "6. Responsabilidade",
@@ -753,7 +754,7 @@
         "q1": "Posso mudar de plano?",
         "q1Body": "Sim, a qualquer momento. O proporcional é calculado automaticamente.",
         "q2": "O que acontece se ultrapassar a minha quota WhatsApp?",
-        "q2Body": "Acima da quota incluída, +0,06 € por mensagem enviada, faturado no fim do mês.",
+        "q2Body": "Acima da quota incluída, +{price} por mensagem enviada, faturado no fim do mês.",
         "q3": "O anual é mesmo -20 %?",
         "q3Body": "Sim, o total anual equivale a 12 meses × 0,80. Sem custos escondidos."
       }
@@ -805,7 +806,8 @@
       "trust": "Pagamento único · Reembolso em 7 dias · Adiamento gratuito em caso de cancelamento"
     },
     "footer": {
-      "tagline": "Wedding concierge WhatsApp-first. Pensado para casamentos em todo o mundo.",
+      "tagline": "O concierge de casamento que vive no WhatsApp. Pensado para casamentos em todo o mundo.",
+      "invitationNote": "Convite criado com a Wedillybird.",
       "newsletterTitle": "Recebe os nossos templates de convite gratuitos",
       "newsletterSubtitle": "Uma vez por mês, modelos assinados por wedding designers reconhecidos, e zero spam.",
       "newsletterPlaceholder": "tu@email.com",
@@ -903,6 +905,8 @@
       "faq": "Perguntas"
     },
     "mobileMenu": {
+      "pros": "Para profissionais",
+      "couples": "Para casais",
       "open": "Abrir menu",
       "close": "Fechar menu",
       "title": "Menu",
@@ -977,6 +981,8 @@
     "errors": {
       "invalidPhone": "Número de telemóvel inválido",
       "invalidEmail": "Endereço de email inválido",
+      "phoneRequired": "Introduz o teu número de telemóvel.",
+      "emailRequired": "Introduz o teu endereço de email.",
       "invalidCode": "Código incorreto ou expirado",
       "tooManyAttempts": "Demasiadas tentativas, tenta de novo daqui a alguns minutos",
       "rateLimited": "Demasiados pedidos. Aguarda alguns minutos.",
@@ -1007,7 +1013,8 @@
     "emailLabel": "Email",
     "emailPlaceholder": "tu@exemplo.com",
     "emailInvalid": "Endereço de email inválido",
-    "emailRequiredHint": "Necessário para iniciares sessão com uma ligação mágica e receberes as tuas faturas.",
+    "emailRequiredHint": "Vamos pedir-te para confirmares este endereço com um código a partir do teu painel.",
+    "skipPhone": "Mais tarde",
     "emailLockedHint": "É o endereço com o qual iniciaste sessão. Para o alterar, contacta o apoio.",
     "phoneLabel": "Número WhatsApp",
     "phonePlaceholder": "+351 91 234 56 78",
@@ -1117,7 +1124,8 @@
     "rsvpMaybe": "Talvez",
     "errors": {
       "submit": "Não foi possível adicionar o convite. Tenta de novo.",
-      "limitReached": "Quota de convites atingida para este plano. Passa para um plano superior para adicionares mais."
+      "limitReached": "Quota de convites atingida para este plano. Passa para um plano superior para adicionares mais.",
+      "updateFailed": "Não foi possível guardar as alterações. Tente novamente."
     },
     "answersDietary": "Dieta",
     "import": {
@@ -1169,7 +1177,17 @@
       "resultTitle": "{count, plural, one {# convidado importado} other {# convidados importados}}",
       "resultSkipped": "{count, plural, one {# linha ignorada} other {# linhas ignoradas}} (duplicados ou erros).",
       "again": "Importar outro ficheiro"
-    }
+    },
+    "editGuest": "Editar",
+    "inviteLink": "Ligação e QR",
+    "linkLabel": "Ligação do convite",
+    "copyLink": "Copiar",
+    "linkCopied": "Copiado",
+    "linkHint": "Envie esta ligação ao convidado ou peça-lhe que leia o código QR à entrada.",
+    "linkPending": "A ligação estará disponível dentro de instantes. Recarregue a página.",
+    "qrAlt": "Código QR de entrada de {name}",
+    "overCap": "{count, plural, one {# convidado excede} other {# convidados excedem}} o limite do seu plano ({max}). A publicação e o envio dos convites estão bloqueados: remova convidados ou passe ao Premium.",
+    "premiumNeeded": "Acima de {cap} convidados, é preciso o Premium para publicar."
   },
   "Invitation": {
     "qrEyebrow": "O seu acesso",
@@ -1231,7 +1249,14 @@
     "booleanNo": "Não",
     "requiredMark": "Obrigatório",
     "openInvitation": "Abrir o convite",
-    "tapSeal": "Toque no selo"
+    "tapSeal": "Toque no selo",
+    "scheduleTitle": "O programa do dia",
+    "actOne": "Ato I",
+    "passDate": "Data",
+    "passGate": "Porta",
+    "passSeat": "Lugar",
+    "previewTitle": "{partnerA} e {partnerB} convidam-te",
+    "previewDescription": "Abra o seu convite pessoal para ver os detalhes e responder."
   },
   "OrgPublic": {
     "poweredBy": "Com tecnologia",
@@ -1240,7 +1265,8 @@
     "venueLabel": "Local",
     "eventCta": "Recebeste um convite? Abre-o a partir da ligação pessoal enviada pelos noivos.",
     "notFoundTitle": "Organização não encontrada",
-    "notFoundDescription": "O subdomínio pedido não corresponde a nenhuma organização Wedillybird ativa."
+    "notFoundDescription": "O subdomínio pedido não corresponde a nenhuma organização Wedillybird ativa.",
+    "homeIntro": "O seu convite está no link pessoal enviado pelos noivos."
   },
   "EventStats": {
     "liveTitle": "RSVP em tempo real",
@@ -1291,7 +1317,7 @@
       "generic": "Ocorreu um erro"
     },
     "lockedTitle": "Galeria bloqueada",
-    "lockedHint": "Ativa um plano Essencial ou Premium para abrires a galeria de fotografias e a moderação.",
+    "lockedHint": "Ative um plano Premium para abrir a galeria de fotos e a moderação.",
     "lockedCta": "Ver os planos",
     "expiredTitle": "Galeria expirada",
     "expiredHint": "O período de retenção do teu plano terminou. Estende o acesso a 5 anos com o upsell pós-casamento.",
@@ -1328,7 +1354,11 @@
     "orgExpiredTitle": "Galeria fechada",
     "orgExpiredHint": "A cobertura da sua agência já não está ativa. Retome a sua subscrição para reabrir as galerias dos seus casamentos.",
     "orgExpiredCta": "Ver a faturação",
-    "graceNotice": "A cobertura da sua agência terminou. Estas fotos continuam visíveis e transferíveis durante mais {days} dias — o carregamento está encerrado. Retome um plano para reabrir a galeria."
+    "graceNotice": "A cobertura da sua agência terminou. Estas fotos continuam visíveis e transferíveis durante mais {days} dias — o carregamento está encerrado. Retome um plano para reabrir a galeria.",
+    "essentialTitle": "A galeria partilhada está incluída no Premium",
+    "essentialHint": "O plano Essencial não inclui galeria de fotos partilhada. Passe ao Premium para que os convidados enviem as suas fotos e possa moderá-las.",
+    "essentialCta": "Passar ao Premium",
+    "guestUnavailable": "Os noivos não têm galeria partilhada neste casamento."
   },
   "Checkin": {
     "title": "Check-in dos convidados",
@@ -1351,7 +1381,16 @@
     "undo": "Anular",
     "pendingQueue": "{count, plural, =1 {1 check-in à espera de sincronização} other {# check-ins à espera de sincronização}}",
     "pendingQueueSyncNow": "Sincronizar agora",
-    "pendingQueueSynced": "{count, plural, =1 {1 check-in sincronizado} other {# check-ins sincronizados}}"
+    "pendingQueueSynced": "{count, plural, =1 {1 check-in sincronizado} other {# check-ins sincronizados}}",
+    "manualLabel": "Digite o código ou o nome do convidado",
+    "matchAlready": "Já registado",
+    "matchValidate": "Validar a chegada",
+    "camera": {
+      "denied": "A câmara está bloqueada. Permita-a nas definições do navegador ou digite abaixo o código ou o nome do convidado.",
+      "none": "Não foi encontrada nenhuma câmara neste dispositivo. Digite abaixo o código ou o nome do convidado.",
+      "insecure": "A câmara só funciona numa página segura (https). Digite abaixo o código ou o nome do convidado.",
+      "unknown": "A câmara não arranca. Digite abaixo o código ou o nome do convidado ou recarregue a página."
+    }
   },
   "Pro": {
     "onboardingTitle": "Cria a tua organização",
@@ -1394,6 +1433,7 @@
     "acceptTitle": "Juntar-te à organização",
     "acceptSubtitle": "Aceita o convite para colaborar nos casamentos da equipa.",
     "acceptInvite": "Aceitar o convite",
+    "inviteAlreadyMember": "Já faz parte desta agência.",
     "declineInvite": "Recusar e voltar ao painel",
     "nav": {
       "dashboard": "Casamentos",
@@ -1413,6 +1453,7 @@
       "seat_limit_reached": "Você atingiu o limite de assentos do seu plano. Faça upgrade do plano ou remova um membro.",
       "invite_not_found": "Convite não encontrado",
       "invite_already_used": "Este convite já foi utilizado",
+      "invite_for_another_user": "Este convite é para outra conta. Inicie sessão com a conta certa.",
       "unknown": "Ocorreu um erro. Tenta de novo."
     },
     "main": {
@@ -1911,11 +1952,13 @@
         "refundedSuffix": "reembolsado",
         "receipt": "Recibo",
         "refund": "Reembolsar",
-        "liveNote": "Dados lidos em tempo real na sua conta Stripe — a frequência das transferências define-se no seu painel Stripe."
+        "liveNote": "Dados lidos em tempo real na sua conta Stripe — a frequência das transferências define-se no seu painel Stripe.",
+        "managerOnly": "Os saldos e as transferências do Stripe estão reservados ao proprietário e aos administradores da agência."
       },
       "financesErrors": {
         "NOT_CONNECTED": "Ligue a sua conta Stripe para acompanhar o seu saldo e as suas transferências aqui.",
-        "generic": "Não foi possível obter os seus dados Stripe de momento."
+        "generic": "Não foi possível obter os seus dados Stripe de momento.",
+        "FORBIDDEN": "Reservado ao proprietário e aos administradores da agência."
       },
       "refundErrors": {
         "FORBIDDEN": "Apenas o proprietário e os administradores podem reembolsar.",
@@ -2385,6 +2428,7 @@
         "generic": "Ocorreu um erro. Tente novamente.",
         "invalidPartnerA": "O nome do parceiro A é obrigatório.",
         "invalidBudget": "O orçamento introduzido é inválido.",
+        "invalidPhone": "O número de telefone não é válido.",
         "featureNotInPlan": "O CRM de clientes não está incluído no seu plano.",
         "forbidden": "Não tem permissão para esta ação.",
         "needsFutureDate": "A data do casamento deve ser futura.",
@@ -3079,6 +3123,8 @@
         "publishToDistribute": "Publique o evento para colocar a página pública no ar e distribuir os convites.",
         "publishing": "A publicar…",
         "quotaExceeded": "Quota de eventos atingida para o seu plano.",
+        "quotaBlocked": "Quota atingida: {cap} eventos ativos no seu plano. Mude de plano ou compre um evento avulso para publicar.",
+        "quotaBlockedCta": "Ver faturação",
         "publishFailed": "Falha na publicação. Tente novamente.",
         "rsvpResponses": "Respostas de confirmação",
         "viewGuests": "Ver convidados",
@@ -3856,9 +3902,9 @@
           "price": "Incluído"
         },
         "hdUpsell": {
-          "label": "Galeria HD perpétua",
-          "detail": "Arquivo HD sem limite de tempo, proposto ao casal.",
-          "price": "+29 €"
+          "label": "Galeria HD 5 anos",
+          "detail": "Galeria guardada 5 anos e arquivo HD, propostos ao casal.",
+          "price": "+{amount}"
         },
         "extraSeat": {
           "label": "Lugar adicional",
@@ -3868,7 +3914,7 @@
         "concurrentEvent": {
           "label": "Casamento simultâneo extra",
           "detail": "Além do número de casamentos em paralelo incluídos.",
-          "price": "19 € / mês"
+          "price": "{amount} / mês"
         }
       },
       "overagesTitle": "Excedentes",
@@ -3876,17 +3922,17 @@
         "message": {
           "label": "SMS / WhatsApp",
           "detail": "Além do pacote de mensagens incluído.",
-          "price": "0,06 € / msg"
+          "price": "{amount} / msg"
         },
         "guest": {
           "label": "Convidado além do limite",
           "detail": "Por convidado adicional acima do limite.",
-          "price": "0,25 € / convidado"
+          "price": "{amount} / convidado"
         },
         "storage": {
           "label": "Armazenamento",
           "detail": "Além do armazenamento incluído no plano.",
-          "price": "0,03 € / GB / mês"
+          "price": "{amount} / GB / mês"
         }
       },
       "overagesNote": "Sem custos ocultos: os excedentes só são faturados por utilização, além do que está incluído.",
@@ -3981,7 +4027,7 @@
       "essential": "Essencial",
       "premium": "Premium"
     },
-    "retentionShort": "Galeria {days, plural, =1 {# dia} other {# dias}} após o casamento",
+    "retentionShort": "Galeria {days, plural, =0 {Sem galeria partilhada} =1 {# dia} other {# dias}} após o casamento",
     "features": {
       "invitationPage": "Página de convite pública personalizada",
       "qrCodes": "QR code único para cada convidado",
@@ -4078,29 +4124,30 @@
         "a_seats": "Lugares ilimitados"
       },
       "overflow": {
-        "whatsapp": "Mensagem WhatsApp/SMS além do pacote: 0,06 €/mensagem",
-        "storage": "Armazenamento além da quota: 0,03 €/GB/mês",
+        "whatsapp": "Mensagem WhatsApp/SMS além do pacote: {price}/mensagem",
+        "storage": "Armazenamento além da quota: {price}/GB/mês",
         "title": "Excedentes",
-        "guests": "Convidado além do limite de 150: 0,25 €/convidado",
-        "event": "Evento simultâneo adicional: 19 €/mês (proporcional)"
+        "guests": "Convidado além do limite de 150: {price}/convidado",
+        "event": "Evento simultâneo adicional: {price}/mês (proporcional)"
       },
-      "addons": "Opções: pagamentos com a sua conta Stripe, lugar +19 €/mês, casamento adicional +19 €/mês."
+      "addons": "Opções: pagamentos com a sua conta Stripe, casamento adicional +{amount}/mês."
     },
     "usTaxNote": "Preços sem impostos. Qualquer imposto local é adicionado no pagamento."
   },
   "Upgrade": {
     "title": "Ativar o teu plano",
-    "subtitle": "Pagamento único, sem subscrição. Vais poder estender a galeria a 5 anos depois do casamento.",
+    "subtitle": "Pagamento único, sem subscrição. Passar de Essencial a Premium custa apenas a diferença.",
     "selectPlan": "Escolher este plano",
     "redirecting": "A redirecionar…",
     "alreadyPremium": "Já estás no plano mais completo.",
-    "galleryRetention": "Galeria ativa {days, plural, =1 {# dia} other {# dias}} após o casamento",
+    "upgradeRemaining": "Já pagaste {paid}. Faltam {amount} a pagar, {total} no total.",
+    "galleryRetention": "Galeria ativa {days, plural, =0 {Sem galeria partilhada} =1 {# dia} other {# dias}} após o casamento",
     "plans": {
-      "essential": "Essencial — 29 €",
-      "premium": "Premium — 59 €"
+      "essential": "Essencial",
+      "premium": "Premium"
     },
     "successTitle": "Pagamento confirmado",
-    "successBody": "O teu evento está agora no plano {plan}. Galeria ativa até D+{days}.",
+    "successBody": "O teu evento está agora no plano {plan}.{days, plural, =0 {} other { Galeria ativa até D+#.}}",
     "processingTitle": "Pagamento em processamento",
     "processingBody": "Estamos a finalizar o teu pagamento. Atualiza esta página dentro de alguns segundos para veres o teu novo plano.",
     "cancelledTitle": "Pagamento cancelado",
@@ -4116,9 +4163,24 @@
       "stripe_driver_not_configured": "Stripe não configurado neste ambiente",
       "reconciliation": "O webhook do Stripe está atrasado. O pagamento foi recebido mas o upgrade vai aplicar-se daqui a alguns instantes. Atualiza a página.",
       "network": "Erro de rede, tenta de novo",
-      "unknown": "Ocorreu um erro. Tenta de novo."
+      "plan_not_an_upgrade": "Este evento já tem este plano ou um superior",
+      "event_not_found": "Evento não encontrado",
+      "mock_payments_disabled": "O pagamento de teste não está disponível",
+      "unknown": "Ocorreu um erro. Tenta de novo.",
+      "guest_limit_exceeded": "O Essencial aceita no máximo 100 convidados. Escolha o Premium ou remova convidados."
     },
     "upsell": {
+      "errors": {
+        "invalid_input": "Dados inválidos",
+        "forbidden": "Não tens permissões neste evento",
+        "plan_required": "Ativa primeiro um plano para este evento",
+        "premium_required": "O arquivo HD é exclusivo do plano Premium",
+        "already_purchased": "O arquivo HD já está ativo",
+        "invalid_plan_price": "Oferta indisponível para esta moeda",
+        "stripe_driver_not_configured": "O pagamento não está disponível de momento",
+        "network": "Erro de rede, tenta novamente",
+        "unknown": "Ocorreu um erro. Tenta novamente."
+      },
       "eyebrow": "DEPOIS DO CASAMENTO",
       "title": "Guarde as suas fotos em alta definição",
       "subtitle": "A sua galeria fica online cinco anos e descarrega tudo com a qualidade original.",
@@ -4149,7 +4211,8 @@
         "submitting": "A enviar…",
         "cancel": "Cancelar"
       }
-    }
+    },
+    "essentialOverCap": "Este evento tem {count} convidados e o Essencial aceita no máximo {cap}. Escolha o Premium ou remova {excess} convidados."
   },
   "Invoice": {
     "title": "Fatura",
@@ -4203,7 +4266,8 @@
     "statusFailed": "Falhou",
     "statusCancelled": "Cancelado",
     "planEssential": "Essencial",
-    "planPremium": "Premium"
+    "planPremium": "Premium",
+    "lineUpsellHd": "Arquivo HD pós-casamento"
   },
   "EventCreate": {
     "title": "Cria o teu casamento",
@@ -4251,7 +4315,8 @@
     "themePrimary": "Cor principal",
     "timezone": "Fuso horário",
     "venueAddress": "Endereço do local",
-    "venueName": "Nome do local"
+    "venueName": "Nome do local",
+    "hexCodeLabel": "{label} (código hexadecimal)"
   },
   "Billing": {
     "paygHistory": {
@@ -4296,6 +4361,15 @@
       "past_due": "Pagamento em atraso",
       "canceled": "Cancelado",
       "unpaid": "Não pago"
+    },
+    "managerOnlyNote": "A faturação (subscrição, Pay-as-you-go, portal Stripe, exportação contabilística) está reservada ao proprietário e aos administradores da agência. Peça a um deles.",
+    "errors": {
+      "forbidden": "Só o proprietário e os administradores da agência podem gerir a faturação.",
+      "payments_not_configured": "Os pagamentos ainda não estão configurados neste ambiente. Tente mais tarde.",
+      "checkout_failed": "Não foi possível contactar o serviço de pagamento. Tente novamente dentro de instantes.",
+      "invalid_tier": "Plano desconhecido. Escolha um plano da lista.",
+      "email_required": "Adicione um e-mail à sua conta antes de pagar.",
+      "no_customer": "Sem subscrição para gerir: nenhum cliente de pagamento está associado a esta agência."
     }
   },
   "Validation": {
@@ -4558,7 +4632,16 @@
       "description": "Editor, alojamento e informações legais do serviço Wedillybird."
     }
   },
+  "NotFound": {
+    "eyebrow": "Erro 404",
+    "title": "Esta página levantou voo",
+    "body": "Este endereço não existe ou foi movido. Volte ao início ou descubra um convite de demonstração.",
+    "home": "Voltar ao início",
+    "demo": "Ver a demo",
+    "contact": "Fale connosco"
+  },
   "CookieConsent": {
+    "short": "Medição de audiência sem cookies. Replay de sessão e pixel da Meta só com o seu consentimento.",
     "title": "Cookies e medição de audiência",
     "bodyBefore": "Medimos a audiência do site de forma anónima, sem cookies (PostHog, modo sem cookies). Com o seu consentimento, gravamos também a sua navegação (reprodução de sessão, mapas de calor) para melhorar o site e ativamos o pixel da Meta. Detalhes na nossa ",
     "policyLink": "política de cookies",
@@ -4587,7 +4670,7 @@
     "error": "Algo falhou. Tente novamente.",
     "defaultTableName": "Mesa {n}",
     "addTable": "Adicionar uma mesa",
-    "stats": "{seated} sentados de {total} · {tables} mesas",
+    "stats": "{seated} sentados de {total} · {tables, plural, =0 {sem mesas} one {# mesa} other {# mesas}}",
     "deleteConfirm": "Eliminar «{name}»? Os convidados voltarão à lista de não atribuídos.",
     "noAttending": "Ainda não há convidados confirmados. As respostas «presente» aparecerão aqui para atribuir.",
     "unassignedTitle": "Não atribuídos",
@@ -4990,7 +5073,7 @@
     "messagingCustomApproved": "O seu modelo está aprovado.",
     "messagingCustomPending": "O seu modelo está em análise.",
     "messagingPersonalSectionTitle": "Mensagem pessoal",
-    "messagingPersonalSectionDescription": "Um toque pessoal inserido no lugar de {placeholder} em cada convite (máx. {max} caracteres).",
+    "messagingPersonalSectionDescription": "Um toque pessoal acrescentado a cada convite (máximo {max} caracteres).",
     "messagingPersonalLabel": "A sua mensagem",
     "messagingPersonalPlaceholder": "Esperamos vê-lo entre nós.",
     "messagingChannelSectionTitle": "Canal preferido",
@@ -5088,7 +5171,14 @@
     "deliveryUndelivered": "Não entregues",
     "deliveryFailed": "Falharam",
     "deliveryWarning": "{count, plural, one {# SMS não foi entregue — possível filtragem da operadora. Contacte o suporte se persistir.} other {# SMS não foram entregues — possível filtragem da operadora. Contacte o suporte se persistir.}}",
-    "broadcastQueuedNote": "Em fila de envio — o estado de entrega real aparece abaixo à medida que chegam as confirmações."
+    "broadcastQueuedNote": "Em fila de envio — o estado de entrega real aparece abaixo à medida que chegam as confirmações.",
+    "editHexCodeLabel": "{label} (código hexadecimal)",
+    "broadcastConfirmYes": "{count, plural, one {Enviar a # convidado} other {Enviar a # convidados}}",
+    "broadcastConfirmNo": "Cancelar",
+    "editInvitationSectionTitle": "Convite",
+    "editInvitationSectionDescription": "Escolha a abertura animada, a música e a foto do casal.",
+    "editCinematicLabel": "Abertura animada",
+    "editMusicLabel": "Música"
   },
   "MonMariage": {
     "common": {
@@ -5164,6 +5254,11 @@
         "copy": "Copiar link",
         "copied": "Copiado",
         "linkAria": "O seu link de recomendação"
+      },
+      "noEvent": {
+        "title": "Crie o seu casamento",
+        "body": "Indique a data e o local para abrir o seu espaço: convidados, orçamento, plano de mesas.",
+        "cta": "Criar o meu casamento"
       }
     },
     "dashboard": {
@@ -5210,7 +5305,8 @@
       "preview": "Pré-visualizar",
       "qrTitle": "Código QR do convite",
       "qrDesc": "Imprimam-no ou mostrem-no no dia do casamento.",
-      "planTitle": "Planeamento"
+      "planTitle": "Planeamento",
+      "customize": "Personalizar"
     },
     "planning": {
       "eyebrow": "Organização",
@@ -5282,7 +5378,8 @@
       "statusPaid": "Pago",
       "statusPartial": "Parcial",
       "statusToPay": "A liquidar",
-      "statusPlanned": "Previsto"
+      "statusPlanned": "Previsto",
+      "setBudget": "Definir o meu orçamento"
     },
     "vendors": {
       "eyebrow": "Agenda",
@@ -5337,7 +5434,7 @@
       "eyebrow": "A vossa fórmula",
       "choixTitle": "Escolham o vosso plano",
       "choixSubtitle": "Um pagamento único, nunca uma subscrição. Tudo incluído para o vosso grande dia.",
-      "oneTimeNote": "Pagamento único · galeria ativa 12 meses após o casamento.",
+      "oneTimeNote": "Pagamento único · galeria Premium ativa 6 meses após o casamento.",
       "recommended": "Recomendado",
       "once": "pagamento único",
       "onceShort": "único",
@@ -5366,7 +5463,9 @@
       "receiptPdf": "Recibo PDF",
       "overagesTitle": "Para além do vosso plano",
       "overagesHint": "cobrado apenas se ultrapassarem",
-      "overagesFoot": "Sem cobranças surpresa: mantêm o controlo dos gastos."
+      "overagesFoot": "Sem cobranças surpresa: mantêm o controlo dos gastos.",
+      "noInvoices": "Ainda não há faturas.",
+      "upsellPurchased": "Opção ativada"
     },
     "seating": {
       "eyebrow": "Receção",
@@ -5473,7 +5572,78 @@
           "label": "Fornecedores",
           "short": "Fornecedores"
         }
-      }
+      },
+      "addElement": "Adicionar um elemento",
+      "announceDeleted": "Elemento eliminado.",
+      "announceTemplate": "Modelo «{name}» aplicado.",
+      "chooseElement": "Escolher um elemento",
+      "chooseShape": "Escolher a forma da mesa",
+      "depthLabel": "Profundidade",
+      "done": "Concluído",
+      "elementSub": "{w} × {h} m",
+      "emptyDesc": "Adicione uma primeira mesa, ou comece por um modelo de sala, para iniciar o seu plano.",
+      "emptyTitle": "A sua sala está vazia",
+      "floorLabel": "Piso",
+      "hint3d": "Arraste para rodar a vista, aperte ou deslize para aumentar o zoom.",
+      "hintPlan": "Arraste mesas e elementos para compor a sua sala.",
+      "honorLabel": "Mesa de honra",
+      "honorHint": "Reservada aos noivos e aos seus familiares.",
+      "inspectElementAria": "Detalhes de {label}",
+      "locked": {
+        "title": "O plano de mesas está incluído no Premium",
+        "body": "Distribua os convidados mesa a mesa, em 2D ou 3D. Passe ao Premium para ativar.",
+        "cta": "Ver o meu plano"
+      },
+      "recenter": "Recentrar a vista",
+      "roomDefaultName": "Sala de receção",
+      "roomLengthLabel": "Comprimento (m)",
+      "roomWidthLabel": "Largura (m)",
+      "roomNameLabel": "Nome da sala",
+      "roomNamePlaceholder": "Ex. Salão de festas",
+      "roomSetup": "Configurar a sala",
+      "rotateLeft": "Rodar para a esquerda",
+      "rotateRight": "Rodar para a direita",
+      "rotationLabel": "Rotação",
+      "statArea": "Área",
+      "statComfort_tight": "Sala apertada",
+      "statComfort_cosy": "Confortável",
+      "statComfort_roomy": "Espaçosa",
+      "statSeated": "Sentados",
+      "statSeats": "Lugares em {tables, plural, one {# mesa} other {# mesas}}",
+      "templatesLabel": "Modelos de sala",
+      "view3d": "3D",
+      "viewLabel": "Modo de visualização",
+      "viewPlan": "Planta",
+      "widthLabel": "Largura",
+      "floorCarpet": "Alcatifa",
+      "floorConcrete": "Betão",
+      "floorGrass": "Relva",
+      "floorMarble": "Mármore",
+      "floorParquet": "Parquet",
+      "elArch": "Arco",
+      "elBar": "Bar",
+      "elBuffet": "Buffet",
+      "elCake": "Bolo de casamento",
+      "elDancefloor": "Pista de dança",
+      "elDj": "DJ",
+      "elEntrance": "Entrada",
+      "elGifts": "Mesa de presentes",
+      "elGuestbook": "Livro de honra",
+      "elPhotobooth": "Cabine de fotos",
+      "elPlant": "Planta",
+      "elStage": "Palco",
+      "shapeImperial": "Imperial",
+      "shapeImperialShort": "Imperial",
+      "shapeOval": "Oval",
+      "shapeOvalShort": "Oval",
+      "shapeSquare": "Quadrada",
+      "shapeSquareShort": "Quadrada",
+      "shapeSweetheart": "Mesa dos noivos",
+      "shapeSweetheartShort": "Noivos",
+      "tplBallroom": "Salão de baile",
+      "tplGarden": "Jardim",
+      "tplRestaurant": "Restaurante",
+      "tplTent": "Tenda"
     },
     "nav": {
       "home": "Início",
@@ -5483,6 +5653,174 @@
       "budget": "Orçamento",
       "seating": "Plano de mesas",
       "forfait": "Plano"
+    },
+    "data": {
+      "attachKinds": {
+        "devis": "Orçamento",
+        "contrat": "Contrato",
+        "photo": "Foto",
+        "facture": "Fatura",
+        "autre": "Outro",
+        "receiptOther": "Outro documento"
+      },
+      "cats": {
+        "lieu": "Local",
+        "traiteur": "Catering",
+        "photo": "Fotógrafo",
+        "musique": "Música",
+        "fleurs": "Flores",
+        "patisserie": "Pastelaria",
+        "tenues": "Trajes",
+        "papeterie": "Papelaria"
+      },
+      "guestStatus": {
+        "confirmed": "Confirmado",
+        "declined": "Recusado",
+        "noreply": "Sem resposta",
+        "pending": "Pendente",
+        "unknown": "Estado desconhecido"
+      },
+      "invoices": {
+        "essentielPlan": "Plano Essencial",
+        "hdUpsell": "Opção HD pós-casamento",
+        "premiumPlan": "Plano Premium"
+      },
+      "overages": {
+        "guest": {
+          "label": "Convidado adicional",
+          "sub": "Acima do limite de convites do seu plano",
+          "price": "0,25 € / convidado"
+        },
+        "message": {
+          "label": "Mensagem adicional",
+          "sub": "SMS ou WhatsApp além do plano",
+          "price": "0,06 € / mensagem"
+        },
+        "storage": {
+          "label": "Armazenamento adicional",
+          "sub": "Fotos além do espaço incluído",
+          "price": "0,03 € / GB / mês"
+        }
+      },
+      "paymentKind": {
+        "balance": "Saldo",
+        "deposit": "Sinal"
+      },
+      "plans": {
+        "essentiel": {
+          "name": "Essencial",
+          "tagline": "O essencial para convidar e acompanhar as respostas",
+          "feats": {
+            "guests": "100 convites",
+            "invitations": "Convite animado, WhatsApp e e-mail",
+            "rsvp": "Acompanhamento das respostas em direto",
+            "qr": "Código QR de entrada para cada convidado"
+          }
+        },
+        "premium": {
+          "name": "Premium",
+          "tagline": "Para partilhar e guardar todas as memórias",
+          "feats": {
+            "guests": "250 convites",
+            "gallery": "Galeria partilhada HD, 6 meses",
+            "essential": "Tudo do Essencial",
+            "albums": "Álbum PDF do dia",
+            "faceSearch": "Pesquisa de fotos por rosto"
+          }
+        }
+      },
+      "steps": {
+        "s1": {
+          "label": "Plano ativado",
+          "when": "18 de maio",
+          "note": "O seu plano Premium está ativo."
+        },
+        "s2": {
+          "label": "Convite personalizado",
+          "when": "20 de maio",
+          "note": "Tema, música e foto escolhidos."
+        },
+        "s3": {
+          "label": "Convites enviados",
+          "when": "Em curso",
+          "note": "Acompanhe as respostas dos seus convidados."
+        },
+        "s4": {
+          "label": "Plano de mesas",
+          "when": "Julho",
+          "note": "Distribua os convidados mesa a mesa."
+        },
+        "s5": {
+          "label": "O grande dia",
+          "when": "5 de setembro",
+          "note": "Leia os códigos QR à entrada."
+        }
+      },
+      "vendorStatus": {
+        "a_contacter": "A contactar",
+        "contacte": "Contactado",
+        "devis": "Orçamento recebido",
+        "reserve": "Reservado",
+        "paye": "Pago",
+        "unknown": "Estado desconhecido"
+      },
+      "phases": {
+        "p1": {
+          "label": "As grandes decisões",
+          "sub": "Há vários meses",
+          "tasks": {
+            "t1": "Definir a data e o orçamento",
+            "t2": "Reservar o local da receção",
+            "t3": "Elaborar a lista de convidados"
+          }
+        },
+        "p2": {
+          "label": "Os fornecedores principais",
+          "sub": "6 a 9 meses antes",
+          "tasks": {
+            "t4": "Reservar o catering",
+            "t5": "Escolher o fotógrafo",
+            "t6": "Reservar a música ou o DJ"
+          }
+        },
+        "p3": {
+          "label": "Os convites",
+          "sub": "3 a 4 meses antes",
+          "tasks": {
+            "t7": "Escolher o design do convite",
+            "t8": "Enviar os convites",
+            "t9": "Provar os trajes",
+            "t10": "Confirmar o menu com o catering"
+          }
+        },
+        "p4": {
+          "label": "Os últimos detalhes",
+          "sub": "1 a 2 meses antes",
+          "tasks": {
+            "t11": "Lembrar os convidados sem resposta",
+            "t12": "Elaborar o plano de mesas",
+            "t13": "Confirmar os horários com os fornecedores"
+          }
+        },
+        "p5": {
+          "label": "A semana do casamento",
+          "sub": "A reta final",
+          "tasks": {
+            "t14": "Entregar a lista final ao catering",
+            "t15": "Preparar as gorjetas",
+            "t16": "Ensaiar a cerimónia"
+          }
+        },
+        "p6": {
+          "label": "Depois do casamento",
+          "sub": "Nas semanas seguintes",
+          "tasks": {
+            "t17": "Agradecer aos convidados",
+            "t18": "Recolher as fotos",
+            "t19": "Pagar os saldos em falta"
+          }
+        }
+      }
     }
   },
   "CouplePortal": {
@@ -5860,5 +6198,41 @@
     "guestName": "Inês",
     "venueName": "Domaine des Lilas",
     "venueAddress": "Route de Gordes, 84220 Provença, França"
+  },
+  "PageTitles": {
+    "adminHome": "Administração",
+    "adminAffiliates": "Afiliados",
+    "adminNewsletter": "Newsletter",
+    "adminEvents": "Eventos",
+    "adminAnalytics": "Estatísticas",
+    "adminModeration": "Moderação",
+    "adminPayments": "Pagamentos",
+    "adminInvoices": "Faturas",
+    "adminAcquisition": "Aquisição",
+    "adminPhotoBooks": "Livros de fotos",
+    "adminAuditLog": "Registo de auditoria",
+    "adminSubscriptions": "Subscrições",
+    "adminPromotions": "Promoções",
+    "adminBugReports": "Relatórios de erros",
+    "adminUsers": "Utilizadores",
+    "coupleSpace": "Espaço do casal",
+    "guestGallery": "Galeria de fotos dos convidados",
+    "publicOrg": "Agência de casamentos",
+    "eventDashboard": "Painel do casamento",
+    "eventSeating": "Plano de mesas",
+    "eventSeatingPrint": "Plano de mesas para impressão",
+    "eventMessaging": "Mensagens aos convidados",
+    "eventInvoice": "Faturas do casamento",
+    "eventGuests": "Convidados",
+    "eventCheckIn": "Check-in do dia",
+    "eventGallery": "Galeria de fotos",
+    "eventEdit": "Editar o casamento",
+    "eventPreview": "Pré-visualização do convite",
+    "upgradeSuccess": "Pagamento confirmado",
+    "upgradeCancelled": "Pagamento cancelado",
+    "upsellSuccess": "Arquivo HD ativado",
+    "proTeam": "Equipa",
+    "proBilling": "Faturação",
+    "proInvite": "Convite para a equipa"
   }
 }

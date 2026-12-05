@@ -1,15 +1,18 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { notFound } from 'next/navigation';
 import { ArrowLeft, Lock, Clock } from 'lucide-react';
 import { Link, redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { AppShell } from '@/components/app/app-shell';
 import { OwnerGallery } from '@/components/gallery/owner-gallery';
 import { buttonVariants } from '@/components/ui/button';
 import { canDownloadGalleryZip } from '@/lib/gallery/zip-access';
 import { galleryAccessFor, galleryGraceDaysLeft } from '@/lib/payments/entitlements';
 import { cn } from '@/lib/cn';
+import { loadEventOrNotFound } from '@/lib/events/load-event';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('eventGallery');
 
 export default async function GalleryPage({
   params,
@@ -24,14 +27,10 @@ export default async function GalleryPage({
     redirect({ href: '/sign-in', locale });
   }
 
-  const convex = getConvexServerClient();
-  const event = await convex.query(convexApi.getEventById, {
-    eventId,
-    requesterId: session!.userId,
-  });
-  if (!event) notFound();
+  const convex = getAuthedConvexClient();
+  const event = await loadEventOrNotFound(convex, eventId);
 
-  const user = await convex.query(convexApi.currentUser, { userId: session!.userId });
+  const user = await convex.query(convexApi.currentUser, {});
   const t = await getTranslations('Gallery');
 
   // Verrou côté UI : la mutation Convex `confirmOwnerUpload` jette
@@ -45,9 +44,10 @@ export default async function GalleryPage({
   const nowMs = Date.now();
   // Mariage d'agence : la galerie suit la couverture de l'organisation, pas une
   // date figée sur l'event — `galleryExpiresAt` n'y est jamais écrit.
-  const org = event.organizationId
-    ? await convex.query(convexApi.myOrganization, { userId: session!.userId })
-    : null;
+  const org = event.organizationId ? await convex.query(convexApi.myOrganization, {}) : null;
+  // Essentiel : SANS galerie partagée (grille canonique, FON-011). Le serveur
+  // refuse aussi (`GALLERY_NOT_IN_PLAN`) : ici on propose l'upgrade.
+  const hasSharedGallery = event.planTier !== 'essential';
   const galleryStatus = galleryAccessFor(event, org, nowMs);
   const isOrgEvent = Boolean(event.organizationId);
 
@@ -56,10 +56,9 @@ export default async function GalleryPage({
   // round-trip inutile).
   // `'grace'` charge les photos comme `'open'` : c'est tout l'objet du sursis.
   const photos =
-    galleryStatus === 'open' || galleryStatus === 'grace'
+    hasSharedGallery && (galleryStatus === 'open' || galleryStatus === 'grace')
       ? await convex.query(convexApi.listPhotosForOwner, {
           eventId,
-          requesterId: session!.userId,
         })
       : [];
 
@@ -90,7 +89,15 @@ export default async function GalleryPage({
           </p>
         </header>
 
-        {galleryStatus === 'locked' ? (
+        {!hasSharedGallery ? (
+          <GalleryGate
+            Icon={Lock}
+            title={t('essentialTitle')}
+            hint={t('essentialHint')}
+            cta={t('essentialCta')}
+            href={`/events/${eventId}#upgrade` as never}
+          />
+        ) : galleryStatus === 'locked' ? (
           <GalleryGate
             Icon={Lock}
             title={t('lockedTitle')}

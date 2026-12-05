@@ -1,7 +1,7 @@
 import 'server-only';
 import { redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 
 /**
  * Charge le contexte commun des pages du back-office pro : session valide +
@@ -13,10 +13,10 @@ export async function requireProContext(locale: string) {
   const session = await getSession();
   if (!session) redirect({ href: '/sign-in', locale });
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const [org, user] = await Promise.all([
-    convex.query(convexApi.myOrganization, { userId: session!.userId }),
-    convex.query(convexApi.currentUser, { userId: session!.userId }),
+    convex.query(convexApi.myOrganization, {}),
+    convex.query(convexApi.currentUser, {}),
   ]);
   if (!org) redirect({ href: '/pro/onboarding', locale });
 

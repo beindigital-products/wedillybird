@@ -39,7 +39,7 @@ type SendState =
  *  - tous déjà envoyés → état "tout est parti" en succès
  *  - normal → bouton "Envoyer aux N invités"
  *
- * Confirmation native window.confirm avant envoi (mass action irréversible).
+ * Confirmation dans l'interface avant envoi (mass action irréversible).
  */
 export function BroadcastInvitationsCard({
   eventId,
@@ -56,6 +56,9 @@ export function BroadcastInvitationsCard({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [state, setState] = useState<SendState>({ kind: 'idle' });
+  // Confirmation dans l'interface : `window.confirm` est bloqué sans bruit par
+  // certains navigateurs intégrés, le bouton semblait alors mort (INT-034).
+  const [confirming, setConfirming] = useState(false);
 
   const isPublished = eventStatus === 'active';
   const remaining = Math.max(0, counts.withPhone - counts.invited);
@@ -64,9 +67,13 @@ export function BroadcastInvitationsCard({
 
   function handleClick() {
     if (!isPublished || remaining === 0) return;
-    const confirmed = window.confirm(t('broadcastConfirm', { count: remaining }));
-    if (!confirmed) return;
+    setState({ kind: 'idle' });
+    setConfirming(true);
+  }
 
+  function handleConfirm() {
+    if (!isPublished || remaining === 0) return;
+    setConfirming(false);
     setState({ kind: 'idle' });
     startTransition(async () => {
       const result = await broadcastInvitationsAction(eventId);
@@ -216,7 +223,10 @@ export function BroadcastInvitationsCard({
       ) : null}
 
       {state.kind === 'error' ? (
-        <p role="alert" className="text-sm text-[color:var(--color-destructive)]">
+        <p
+          role="alert"
+          className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+        >
           {state.message}
         </p>
       ) : null}
@@ -252,12 +262,37 @@ export function BroadcastInvitationsCard({
         </div>
       ) : null}
 
+      {confirming ? (
+        <div
+          role="alertdialog"
+          aria-labelledby="broadcast-confirm-text"
+          className="flex flex-col gap-3 rounded-xl border border-[color:var(--color-blush-300)] bg-[color:var(--color-blush-50)] p-4"
+          data-testid="broadcast-confirm"
+        >
+          <p
+            id="broadcast-confirm-text"
+            className="text-sm leading-relaxed text-[color:var(--color-ink-900)]"
+          >
+            {t('broadcastConfirm', { count: remaining })}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="primary" size="md" onClick={handleConfirm}>
+              <Send className="h-4 w-4" strokeWidth={2} aria-hidden />
+              {t('broadcastConfirmYes', { count: remaining })}
+            </Button>
+            <Button type="button" variant="ghost" size="md" onClick={() => setConfirming(false)}>
+              {t('broadcastConfirmNo')}
+            </Button>
+          </div>
+        </div>
+      ) : null}
+
       <Button
         type="button"
         variant="primary"
         size="lg"
         onClick={handleClick}
-        disabled={pending || !isPublished || remaining === 0 || noPhones}
+        disabled={pending || confirming || !isPublished || remaining === 0 || noPhones}
         className="self-start"
       >
         <Send className="h-4 w-4" strokeWidth={2} aria-hidden />

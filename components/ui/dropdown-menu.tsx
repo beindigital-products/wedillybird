@@ -59,7 +59,7 @@ export function DropdownMenuItem({
       className={cn(
         itemClasses,
         variant === 'destructive' &&
-          'text-[color:var(--color-danger)] focus:bg-[color:var(--color-danger-soft)]',
+          'text-[color:var(--color-danger-text,var(--color-danger))] focus:bg-[color:var(--color-danger-soft)]',
         className,
       )}
       {...props}

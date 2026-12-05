@@ -2,6 +2,7 @@ import createIntlMiddleware from 'next-intl/middleware';
 import { NextResponse, type NextRequest } from 'next/server';
 import { routing } from './i18n/routing';
 import { extractOrgSlug, sharedCookieDomain } from './lib/subdomain/extract-org-slug';
+import { orgRewritePathname } from './lib/subdomain/rewrite-path';
 import { currencyForCountry, detectCountryFromHeaders } from './lib/payments/country';
 
 /**
@@ -35,17 +36,7 @@ function isAlreadyOrgPath(pathname: string): boolean {
 
 function buildRewriteUrl(req: NextRequest, slug: string): URL {
   const url = req.nextUrl.clone();
-  // Préserve le préfixe locale s'il est explicite (ex: `/fr/event/...`).
-  // next-intl est en `as-needed` avec `fr` par défaut, donc la plupart
-  // des URLs n'auront pas de préfixe de locale.
-  const localeMatch = url.pathname.match(/^\/([a-z]{2})(\/|$)/);
-  const matchedLocale = localeMatch?.[1];
-  const localePrefix =
-    matchedLocale && (routing.locales as readonly string[]).includes(matchedLocale)
-      ? `/${matchedLocale}`
-      : '';
-  const rest = url.pathname.slice(localePrefix.length) || '/';
-  url.pathname = `${localePrefix}/orgs/${slug}${rest === '/' ? '' : rest}`;
+  url.pathname = orgRewritePathname(url.pathname, slug, routing.locales, routing.defaultLocale);
   return url;
 }
 

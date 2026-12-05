@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EVENTS } from '@/lib/analytics/events';
 
 /**
@@ -43,6 +43,11 @@ vi.mock('@/lib/analytics/posthog-server', () => ({
   captureServer: captureServerMock,
   EVENTS,
 }));
+
+beforeEach(() => {
+  // SEC-002 : le provider mock n'est joignable qu'en mode test.
+  vi.stubEnv('E2E_MODE', '1');
+});
 
 afterEach(() => {
   mutationMock.mockReset();
@@ -164,5 +169,32 @@ describe('POST /api/webhooks/[provider] — alerting T2-3', () => {
     // déjà existante, préservée) ; et un succès ne doit jamais alerter.
     expect(captureServerMock).not.toHaveBeenCalled();
     expect(queryMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('POST /api/webhooks/[provider] — SEC-002 et SEN-002 (lot B)', () => {
+  it('SEC-002 : le webhook « mock » répond 404 hors mode test, sans toucher Convex', async () => {
+    vi.stubEnv('E2E_MODE', '');
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('CONVEX_WEBHOOK_SECRET', 'secret');
+    const res = await postTo('mock', JSON.stringify({ providerSessionId: 'mock_sess_x' }));
+    expect(res.status).toBe(404);
+    expect(verifyAndParseWebhookMock).not.toHaveBeenCalled();
+    expect(mutationMock).not.toHaveBeenCalled();
+  });
+
+  it('SEN-002 : une recherche Stripe transitoire en échec répond 5xx (Stripe réessaiera), pas 200', async () => {
+    vi.stubEnv('CONVEX_WEBHOOK_SECRET', 'secret');
+    verifyAndParseWebhookMock.mockRejectedValue(new Error('STRIPE_LOOKUP_FAILED'));
+    const res = await postTo('mock');
+    expect(res.status).toBe(503);
+    expect(captureServerMock).toHaveBeenCalled();
+  });
+
+  it('un événement vraiment non géré reste acquitté en 200', async () => {
+    vi.stubEnv('CONVEX_WEBHOOK_SECRET', 'secret');
+    verifyAndParseWebhookMock.mockRejectedValue(new Error('UNSUPPORTED_EVENT'));
+    const res = await postTo('mock');
+    expect(res.status).toBe(200);
   });
 });

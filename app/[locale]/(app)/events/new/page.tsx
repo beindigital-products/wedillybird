@@ -3,8 +3,10 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ArrowLeft } from 'lucide-react';
 import { Link, redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { AppShell } from '@/components/app/app-shell';
+import { parsePlanIntent } from '@/lib/auth/plan-intent';
+import { getRequestBillingCurrency } from '@/lib/payments/billing-currency-server';
 import { EventCreateWizard } from '@/components/events/event-create-wizard';
 
 export async function generateMetadata({
@@ -17,8 +19,17 @@ export async function generateMetadata({
   return { title: t('title') };
 }
 
-export default async function NewEventPage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function NewEventPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ plan?: string }>;
+}) {
   const { locale } = await params;
+  const { plan } = await searchParams;
+  const intent = parsePlanIntent(plan, undefined);
+  const initialPlan = intent?.kind === 'consumer' ? intent.plan : undefined;
   setRequestLocale(locale);
 
   const session = await getSession();
@@ -26,12 +37,12 @@ export default async function NewEventPage({ params }: { params: Promise<{ local
     redirect({ href: '/sign-in', locale });
   }
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const [user, organization] = await Promise.all([
-    convex.query(convexApi.currentUser, { userId: session!.userId }),
+    convex.query(convexApi.currentUser, {}),
     // Même source que `createEventAction` : c'est elle qui décide du
     // rattachement, donc c'est elle qui doit décider de l'étape « forfait ».
-    convex.query(convexApi.myOrganization, { userId: session!.userId }),
+    convex.query(convexApi.myOrganization, {}),
   ]);
   if (!user?.fullName) {
     redirect({ href: '/onboarding', locale });
@@ -66,7 +77,11 @@ export default async function NewEventPage({ params }: { params: Promise<{ local
           </p>
         </div>
 
-        <EventCreateWizard hasOrganization={Boolean(organization)} />
+        <EventCreateWizard
+          hasOrganization={Boolean(organization)}
+          initialPlan={initialPlan}
+          currency={await getRequestBillingCurrency()}
+        />
       </div>
     </AppShell>
   );

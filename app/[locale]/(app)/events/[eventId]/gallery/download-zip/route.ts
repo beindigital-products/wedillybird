@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { createZipStream, safeZipEntryName, type ZipStreamEntry } from '@/lib/photos/zip-stream';
 import { canDownloadGalleryZip } from '@/lib/gallery/zip-access';
 
@@ -35,13 +35,12 @@ export async function GET(
   }
 
   const { eventId } = await ctx.params;
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
 
   let event;
   try {
     event = await convex.query(convexApi.getEventById, {
       eventId,
-      requesterId: session.userId,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'UNKNOWN';
@@ -70,7 +69,6 @@ export async function GET(
   try {
     const all = await convex.query(convexApi.listPhotosForOwner, {
       eventId,
-      requesterId: session.userId,
       status: 'approved',
     });
     photos = all.flatMap((p) => {

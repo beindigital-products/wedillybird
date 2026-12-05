@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { BarChart3, Heart, Users, TrendingUp, Wallet } from 'lucide-react';
 import { requireProContext } from '@/lib/pro/require-pro-context';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { ModulePlaceholder } from '@/components/pro/module-placeholder';
 import { effectiveProTier, tierHasFeature } from '@/lib/payments/entitlements';
@@ -24,7 +24,7 @@ export default async function ProAnalyticsPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const { session, org, user } = await requireProContext(locale);
+  const { org, user } = await requireProContext(locale);
   const t = await getTranslations('ProPages');
   // Palier EFFECTIF : un cadeau expiré ne doit pas laisser la fonctionnalité
   // ouverte, alors que `subscriptionTier` reste écrit sur l'organisation.
@@ -51,8 +51,8 @@ export default async function ProAnalyticsPage({
     );
   }
 
-  const convex = getConvexServerClient();
-  const data = await convex.query(convexApi.proAnalytics, { userId: session.userId });
+  const convex = getAuthedConvexClient();
+  const data = await convex.query(convexApi.proAnalytics, {});
   const a = data ?? {
     events: { total: 0, active: 0, draft: 0, archived: 0 },
     clients: {

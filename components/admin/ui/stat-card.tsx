@@ -21,7 +21,7 @@ export type StatTone = 'default' | 'positive' | 'critical';
 const TONE_VALUE: Record<StatTone, string> = {
   default: 'text-[color:var(--color-foreground)]',
   positive: 'text-[color:var(--color-foreground)]',
-  critical: 'text-[color:var(--color-danger)]',
+  critical: 'text-[color:var(--color-danger-text,var(--color-danger))]',
 };
 
 export function AdminStat({

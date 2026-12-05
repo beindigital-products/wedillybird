@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { parseEurToMinor } from '@/lib/pro/format';
 import { isClientStage, type ClientStage } from '@/lib/pro/clients';
 
@@ -15,6 +15,17 @@ function str(fd: FormData, key: string): string | undefined {
   if (typeof v !== 'string') return undefined;
   const t = v.trim();
   return t.length > 0 ? t : undefined;
+}
+
+/**
+ * Budget saisi en euros : vide = « non renseigné », valeur illisible = erreur
+ * (INT-024 : « -500abc » était jusque-là ignoré en silence).
+ */
+function budgetField(fd: FormData, key: string): { ok: true; minor?: number } | { ok: false } {
+  const raw = str(fd, key);
+  if (raw === undefined) return { ok: true };
+  const minor = parseEurToMinor(raw);
+  return minor === null ? { ok: false } : { ok: true, minor };
 }
 
 function msg(e: unknown): string {
@@ -30,20 +41,22 @@ function dateMs(raw: string | undefined): number | undefined {
 export async function createClientAction(formData: FormData): Promise<ClientActionResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
-  const convex = getConvexServerClient();
-  const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
+  const convex = getAuthedConvexClient();
+  const org = await convex.query(convexApi.myOrganization, {});
   if (!org) return { ok: false, error: 'NO_ORG' };
 
   const partnerA = str(formData, 'partnerA');
   if (!partnerA) return { ok: false, error: 'INVALID_PARTNER_A' };
   const stageRaw = str(formData, 'stage');
   const stage = isClientStage(stageRaw) ? stageRaw : undefined;
-  const budgetMinor = parseEurToMinor(str(formData, 'budgetEur')) ?? undefined;
+  const budget = budgetField(formData, 'budgetEur');
+  const booked = budgetField(formData, 'budgetBookedEur');
+  if (!budget.ok || !booked.ok) return { ok: false, error: 'INVALID_BUDGET' };
+  const budgetMinor = budget.minor;
 
   try {
     const r = await convex.mutation(convexApi.createClient, {
       organizationId: org._id,
-      requesterId: session.userId,
       partnerA,
       partnerB: str(formData, 'partnerB'),
       phone: str(formData, 'phone'),
@@ -54,7 +67,7 @@ export async function createClientAction(formData: FormData): Promise<ClientActi
       weddingDate: dateMs(str(formData, 'weddingDate')),
       venue: str(formData, 'venue'),
       budgetMinor,
-      budgetBookedMinor: parseEurToMinor(str(formData, 'budgetBookedEur')) ?? undefined,
+      budgetBookedMinor: booked.minor,
       assigneeId: str(formData, 'assigneeId'),
       notes: str(formData, 'notes'),
     });
@@ -71,18 +84,20 @@ export async function updateClientAction(
 ): Promise<ClientActionResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
 
   const partnerA = str(formData, 'partnerA');
   if (!partnerA) return { ok: false, error: 'INVALID_PARTNER_A' };
   const stageRaw = str(formData, 'stage');
   const stage = isClientStage(stageRaw) ? stageRaw : undefined;
   const assigneeId = str(formData, 'assigneeId');
+  const budget = budgetField(formData, 'budgetEur');
+  const booked = budgetField(formData, 'budgetBookedEur');
+  if (!budget.ok || !booked.ok) return { ok: false, error: 'INVALID_BUDGET' };
 
   try {
     await convex.mutation(convexApi.updateClient, {
       clientId,
-      requesterId: session.userId,
       partnerA,
       partnerB: str(formData, 'partnerB') ?? '',
       phone: str(formData, 'phone') ?? '',
@@ -92,8 +107,8 @@ export async function updateClientAction(
       source: str(formData, 'source') ?? '',
       weddingDate: dateMs(str(formData, 'weddingDate')) ?? 0,
       venue: str(formData, 'venue') ?? '',
-      budgetMinor: parseEurToMinor(str(formData, 'budgetEur')) ?? 0,
-      budgetBookedMinor: parseEurToMinor(str(formData, 'budgetBookedEur')) ?? 0,
+      budgetMinor: budget.minor ?? 0,
+      budgetBookedMinor: booked.minor ?? 0,
       ...(assigneeId ? { assigneeId } : { clearAssignee: true }),
       notes: str(formData, 'notes') ?? '',
     });
@@ -115,11 +130,10 @@ export type ClientNote = {
 export async function getClientNotesAction(clientId: string): Promise<ClientNote[]> {
   const session = await getSession();
   if (!session) return [];
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     const notes = await convex.query(convexApi.clientNotesByClient, {
       clientId,
-      requesterId: session.userId,
     });
     return notes ?? [];
   } catch {
@@ -134,11 +148,10 @@ export async function addClientNoteAction(
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
   if (!text.trim()) return { ok: false, error: 'INVALID_NOTE' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     await convex.mutation(convexApi.addClientNote, {
       clientId,
-      requesterId: session.userId,
       text: text.trim(),
     });
     revalidatePath('/pro/clients');
@@ -155,11 +168,10 @@ export async function updateClientStageAction(
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
   if (!isClientStage(stage)) return { ok: false, error: 'INVALID_STAGE' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     await convex.mutation(convexApi.updateClientStage, {
       clientId,
-      requesterId: session.userId,
       stage,
     });
     revalidatePath('/pro/clients');
@@ -172,9 +184,9 @@ export async function updateClientStageAction(
 export async function removeClientAction(clientId: string): Promise<ClientActionResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
-    await convex.mutation(convexApi.removeClient, { clientId, requesterId: session.userId });
+    await convex.mutation(convexApi.removeClient, { clientId });
     revalidatePath('/pro/clients');
     return { ok: true };
   } catch (e) {
@@ -185,11 +197,10 @@ export async function removeClientAction(clientId: string): Promise<ClientAction
 export async function convertClientAction(clientId: string): Promise<ClientActionResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     const r = await convex.mutation(convexApi.convertClientToWedding, {
       clientId,
-      requesterId: session.userId,
     });
     revalidatePath('/pro/clients');
     return { ok: true, eventId: r.eventId };

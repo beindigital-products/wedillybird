@@ -388,7 +388,7 @@ function HeroTile({
   );
 }
 
-const FINANCES_ERR_CODES = new Set(['NOT_CONNECTED']);
+const FINANCES_ERR_CODES = new Set(['NOT_CONNECTED', 'FORBIDDEN']);
 /** Hook : traduit un code d'erreur de récupération des finances connectées. */
 function useFinancesErr() {
   const t = useTranslations('Pro.payments');
@@ -419,7 +419,7 @@ function ConnectedFinancesSection({
   const t = useTranslations('Pro.payments');
   const financesErr = useFinancesErr();
   const refundErr = useRefundErr();
-  const [loading, setLoading] = useState(connected);
+  const [loading, setLoading] = useState(connected && canManage);
   const [data, setData] = useState<ConnectedFinances | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refundTarget, setRefundTarget] = useState<ConnectedPayment | null>(null);
@@ -444,7 +444,7 @@ function ConnectedFinancesSection({
   }
 
   useEffect(() => {
-    if (!connected) return;
+    if (!connected || !canManage) return;
     let active = true;
     getConnectedFinancesAction().then((res) => {
       if (!active) return;
@@ -459,12 +459,21 @@ function ConnectedFinancesSection({
     return () => {
       active = false;
     };
-  }, [connected]);
+  }, [connected, canManage]);
 
   return (
     <section className="flex flex-col gap-3">
       <SectionHead title={t('finances.title')} count={t('finances.count')} />
-      {!connected ? (
+      {connected && !canManage ? (
+        <div
+          role="note"
+          data-testid="finances-manager-only"
+          className="flex items-center gap-3 rounded-2xl border border-dashed border-[color:var(--color-border-strong)] bg-[color:var(--color-surface)]/40 px-6 py-7 text-sm text-[color:var(--color-muted-foreground)]"
+        >
+          <Landmark className="h-5 w-5 flex-shrink-0" strokeWidth={1.6} aria-hidden />
+          {t('finances.managerOnly')}
+        </div>
+      ) : !connected ? (
         <div className="flex items-center gap-3 rounded-2xl border border-dashed border-[color:var(--color-border-strong)] bg-[color:var(--color-surface)]/40 px-6 py-7 text-sm text-[color:var(--color-muted-foreground)]">
           <Landmark className="h-5 w-5 flex-shrink-0" strokeWidth={1.6} aria-hidden />
           {t('finances.notConnected')}
@@ -629,7 +638,10 @@ function ConnectedFinancesSection({
             </DialogDescription>
           </DialogHeader>
           {refundError ? (
-            <p role="alert" className="text-xs text-[color:var(--color-danger)]">
+            <p
+              role="alert"
+              className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]"
+            >
               {refundError}
             </p>
           ) : null}
@@ -677,6 +689,7 @@ function DashboardScreen({
   canManage: boolean;
 }) {
   const t = useTranslations('Pro.payments');
+  const tc = useTranslations('Common');
   return (
     <div className="flex flex-col gap-5">
       {!account.connected ? (
@@ -732,7 +745,9 @@ function DashboardScreen({
                     <th className="px-4 py-3 text-right font-medium">{t('table.stripeFees')}</th>
                     <th className="px-4 py-3 text-right font-medium">{t('table.netReceived')}</th>
                     <th className="px-4 py-3 font-medium">{t('table.status')}</th>
-                    <th className="px-4 py-3" />
+                    <th scope="col" className="px-4 py-3">
+                      <span className="sr-only">{tc('rowActions')}</span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -949,7 +964,10 @@ function FreePayLinkDialog({
               </p>
             ) : null}
             {error ? (
-              <p role="alert" className="text-xs text-[color:var(--color-danger)]">
+              <p
+                role="alert"
+                className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]"
+              >
                 {error}
               </p>
             ) : null}

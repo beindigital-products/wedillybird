@@ -24,10 +24,12 @@ vi.mock('@/lib/auth/session', () => ({
 
 vi.mock('@/lib/auth/convex-server', () => ({
   getConvexServerClient: () => ({ query: queryMock, mutation: mutationMock }),
+  getAuthedConvexClient: () => ({ query: queryMock, mutation: mutationMock }),
   convexApi: {
     getEventById: 'events:getById',
     currentUser: 'auth:currentUser',
     markPaymentSucceeded: 'payments:markSucceeded',
+    findPaymentBySession: 'payments:findBySession',
   },
 }));
 
@@ -97,10 +99,16 @@ afterEach(() => {
 
 const baseSession = { userId: 'usr_1', issuedAt: 0 };
 
+// Le paiement rattaché à la session : par défaut celui de l'utilisateur connecté
+// pour CET event (SEC-003 : la page vérifie l'appartenance avant de réconcilier).
+let paymentRow: { userId: string; eventId: string } | null = { userId: 'usr_1', eventId: 'ev_1' };
+
 function mockConvexQueries(event: { _id: string; planTier?: string }) {
+  paymentRow = { userId: 'usr_1', eventId: 'ev_1' };
   queryMock.mockImplementation((ref: string) => {
     if (ref === 'events:getById') return Promise.resolve(event);
     if (ref === 'auth:currentUser') return Promise.resolve({ fullName: 'Awa Diop' });
+    if (ref === 'payments:findBySession') return Promise.resolve(paymentRow);
     return Promise.resolve(null);
   });
 }
@@ -110,6 +118,7 @@ describe('UpgradeSuccessPage — alerte réconciliation (T2-3)', () => {
     getSessionMock.mockResolvedValue(baseSession);
     mockConvexQueries({ _id: 'ev_1', planTier: undefined });
     retrieveSessionStatusMock.mockRejectedValue(new Error('STRIPE_UNAVAILABLE'));
+    vi.stubEnv('CONVEX_WEBHOOK_SECRET', 'secret');
 
     const ui = await UpgradeSuccessPage({
       params: Promise.resolve({ locale: 'fr', eventId: 'ev_1' }),
@@ -170,5 +179,78 @@ describe('UpgradeSuccessPage — alerte réconciliation (T2-3)', () => {
 
     expect(retrieveSessionStatusMock).not.toHaveBeenCalled();
     expect(captureServerMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('UpgradeSuccessPage — la session de paiement appartient à l’utilisateur et à l’event (SEC-003)', () => {
+  async function render_(provider = 'stripe') {
+    const ui = await UpgradeSuccessPage({
+      params: Promise.resolve({ locale: 'fr', eventId: 'ev_1' }),
+      searchParams: Promise.resolve({ session_id: 'sess_1', provider }),
+    });
+    render(ui);
+  }
+
+  function paid() {
+    retrieveSessionStatusMock.mockResolvedValue({
+      paid: true,
+      providerSessionId: 'sess_1',
+      providerEventId: 'sess_1',
+      amountMinor: 2900,
+      currency: 'EUR',
+    });
+    mutationMock.mockResolvedValue({ ok: true, alreadyApplied: false });
+    vi.stubEnv('CONVEX_WEBHOOK_SECRET', 'secret');
+  }
+
+  it('réconcilie un paiement qui lui appartient (le secret est transmis à la recherche)', async () => {
+    getSessionMock.mockResolvedValue(baseSession);
+    mockConvexQueries({ _id: 'ev_1', planTier: 'essential' });
+    paid();
+    await render_();
+    expect(queryMock).toHaveBeenCalledWith(
+      'payments:findBySession',
+      expect.objectContaining({ webhookSecret: 'secret', providerSessionId: 'sess_1' }),
+    );
+    expect(mutationMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuse la session d’un AUTRE utilisateur : ni Stripe ni mutation', async () => {
+    getSessionMock.mockResolvedValue(baseSession);
+    mockConvexQueries({ _id: 'ev_1', planTier: 'essential' });
+    paid();
+    paymentRow = { userId: 'usr_autre', eventId: 'ev_1' };
+    await render_();
+    expect(retrieveSessionStatusMock).not.toHaveBeenCalled();
+    expect(mutationMock).not.toHaveBeenCalled();
+  });
+
+  it('refuse une session rattachée à un AUTRE event', async () => {
+    getSessionMock.mockResolvedValue(baseSession);
+    mockConvexQueries({ _id: 'ev_1', planTier: 'essential' });
+    paid();
+    paymentRow = { userId: 'usr_1', eventId: 'ev_2' };
+    await render_();
+    expect(mutationMock).not.toHaveBeenCalled();
+  });
+
+  it('refuse une session inconnue (aucun paiement enregistré)', async () => {
+    getSessionMock.mockResolvedValue(baseSession);
+    mockConvexQueries({ _id: 'ev_1', planTier: 'essential' });
+    paid();
+    paymentRow = null;
+    await render_();
+    expect(mutationMock).not.toHaveBeenCalled();
+  });
+
+  it('SEC-002 : ?provider=mock hors mode test ne confirme rien', async () => {
+    getSessionMock.mockResolvedValue(baseSession);
+    mockConvexQueries({ _id: 'ev_1', planTier: undefined });
+    paid();
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('E2E_MODE', '');
+    await render_('mock');
+    expect(retrieveSessionStatusMock).not.toHaveBeenCalled();
+    expect(mutationMock).not.toHaveBeenCalled();
   });
 });

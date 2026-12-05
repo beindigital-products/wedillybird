@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Users } from 'lucide-react';
 import { requireProContext } from '@/lib/pro/require-pro-context';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { ModulePlaceholder } from '@/components/pro/module-placeholder';
 import { ClientsBoard } from '@/components/pro/clients/clients-board';
@@ -24,7 +24,7 @@ export default async function ProClientsPage({
   const { locale } = await params;
   const sp = await searchParams;
   setRequestLocale(locale);
-  const { session, org, user } = await requireProContext(locale);
+  const { org, user } = await requireProContext(locale);
   const t = await getTranslations('ProPages');
   // Palier EFFECTIF : un cadeau expiré ne doit pas laisser la fonctionnalité
   // ouverte, alors que `subscriptionTier` reste écrit sur l'organisation.
@@ -60,15 +60,13 @@ export default async function ProClientsPage({
     );
   }
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const [clients, members] = await Promise.all([
     convex.query(convexApi.clientsListByOrg, {
       organizationId: org._id,
-      requesterId: session.userId,
     }),
     convex.query(convexApi.listOrgMembers, {
       organizationId: org._id,
-      requesterId: session.userId,
     }),
   ]);
 

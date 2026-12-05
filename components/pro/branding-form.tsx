@@ -267,7 +267,7 @@ export function BrandingForm({
       {error ? (
         <p
           role="alert"
-          className="rounded-xl border border-[color:var(--color-destructive)] bg-[color:var(--color-destructive)]/10 px-4 py-3 text-sm text-[color:var(--color-destructive)]"
+          className="rounded-xl border border-[color:var(--color-destructive)] bg-[color:var(--color-destructive)]/10 px-4 py-3 text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
           data-testid="branding-error"
         >
           {error}

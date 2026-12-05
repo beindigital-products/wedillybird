@@ -2,14 +2,13 @@ import type { Metadata } from 'next';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
 import { useTranslations } from 'next-intl';
 import { ArrowLeft } from 'lucide-react';
-import { OG_DEFAULT_IMAGES, TWITTER_DEFAULT_IMAGES } from '@/lib/seo/og';
-import { toOgLocale } from '@/lib/i18n/locale-tags';
+import { pageMetadata } from '@/lib/seo/alternates';
 import { Link } from '@/i18n/navigation';
 import { WedillybirdLogo } from '@/components/brand/wedillybird-logo';
 import { LandingPricingPros } from '@/components/landing/pricing-pros';
 import { LandingFooterRich } from '@/components/landing/footer-rich';
-import { defaultCurrencyForLocale } from '@/lib/payments/currency';
-import type { Locale } from '@/i18n/routing';
+import { getRequestBillingCurrency } from '@/lib/payments/billing-currency-server';
+import { formatProExtra } from '@/lib/payments/pro-extras';
 import type { Currency } from '@/lib/payments/plans';
 
 export async function generateMetadata({
@@ -19,26 +18,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'Metadata.forfaitsPros' });
-  return {
+  return pageMetadata({
+    locale,
+    path: '/forfaits-pros',
     title: t('title'),
     description: t('description'),
-    alternates: { canonical: '/forfaits-pros' },
-    openGraph: {
-      type: 'website',
-      title: t('title'),
-      description: t('description'),
-      url: '/forfaits-pros',
-      siteName: 'Wedillybird',
-      locale: toOgLocale(locale),
-      images: [...OG_DEFAULT_IMAGES],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: t('title'),
-      description: t('description'),
-      images: [...TWITTER_DEFAULT_IMAGES],
-    },
-  };
+  });
 }
 
 export default async function ForfaitsProsPage({
@@ -48,11 +33,19 @@ export default async function ForfaitsProsPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const defaultCurrency = defaultCurrencyForLocale(locale as Locale);
-  return <ForfaitsProsShell defaultCurrency={defaultCurrency} />;
+  // Devise du pays de facturation, lue côté serveur : le HTML contient déjà le
+  // bon prix (FON-012). Jamais dérivée de la langue.
+  const defaultCurrency = await getRequestBillingCurrency();
+  return <ForfaitsProsShell defaultCurrency={defaultCurrency} locale={locale} />;
 }
 
-function ForfaitsProsShell({ defaultCurrency }: { defaultCurrency: Currency }) {
+function ForfaitsProsShell({
+  defaultCurrency,
+  locale,
+}: {
+  defaultCurrency: Currency;
+  locale: string;
+}) {
   const t = useTranslations('Landing.forfaitsPros');
   const tCommon = useTranslations('Common');
   const tm = useTranslations('Marketing.forfaitsPros');
@@ -81,7 +74,7 @@ function ForfaitsProsShell({ defaultCurrency }: { defaultCurrency: Currency }) {
 
       <main id="main-content" className="flex-1" tabIndex={-1}>
         {/* Mini-hero */}
-        <section className="paper-grain relative bg-[color:var(--color-surface)] pt-24 pb-0">
+        <section className="paper-grain relative bg-[color:var(--color-surface)] pt-14 pb-0 sm:pt-20">
           <div className="container-page mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
             <span className="font-mono text-[11px] tracking-[0.32em] text-[color:var(--color-ink-500)] uppercase">
               {t('eyebrow')}
@@ -104,7 +97,7 @@ function ForfaitsProsShell({ defaultCurrency }: { defaultCurrency: Currency }) {
         </section>
 
         {/* Pricing Pros section (toggle + 3 cards + PAYG aside) */}
-        <LandingPricingPros defaultCurrency={defaultCurrency} />
+        <LandingPricingPros defaultCurrency={defaultCurrency} compact />
 
         {/* FAQ rapide */}
         <section className="bg-[color:var(--color-surface)] py-20">
@@ -125,7 +118,9 @@ function ForfaitsProsShell({ defaultCurrency }: { defaultCurrency: Currency }) {
                     {t(qKey)}
                   </dt>
                   <dd className="mt-2 text-sm leading-relaxed text-[color:var(--color-ink-500)]">
-                    {t(aKey)}
+                    {aKey === 'faq.q2Body'
+                      ? t(aKey, { price: formatProExtra('message', defaultCurrency, locale) })
+                      : t(aKey)}
                   </dd>
                 </div>
               ))}

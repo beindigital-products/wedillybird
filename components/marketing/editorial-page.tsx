@@ -1,12 +1,9 @@
-'use client';
-
-import { motion, useReducedMotion } from 'motion/react';
 import type { ReactNode } from 'react';
 
 /**
- * EditorialPage — wrapper Motion pour les pages publiques éditoriales
- * (FAQ, CGU, Privacy, Cookies). Anim sobre fade-in stagger sur header
- * + contenu.
+ * EditorialPage — wrapper des pages publiques éditoriales (CGU, Privacy,
+ * Cookies, Mentions). Apparition en fondu CSS (courte, désactivée par
+ * `prefers-reduced-motion`) : composant serveur, aucun JS de Motion (PERF-007).
  */
 interface Props {
   eyebrow?: string;
@@ -16,28 +13,9 @@ interface Props {
 }
 
 export function EditorialPage({ eyebrow, title, lastUpdated, children }: Props) {
-  const reduced = useReducedMotion();
-
-  const containerVariants = {
-    hidden: {},
-    visible: {
-      transition: { staggerChildren: reduced ? 0 : 0.07, delayChildren: 0.05 },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: reduced ? 0 : 12 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: 'easeOut' as const } },
-  };
-
   return (
-    <motion.article
-      initial="hidden"
-      animate="visible"
-      variants={containerVariants}
-      className="paper-grain mx-auto flex w-full max-w-3xl flex-col gap-12"
-    >
-      <motion.header variants={itemVariants} className="flex flex-col gap-5">
+    <article className="paper-grain mx-auto flex w-full max-w-3xl flex-col gap-12">
+      <header className="animate-fade-in flex flex-col gap-5">
         {eyebrow && (
           <span className="font-mono text-[10px] tracking-[0.32em] text-[color:var(--color-gold-700)] uppercase">
             {eyebrow}
@@ -65,12 +43,10 @@ export function EditorialPage({ eyebrow, title, lastUpdated, children }: Props) 
           className="mt-2 inline-block h-px w-16"
           style={{ background: 'oklch(78% 0.075 78)' }}
         />
-      </motion.header>
+      </header>
 
-      <motion.div variants={itemVariants} className="flex flex-col gap-10">
-        {children}
-      </motion.div>
-    </motion.article>
+      <div className="animate-fade-in flex flex-col gap-10">{children}</div>
+    </article>
   );
 }
 

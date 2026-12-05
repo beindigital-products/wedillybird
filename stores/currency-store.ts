@@ -8,8 +8,8 @@ import { isCurrency } from '@/lib/payments/plans';
  * Préférence de devise pour l'affichage marketing/pricing.
  *
  * `selected` :
- *  - `null` : pas d'override → la page utilise la devise dérivée de la locale
- *    (cf. `defaultCurrencyForLocale` dans `lib/payments/currency.ts`).
+ *  - `null` : pas d'override → la page utilise la devise du pays de facturation
+ *    (cookie géo `wbb_ccy`), jamais une devise dérivée de la langue.
  *  - sinon : devise explicitement choisie par l'utilisateur via le sélecteur
  *    footer, persistée en localStorage et appliquée partout côté client.
  *
@@ -84,8 +84,8 @@ function useHasHydrated(): boolean {
  *  1. Override explicite de l'utilisateur (sélecteur footer, persisté).
  *  2. Devise géo (cookie `wbb_ccy`, pays de facturation) — le découplage
  *     devise↔langue : le prix suit la géographie, pas la langue d'UI.
- *  3. `defaultCurrency` passé en argument (dérivé de la locale côté server) —
- *     ultime filet quand aucun signal géo n'est disponible (dev/local).
+ *  3. `defaultCurrency` passé en argument (devise du pays lue côté serveur) —
+ *     filet quand le cookie géo est absent (dev/local).
  *
  * Pendant la phase d'hydratation initiale, retourne `defaultCurrency` pour
  * éviter les mismatches SSR. Le composant ré-rend une fois le store hydraté,

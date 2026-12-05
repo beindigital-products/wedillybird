@@ -39,6 +39,7 @@ import {
 } from './hub-ops-tabs';
 import { SeatingBoard } from '@/components/seating/seating-board';
 import type { SeatingPlan } from '@/lib/seating/board';
+import { toast } from '@/components/ui/toast';
 
 export type { HubGuestRow };
 
@@ -54,6 +55,8 @@ export interface WeddingHubData {
   plan: string;
   eventNo: number;
   eventCap: number | null;
+  /** Quota d'événements actifs atteint : la publication serait refusée par le serveur. */
+  publishBlocked?: boolean;
   guestCap: number;
   guestTotal: number;
   rsvp: { confirmed: number; declined: number; pending: number };
@@ -146,6 +149,7 @@ function WeddingHubInner(
     'invoice',
   ]);
   const published = status === 'active' || status === 'archived';
+  const quotaBlocked = !published && props.publishBlocked === true;
   const pill = STATUS_PILL[status];
   const counted = props.rsvp.confirmed + props.rsvp.declined + props.rsvp.pending;
   // Invités « peut-être » = total − (confirmés + absents + en attente). Comptés
@@ -171,7 +175,7 @@ function WeddingHubInner(
       } else {
         const msg =
           res.error === 'EVENT_QUOTA_EXCEEDED' ? t('hub.quotaExceeded') : t('hub.publishFailed');
-        alert(msg);
+        toast.error(msg);
       }
     });
   }
@@ -270,7 +274,7 @@ function WeddingHubInner(
               role="switch"
               aria-checked={published}
               aria-label={published ? t('hub.backToDraft') : t('hub.publishEvent')}
-              disabled={pending || status === 'archived'}
+              disabled={pending || status === 'archived' || quotaBlocked}
               onClick={() => togglePublish(!published)}
               className={cn(
                 'relative h-6 w-11 flex-shrink-0 rounded-full transition-colors disabled:opacity-50',
@@ -374,7 +378,7 @@ function WeddingHubInner(
               <button
                 type="button"
                 onClick={() => togglePublish(true)}
-                disabled={pending}
+                disabled={pending || quotaBlocked}
                 className="focus-ring inline-flex flex-shrink-0 items-center gap-2 rounded-lg bg-[color:var(--color-primary)] px-5 py-2.5 text-sm font-semibold text-[color:var(--color-primary-foreground)] transition-colors hover:bg-[color:var(--color-primary-hover)] disabled:opacity-50"
               >
                 <Rocket className="h-4 w-4" strokeWidth={2} aria-hidden />
@@ -382,6 +386,20 @@ function WeddingHubInner(
               </button>
             ) : null}
           </div>
+          {quotaBlocked ? (
+            <p
+              role="status"
+              className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border border-[color:var(--color-warning)]/40 bg-[color:var(--color-surface)] px-4 py-3 text-sm text-[color:var(--color-foreground)]"
+            >
+              <span>{t('hub.quotaBlocked', { cap: props.eventCap ?? 0 })}</span>
+              <Link
+                href="/pro/billing"
+                className="focus-ring font-medium text-[color:var(--color-blush-300)] underline underline-offset-4"
+              >
+                {t('hub.quotaBlockedCta')}
+              </Link>
+            </p>
+          ) : null}
 
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             {/* Left: donut + quick actions */}

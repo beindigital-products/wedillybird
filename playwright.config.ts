@@ -1,3 +1,4 @@
+import { generateKeyPairSync } from 'node:crypto';
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = Number(process.env.PORT ?? 3000);
@@ -26,6 +27,25 @@ const MEM_URL = `http://127.0.0.1:${MEM_PORT}`;
  *  renvoyé à `localhost`. */
 const APP_URL = baseURL;
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? 'admin@wedillybird.test';
+
+/**
+ * Paire RS256 JETABLE de l'auth Convex (SEC-001), générée à chaque lancement :
+ * Next signe avec la clé privée, le backend en mémoire vérifie avec le JWKS.
+ * Rien n'est commité ni réutilisable ailleurs. Un `CONVEX_AUTH_PRIVATE_KEY` /
+ * `CONVEX_AUTH_JWKS` déjà exporté (paire cohérente) a la priorité.
+ */
+function ephemeralConvexAuthKeys(): { privateKey: string; jwks: string } {
+  if (process.env.CONVEX_AUTH_PRIVATE_KEY && process.env.CONVEX_AUTH_JWKS) {
+    return { privateKey: process.env.CONVEX_AUTH_PRIVATE_KEY, jwks: process.env.CONVEX_AUTH_JWKS };
+  }
+  const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const jwk = publicKey.export({ format: 'jwk' });
+  return {
+    privateKey: privateKey.export({ type: 'pkcs8', format: 'pem' }).toString(),
+    jwks: JSON.stringify({ keys: [{ ...jwk, alg: 'RS256', use: 'sig' }] }),
+  };
+}
+const convexAuthKeys = ephemeralConvexAuthKeys();
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -78,6 +98,7 @@ export default defineConfig({
               NEXT_PUBLIC_APP_URL: APP_URL,
               ADMIN_EMAIL,
               CONVEX_WEBHOOK_SECRET: 'test-webhook-secret',
+              CONVEX_AUTH_JWKS: convexAuthKeys.jwks,
             },
           },
         ]
@@ -110,6 +131,7 @@ export default defineConfig({
         // Cf. tests/e2e/auth-linking.spec.ts pour le pattern de teardown.
         E2E_MODE: '1',
         EMAIL_DRIVER: 'mock',
+        CONVEX_AUTH_PRIVATE_KEY: convexAuthKeys.privateKey,
       },
     },
   ],

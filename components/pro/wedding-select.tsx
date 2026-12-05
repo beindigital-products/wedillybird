@@ -109,7 +109,9 @@ export function WeddingSelect({
           onClick={() => setOpen((o) => !o)}
           aria-haspopup="listbox"
           aria-expanded={open}
-          aria-label={t('weddingSelect.chooseAria')}
+          // Pas d'aria-label : le texte visible (couple + date) fait le nom accessible
+          // (WCAG 2.5.3 — un libellé générique ne le contenait pas, A11Y-008).
+          title={t('weddingSelect.chooseAria')}
           className="focus-ring inline-flex min-w-[240px] cursor-pointer items-center gap-3 rounded-2xl border border-[color:var(--color-border-strong)] bg-[color:var(--color-surface-elevated)] px-3 py-2 text-left transition-colors hover:border-[color:var(--color-blush-400)]"
         >
           <CoupleAvatar a={sel.partnerA} b={sel.partnerB} />

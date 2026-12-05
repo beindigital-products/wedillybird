@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import type { DocStatus, LineItem, QuoteDocType } from '@/lib/pro/quotes';
 
 export type QuoteActionResult =
@@ -30,11 +30,10 @@ export async function createDocAction(
 ): Promise<QuoteActionResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     const r = await convex.mutation(convexApi.quotesCreate, {
       organizationId,
-      requesterId: session.userId,
       type: payload.type,
       clientId: payload.clientId,
       eventId: payload.eventId,
@@ -57,11 +56,10 @@ export async function updateDocAction(
 ): Promise<QuoteActionResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     await convex.mutation(convexApi.quotesUpdate, {
       docId,
-      requesterId: session.userId,
       clientId: payload.clientId,
       eventId: payload.eventId,
       lineItems: payload.lineItems,
@@ -72,7 +70,6 @@ export async function updateDocAction(
     if (payload.status) {
       await convex.mutation(convexApi.quotesUpdateStatus, {
         docId,
-        requesterId: session.userId,
         status: payload.status,
       });
     }
@@ -89,11 +86,10 @@ export async function updateStatusAction(
 ): Promise<QuoteActionResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     await convex.mutation(convexApi.quotesUpdateStatus, {
       docId,
-      requesterId: session.userId,
       status,
     });
     revalidatePath('/pro/quotes');
@@ -109,11 +105,10 @@ export async function recordPaymentAction(
 ): Promise<QuoteActionResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     await convex.mutation(convexApi.quotesRecordSchedulePayment, {
       docId,
-      requesterId: session.userId,
       index,
     });
     revalidatePath('/pro/quotes');
@@ -126,11 +121,10 @@ export async function recordPaymentAction(
 export async function convertDocAction(docId: string): Promise<QuoteActionResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     const r = await convex.mutation(convexApi.quotesConvertToInvoice, {
       docId,
-      requesterId: session.userId,
     });
     revalidatePath('/pro/quotes');
     return { ok: true, id: r.id, number: r.number };
@@ -142,9 +136,9 @@ export async function convertDocAction(docId: string): Promise<QuoteActionResult
 export async function removeDocAction(docId: string): Promise<QuoteActionResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
-    await convex.mutation(convexApi.quotesRemove, { docId, requesterId: session.userId });
+    await convex.mutation(convexApi.quotesRemove, { docId });
     revalidatePath('/pro/quotes');
     return { ok: true, id: docId };
   } catch (e) {

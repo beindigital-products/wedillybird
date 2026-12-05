@@ -123,14 +123,14 @@ const ALLOW_LIST = new Set<string>([
 
   // --- Bookkeeping "pending" : créent/attachent une session AVANT tout
   // encaissement confirmé — jamais un marquage succeeded/failed. Gardées par
-  // requesterId/ownership. Symétrique de payments.ts:recordIntent. ---
+  // requesterId/ownership. `payments.ts:recordIntent` n'en fait plus partie : il exige désormais le secret
+  // serveur ET l'identité `ctx.auth` (SEC-002). ---
   'budget.ts:createLine',
   'budget.ts:addPayment',
   'budget.ts:createOnlinePaymentIntent',
   'budget.ts:attachOnlineSession',
   'paymentLinks.ts:createIntent',
   'paymentLinks.ts:attachSession',
-  'payments.ts:recordIntent',
   'quotes.ts:recordSchedulePayment', // saisie manuelle agence (paiement offline), requesterId
 
   // --- Espace couple self-serve (/mon-mariage) : ledger budget PRIVÉ du couple

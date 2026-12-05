@@ -346,7 +346,10 @@ export function RsvpQuestionsEditor({
           </p>
         ) : null}
         {status === 'error' ? (
-          <p className="text-sm text-[color:var(--color-destructive)] sm:mr-auto" role="alert">
+          <p
+            className="text-sm text-[color:var(--color-danger-text,var(--color-danger))] sm:mr-auto"
+            role="alert"
+          >
             {t('errorSave')}
           </p>
         ) : null}

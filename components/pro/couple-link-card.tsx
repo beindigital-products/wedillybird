@@ -129,7 +129,7 @@ export function CoupleLinkCard({
       {error ? (
         <p
           role="alert"
-          className="flex items-center gap-2 text-sm text-[color:var(--color-danger)]"
+          className="flex items-center gap-2 text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
         >
           <AlertTriangle className="h-4 w-4 flex-shrink-0" strokeWidth={2} aria-hidden />
           {error}

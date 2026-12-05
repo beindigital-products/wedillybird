@@ -40,7 +40,8 @@ export function AdminCommandPalette({ current }: { current: AdminSection }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label={t('shell.search')}
+        // Le nom accessible contient le texte visible (« Aller à… ») : WCAG 2.5.3.
+        aria-label={`${t('shell.searchHint')} ${t('shell.search')}`}
         className={cn(
           'focus-ring inline-flex h-9 items-center gap-2 rounded-lg border border-[color:var(--color-border)]',
           'bg-[color:var(--color-surface)] px-2.5 text-sm text-[color:var(--color-muted-foreground)]',
@@ -49,7 +50,10 @@ export function AdminCommandPalette({ current }: { current: AdminSection }) {
       >
         <Search className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden />
         <span className="hidden lg:inline">{t('shell.searchHint')}</span>
-        <kbd className="ml-1 hidden rounded border border-[color:var(--color-border)] px-1 font-mono text-[0.625rem] lg:inline">
+        <kbd
+          aria-hidden
+          className="ml-1 hidden rounded border border-[color:var(--color-border)] px-1 font-mono text-[0.625rem] lg:inline"
+        >
           ⌘K
         </kbd>
       </button>

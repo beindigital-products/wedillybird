@@ -145,7 +145,9 @@ export function ContactForm() {
           aria-invalid={!!nameError}
         />
         {nameError ? (
-          <p className="text-xs text-[color:var(--color-destructive)]">{nameError}</p>
+          <p className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]">
+            {nameError}
+          </p>
         ) : null}
       </div>
 
@@ -162,7 +164,9 @@ export function ContactForm() {
           aria-invalid={!!emailError}
         />
         {emailError ? (
-          <p className="text-xs text-[color:var(--color-destructive)]">{emailError}</p>
+          <p className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]">
+            {emailError}
+          </p>
         ) : null}
       </div>
 
@@ -179,7 +183,9 @@ export function ContactForm() {
           aria-invalid={!!subjectError}
         />
         {subjectError ? (
-          <p className="text-xs text-[color:var(--color-destructive)]">{subjectError}</p>
+          <p className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]">
+            {subjectError}
+          </p>
         ) : null}
       </div>
 
@@ -197,12 +203,14 @@ export function ContactForm() {
           className="focus-ring resize-vertical w-full rounded-xl border border-[color:var(--color-border-strong)] bg-white px-4 py-3 text-sm text-[color:var(--color-ink-900)] placeholder:text-[color:var(--color-ink-400)]"
         />
         {messageError ? (
-          <p className="text-xs text-[color:var(--color-destructive)]">{messageError}</p>
+          <p className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]">
+            {messageError}
+          </p>
         ) : null}
       </div>
 
       {/* Honeypot — caché aux humains via CSS, les bots remplissent. */}
-      <div aria-hidden className="pointer-events-none absolute -left-[9999px] h-0 w-0 opacity-0">
+      <div aria-hidden className="wbb-trap">
         <Label htmlFor="contact-website">{t('websiteLabel')}</Label>
         <input
           id="contact-website"
@@ -215,7 +223,10 @@ export function ContactForm() {
       </div>
 
       {generalError ? (
-        <p role="alert" className="text-sm text-[color:var(--color-destructive)]">
+        <p
+          role="alert"
+          className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+        >
           {generalError}
         </p>
       ) : null}

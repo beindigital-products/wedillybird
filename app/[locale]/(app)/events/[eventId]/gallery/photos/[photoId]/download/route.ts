@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -21,7 +21,7 @@ export async function GET(
   }
 
   const { eventId, photoId } = await ctx.params;
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
 
   // listPhotosForOwner already gates on ownership — we lookup the matching
   // photo there rather than adding a dedicated `getById` query.
@@ -34,7 +34,6 @@ export async function GET(
   try {
     const all = await convex.query(convexApi.listPhotosForOwner, {
       eventId,
-      requesterId: session.userId,
     });
     photo = all.find((p) => p._id === photoId) ?? null;
   } catch (err) {

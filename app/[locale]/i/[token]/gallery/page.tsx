@@ -4,6 +4,9 @@ import { Link } from '@/i18n/navigation';
 import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
 import { GuestGallery } from '@/components/gallery/guest-gallery';
 import { TrackOnMount } from '@/components/analytics/track-on-mount';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('guestGallery');
 
 export const dynamic = 'force-dynamic';
 
@@ -19,9 +22,27 @@ export default async function GuestGalleryPage({
   const data = await convex.query(convexApi.getGuestByToken, { token });
   if (!data) notFound();
 
-  const photos = await convex.query(convexApi.listApprovedPhotosForGuest, { token });
-
   const t = await getTranslations('Gallery');
+
+  // Essentiel : pas de galerie partagée (FON-011). Message clair, pas d'erreur.
+  if (data.event.sharedGallery === false) {
+    return (
+      <main className="container-page flex min-h-screen flex-1 flex-col gap-6 py-10">
+        <Link
+          href={`/i/${token}`}
+          className="text-sm text-[color:var(--color-muted)] hover:underline"
+        >
+          ← {t('backToInvitation')}
+        </Link>
+        <h1 className="font-display text-3xl tracking-tight italic">
+          {data.event.coupleNames.partnerA} &amp; {data.event.coupleNames.partnerB}
+        </h1>
+        <p className="text-sm text-[color:var(--color-muted)]">{t('guestUnavailable')}</p>
+      </main>
+    );
+  }
+
+  const photos = await convex.query(convexApi.listApprovedPhotosForGuest, { token });
 
   return (
     <main className="container-page flex min-h-screen flex-1 flex-col gap-6 py-10">

@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
-import { OG_DEFAULT_IMAGES } from '@/lib/seo/og';
-import { toOgLocale } from '@/lib/i18n/locale-tags';
+import { pageMetadata } from '@/lib/seo/alternates';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { EditorialPage, EditorialSection } from '@/components/marketing/editorial-page';
 
 export async function generateMetadata({
@@ -11,20 +10,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'Metadata.legalAffiliation' });
-  return {
+  return pageMetadata({
+    locale,
+    path: '/legal/affiliation',
     title: t('title'),
     description: t('description'),
-    alternates: { canonical: '/legal/affiliation' },
-    openGraph: {
-      type: 'article',
-      title: t('title'),
-      description: t('description'),
-      url: '/legal/affiliation',
-      siteName: 'Wedillybird',
-      locale: toOgLocale(locale),
-      images: [...OG_DEFAULT_IMAGES],
-    },
-  };
+  });
 }
 
 /**
@@ -42,9 +33,17 @@ export async function generateMetadata({
  * code doit être répercutée ici : des conditions que le système ne tient pas
  * sont pires que pas de conditions du tout.
  */
-export default async function AffiliationTermsPage() {
-  const t = await getTranslations('Legal.affiliation');
-  const tm = await getTranslations('Marketing.legal');
+export default async function AffiliationTermsPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  // Locale explicite : sans elle, `getTranslations` lit les en-têtes de la
+  // requête et la page devient dynamique (PERF-005).
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations({ locale, namespace: 'Legal.affiliation' });
+  const tm = await getTranslations({ locale, namespace: 'Marketing.legal' });
   return (
     <EditorialPage eyebrow={tm('eyebrow')} title={t('title')} lastUpdated={t('lastUpdated')}>
       <EditorialSection title={t('article1Title')} body={t('article1Body')} />

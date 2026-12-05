@@ -19,7 +19,8 @@ import { z } from 'zod';
  * MTA est négligeable face au coût d'une validation trop stricte qui
  * rejetterait des emails légitimes (apostrophes, plus-addressing, IDN).
  */
-export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const EMAIL_REGEX =
+  /^[^\s@<>"(),;:\\[\]]+@(?:[^\s@<>"(),;:\\[\]./]+\.)+[^\s@<>"(),;:\\[\]./]+$/;
 
 /**
  * Vérifie si une chaîne ressemble à un email valide. Pas de normalisation

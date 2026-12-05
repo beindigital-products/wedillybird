@@ -4,11 +4,11 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { addGuestSchema, updateGuestSchema } from '@/lib/validators/guests';
 import { GUEST_IMPORT_MAX } from '@/lib/guests/csv';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { getSession } from '@/lib/auth/session';
 
 export type GuestActionResult =
-  | { ok: true }
+  | { ok: true; id?: string; qrCodeToken?: string }
   | { ok: false; error: string; fieldErrors?: Record<string, string[] | undefined> };
 
 function rawFromForm(fd: FormData, key: string): string | undefined {
@@ -42,11 +42,11 @@ export async function addGuestAction(
     };
   }
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
+  let created: { id: string; qrCodeToken: string };
   try {
-    await convex.mutation(convexApi.addGuest, {
+    created = await convex.mutation(convexApi.addGuest, {
       eventId,
-      requesterId: session.userId,
       fullName: parsed.data.fullName,
       plusOnesAllowed: parsed.data.plusOnesAllowed,
       ...(parsed.data.phone ? { phone: parsed.data.phone } : {}),
@@ -63,7 +63,7 @@ export async function addGuestAction(
   }
 
   revalidatePath(`/events/${eventId}/guests`);
-  return { ok: true };
+  return { ok: true, id: created.id, qrCodeToken: created.qrCodeToken };
 }
 
 export type ImportGuestsResult = { ok: true; created: number } | { ok: false; error: string };
@@ -85,11 +85,10 @@ export async function importGuestsAction(
   const parsed = importGuestsSchema.safeParse(guests);
   if (!parsed.success) return { ok: false, error: 'INVALID_INPUT' };
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     const res = await convex.mutation(convexApi.addGuests, {
       eventId,
-      requesterId: session.userId,
       guests: parsed.data.map((g) => ({
         fullName: g.fullName,
         plusOnesAllowed: g.plusOnesAllowed,
@@ -135,19 +134,20 @@ export async function updateGuestAction(
     };
   }
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     await convex.mutation(convexApi.updateGuest, {
       guestId,
-      requesterId: session.userId,
       ...(parsed.data.fullName !== undefined ? { fullName: parsed.data.fullName } : {}),
-      ...(parsed.data.phone !== undefined ? { phone: parsed.data.phone } : {}),
-      ...(parsed.data.email !== undefined ? { email: parsed.data.email } : {}),
-      ...(parsed.data.category !== undefined ? { category: parsed.data.category } : {}),
+      // Champ présent mais vidé dans le formulaire = on efface la valeur (Convex
+      // traite '' comme « effacer »).
+      ...clearable('phone', parsed.data.phone, formData),
+      ...clearable('email', parsed.data.email, formData),
+      ...clearable('category', parsed.data.category, formData),
       ...(parsed.data.plusOnesAllowed !== undefined
         ? { plusOnesAllowed: parsed.data.plusOnesAllowed }
         : {}),
-      ...(parsed.data.notes !== undefined ? { notes: parsed.data.notes } : {}),
+      ...clearable('notes', parsed.data.notes, formData),
     });
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : 'UNKNOWN' };
@@ -157,6 +157,15 @@ export async function updateGuestAction(
   return { ok: true };
 }
 
+function clearable(
+  key: 'phone' | 'email' | 'category' | 'notes',
+  value: string | undefined,
+  fd: FormData,
+): Record<string, string> {
+  if (value !== undefined) return { [key]: value };
+  return fd.has(key) ? { [key]: '' } : {};
+}
+
 export async function removeGuestAction(
   guestId: string,
   eventId: string,
@@ -164,11 +173,10 @@ export async function removeGuestAction(
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   try {
     await convex.mutation(convexApi.removeGuest, {
       guestId,
-      requesterId: session.userId,
     });
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : 'UNKNOWN' };

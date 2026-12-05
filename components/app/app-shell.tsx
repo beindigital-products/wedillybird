@@ -6,7 +6,7 @@ import { signOutAction } from '@/app/[locale]/(auth)/actions';
 import { LocaleSwitcher } from '@/components/layout/locale-switcher';
 import { WedillybirdLogo } from '@/components/brand/wedillybird-logo';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { NotificationBell } from '@/components/notifications/notification-bell';
 import { PartnerSpaceLink } from '@/components/partner/partner-space-link';
 
@@ -42,8 +42,8 @@ export async function AppShell({ children, nav, userName }: AppShellProps) {
   const [tCommon, isPartner] = await Promise.all([
     getTranslations('Common'),
     session
-      ? getConvexServerClient()
-          .query(convexApi.isPartner, { userId: session.userId })
+      ? getAuthedConvexClient()
+          .query(convexApi.isPartner, {})
           .catch(() => false)
       : Promise.resolve(false),
   ]);
@@ -68,7 +68,7 @@ export async function AppShell({ children, nav, userName }: AppShellProps) {
                 octet, sans dépendre d'une connexion temps réel. Sans lui,
                 `/partenaire` reste inatteignable autrement qu'en tapant l'URL. */}
             {isPartner ? <PartnerSpaceLink /> : null}
-            {session ? <NotificationBell userId={session.userId} /> : null}
+            {session ? <NotificationBell /> : null}
             {userName ? (
               <span className="hidden font-mono text-[10px] tracking-[0.24em] text-[color:var(--color-ink-500)] uppercase sm:inline-block">
                 {userName}

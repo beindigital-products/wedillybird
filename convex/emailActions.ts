@@ -20,6 +20,7 @@ import { signUnsubscribe } from '../lib/email/unsubscribe-token';
 import { getServerTranslator } from '../lib/i18n/server-translator';
 import { LEGAL_ENTITY } from '../lib/legal/entity';
 import { buildSesEmailInput } from './lib/sesMessage';
+import { requireUserId } from './lib/identity';
 
 function requireEnv(name: string): string {
   const value = process.env[name];
@@ -182,7 +183,6 @@ export const sendLinkCodeEmail = internalAction({
  */
 export const sendPartnerInvite = action({
   args: {
-    adminId: v.id('users'),
     inviteId: v.id('partnerInvites'),
     /** Destinataire explicite ; sinon celui noté sur l'invitation ou l'affilié. */
     to: v.optional(v.string()),
@@ -192,8 +192,10 @@ export const sendPartnerInvite = action({
   // module via `internal.partnerInvites`).
   handler: async (
     ctx,
-    { adminId, inviteId, to, locale },
+    { inviteId, to, locale },
   ): Promise<{ ok: true; to: string } | { ok: false; error: string }> => {
+    // Identité du jeton ; `prepareSend` (interne) revérifie le rôle admin en base.
+    const adminId = await requireUserId(ctx);
     const prepared: {
       recipient: string;
       kind: 'pro' | 'couple';
@@ -445,13 +447,13 @@ type SendCampaignResult =
 
 export const sendNewsletterCampaign = action({
   args: {
-    adminId: v.id('users'),
     subject: v.string(),
     bodyText: v.string(),
     testEmail: v.optional(v.string()),
   },
   // Type de retour explicite : casse l'inférence circulaire action ↔ internal API.
-  handler: async (ctx, { adminId, subject, bodyText, testEmail }): Promise<SendCampaignResult> => {
+  handler: async (ctx, { subject, bodyText, testEmail }): Promise<SendCampaignResult> => {
+    const adminId = await requireUserId(ctx);
     if (subject.trim().length === 0 || bodyText.trim().length === 0) {
       return { ok: false, error: 'EMPTY_CONTENT' };
     }

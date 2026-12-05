@@ -15,7 +15,16 @@ import { setFaceSearchEnabled } from '../../../convex/events';
  */
 
 type AnyFn = { _handler: (ctx: any, args: any) => Promise<any> };
-const setFaceSearchEnabledFn = setFaceSearchEnabled as unknown as AnyFn;
+const rawSetFaceSearchEnabled = setFaceSearchEnabled as unknown as AnyFn;
+// L'identité vient de `ctx.auth` (JWT), plus d'un argument : le test simule le
+// JWT à partir du `requesterId` de chaque cas.
+const setFaceSearchEnabledFn: AnyFn = {
+  _handler: (ctx, args) =>
+    rawSetFaceSearchEnabled._handler(
+      { ...ctx, auth: { getUserIdentity: async () => ({ subject: args.requesterId }) } },
+      args,
+    ),
+};
 
 interface MockEvent {
   _id: string;

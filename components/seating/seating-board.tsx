@@ -247,10 +247,20 @@ export function SeatingBoard({ eventId, initial }: Props) {
     });
   }
 
-  const hasAttending = totalSeats > 0;
+  // Les tables doivent apparaître dès qu'elles existent, même sans invité
+  // confirmé : « Ajouter une table » n'avait sinon aucun effet visible (INT-026).
+  const showBoard = totalSeats > 0 || tables.length > 0;
 
   return (
-    <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd}>
+    // `id` stable : sans lui dnd-kit tire un compteur global pour ses attributs
+    // ARIA (`DndDescribedBy-N`), différent entre le rendu serveur et le client
+    // (avertissement d'hydratation, INT-028).
+    <DndContext
+      id={`seating-${eventId}`}
+      sensors={sensors}
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
+    >
       <div className="flex flex-col gap-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-[color:var(--color-ink-500)]">
@@ -329,7 +339,7 @@ export function SeatingBoard({ eventId, initial }: Props) {
 
         {error ? (
           <div
-            className="flex items-center justify-between gap-3 rounded-xl border border-[color:var(--color-danger)]/30 bg-[color:var(--color-danger)]/8 px-4 py-2.5 text-sm text-[color:var(--color-danger)]"
+            className="flex items-center justify-between gap-3 rounded-xl border border-[color:var(--color-danger)]/30 bg-[color:var(--color-danger)]/8 px-4 py-2.5 text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
             role="alert"
           >
             <span>{error}</span>
@@ -339,63 +349,70 @@ export function SeatingBoard({ eventId, initial }: Props) {
           </div>
         ) : null}
 
-        {!hasAttending ? (
+        {!showBoard ? (
           <p className="rounded-2xl border border-dashed border-[color:var(--color-border)] px-4 py-10 text-center text-sm text-[color:var(--color-ink-500)]">
             {t('noAttending')}
           </p>
         ) : (
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(220px,300px)_1fr]">
-            <UnassignedColumn
-              guests={unassigned}
-              activeId={activeId}
-              label={t('unassignedTitle')}
-              emptyLabel={t('unassignedEmpty')}
-              hint={t('unassignedHint')}
-              seatLabel={t('seatLabel')}
-            />
-
-            {tables.length === 0 ? (
-              <p className="rounded-2xl border border-dashed border-[color:var(--color-border)] px-4 py-10 text-center text-sm text-[color:var(--color-ink-500)]">
-                {t('noTables')}
+          <>
+            {totalSeats === 0 ? (
+              <p className="rounded-2xl border border-dashed border-[color:var(--color-border)] px-4 py-4 text-center text-sm text-[color:var(--color-ink-500)]">
+                {t('noAttending')}
               </p>
-            ) : view === 'plan' ? (
-              <SeatingCanvas
-                tables={tables}
-                onUnassignGuest={handleUnassignGuest}
-                onToggleShape={handleToggleShape}
-                onDelete={handleDeleteTable}
-                labels={{
-                  shapeToggle: t('shapeToggle'),
-                  del: t('deleteTable'),
-                  unassign: t('clickToUnassign'),
-                  empty: t('tableEmpty'),
-                }}
+            ) : null}
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(220px,300px)_1fr]">
+              <UnassignedColumn
+                guests={unassigned}
+                activeId={activeId}
+                label={t('unassignedTitle')}
+                emptyLabel={t('unassignedEmpty')}
+                hint={t('unassignedHint')}
+                seatLabel={t('seatLabel')}
               />
-            ) : (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {tables.map((table) => (
-                  <TableCard
-                    key={table._id}
-                    table={table}
-                    activeId={activeId}
-                    onDelete={() => handleDeleteTable(table._id)}
-                    onCapacityChange={(raw) => handleCapacityChange(table._id, raw)}
-                    labels={{
-                      occupancy: t('occupancy', {
-                        occupied: table.occupancy,
-                        capacity: table.capacity,
-                      }),
-                      over: t('overCapacity'),
-                      del: t('deleteTable'),
-                      capacity: t('capacityLabel'),
-                      empty: t('tableEmpty'),
-                      seat: t('seatLabel'),
-                    }}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
+
+              {tables.length === 0 ? (
+                <p className="rounded-2xl border border-dashed border-[color:var(--color-border)] px-4 py-10 text-center text-sm text-[color:var(--color-ink-500)]">
+                  {t('noTables')}
+                </p>
+              ) : view === 'plan' ? (
+                <SeatingCanvas
+                  tables={tables}
+                  onUnassignGuest={handleUnassignGuest}
+                  onToggleShape={handleToggleShape}
+                  onDelete={handleDeleteTable}
+                  labels={{
+                    shapeToggle: t('shapeToggle'),
+                    del: t('deleteTable'),
+                    unassign: t('clickToUnassign'),
+                    empty: t('tableEmpty'),
+                  }}
+                />
+              ) : (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  {tables.map((table) => (
+                    <TableCard
+                      key={table._id}
+                      table={table}
+                      activeId={activeId}
+                      onDelete={() => handleDeleteTable(table._id)}
+                      onCapacityChange={(raw) => handleCapacityChange(table._id, raw)}
+                      labels={{
+                        occupancy: t('occupancy', {
+                          occupied: table.occupancy,
+                          capacity: table.capacity,
+                        }),
+                        over: t('overCapacity'),
+                        del: t('deleteTable'),
+                        capacity: t('capacityLabel'),
+                        empty: t('tableEmpty'),
+                        seat: t('seatLabel'),
+                      }}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          </>
         )}
       </div>
 
@@ -493,7 +510,7 @@ function TableCard({
           <span
             className={`inline-flex items-center gap-1 text-xs ${
               table.overCapacity
-                ? 'text-[color:var(--color-danger)]'
+                ? 'text-[color:var(--color-danger-text,var(--color-danger))]'
                 : 'text-[color:var(--color-ink-500)]'
             }`}
             data-testid="table-occupancy"
@@ -529,7 +546,7 @@ function TableCard({
             onClick={onDelete}
             aria-label={labels.del}
             data-testid="delete-table"
-            className="focus-ring flex h-7 w-7 items-center justify-center rounded-md text-[color:var(--color-ink-500)] transition-colors hover:bg-[color:var(--color-danger)]/10 hover:text-[color:var(--color-danger)]"
+            className="focus-ring flex h-7 w-7 items-center justify-center rounded-md text-[color:var(--color-ink-500)] transition-colors hover:bg-[color:var(--color-danger)]/10 hover:text-[color:var(--color-danger-text,var(--color-danger))]"
           >
             <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden />
           </button>

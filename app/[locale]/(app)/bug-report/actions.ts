@@ -1,7 +1,6 @@
 'use server';
 
-import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 
 export type BugReportInput = {
   url: string;
@@ -26,10 +25,8 @@ export async function submitBugReportAction(input: BugReportInput): Promise<BugR
   const description = input.description?.trim() ?? '';
   if (description.length < 3) return { ok: false, error: 'DESCRIPTION_TOO_SHORT' };
 
-  const session = await getSession();
   try {
-    await getConvexServerClient().mutation(convexApi.submitBugReport, {
-      reporterId: session?.userId,
+    await getAuthedConvexClient().mutation(convexApi.submitBugReport, {
       url: input.url.slice(0, 2000),
       pathname: input.pathname.slice(0, 500),
       description,

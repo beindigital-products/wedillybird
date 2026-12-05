@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { zonedLocalToUtcMs } from '@/lib/events/zoned-time';
 
 const HEX_COLOR = /^#([0-9a-fA-F]{3}){1,2}$/;
 const MIN_FUTURE_BUFFER_MS = 60 * 60 * 1000;
@@ -21,13 +22,33 @@ export const eventTitleSchema = z
   .min(2, 'Validation.titleTooShort')
   .max(120, 'Validation.titleTooLong');
 
+/**
+ * Heure murale saisie (« yyyy-MM-ddTHH:mm », sans fuseau). Elle n'est convertie
+ * en instant UTC qu'une fois le fuseau de l'événement connu : voir
+ * `resolveEventDate` (SEN-001).
+ */
 export const eventDateSchema = z
   .string()
   .trim()
   .min(1, 'Validation.dateRequired')
-  .refine((val) => !Number.isNaN(Date.parse(val)), 'Validation.dateInvalid')
-  .transform((val) => new Date(val).getTime())
-  .refine((ts) => ts > Date.now() + MIN_FUTURE_BUFFER_MS, 'Validation.dateMustBeFuture');
+  .refine((val) => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(val), 'Validation.dateInvalid');
+
+/**
+ * Convertit la date saisie en ms UTC dans le fuseau de l'événement et exerce
+ * les règles de date (valide, dans le futur). L'erreur est posée sur `eventDate`.
+ */
+function resolveEventDate(local: string, timeZone: string, ctx: z.RefinementCtx): number {
+  const ms = zonedLocalToUtcMs(local, timeZone);
+  if (ms === null) {
+    ctx.addIssue({ code: 'custom', path: ['eventDate'], message: 'Validation.dateInvalid' });
+    return z.NEVER;
+  }
+  if (ms <= Date.now() + MIN_FUTURE_BUFFER_MS) {
+    ctx.addIssue({ code: 'custom', path: ['eventDate'], message: 'Validation.dateMustBeFuture' });
+    return z.NEVER;
+  }
+  return ms;
+}
 
 export const timezoneSchema = z
   .string()
@@ -85,7 +106,7 @@ export const weddingStateSchema = z
   .regex(/^([A-Z]{2}|CA-[A-Z]{2})$/, 'Validation.weddingStateInvalid')
   .optional();
 
-export const createEventSchema = z.object({
+const createEventShape = z.object({
   title: eventTitleSchema,
   partnerA: partnerNameSchema,
   partnerB: partnerNameSchema,
@@ -100,14 +121,19 @@ export const createEventSchema = z.object({
   weddingState: weddingStateSchema,
 });
 
-export type CreateEventInput = z.infer<typeof createEventSchema>;
+export const createEventSchema = createEventShape.transform((input, ctx) => ({
+  ...input,
+  eventDate: resolveEventDate(input.eventDate, input.timezone, ctx),
+}));
+
+export type CreateEventInput = z.output<typeof createEventSchema>;
 
 /**
  * Édition partielle d'un événement existant. Tous les champs sont optionnels :
  * on n'envoie que ce qui change. `clearVenue=true` permet de retirer un lieu
  * sans en remettre un (cas où le couple n'a plus de lieu).
  */
-export const updateEventSchema = z.object({
+const updateEventShape = z.object({
   title: eventTitleSchema.optional(),
   partnerA: partnerNameSchema.optional(),
   partnerB: partnerNameSchema.optional(),
@@ -121,7 +147,20 @@ export const updateEventSchema = z.object({
   themeFont: z.string().trim().max(80).optional(),
 });
 
-export type UpdateEventInput = z.infer<typeof updateEventSchema>;
+export const updateEventSchema = updateEventShape.transform((input, ctx) => {
+  if (input.eventDate === undefined) return { ...input, eventDate: undefined };
+  if (!input.timezone) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['timezone'],
+      message: 'Validation.timezoneRequired',
+    });
+    return z.NEVER;
+  }
+  return { ...input, eventDate: resolveEventDate(input.eventDate, input.timezone, ctx) };
+});
+
+export type UpdateEventInput = z.output<typeof updateEventSchema>;
 
 export interface NormalizedEventInput {
   title: string;

@@ -2,10 +2,13 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ArrowLeft } from 'lucide-react';
 import { Link, redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { TeamManager } from '@/components/pro/team-manager';
 import { effectiveProTier } from '@/lib/payments/entitlements';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('proTeam');
 
 export default async function ProTeamPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -14,16 +17,15 @@ export default async function ProTeamPage({ params }: { params: Promise<{ locale
   const session = await getSession();
   if (!session) redirect({ href: '/sign-in', locale });
 
-  const convex = getConvexServerClient();
-  const org = await convex.query(convexApi.myOrganization, { userId: session!.userId });
+  const convex = getAuthedConvexClient();
+  const org = await convex.query(convexApi.myOrganization, {});
   if (!org) redirect({ href: '/pro/onboarding', locale });
 
   const members = await convex.query(convexApi.listOrgMembers, {
     organizationId: org!._id,
-    requesterId: session!.userId,
   });
 
-  const user = await convex.query(convexApi.currentUser, { userId: session!.userId });
+  const user = await convex.query(convexApi.currentUser, {});
   const t = await getTranslations('Pro');
 
   return (

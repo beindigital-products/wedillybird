@@ -126,11 +126,12 @@ describe('PhotoUploader (owner mode)', () => {
 });
 
 describe('PhotoUploader (drag-and-drop)', () => {
-  it('expose une dropzone accessible avec role=button et label', () => {
+  it('expose une dropzone accessible : role=button, nom tiré du texte visible (A11Y-008)', () => {
     render(<PhotoUploader mode="owner" eventId="evt_1" getUploadUrl={vi.fn()} confirm={vi.fn()} />);
     const dropzone = screen.getByTestId('photo-uploader-dropzone');
     expect(dropzone).toHaveAttribute('role', 'button');
-    expect(dropzone).toHaveAttribute('aria-label', 'dropzoneTitle');
+    expect(dropzone).not.toHaveAttribute('aria-label');
+    expect(dropzone).toHaveTextContent('dropzoneTitle');
     expect(dropzone).toHaveAttribute('data-drag-over', 'false');
   });
 

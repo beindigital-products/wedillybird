@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { validatePhotoBookAddress, type PhotoBookAddressInput } from '@/lib/photos/photo-book';
 
 export type RequestPhotoBookResult =
@@ -30,10 +30,9 @@ export async function requestPhotoBookAction(
   if (!validation.ok) return { ok: false, error: 'INVALID_ADDRESS' };
 
   try {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     const res = await convex.mutation(convexApi.requestPhotoBook, {
       eventId,
-      requesterId: session.userId,
       recipientName: validation.value.recipientName,
       addressLine1: validation.value.addressLine1,
       addressLine2: validation.value.addressLine2,

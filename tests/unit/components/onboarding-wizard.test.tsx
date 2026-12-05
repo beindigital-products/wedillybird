@@ -176,6 +176,92 @@ describe('OnboardingWizard', () => {
     });
   });
 
+  describe('FON-001 — un compte neuf peut choisir « agence »', () => {
+    it('affiche le step rôle pour un compte `couple` (rôle par défaut d’un compte neuf)', async () => {
+      const user = userEvent.setup();
+      render(<OnboardingWizard initialPhone="+33612345678" initialRole="couple" />);
+      await user.type(screen.getByLabelText('Onboarding.fullNameLabel'), 'Alice Martin');
+      await user.type(screen.getByLabelText('Onboarding.emailLabel'), 'alice@example.com');
+      await user.click(screen.getByRole('button', { name: 'Onboarding.next' }));
+      const group = screen.getByRole('radiogroup');
+      expect(within(group).getAllByRole('radio')).toHaveLength(2);
+    });
+
+    it('présélectionne « pro » quand l’intention vient d’un forfait pro', async () => {
+      completeOnboardingActionMock.mockResolvedValue({ ok: true });
+      const user = userEvent.setup();
+      render(
+        <OnboardingWizard
+          initialPhone="+33612345678"
+          initialRole="couple"
+          intent={{ kind: 'pro', plan: 'business', billing: 'monthly' }}
+        />,
+      );
+      await user.type(screen.getByLabelText('Onboarding.fullNameLabel'), 'Agence Test');
+      await user.type(screen.getByLabelText('Onboarding.emailLabel'), 'a@example.com');
+      await user.click(screen.getByRole('button', { name: 'Onboarding.next' }));
+
+      const radios = within(screen.getByRole('radiogroup')).getAllByRole('radio');
+      expect(radios[1]).toHaveAttribute('aria-checked', 'true');
+      await user.click(screen.getByRole('button', { name: 'Onboarding.finish' }));
+      const formData = completeOnboardingActionMock.mock.calls[0]![0] as FormData;
+      expect(formData.get('role')).toBe('pro');
+      expect(formData.get('plan')).toBe('business');
+      expect(formData.get('billing')).toBe('monthly');
+    });
+
+    it('transmet un forfait particulier sans forcer le rôle', async () => {
+      completeOnboardingActionMock.mockResolvedValue({ ok: true });
+      const user = userEvent.setup();
+      render(
+        <OnboardingWizard
+          initialPhone="+33612345678"
+          initialRole="couple"
+          intent={{ kind: 'consumer', plan: 'premium' }}
+        />,
+      );
+      await user.type(screen.getByLabelText('Onboarding.fullNameLabel'), 'Alice Martin');
+      await user.type(screen.getByLabelText('Onboarding.emailLabel'), 'alice@example.com');
+      await user.click(screen.getByRole('button', { name: 'Onboarding.next' }));
+      const radios = within(screen.getByRole('radiogroup')).getAllByRole('radio');
+      expect(radios[0]).toHaveAttribute('aria-checked', 'true');
+      await user.click(screen.getByRole('button', { name: 'Onboarding.finish' }));
+      const formData = completeOnboardingActionMock.mock.calls[0]![0] as FormData;
+      expect(formData.get('plan')).toBe('premium');
+    });
+  });
+
+  describe('FON-005 — le téléphone est facultatif (« Plus tard »)', () => {
+    it('propose « Plus tard » sur le step téléphone et passe au rôle sans numéro', async () => {
+      completeOnboardingActionMock.mockResolvedValue({ ok: true });
+      const fetchSpy = vi.spyOn(global, 'fetch');
+      const user = userEvent.setup();
+      render(<OnboardingWizard initialEmail="alice@example.com" initialRole="couple" />);
+      await user.type(screen.getByLabelText('Onboarding.fullNameLabel'), 'Alice Martin');
+      await user.click(screen.getByRole('button', { name: 'Onboarding.next' }));
+      expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('stepSecure');
+
+      await user.click(screen.getByRole('button', { name: 'Onboarding.skipPhone' }));
+      expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('stepRole');
+      await user.click(within(screen.getByRole('radiogroup')).getAllByRole('radio')[0]!);
+      await user.click(screen.getByRole('button', { name: 'Onboarding.finish' }));
+
+      expect(completeOnboardingActionMock).toHaveBeenCalledTimes(1);
+      expect(fetchSpy).not.toHaveBeenCalled();
+      fetchSpy.mockRestore();
+    });
+
+    it('un compte e-mail dont le rôle est déjà établi termine directement avec « Plus tard »', async () => {
+      completeOnboardingActionMock.mockResolvedValue({ ok: true });
+      const user = userEvent.setup();
+      render(<OnboardingWizard initialEmail="sarah@example.com" initialRole="pro" />);
+      await user.type(screen.getByLabelText('Onboarding.fullNameLabel'), 'Sarah Coach');
+      await user.click(screen.getByRole('button', { name: 'Onboarding.next' }));
+      await user.click(screen.getByRole('button', { name: 'Onboarding.skipPhone' }));
+      expect(completeOnboardingActionMock).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('secure step (phone link)', () => {
     let fetchSpy: ReturnType<typeof vi.spyOn>;
 

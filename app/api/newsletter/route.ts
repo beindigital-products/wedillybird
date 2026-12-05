@@ -4,6 +4,7 @@ import { captureServer, EVENTS } from '@/lib/analytics/posthog-server';
 import { sendEmail } from '@/lib/email';
 import { renderNewsletterSignup } from '@/lib/email/templates';
 import { isHoneypotTriggered, newsletterSchema } from '@/lib/validators/contact';
+import { checkPublicSendQuota, tooManyRequests, trustedClientIp } from './_rate-limit';
 
 /**
  * POST /api/newsletter — inscription newsletter (footer landing).
@@ -36,11 +37,11 @@ async function readPayload(request: Request): Promise<Record<string, unknown> | 
   }
 }
 
-function clientIp(request: Request): string | undefined {
-  const forwarded = request.headers.get('x-forwarded-for');
-  if (forwarded) return forwarded.split(',')[0]?.trim();
-  return request.headers.get('x-real-ip') ?? undefined;
-}
+/**
+ * Adresse acceptable pour un envoi : plus stricte que le schéma partagé (dont
+ * l'expression régulière laisse passer `<script>@x.test`). FON-021.
+ */
+const STRICT_EMAIL_RE = /^[A-Za-z0-9._%+'-]+@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}$/;
 
 export async function POST(request: Request) {
   const payload = await readPayload(request);
@@ -64,7 +65,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true });
   }
 
-  const ip = clientIp(request);
+  if (!STRICT_EMAIL_RE.test(parsed.data.email) || parsed.data.email.length > 254) {
+    return NextResponse.json(
+      { ok: false, error: 'INVALID_INPUT', fieldErrors: { email: ['Validation.emailInvalid'] } },
+      { status: 400 },
+    );
+  }
+
+  // SEC-010 : limite par IP réelle (en-tête plateforme) + plafond global.
+  const quota = await checkPublicSendQuota('newsletter', request.headers);
+  if (!quota.allowed) return tooManyRequests(quota.retryAfterSec);
+
+  const ip = trustedClientIp(request.headers);
   const source =
     typeof payload.source === 'string' && payload.source.length > 0
       ? payload.source.slice(0, 60)
@@ -74,11 +86,13 @@ export async function POST(request: Request) {
   let subscribeResult: { alreadyActive: boolean; reactivated: boolean };
   try {
     const convex = getConvexServerClient();
-    subscribeResult = await convex.mutation(convexApi.newsletterSubscribe, {
+    const result = await convex.mutation(convexApi.newsletterSubscribe, {
       email: parsed.data.email,
       source,
       ipAddress: ip,
     });
+    if (result.rateLimited) return tooManyRequests(Math.ceil(result.retryAfterMs / 1000));
+    subscribeResult = result;
   } catch (err) {
     console.error('[newsletter] convex subscribe failed', err);
     return NextResponse.json({ ok: false, error: 'STORE_FAILED' }, { status: 502 });

@@ -14,10 +14,10 @@ import { renderNotificationText, relativeTime } from '@/lib/notifications/render
  * Même source que la cloche (`useQuery`, temps réel) mais toujours dépliée.
  * Theme-portable via tokens sémantiques (hérite du `data-theme` du parent).
  */
-export function NotificationsPanel({ userId, limit = 6 }: { userId: string; limit?: number }) {
+export function NotificationsPanel({ limit = 6 }: { limit?: number }) {
   const t = useTranslations('Notifications');
   const locale = useLocale();
-  const data = useQuery(clientApi.notificationsForUser, { userId });
+  const data = useQuery(clientApi.notificationsForUser, {});
   const markAllRead = useMutation(clientApi.markAllNotificationsRead);
   const markRead = useMutation(clientApi.markNotificationRead);
   // Base temporelle capturée une fois au montant (initialiseur lazy = position
@@ -47,7 +47,7 @@ export function NotificationsPanel({ userId, limit = 6 }: { userId: string; limi
         {unread > 0 ? (
           <button
             type="button"
-            onClick={() => void markAllRead({ userId })}
+            onClick={() => void markAllRead({})}
             className="focus-ring inline-flex items-center gap-1 text-xs text-[color:var(--color-primary)] transition-opacity hover:opacity-80"
           >
             <CheckCheck className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />
@@ -99,7 +99,7 @@ export function NotificationsPanel({ userId, limit = 6 }: { userId: string; limi
                     href={n.link as never}
                     className={cls}
                     onClick={() => {
-                      if (isUnread) void markRead({ notificationId: n._id, userId });
+                      if (isUnread) void markRead({ notificationId: n._id });
                     }}
                   >
                     {body}

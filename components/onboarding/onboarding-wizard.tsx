@@ -21,6 +21,7 @@ import { completeOnboardingAction } from '@/app/[locale]/(auth)/actions';
 import { isValidEmail } from '@/lib/validators/email';
 import { currencyForLocale, currencyOptions, type BudgetCurrency } from '@/lib/currency';
 import { isSettledRole, type StoredRole } from '@/lib/auth/onboarding-role';
+import { type PlanIntent } from '@/lib/auth/plan-intent';
 
 type Role = 'couple' | 'pro';
 type StepKey = 'profile' | 'secure' | 'role';
@@ -56,10 +57,14 @@ const STEP_EYEBROW_KEYS: Record<StepKey, 'eyebrow.profile' | 'eyebrow.secure' | 
  *
  * Steps dynamiques :
  *  - profile : nom + email (obligatoire)
- *  - secure  : phone WhatsApp via OTP (n'apparaît que si l'user n'en a pas)
+ *  - secure  : phone WhatsApp via OTP (n'apparaît que si l'user n'en a pas).
+ *    **Facultatif** (« Plus tard ») : un compte e-mail doit pouvoir créer un
+ *    événement et payer sans WhatsApp (FON-005). Le tableau de bord propose de
+ *    lier le numéro ensuite (`LinkMethodCard`).
  *  - role    : couple vs pro (toujours dernier, et **masqué** si le compte a
- *    déjà un rôle : admin plateforme, ou partenaire déjà passé `pro` via son
- *    lien d'invitation — leur poser la question les rétrograderait)
+ *    déjà un rôle établi : admin plateforme, ou partenaire déjà passé `pro` via
+ *    son lien d'invitation — leur poser la question les rétrograderait). Un
+ *    compte neuf est `couple` par défaut : il voit le step (FON-001).
  *
  * Logique d'apparition du step `secure` :
  *  - initialEmail rempli + initialPhone vide (magic link) → step `secure` ajouté.
@@ -72,10 +77,13 @@ export function OnboardingWizard({
   initialEmail = '',
   initialPhone = '',
   initialRole = null,
+  intent = null,
 }: {
   initialEmail?: string;
   initialPhone?: string;
   initialRole?: StoredRole | null;
+  /** Forfait choisi sur la page tarifs (`?plan=`), déjà validé côté serveur. */
+  intent?: PlanIntent | null;
 }) {
   const t = useTranslations('Onboarding');
   const tCommon = useTranslations('Common');
@@ -98,7 +106,8 @@ export function OnboardingWizard({
   const [form, setForm] = useState<FormState>({
     fullName: '',
     email: initialEmail,
-    role: null,
+    // Un forfait pro présélectionne « pro » ; le choix reste modifiable.
+    role: intent?.kind === 'pro' ? 'pro' : intent?.kind === 'consumer' ? 'couple' : null,
     currency: currencyForLocale(locale),
   });
   const [fieldErrors, setFieldErrors] = useState<Record<string, string | undefined>>({});
@@ -219,6 +228,10 @@ export function OnboardingWizard({
     formData.set('fullName', form.fullName.trim());
     // Rôle omis quand il est déjà établi : le serveur conserve l'existant.
     if (selectedRole) formData.set('role', selectedRole);
+    if (intent) {
+      formData.set('plan', intent.plan);
+      if (intent.kind === 'pro' && intent.billing) formData.set('billing', intent.billing);
+    }
     formData.set('email', form.email.trim());
     formData.set('currency', form.currency);
 
@@ -314,7 +327,7 @@ export function OnboardingWizard({
                 aria-invalid={!!fieldErrors.fullName}
               />
               {fieldErrors.fullName ? (
-                <p className="text-xs text-[color:var(--color-destructive)]">
+                <p className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]">
                   {fieldErrors.fullName}
                 </p>
               ) : null}
@@ -343,7 +356,9 @@ export function OnboardingWizard({
                 </p>
               )}
               {fieldErrors.email ? (
-                <p className="text-xs text-[color:var(--color-destructive)]">{fieldErrors.email}</p>
+                <p className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]">
+                  {fieldErrors.email}
+                </p>
               ) : null}
             </div>
 
@@ -424,7 +439,10 @@ export function OnboardingWizard({
                     {t('phoneRequiredHint')}
                   </p>
                   {secureError ? (
-                    <p role="alert" className="text-xs text-[color:var(--color-destructive)]">
+                    <p
+                      role="alert"
+                      className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]"
+                    >
                       {secureError}
                     </p>
                   ) : null}
@@ -435,6 +453,14 @@ export function OnboardingWizard({
                   disabled={securePending || phone.trim().length === 0}
                 >
                   {securePending ? t('sending') : t('sendCode')}
+                </Button>
+                <Button
+                  variant="ghost"
+                  type="button"
+                  onClick={advanceOrSubmit}
+                  disabled={securePending || pending}
+                >
+                  {t('skipPhone')}
                 </Button>
               </div>
             ) : (
@@ -461,6 +487,14 @@ export function OnboardingWizard({
                 >
                   ← {t('changeNumber')}
                 </button>
+                <Button
+                  variant="ghost"
+                  type="button"
+                  onClick={advanceOrSubmit}
+                  disabled={securePending || pending}
+                >
+                  {t('skipPhone')}
+                </Button>
               </div>
             )}
           </motion.section>
@@ -559,7 +593,10 @@ export function OnboardingWizard({
       {/* Erreur de soumission — hors AnimatePresence : selon le compte, le
           formulaire part du step `profile`, `secure` ou `role`. */}
       {error ? (
-        <p role="alert" className="text-sm text-[color:var(--color-destructive)]">
+        <p
+          role="alert"
+          className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+        >
           {error}
         </p>
       ) : null}
@@ -599,6 +636,8 @@ function mapLinkErrorToCopy(
   switch (code) {
     case 'PHONE_TAKEN':
       return t('errors.phoneTaken');
+    case 'PHONE_ALREADY_SET':
+      return t('errors.alreadyLinked');
     case 'ALREADY_LINKED':
       return t('errors.alreadyLinked');
     case 'INVALID_PHONE':

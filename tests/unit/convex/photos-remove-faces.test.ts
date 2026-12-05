@@ -30,7 +30,15 @@ function findScheduleByArgs<T extends Record<string, unknown>>(
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyMutation = { _handler: (ctx: any, args: any) => Promise<any> };
-const removeFn = remove as unknown as AnyMutation;
+const rawRemove = remove as unknown as AnyMutation;
+// L'identité vient de `ctx.auth` (JWT) : on la simule depuis `requesterId`.
+const removeFn: AnyMutation = {
+  _handler: (ctx, args) =>
+    rawRemove._handler(
+      { ...ctx, auth: { getUserIdentity: async () => ({ subject: args.requesterId }) } },
+      args,
+    ),
+};
 
 interface MockPhoto {
   _id: string;
@@ -105,7 +113,7 @@ describe('photos:remove — cleanup photoFaces + Rekognition DeleteFaces', () =>
     const photo: MockPhoto = {
       _id: 'photo_1',
       eventId: 'event_1',
-      s3Key: 'raw/event_1/photo_1.jpg',
+      s3Key: 'incoming/event_1/00000001-aaaa-4bbb-8ccc-dddddddddddd.jpg',
     };
     const event: MockEvent = {
       _id: 'event_1',
@@ -148,14 +156,16 @@ describe('photos:remove — cleanup photoFaces + Rekognition DeleteFaces', () =>
       (a) => typeof a?.s3Key === 'string',
     );
     expect(s3DeleteCall).toBeDefined();
-    expect(s3DeleteCall?.args).toEqual({ s3Key: 'raw/event_1/photo_1.jpg' });
+    expect(s3DeleteCall?.args).toEqual({
+      s3Key: 'incoming/event_1/00000001-aaaa-4bbb-8ccc-dddddddddddd.jpg',
+    });
   });
 
   it('skip silencieux du DeleteFaces quand event.faceCollectionId est undefined', async () => {
     const photo: MockPhoto = {
       _id: 'photo_2',
       eventId: 'event_2',
-      s3Key: 'raw/event_2/photo_2.jpg',
+      s3Key: 'incoming/event_2/00000002-aaaa-4bbb-8ccc-dddddddddddd.jpg',
     };
     const event: MockEvent = {
       _id: 'event_2',
@@ -186,7 +196,7 @@ describe('photos:remove — cleanup photoFaces + Rekognition DeleteFaces', () =>
     const photo: MockPhoto = {
       _id: 'photo_3',
       eventId: 'event_3',
-      s3Key: 'raw/event_3/photo_3.jpg',
+      s3Key: 'incoming/event_3/00000003-aaaa-4bbb-8ccc-dddddddddddd.jpg',
     };
     const event: MockEvent = {
       _id: 'event_3',

@@ -6,6 +6,24 @@ import { Archive, Check, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PhotoBookOrderDialog } from '@/components/payments/photo-book-order-dialog';
 import { formatAmount, getUpsellPrice, type Currency } from '@/lib/payments/plans';
+import { useEffectiveCurrency } from '@/stores/currency-store';
+
+const KNOWN_ERRORS = new Set([
+  'invalid_input',
+  'forbidden',
+  'plan_required',
+  'premium_required',
+  'already_purchased',
+  'invalid_plan_price',
+  'stripe_driver_not_configured',
+  'network',
+]);
+
+/** Un code inconnu retombe sur `unknown` : jamais de clé brute à l'écran (INT-009). */
+function errorKey(code: string): string {
+  const key = code.toLowerCase();
+  return KNOWN_ERRORS.has(key) ? key : 'unknown';
+}
 
 type PhotoBookStatus = 'requested' | 'in_production' | 'shipped' | 'cancelled';
 
@@ -23,7 +41,14 @@ interface Props {
  * payé. Prolonge la galerie à 5 ans et débloque l'archive HD. Paiement one-shot
  * via `/api/checkout/upsell`.
  */
-export function PostEventUpsellCard({ eventId, currency, purchased, photoBook }: Props) {
+export function PostEventUpsellCard({
+  eventId,
+  currency: serverCurrency,
+  purchased,
+  photoBook,
+}: Props) {
+  // Devise = pays de facturation (cookie géo) ou choix du visiteur, jamais la langue.
+  const currency = useEffectiveCurrency(serverCurrency);
   const t = useTranslations('Upgrade.upsell');
   const locale = useLocale();
   const [pending, startTransition] = useTransition();
@@ -126,7 +151,7 @@ export function PostEventUpsellCard({ eventId, currency, purchased, photoBook }:
       </ul>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="font-display text-2xl break-keep">
-          {formatAmount(getUpsellPrice(currency), currency)}
+          {formatAmount(getUpsellPrice(currency), currency, locale)}
         </span>
         <Button
           onClick={handleBuy}
@@ -139,8 +164,11 @@ export function PostEventUpsellCard({ eventId, currency, purchased, photoBook }:
         </Button>
       </div>
       {error ? (
-        <p role="alert" className="text-sm text-[color:var(--color-destructive)]">
-          {t(`errors.${error.toLowerCase()}` as const)}
+        <p
+          role="alert"
+          className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+        >
+          {t(`errors.${errorKey(error)}` as const)}
         </p>
       ) : null}
     </section>

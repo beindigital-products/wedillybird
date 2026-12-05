@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useTransition, type ReactNode } from 'react';
 import { ChevronsUpDown, LogOut, SquareArrowOutUpRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
@@ -153,13 +153,14 @@ function AdminSidebar({ current, adminName }: { current: AdminSection; adminName
 function AdminAccountMenu({ adminName }: { adminName?: string }) {
   const t = useTranslations('Admin');
   const initials = initialsOf(adminName);
+  const [signingOut, startSignOut] = useTransition();
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          aria-label={t('shell.account')}
+          aria-label={adminName ? `${adminName} · ${t('shell.account')}` : t('shell.account')}
           className={cn(
             'focus-ring flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left transition-colors',
             'hover:bg-[color:var(--color-surface-elevated)]',
@@ -192,14 +193,21 @@ function AdminAccountMenu({ adminName }: { adminName?: string }) {
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <form action={signOutAction}>
-          <DropdownMenuItem asChild variant="destructive">
-            <button type="submit" className="w-full">
-              <LogOut strokeWidth={1.75} aria-hidden />
-              {t('shell.signOut')}
-            </button>
-          </DropdownMenuItem>
-        </form>
+        {/* Pas de <form> ici : le contenu du menu est démonté à la fermeture,
+            avant l'envoi du formulaire (INT2-001). L'action serveur est appelée
+            directement ; elle efface la session puis redirige vers l'accueil. */}
+        <DropdownMenuItem
+          variant="destructive"
+          disabled={signingOut}
+          onSelect={() => {
+            startSignOut(async () => {
+              await signOutAction();
+            });
+          }}
+        >
+          <LogOut strokeWidth={1.75} aria-hidden />
+          {t('shell.signOut')}
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

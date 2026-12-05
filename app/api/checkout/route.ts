@@ -3,13 +3,17 @@ import { cookies } from 'next/headers';
 import { z } from 'zod';
 import { getActiveSession } from '@/lib/auth/session';
 import { assertSameOrigin } from '@/lib/auth/csrf';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
-import { PLANS } from '@/lib/payments/plans';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
+import { checkoutAmountMinor } from '@/lib/payments/upgrade-pricing';
+import { GEO_CURRENCY_COOKIE, resolveBillingCurrency } from '@/lib/payments/billing-currency';
 import { detectCountryFromHeaders, routePayment } from '@/lib/payments/country';
 import { getPaymentDriver } from '@/lib/payments';
 import { createOneTimeAmountCoupon } from '@/lib/payments/drivers/stripe';
 import { splitOrderDiscounts } from '@/lib/payments/affiliate-discount';
+import { GUEST_CAP_ESSENTIAL } from '@/convex/lib/guestCap';
 import { captureServer, EVENTS } from '@/lib/analytics/posthog-server';
+
+const PLAN_GUEST_CAP = { essential: GUEST_CAP_ESSENTIAL } as const;
 
 const bodySchema = z.object({
   eventId: z.string().min(1),
@@ -33,11 +37,54 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   const plan = parsed.plan;
+
+  // Propriété et forfait actuel vérifiés AVANT toute session chez le prestataire
+  // (FON-017) : un event inexistant ou étranger n'ouvre plus de session Stripe.
+  const convexForEvent = getAuthedConvexClient();
+  let event;
+  try {
+    event = await convexForEvent.query(convexApi.getEventById, {
+      eventId: parsed.eventId,
+    });
+  } catch {
+    return NextResponse.json({ error: 'INVALID_INPUT' }, { status: 400 });
+  }
+  if (!event) return NextResponse.json({ error: 'EVENT_NOT_FOUND' }, { status: 404 });
+  if (event.ownerId !== session.userId) {
+    return NextResponse.json({ error: 'FORBIDDEN' }, { status: 403 });
+  }
+
+  // FON2-001 : l'Essentiel ne s'achète pas au-dessus de son plafond d'invités
+  // (un event au Premium choisi accepte 250 invités tant que rien n'est payé).
+  const guestCount = event.guestCount ?? 0;
+  if (plan === 'essential' && guestCount > PLAN_GUEST_CAP.essential) {
+    return NextResponse.json(
+      { error: 'GUEST_LIMIT_EXCEEDED', guestCount, cap: PLAN_GUEST_CAP.essential },
+      { status: 409 },
+    );
+  }
+
+  const webhookSecret = process.env.CONVEX_WEBHOOK_SECRET;
+  if (!webhookSecret) {
+    return NextResponse.json({ error: 'WEBHOOK_SECRET_NOT_CONFIGURED' }, { status: 500 });
+  }
+
+  // Devise = pays de facturation (cookie géo `wbb_ccy`, sinon en-tête géoIP),
+  // jamais la langue (FON-006). Un choix explicite du sélecteur de devise prime.
   const country = detectCountryFromHeaders(req.headers);
-  const routing = routePayment(country, {
-    currency: parsed.currency,
+  const billingCurrency = resolveBillingCurrency({
+    explicit: parsed.currency,
+    cookie: (await cookies()).get(GEO_CURRENCY_COOKIE)?.value,
+    country,
   });
-  const amountMinor = PLANS[plan].prices[routing.currency];
+  const routing = routePayment(country, { currency: billingCurrency });
+  // Montant = prix de la grille dans cette devise ; Essentiel → Premium coûte la
+  // différence (FON-009). `null` = forfait déjà acquis ou supérieur (FON-002).
+  const price = checkoutAmountMinor(plan, event.planTier, routing.currency);
+  if (!price) {
+    return NextResponse.json({ error: 'PLAN_NOT_AN_UPGRADE' }, { status: 409 });
+  }
+  const amountMinor = price.amountMinor;
   if (amountMinor <= 0) {
     return NextResponse.json({ error: 'INVALID_PLAN_PRICE' }, { status: 400 });
   }
@@ -58,7 +105,7 @@ export async function POST(req: Request): Promise<Response> {
   const refCode = (await cookies()).get('wdb_ref')?.value;
   if (refCode) {
     try {
-      const aff = await getConvexServerClient().query(convexApi.getAffiliateByCode, {
+      const aff = await getAuthedConvexClient().query(convexApi.getAffiliateByCode, {
         code: refCode,
       });
       if (aff) {
@@ -89,11 +136,10 @@ export async function POST(req: Request): Promise<Response> {
       creditAvailableMinor: 0,
     });
     try {
-      const convex = getConvexServerClient();
+      const convex = getAuthedConvexClient();
       const reserved =
         creditBudgetMinor > 0
           ? await convex.mutation(convexApi.reserveCreditForCheckout, {
-              userId: session.userId,
               reservationId,
               currency: routing.currency,
               orderMinor: creditBudgetMinor,
@@ -124,7 +170,7 @@ export async function POST(req: Request): Promise<Response> {
       console.error('[checkout] remise non appliquée', err);
       if (creditReserved) {
         try {
-          await getConvexServerClient().mutation(convexApi.releaseCreditReservation, {
+          await getAuthedConvexClient().mutation(convexApi.releaseCreditReservation, {
             reservationId,
           });
         } catch {
@@ -152,12 +198,13 @@ export async function POST(req: Request): Promise<Response> {
       affiliateId,
       discountCouponId,
       creditReservationId,
+      upgradeFrom: event.planTier,
     });
   } catch (err) {
     // Session non créée → relâche le crédit réservé (sinon bloqué jusqu'au GC).
     if (creditReserved) {
       try {
-        await getConvexServerClient().mutation(convexApi.releaseCreditReservation, {
+        await getAuthedConvexClient().mutation(convexApi.releaseCreditReservation, {
           reservationId,
         });
       } catch {
@@ -169,9 +216,9 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   try {
-    const convex = getConvexServerClient();
+    const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.recordPaymentIntent, {
-      userId: session.userId,
+      webhookSecret,
       eventId: parsed.eventId,
       plan,
       currency: routing.currency,
@@ -189,7 +236,7 @@ export async function POST(req: Request): Promise<Response> {
     // coupon, lui, a bien été consommé. Le crédit serait dépensé deux fois.
     if (creditReserved) {
       try {
-        await getConvexServerClient().mutation(convexApi.releaseCreditReservation, {
+        await getAuthedConvexClient().mutation(convexApi.releaseCreditReservation, {
           reservationId,
         });
       } catch {
@@ -197,8 +244,14 @@ export async function POST(req: Request): Promise<Response> {
       }
     }
     const message = err instanceof Error ? err.message : 'UNKNOWN';
-    if (message === 'FORBIDDEN') {
+    if (message.includes('FORBIDDEN')) {
       return NextResponse.json({ error: 'FORBIDDEN' }, { status: 403 });
+    }
+    if (message.includes('GUEST_LIMIT_EXCEEDED')) {
+      return NextResponse.json({ error: 'GUEST_LIMIT_EXCEEDED' }, { status: 409 });
+    }
+    if (message.includes('PLAN_NOT_AN_UPGRADE')) {
+      return NextResponse.json({ error: 'PLAN_NOT_AN_UPGRADE' }, { status: 409 });
     }
     return NextResponse.json({ error: 'PAYMENT_RECORD_FAILED' }, { status: 500 });
   }

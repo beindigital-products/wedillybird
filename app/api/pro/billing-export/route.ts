@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getActiveSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
+import { loadBillingContext } from '@/lib/pro/billing-context';
 import { listSubscriptionInvoices } from '@/lib/payments/drivers/stripe';
 import {
   buildBillingCsv,
@@ -17,7 +18,7 @@ import {
  * crédits Pay-as-you-go) pour un mois donné, en CSV (séparateur `;`, BOM UTF-8
  * pour Excel). Authentification : session HMAC obligatoire.
  *
- * 401 — pas de session · 404 — pas d'organisation · 200 — text/csv attachment.
+ * 401 — pas de session · 403 — ni owner ni admin · 404 — pas d'organisation · 200 — text/csv attachment.
  */
 export async function GET(req: Request): Promise<Response> {
   const session = await getActiveSession();
@@ -25,17 +26,23 @@ export async function GET(req: Request): Promise<Response> {
 
   const month = new URL(req.url).searchParams.get('month') ?? '';
 
-  const convex = getConvexServerClient();
-  const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
-  if (!org) return NextResponse.json({ error: 'NO_ORG' }, { status: 404 });
+  const convex = getAuthedConvexClient();
+  // SEC2-001 : export comptable réservé owner/admin (garde Convex côté serveur).
+  const ctx = await loadBillingContext(convex);
+  if (!ctx.ok) {
+    if (ctx.error === 'NO_ORG') return NextResponse.json({ error: 'NO_ORG' }, { status: 404 });
+    if (ctx.error === 'FORBIDDEN')
+      return NextResponse.json({ error: 'FORBIDDEN' }, { status: 403 });
+    return NextResponse.json({ error: 'UNKNOWN' }, { status: 500 });
+  }
+  const org = ctx.ctx;
 
   const rows: BillingExportRow[] = [];
 
   // Crédits Pay-as-you-go (source Convex réelle).
   try {
     const payg = await convex.query(convexApi.listPaygPurchasesByOrganization, {
-      organizationId: org._id,
-      requesterId: session.userId,
+      organizationId: org.organizationId,
     });
     for (const p of payg) {
       rows.push({

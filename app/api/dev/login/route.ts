@@ -18,7 +18,13 @@ export async function POST(request: Request) {
   }
 
   const convex = getConvexServerClient();
-  const user = await convex.query(convexApi.userByPhone, { phone: fixture.phone });
+  // `userByPhone` n'est plus une query anonyme (SEC-001) : elle exige le secret
+  // partagé serveur. Cette route reste bloquée en production (garde ci-dessus).
+  const secret = process.env.CONVEX_WEBHOOK_SECRET;
+  if (!secret) {
+    return NextResponse.json({ error: 'WEBHOOK_SECRET_NOT_CONFIGURED' }, { status: 500 });
+  }
+  const user = await convex.query(convexApi.userByPhone, { phone: fixture.phone, secret });
   if (!user) {
     return NextResponse.json({ error: 'USER_NOT_SEEDED' }, { status: 404 });
   }

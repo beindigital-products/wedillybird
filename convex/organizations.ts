@@ -1,6 +1,7 @@
 import { v } from 'convex/values';
 import {
   internalMutation,
+  internalQuery,
   mutation,
   query,
   type MutationCtx,
@@ -12,6 +13,9 @@ import { BUDGET_CURRENCY } from './lib/currency';
 import { pickUniqueSlug, slugifyOrgName } from './lib/uniqueSlug';
 import { seatLimitForTier } from './lib/entitlements';
 import { newPurge, purgeOrganization } from './lib/purge';
+import { optionalUserId, requireUser, requireUserId } from './lib/identity';
+import { assertWebhookSecret } from './lib/webhookSecret';
+import { assertOrgManage } from './lib/orgAuth';
 
 const ROLE = v.union(
   v.literal('owner'),
@@ -57,15 +61,14 @@ async function assertCanRead(
 
 export const create = mutation({
   args: {
-    ownerId: v.id('users'),
     name: v.string(),
     primaryColor: v.optional(v.string()),
     accentColor: v.optional(v.string()),
     currency: v.optional(BUDGET_CURRENCY),
   },
   handler: async (ctx, args) => {
-    const owner = await ctx.db.get(args.ownerId);
-    if (!owner) throw new Error('USER_NOT_FOUND');
+    const owner = await requireUser(ctx);
+    const ownerId = owner._id;
     if (owner.role !== 'pro' && owner.role !== 'admin') throw new Error('NOT_PRO');
 
     const trimmed = args.name.trim();
@@ -76,7 +79,7 @@ export const create = mutation({
     const now = Date.now();
 
     const id = await ctx.db.insert('organizations', {
-      ownerId: args.ownerId,
+      ownerId,
       name: trimmed,
       slug,
       primaryColor: args.primaryColor,
@@ -88,10 +91,10 @@ export const create = mutation({
 
     await ctx.db.insert('organizationMemberships', {
       organizationId: id,
-      userId: args.ownerId,
+      userId: ownerId,
       role: 'owner',
       status: 'active',
-      invitedBy: args.ownerId,
+      invitedBy: ownerId,
       invitedAt: now,
       acceptedAt: now,
     });
@@ -109,14 +112,13 @@ function assertHexColor(value: string, field: string): void {
 export const updateBranding = mutation({
   args: {
     organizationId: v.id('organizations'),
-    requesterId: v.id('users'),
     name: v.optional(v.string()),
     primaryColor: v.optional(v.string()),
     accentColor: v.optional(v.string()),
     logoStorageId: v.optional(v.id('_storage')),
   },
   handler: async (ctx, args) => {
-    await assertCanManage(ctx, args.organizationId, args.requesterId);
+    await assertCanManage(ctx, args.organizationId, await requireUserId(ctx));
     const patch: Partial<Doc<'organizations'>> = { updatedAt: Date.now() };
     if (args.name !== undefined) {
       const trimmed = args.name.trim();
@@ -141,7 +143,6 @@ export const updateBranding = mutation({
 export const updateMessagingDefaults = mutation({
   args: {
     organizationId: v.id('organizations'),
-    requesterId: v.id('users'),
     defaults: v.object({
       channel: v.union(v.literal('whatsapp'), v.literal('sms'), v.literal('auto')),
       senderName: v.string(),
@@ -157,7 +158,7 @@ export const updateMessagingDefaults = mutation({
     }),
   },
   handler: async (ctx, args) => {
-    await assertCanManage(ctx, args.organizationId, args.requesterId);
+    await assertCanManage(ctx, args.organizationId, await requireUserId(ctx));
     const senderName = args.defaults.senderName.trim().slice(0, 120) || 'Wedillybird';
     await ctx.db.patch(args.organizationId, {
       messagingDefaults: { ...args.defaults, senderName },
@@ -173,7 +174,6 @@ const NOTIF_CHANNEL = v.object({ email: v.boolean(), app: v.boolean() });
 export const updateNotificationPrefs = mutation({
   args: {
     organizationId: v.id('organizations'),
-    requesterId: v.id('users'),
     prefs: v.object({
       rsvp: NOTIF_CHANNEL,
       payment: NOTIF_CHANNEL,
@@ -183,7 +183,7 @@ export const updateNotificationPrefs = mutation({
     }),
   },
   handler: async (ctx, args) => {
-    await assertCanManage(ctx, args.organizationId, args.requesterId);
+    await assertCanManage(ctx, args.organizationId, await requireUserId(ctx));
     await ctx.db.patch(args.organizationId, {
       notificationPrefs: args.prefs,
       updatedAt: Date.now(),
@@ -200,11 +200,10 @@ export const updateNotificationPrefs = mutation({
 export const setPaymentsSettings = mutation({
   args: {
     organizationId: v.id('organizations'),
-    requesterId: v.id('users'),
     mode: v.optional(v.union(v.literal('byop'), v.literal('manual'))),
   },
   handler: async (ctx, args) => {
-    await assertCanManage(ctx, args.organizationId, args.requesterId);
+    await assertCanManage(ctx, args.organizationId, await requireUserId(ctx));
     const patch: Record<string, unknown> = { updatedAt: Date.now() };
     if (args.mode !== undefined) patch.paymentsMode = args.mode;
     await ctx.db.patch(args.organizationId, patch);
@@ -219,19 +218,20 @@ export const setPaymentsSettings = mutation({
 export const transferOwnership = mutation({
   args: {
     organizationId: v.id('organizations'),
-    requesterId: v.id('users'),
     newOwnerUserId: v.id('users'),
   },
   handler: async (ctx, args) => {
+    // Zone de danger : un jeton valide d'un compte suspendu ne suffit pas.
+    const requesterId = (await requireUser(ctx))._id;
     const org = await ctx.db.get(args.organizationId);
     if (!org) throw new Error('NOT_FOUND');
-    if (org.ownerId !== args.requesterId) throw new Error('OWNER_ONLY');
-    if (args.newOwnerUserId === args.requesterId) throw new Error('ALREADY_OWNER');
+    if (org.ownerId !== requesterId) throw new Error('OWNER_ONLY');
+    if (args.newOwnerUserId === requesterId) throw new Error('ALREADY_OWNER');
     const memberships = await ctx.db
       .query('organizationMemberships')
       .withIndex('by_organization', (q) => q.eq('organizationId', org._id))
       .collect();
-    const current = memberships.find((m) => m.userId === args.requesterId);
+    const current = memberships.find((m) => m.userId === requesterId);
     const target = memberships.find(
       (m) => m.userId === args.newOwnerUserId && m.status === 'active',
     );
@@ -262,13 +262,14 @@ export const transferOwnership = mutation({
 export const deleteOrganization = mutation({
   args: {
     organizationId: v.id('organizations'),
-    requesterId: v.id('users'),
     confirmName: v.string(),
   },
   handler: async (ctx, args) => {
+    // Zone de danger : un jeton valide d'un compte suspendu ne suffit pas.
+    const requesterId = (await requireUser(ctx))._id;
     const org = await ctx.db.get(args.organizationId);
     if (!org) throw new Error('NOT_FOUND');
-    if (org.ownerId !== args.requesterId) throw new Error('OWNER_ONLY');
+    if (org.ownerId !== requesterId) throw new Error('OWNER_ONLY');
     if (args.confirmName.trim() !== org.name) throw new Error('NAME_MISMATCH');
 
     const purge = newPurge();
@@ -284,13 +285,12 @@ export const deleteOrganization = mutation({
 export const updateWhiteLabel = mutation({
   args: {
     organizationId: v.id('organizations'),
-    requesterId: v.id('users'),
     customDomain: v.optional(v.string()),
     senderEmail: v.optional(v.string()),
     whiteLabelFull: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
-    await assertCanManage(ctx, args.organizationId, args.requesterId);
+    await assertCanManage(ctx, args.organizationId, await requireUserId(ctx));
     const org = await ctx.db.get(args.organizationId);
     if (!org) throw new Error('NOT_FOUND');
     if (org.subscriptionTier !== 'agency') throw new Error('FEATURE_NOT_IN_PLAN');
@@ -328,10 +328,9 @@ export const updateWhiteLabel = mutation({
 export const generateLogoUploadUrl = mutation({
   args: {
     organizationId: v.id('organizations'),
-    requesterId: v.id('users'),
   },
-  handler: async (ctx, { organizationId, requesterId }) => {
-    await assertCanManage(ctx, organizationId, requesterId);
+  handler: async (ctx, { organizationId }) => {
+    await assertCanManage(ctx, organizationId, await requireUserId(ctx));
     const uploadUrl = await ctx.storage.generateUploadUrl();
     return { uploadUrl };
   },
@@ -346,11 +345,10 @@ export const generateLogoUploadUrl = mutation({
 export const setLogo = mutation({
   args: {
     organizationId: v.id('organizations'),
-    requesterId: v.id('users'),
     logoStorageId: v.id('_storage'),
   },
-  handler: async (ctx, { organizationId, requesterId, logoStorageId }) => {
-    await assertCanManage(ctx, organizationId, requesterId);
+  handler: async (ctx, { organizationId, logoStorageId }) => {
+    await assertCanManage(ctx, organizationId, await requireUserId(ctx));
     const org = await ctx.db.get(organizationId);
     if (!org) throw new Error('NOT_FOUND');
     const previous = org.logoStorageId;
@@ -379,10 +377,9 @@ export const setLogo = mutation({
 export const clearLogo = mutation({
   args: {
     organizationId: v.id('organizations'),
-    requesterId: v.id('users'),
   },
-  handler: async (ctx, { organizationId, requesterId }) => {
-    await assertCanManage(ctx, organizationId, requesterId);
+  handler: async (ctx, { organizationId }) => {
+    await assertCanManage(ctx, organizationId, await requireUserId(ctx));
     const org = await ctx.db.get(organizationId);
     if (!org) throw new Error('NOT_FOUND');
     if (!org.logoStorageId) return { ok: true as const, alreadyEmpty: true };
@@ -401,8 +398,10 @@ export const clearLogo = mutation({
 });
 
 export const myOrganization = query({
-  args: { userId: v.id('users') },
-  handler: async (ctx, { userId }) => {
+  args: {}, // identité = ctx.auth
+  handler: async (ctx) => {
+    const userId = await optionalUserId(ctx);
+    if (!userId) return null;
     const membership = await ctx.db
       .query('organizationMemberships')
       .withIndex('by_user', (q) => q.eq('userId', userId))
@@ -427,7 +426,11 @@ export const myOrganization = query({
       messagingDefaults: org.messagingDefaults ?? null,
       paymentsMode: org.paymentsMode ?? null,
       payoutSchedule: org.payoutSchedule ?? null,
-      stripeCustomerId: org.stripeCustomerId,
+      // SEC2-001 : l'identifiant client Stripe n'est exposé qu'à owner/admin.
+      stripeCustomerId:
+        membership.role === 'owner' || membership.role === 'admin'
+          ? org.stripeCustomerId
+          : undefined,
       subscriptionTier: org.subscriptionTier,
       subscriptionStatus: org.subscriptionStatus,
       subscriptionPeriodEnd: org.subscriptionPeriodEnd,
@@ -443,10 +446,39 @@ export const myOrganization = query({
   },
 });
 
+/**
+ * Contexte de facturation de l'agence de l'appelant (SEC2-001). Réservé aux
+ * owner/admin : `FORBIDDEN` pour planner/viewer. `null` si l'appelant n'a pas
+ * d'organisation active. Utilisé par les actions et routes serveur qui parlent
+ * à Stripe (abonnement, PAYG, portail, export, finances Connect).
+ */
+export const billingContext = query({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await requireUserId(ctx);
+    const membership = await ctx.db
+      .query('organizationMemberships')
+      .withIndex('by_user', (q) => q.eq('userId', userId))
+      .filter((q) => q.eq(q.field('status'), 'active'))
+      .first();
+    if (!membership) return null;
+    await assertOrgManage(ctx, membership.organizationId, userId);
+    const org = await ctx.db.get(membership.organizationId);
+    if (!org) return null;
+    return {
+      organizationId: org._id,
+      name: org.name,
+      stripeCustomerId: org.stripeCustomerId ?? null,
+      stripeConnectAccountId: org.stripeConnectAccountId ?? null,
+      myRole: membership.role,
+    };
+  },
+});
+
 export const getById = query({
-  args: { organizationId: v.id('organizations'), requesterId: v.id('users') },
-  handler: async (ctx, { organizationId, requesterId }) => {
-    const membership = await assertCanRead(ctx, organizationId, requesterId);
+  args: { organizationId: v.id('organizations') },
+  handler: async (ctx, { organizationId }) => {
+    const membership = await assertCanRead(ctx, organizationId, await requireUserId(ctx));
     const org = await ctx.db.get(organizationId);
     if (!org) throw new Error('NOT_FOUND');
     const logoUrl = org.logoStorageId ? await ctx.storage.getUrl(org.logoStorageId) : null;
@@ -498,9 +530,10 @@ export const findBySlug = query({
 });
 
 export const listEvents = query({
-  args: { organizationId: v.id('organizations'), requesterId: v.id('users') },
-  handler: async (ctx, { organizationId, requesterId }) => {
-    await assertCanRead(ctx, organizationId, requesterId);
+  args: { organizationId: v.id('organizations') },
+  handler: async (ctx, { organizationId }) => {
+    const callerId = await requireUserId(ctx);
+    await assertCanRead(ctx, organizationId, callerId);
     const events = await ctx.db
       .query('events')
       .withIndex('by_organization', (q) => q.eq('organizationId', organizationId))
@@ -518,16 +551,18 @@ export const listEvents = query({
       status: e.status,
       planTier: e.planTier,
       maxGuests: e.maxGuests,
-      ownerId: e.ownerId,
+      // Pas d'`_id` utilisateur dans la réponse (SEC-006) : un booléen suffit.
+      isOwnedByCaller: e.ownerId === callerId,
       venue: e.venue?.name,
     }));
   },
 });
 
 export const listMembers = query({
-  args: { organizationId: v.id('organizations'), requesterId: v.id('users') },
-  handler: async (ctx, { organizationId, requesterId }) => {
-    await assertCanRead(ctx, organizationId, requesterId);
+  args: { organizationId: v.id('organizations') },
+  handler: async (ctx, { organizationId }) => {
+    const callerId = await requireUserId(ctx);
+    await assertCanRead(ctx, organizationId, callerId);
     const memberships = await ctx.db
       .query('organizationMemberships')
       .withIndex('by_organization', (q) => q.eq('organizationId', organizationId))
@@ -537,7 +572,11 @@ export const listMembers = query({
         const user = m.userId ? await ctx.db.get(m.userId) : null;
         return {
           _id: m._id,
+          // `userId` reste nécessaire à l'UI (repère « vous », affectation d'un
+          // client à un membre). Il n'ouvre aucun droit : l'identité vient du
+          // jeton (`ctx.auth`), jamais d'un argument (SEC-006).
           userId: m.userId,
+          isYou: m.userId === callerId,
           role: m.role,
           status: m.status,
           fullName: user?.fullName,
@@ -573,13 +612,13 @@ function generateInviteToken(): string {
 export const invite = mutation({
   args: {
     organizationId: v.id('organizations'),
-    requesterId: v.id('users'),
     phone: v.optional(v.string()),
     email: v.optional(v.string()),
     role: ROLE,
   },
   handler: async (ctx, args) => {
-    await assertCanManage(ctx, args.organizationId, args.requesterId);
+    const requesterId = await requireUserId(ctx);
+    await assertCanManage(ctx, args.organizationId, requesterId);
     if (args.role === 'owner') throw new Error('CANNOT_ASSIGN_OWNER');
     if (!args.phone && !args.email) throw new Error('NO_CONTACT');
 
@@ -621,13 +660,13 @@ export const invite = mutation({
       role: args.role,
       status: 'pending',
       inviteToken: token,
-      invitedBy: args.requesterId,
+      invitedBy: requesterId,
       invitedAt: now,
     });
 
     // Notify any existing org members that someone was invited (best effort).
     if (args.email) {
-      const inviter = await ctx.db.get(args.requesterId);
+      const inviter = await ctx.db.get(requesterId);
       if (org && inviter) {
         const inviteeName = args.email.split('@')[0];
         const inviterLabel = inviter.fullName ?? inviter.phone;
@@ -655,15 +694,75 @@ export const invite = mutation({
   },
 });
 
+/**
+ * INT-035 : une invitation vise un destinataire précis. Le propriétaire (ou tout
+ * membre déjà actif) ne peut pas la consommer, et un compte dont le téléphone /
+ * l'e-mail contredit celui de l'invitation est refusé. Un compte sans e-mail
+ * (inscrit par téléphone) reste accepté : le jeton aléatoire de 20 caractères
+ * est alors la preuve.
+ */
+async function inviteBlockReason(
+  ctx: QueryCtx | MutationCtx,
+  membership: Doc<'organizationMemberships'>,
+  user: Doc<'users'>,
+): Promise<'ALREADY_MEMBER' | 'INVITE_FOR_ANOTHER_USER' | null> {
+  const existing = await getMembership(ctx, membership.organizationId, user._id);
+  if (existing && existing._id !== membership._id && existing.status === 'active') {
+    return 'ALREADY_MEMBER';
+  }
+  if (membership.userId && membership.userId !== user._id) return 'INVITE_FOR_ANOTHER_USER';
+  if (
+    membership.invitedEmail &&
+    user.email &&
+    membership.invitedEmail.trim().toLowerCase() !== user.email.trim().toLowerCase()
+  ) {
+    return 'INVITE_FOR_ANOTHER_USER';
+  }
+  if (membership.invitedPhone && user.phone && membership.invitedPhone !== user.phone) {
+    return 'INVITE_FOR_ANOTHER_USER';
+  }
+  return null;
+}
+
+/**
+ * Ce que la page `/pro/invite/<token>` doit proposer à l'appelant connecté :
+ * accepter, ou un message précis (déjà membre, invitation pour un autre compte,
+ * introuvable, déjà utilisée). N'expose ni l'organisation ni l'invité.
+ */
+export const inviteStatus = query({
+  args: { token: v.string() },
+  handler: async (ctx, { token }) => {
+    const userId = await optionalUserId(ctx);
+    const membership = await ctx.db
+      .query('organizationMemberships')
+      .withIndex('by_invite_token', (q) => q.eq('inviteToken', token))
+      .first();
+    if (!membership) return { state: 'not_found' as const };
+    if (membership.status !== 'pending') return { state: 'used' as const };
+    if (!userId) return { state: 'ok' as const };
+    const user = await ctx.db.get(userId);
+    if (!user) return { state: 'ok' as const };
+    const blocked = await inviteBlockReason(ctx, membership, user);
+    if (blocked === 'ALREADY_MEMBER') return { state: 'already_member' as const };
+    if (blocked) return { state: 'other_account' as const };
+    return { state: 'ok' as const };
+  },
+});
+
 export const acceptInvite = mutation({
-  args: { token: v.string(), userId: v.id('users') },
-  handler: async (ctx, { token, userId }) => {
+  args: { token: v.string() },
+  handler: async (ctx, { token }) => {
+    const user = await requireUser(ctx);
+    const userId = user._id;
     const membership = await ctx.db
       .query('organizationMemberships')
       .withIndex('by_invite_token', (q) => q.eq('inviteToken', token))
       .first();
     if (!membership) throw new Error('INVITE_NOT_FOUND');
     if (membership.status !== 'pending') throw new Error('INVITE_ALREADY_USED');
+
+    const blocked = await inviteBlockReason(ctx, membership, user);
+    if (blocked) throw new Error(blocked);
 
     await ctx.db.patch(membership._id, {
       userId,
@@ -676,8 +775,9 @@ export const acceptInvite = mutation({
 });
 
 export const revokeMembership = mutation({
-  args: { membershipId: v.id('organizationMemberships'), requesterId: v.id('users') },
-  handler: async (ctx, { membershipId, requesterId }) => {
+  args: { membershipId: v.id('organizationMemberships') },
+  handler: async (ctx, { membershipId }) => {
+    const requesterId = await requireUserId(ctx);
     const m = await ctx.db.get(membershipId);
     if (!m) throw new Error('NOT_FOUND');
     await assertCanManage(ctx, m.organizationId, requesterId);
@@ -689,8 +789,12 @@ export const revokeMembership = mutation({
 
 /** Change le rôle d'un membre (owner/admin uniquement ; jamais l'owner). */
 export const updateMemberRole = mutation({
-  args: { membershipId: v.id('organizationMemberships'), requesterId: v.id('users'), role: ROLE },
-  handler: async (ctx, { membershipId, requesterId, role }) => {
+  args: {
+    membershipId: v.id('organizationMemberships'),
+    role: ROLE,
+  },
+  handler: async (ctx, { membershipId, role }) => {
+    const requesterId = await requireUserId(ctx);
     const m = await ctx.db.get(membershipId);
     if (!m) throw new Error('NOT_FOUND');
     await assertCanManage(ctx, m.organizationId, requesterId);
@@ -703,8 +807,9 @@ export const updateMemberRole = mutation({
 
 /** Annule une invitation en attente (supprime la ligne). */
 export const cancelInvite = mutation({
-  args: { membershipId: v.id('organizationMemberships'), requesterId: v.id('users') },
-  handler: async (ctx, { membershipId, requesterId }) => {
+  args: { membershipId: v.id('organizationMemberships') },
+  handler: async (ctx, { membershipId }) => {
+    const requesterId = await requireUserId(ctx);
     const m = await ctx.db.get(membershipId);
     if (!m) throw new Error('NOT_FOUND');
     await assertCanManage(ctx, m.organizationId, requesterId);
@@ -716,8 +821,9 @@ export const cancelInvite = mutation({
 
 /** Renvoie une invitation en attente (régénère un token). */
 export const resendInvite = mutation({
-  args: { membershipId: v.id('organizationMemberships'), requesterId: v.id('users') },
-  handler: async (ctx, { membershipId, requesterId }) => {
+  args: { membershipId: v.id('organizationMemberships') },
+  handler: async (ctx, { membershipId }) => {
+    const requesterId = await requireUserId(ctx);
     const m = await ctx.db.get(membershipId);
     if (!m) throw new Error('NOT_FOUND');
     await assertCanManage(ctx, m.organizationId, requesterId);
@@ -734,8 +840,9 @@ export const resendInvite = mutation({
 
 /** Réactive un membre révoqué (reconsomme un siège — quota vérifié). */
 export const reactivateMember = mutation({
-  args: { membershipId: v.id('organizationMemberships'), requesterId: v.id('users') },
-  handler: async (ctx, { membershipId, requesterId }) => {
+  args: { membershipId: v.id('organizationMemberships') },
+  handler: async (ctx, { membershipId }) => {
+    const requesterId = await requireUserId(ctx);
     const m = await ctx.db.get(membershipId);
     if (!m) throw new Error('NOT_FOUND');
     await assertCanManage(ctx, m.organizationId, requesterId);
@@ -913,14 +1020,12 @@ export const updateSubscriptionFromWebhook = mutation({
     subscriptionPeriodEnd: v.optional(v.number()),
   },
   handler: async (ctx, { webhookSecret, ...rest }) => {
-    const expected = process.env.CONVEX_WEBHOOK_SECRET;
-    if (!expected) throw new Error('WEBHOOK_SECRET_NOT_CONFIGURED');
-    if (webhookSecret !== expected) throw new Error('INVALID_WEBHOOK_SECRET');
+    assertWebhookSecret(webhookSecret);
     return applySubscriptionPatch(ctx, rest);
   },
 });
 
-export const findByStripeSubscription = query({
+export const findByStripeSubscription = internalQuery({
   args: { stripeSubscriptionId: v.string() },
   handler: async (ctx, { stripeSubscriptionId }) => {
     return ctx.db
@@ -932,7 +1037,7 @@ export const findByStripeSubscription = query({
   },
 });
 
-export const findByStripeCustomer = query({
+export const findByStripeCustomer = internalQuery({
   args: { stripeCustomerId: v.string() },
   handler: async (ctx, { stripeCustomerId }) => {
     return ctx.db
@@ -942,17 +1047,46 @@ export const findByStripeCustomer = query({
   },
 });
 
+/**
+ * Pont webhook : résilie l'abonnement d'une organisation retrouvée par son id
+ * d'abonnement Stripe (`customer.subscription.deleted`). Remplace l'ancien
+ * couple « query publique findByStripeSubscription + mutation » : la recherche
+ * se fait côté serveur Convex et ne renvoie plus de document brut (SEC-006).
+ */
+export const cancelSubscriptionByStripeId = mutation({
+  args: { webhookSecret: v.string(), stripeSubscriptionId: v.string() },
+  handler: async (ctx, { webhookSecret, stripeSubscriptionId }) => {
+    assertWebhookSecret(webhookSecret);
+    const org = await ctx.db
+      .query('organizations')
+      .withIndex('by_stripe_subscription', (q) =>
+        q.eq('stripeSubscriptionId', stripeSubscriptionId),
+      )
+      .first();
+    if (!org) return { ok: true as const, found: false as const };
+    await applySubscriptionPatch(ctx, {
+      organizationId: org._id,
+      subscriptionStatus: 'canceled',
+    });
+    return { ok: true as const, found: true as const };
+  },
+});
+
 /* --------------------------- Stripe Connect (versements) --------------------------- */
 
 /** Statut Connect d'une agence (lecture pour tout membre). */
 export const connectStatus = query({
-  args: { organizationId: v.id('organizations'), requesterId: v.id('users') },
-  handler: async (ctx, { organizationId, requesterId }) => {
-    await assertCanRead(ctx, organizationId, requesterId);
+  args: { organizationId: v.id('organizations') },
+  handler: async (ctx, { organizationId }) => {
+    const callerId = await requireUserId(ctx);
+    const membership = await assertCanRead(ctx, organizationId, callerId);
     const org = await ctx.db.get(organizationId);
     if (!org) throw new Error('NOT_FOUND');
+    const canSeeAccount = membership.role === 'owner' || membership.role === 'admin';
     return {
-      accountId: org.stripeConnectAccountId ?? null,
+      // SEC2-001 : l'identifiant du compte connecté n'est exposé qu'à owner/admin.
+      accountId: canSeeAccount ? (org.stripeConnectAccountId ?? null) : null,
+      connected: Boolean(org.stripeConnectAccountId),
       chargesEnabled: Boolean(org.stripeConnectChargesEnabled),
       payoutsEnabled: Boolean(org.stripeConnectPayoutsEnabled),
       detailsSubmitted: Boolean(org.stripeConnectDetailsSubmitted),
@@ -969,11 +1103,10 @@ export const connectStatus = query({
 export const setConnectAccount = mutation({
   args: {
     organizationId: v.id('organizations'),
-    requesterId: v.id('users'),
     stripeConnectAccountId: v.string(),
   },
-  handler: async (ctx, { organizationId, requesterId, stripeConnectAccountId }) => {
-    await assertCanManage(ctx, organizationId, requesterId);
+  handler: async (ctx, { organizationId, stripeConnectAccountId }) => {
+    await assertCanManage(ctx, organizationId, await requireUserId(ctx));
     await ctx.db.patch(organizationId, {
       stripeConnectAccountId,
       stripeConnectChargesEnabled: false,
@@ -993,13 +1126,12 @@ export const setConnectAccount = mutation({
 export const updateConnectStatus = mutation({
   args: {
     organizationId: v.id('organizations'),
-    requesterId: v.id('users'),
     chargesEnabled: v.boolean(),
     detailsSubmitted: v.boolean(),
     payoutsEnabled: v.boolean(),
   },
   handler: async (ctx, args) => {
-    await assertCanManage(ctx, args.organizationId, args.requesterId);
+    await assertCanManage(ctx, args.organizationId, await requireUserId(ctx));
     await ctx.db.patch(args.organizationId, {
       stripeConnectChargesEnabled: args.chargesEnabled,
       stripeConnectDetailsSubmitted: args.detailsSubmitted,
@@ -1012,9 +1144,9 @@ export const updateConnectStatus = mutation({
 
 /** Déconnecte le compte Stripe de l'agence (oubli + repli en suivi manuel). */
 export const disconnectStripeAccount = mutation({
-  args: { organizationId: v.id('organizations'), requesterId: v.id('users') },
-  handler: async (ctx, { organizationId, requesterId }) => {
-    await assertCanManage(ctx, organizationId, requesterId);
+  args: { organizationId: v.id('organizations') },
+  handler: async (ctx, { organizationId }) => {
+    await assertCanManage(ctx, organizationId, await requireUserId(ctx));
     await ctx.db.patch(organizationId, {
       stripeConnectAccountId: undefined,
       stripeConnectChargesEnabled: false,

@@ -1,4 +1,5 @@
 import { v } from 'convex/values';
+import { requireUserId } from './lib/identity';
 import { action } from './_generated/server';
 import { internal } from './_generated/api';
 import {
@@ -42,9 +43,9 @@ interface BroadcastResult {
 export const broadcast = action({
   args: {
     eventId: v.id('events'),
-    requesterId: v.id('users'),
   },
-  handler: async (ctx, { eventId, requesterId }): Promise<BroadcastResult> => {
+  handler: async (ctx, { eventId }): Promise<BroadcastResult> => {
+    const requesterId = await requireUserId(ctx);
     const event = await ctx.runQuery(internal.events._getForBroadcast, {
       eventId,
       requesterId,
@@ -53,6 +54,12 @@ export const broadcast = action({
 
     if (event.status !== 'active') {
       throw new Error('EVENT_NOT_PUBLISHED');
+    }
+
+    // FON2-001 : défense en profondeur, jamais plus d'invitations que le
+    // plafond du forfait PAYÉ (un Essentiel acheté après 250 invités saisis).
+    if (event.guestCount > event.guestCap) {
+      throw new Error('INVITATION_LIMIT_EXCEEDED');
     }
 
     const guests = await ctx.runQuery(internal.guests.listToInvite, { eventId });

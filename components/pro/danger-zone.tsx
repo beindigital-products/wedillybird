@@ -204,7 +204,10 @@ function TransferDialog({
         </Select>
       </label>
       {error ? (
-        <p role="alert" className="text-sm text-[color:var(--color-danger)]">
+        <p
+          role="alert"
+          className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+        >
           {error}
         </p>
       ) : null}
@@ -259,7 +262,7 @@ function ConfirmDeleteDialog({
     <Modal
       label={t('danger.deleteTitle')}
       eyebrow={t('danger.irreversibleAction')}
-      eyebrowColor="var(--color-danger)"
+      eyebrowColor="var(--color-danger-text, var(--color-danger))"
       title={t('danger.deleteModalTitle', { orgName })}
       onClose={onClose}
       danger
@@ -282,7 +285,10 @@ function ConfirmDeleteDialog({
         />
       </label>
       {error ? (
-        <p role="alert" className="text-sm text-[color:var(--color-danger)]">
+        <p
+          role="alert"
+          className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+        >
           {error}
         </p>
       ) : null}

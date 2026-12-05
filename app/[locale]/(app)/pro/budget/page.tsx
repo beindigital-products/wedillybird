@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Wallet } from 'lucide-react';
 import { requireProContext } from '@/lib/pro/require-pro-context';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { BudgetBoard } from '@/components/pro/budget/budget-board';
 import { effectiveProTier, tierHasFeature } from '@/lib/payments/entitlements';
@@ -22,7 +22,7 @@ export default async function ProBudgetPage({
   const { locale } = await params;
   const sp = await searchParams;
   setRequestLocale(locale);
-  const { session, org, user } = await requireProContext(locale);
+  const { org, user } = await requireProContext(locale);
   const t = await getTranslations('ProPages');
   // Palier EFFECTIF : un cadeau expiré ne doit pas laisser la fonctionnalité
   // ouverte, alors que `subscriptionTier` reste écrit sur l'organisation.
@@ -31,10 +31,9 @@ export default async function ProBudgetPage({
 
   const shellOrg = { name: org.name, primaryColor: org.primaryColor, tier, role: org.myRole };
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
   const events = await convex.query(convexApi.listOrgEvents, {
     organizationId: org._id,
-    requesterId: session.userId,
   });
 
   if (events.length === 0) {
@@ -71,11 +70,9 @@ export default async function ProBudgetPage({
   const [budget, vendors] = await Promise.all([
     convex.query(convexApi.budgetListByEvent, {
       eventId: selectedId,
-      requesterId: session.userId,
     }),
     convex.query(convexApi.vendorsListByOrg, {
       organizationId: org._id,
-      requesterId: session.userId,
     }),
   ]);
 

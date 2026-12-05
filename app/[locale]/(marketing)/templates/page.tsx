@@ -1,26 +1,50 @@
+import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo/alternates';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
 import { ArrowLeft, Sparkles } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { WedillybirdLogo } from '@/components/brand/wedillybird-logo';
 import { LandingFooterRich } from '@/components/landing/footer-rich';
 import { TemplatesCta } from '@/components/landing/templates-cta';
+import { TemplatePreview } from '@/components/marketing/template-preview';
+import { formatSampleDate } from '@/lib/invitation/sample-date';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { cn } from '@/lib/cn';
 
 const TEMPLATES = [
-  { id: 1, key: 'tpl1', tagCount: 2, color: 'bg-slate-50 border-slate-200' },
-  { id: 2, key: 'tpl2', tagCount: 2, color: 'bg-rose-50 border-rose-200' },
-  { id: 3, key: 'tpl3', tagCount: 2, color: 'bg-amber-50 border-amber-200' },
-  { id: 4, key: 'tpl4', tagCount: 1, color: 'bg-stone-50 border-stone-200' },
-  { id: 5, key: 'tpl5', tagCount: 2, color: 'bg-orange-50 border-orange-200' },
-  { id: 6, key: 'tpl6', tagCount: 2, color: 'bg-zinc-900 border-zinc-800 text-white' },
+  { id: 1, key: 'tpl1', tagCount: 2 },
+  { id: 2, key: 'tpl2', tagCount: 2 },
+  { id: 3, key: 'tpl3', tagCount: 2 },
+  { id: 4, key: 'tpl4', tagCount: 1 },
+  { id: 5, key: 'tpl5', tagCount: 2 },
+  { id: 6, key: 'tpl6', tagCount: 2 },
 ] as const;
+
+// Couple fictif de la démo publique (cf. `/demo`) : mêmes prénoms partout.
+const SAMPLE_NAMES = 'Léa & Adam';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'Marketing.templates' });
+  return pageMetadata({
+    locale,
+    path: '/templates',
+    title: t('title'),
+    description: t('subtitle'),
+  });
+}
 
 export default async function TemplatesPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('Marketing');
+  const tDemo = await getTranslations('Demo');
+  const sampleDate = formatSampleDate(locale);
+  const venue = tDemo('venueName');
 
   return (
     <>
@@ -33,13 +57,13 @@ export default async function TemplatesPage({ params }: { params: Promise<{ loca
             href="/"
             className="focus-ring inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.24em] text-[color:var(--color-ink-500)] uppercase transition-colors hover:text-[color:var(--color-ink-900)]"
           >
-            <ArrowLeft className="h-3 w-3" strokeWidth={2.25} aria-hidden />
+            <ArrowLeft className="rtl-flip h-3 w-3" strokeWidth={2.25} aria-hidden />
             {t('templates.back')}
           </Link>
         </div>
       </header>
 
-      <main className="flex-1 py-16 lg:py-24" tabIndex={-1}>
+      <main id="main-content" className="flex-1 py-16 lg:py-24" tabIndex={-1}>
         <div className="container-page flex flex-col gap-16">
           <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
             <div className="mb-6 inline-flex items-center justify-center rounded-2xl bg-[color:var(--color-blush-50)] p-3 text-[color:var(--color-blush-600)]">
@@ -61,20 +85,14 @@ export default async function TemplatesPage({ params }: { params: Promise<{ loca
                   key={template.id}
                   className="overflow-hidden border-none shadow-[var(--shadow-soft)] transition-all hover:shadow-[var(--shadow-medium)]"
                 >
-                  <div
-                    className={cn(
-                      'flex h-48 w-full items-center justify-center border-b p-6',
-                      template.color,
-                    )}
-                  >
-                    <div
-                      className={cn(
-                        'font-display text-center text-2xl italic opacity-80',
-                        template.id === 6 ? 'text-white' : 'text-black',
-                      )}
-                    >
-                      {name}
-                    </div>
+                  <div className="bg-[color:var(--color-ivory-100)] px-6 py-8">
+                    <TemplatePreview
+                      themeKey={template.key}
+                      names={SAMPLE_NAMES}
+                      date={sampleDate}
+                      venue={venue}
+                      label={name}
+                    />
                   </div>
                   <CardContent className="flex flex-col gap-4 p-6">
                     <div className="flex flex-wrap gap-2">
@@ -91,9 +109,9 @@ export default async function TemplatesPage({ params }: { params: Promise<{ loca
                         );
                       })}
                     </div>
-                    <h3 className="text-lg font-semibold text-[color:var(--color-ink-900)]">
+                    <h2 className="text-lg font-semibold text-[color:var(--color-ink-900)]">
                       {name}
-                    </h3>
+                    </h2>
                     <p className="text-sm leading-relaxed text-[color:var(--color-ink-500)]">
                       {t(`templates.${template.key}.description`)}
                     </p>

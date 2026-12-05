@@ -3,11 +3,14 @@ import { notFound } from 'next/navigation';
 import { Archive, ArrowLeft } from 'lucide-react';
 import { Link, redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { buttonVariants } from '@/components/ui/button';
 import { AppShell } from '@/components/app/app-shell';
 import { retrievePostEventUpsellSessionStatus } from '@/lib/payments/drivers/stripe';
 import { cn } from '@/lib/cn';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('upsellSuccess');
 
 /**
  * Page de succès de l'upsell HD post-event. Si le webhook Stripe n'est pas
@@ -31,13 +34,18 @@ export default async function UpsellSuccessPage({
     redirect({ href: '/sign-in', locale });
   }
 
-  const convex = getConvexServerClient();
+  const convex = getAuthedConvexClient();
 
   let reconciliationFailed = false;
   if (sp.session_id) {
     try {
       const webhookSecret = process.env.CONVEX_WEBHOOK_SECRET;
       const upsell = await retrievePostEventUpsellSessionStatus(sp.session_id);
+      // Le `session_id` d'URL n'est pas cru sur parole : la session doit être
+      // celle de CET utilisateur pour CET event (cf. `upgrade/success`).
+      if (upsell && (upsell.requesterId !== session!.userId || upsell.eventId !== eventId)) {
+        throw new Error('SESSION_NOT_OWNED');
+      }
       if (upsell && webhookSecret) {
         await convex.mutation(convexApi.applyPostEventUpsell, {
           webhookSecret,
@@ -59,11 +67,10 @@ export default async function UpsellSuccessPage({
 
   const event = await convex.query(convexApi.getEventById, {
     eventId,
-    requesterId: session!.userId,
   });
   if (!event) notFound();
 
-  const user = await convex.query(convexApi.currentUser, { userId: session!.userId });
+  const user = await convex.query(convexApi.currentUser, {});
   const t = await getTranslations('Upgrade.upsell');
   const isApplied = event.hdUpsellPurchasedAt !== undefined;
 
@@ -96,7 +103,10 @@ export default async function UpsellSuccessPage({
           {isApplied ? t('successBody') : t('processingBody')}
         </p>
         {!isApplied && reconciliationFailed ? (
-          <p role="alert" className="text-sm text-[color:var(--color-destructive)]">
+          <p
+            role="alert"
+            className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+          >
             {t('reconciliation')}
           </p>
         ) : null}

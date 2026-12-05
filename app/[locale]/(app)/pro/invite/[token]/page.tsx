@@ -2,8 +2,12 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Mail } from 'lucide-react';
 import { Link, redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProShell } from '@/components/pro/pro-shell';
 import { AcceptInviteForm } from '@/components/pro/accept-invite-form';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('proInvite');
 
 export default async function AcceptInvitePage({
   params,
@@ -20,6 +24,22 @@ export default async function AcceptInvitePage({
       locale,
     });
   }
+
+  // INT-035 : l'invitation vise un destinataire. Le propriétaire (ou un membre
+  // déjà actif) ne se voit pas proposer le bouton d'acceptation.
+  const status = await getAuthedConvexClient()
+    .query(convexApi.orgInviteStatus, { token })
+    .catch(() => ({ state: 'ok' as const }));
+  const blockedMessageKey =
+    status.state === 'already_member'
+      ? 'inviteAlreadyMember'
+      : status.state === 'other_account'
+        ? 'errors.invite_for_another_user'
+        : status.state === 'used'
+          ? 'errors.invite_already_used'
+          : status.state === 'not_found'
+            ? 'errors.invite_not_found'
+            : null;
 
   const t = await getTranslations('Pro');
   const tp = await getTranslations('ProPages');
@@ -53,7 +73,13 @@ export default async function AcceptInvitePage({
           </p>
         </header>
         <div className="w-full rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-7 shadow-[var(--shadow-soft)]">
-          <AcceptInviteForm token={token} />
+          {blockedMessageKey ? (
+            <p role="status" className="text-center text-sm text-[color:var(--color-foreground)]">
+              {t(blockedMessageKey)}
+            </p>
+          ) : (
+            <AcceptInviteForm token={token} />
+          )}
         </div>
         <Link
           href="/dashboard"

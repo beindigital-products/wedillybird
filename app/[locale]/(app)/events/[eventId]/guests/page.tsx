@@ -1,11 +1,15 @@
+import { GUEST_CAP_ESSENTIAL } from '@/convex/lib/guestCap';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { notFound } from 'next/navigation';
 import { ArrowLeft, Download } from 'lucide-react';
 import { Link, redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { AppShell } from '@/components/app/app-shell';
 import { GuestsManager } from '@/components/guests/guests-manager';
+import { loadEventOrNotFound } from '@/lib/events/load-event';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('eventGuests');
 
 export default async function GuestsPage({
   params,
@@ -20,19 +24,14 @@ export default async function GuestsPage({
     redirect({ href: '/sign-in', locale });
   }
 
-  const convex = getConvexServerClient();
-  const event = await convex.query(convexApi.getEventById, {
-    eventId,
-    requesterId: session!.userId,
-  });
-  if (!event) notFound();
+  const convex = getAuthedConvexClient();
+  const event = await loadEventOrNotFound(convex, eventId);
 
   const guests = await convex.query(convexApi.listGuestsByEvent, {
     eventId,
-    requesterId: session!.userId,
   });
 
-  const user = await convex.query(convexApi.currentUser, { userId: session!.userId });
+  const user = await convex.query(convexApi.currentUser, {});
   const t = await getTranslations('Guests');
   const tStats = await getTranslations('EventStats');
 
@@ -63,6 +62,29 @@ export default async function GuestsPage({
               <p className="text-sm text-[color:var(--color-ink-500)] sm:text-base">
                 {t('summary', { total: guests.length, max: event.maxGuests })}
               </p>
+              {guests.length > event.maxGuests ? (
+                <p
+                  role="alert"
+                  data-testid="guests-over-cap"
+                  className="text-sm font-medium text-[color:var(--color-danger-text,var(--color-danger))]"
+                >
+                  {t('overCap', {
+                    count: guests.length,
+                    max: event.maxGuests,
+                    excess: guests.length - event.maxGuests,
+                  })}
+                </p>
+              ) : !event.planTier &&
+                !event.organizationId &&
+                guests.length > GUEST_CAP_ESSENTIAL ? (
+                <p
+                  role="note"
+                  data-testid="guests-premium-needed"
+                  className="text-sm text-[color:var(--color-ink-500)]"
+                >
+                  {t('premiumNeeded', { cap: GUEST_CAP_ESSENTIAL })}
+                </p>
+              ) : null}
             </div>
             <a
               href={`/api/events/${eventId}/guests.csv`}

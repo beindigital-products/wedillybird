@@ -1233,7 +1233,7 @@ function ConfirmDialog({
             className={cn(
               'flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl',
               danger
-                ? 'bg-[color:var(--color-danger)]/15 text-[color:var(--color-danger)]'
+                ? 'bg-[color:var(--color-danger)]/15 text-[color:var(--color-danger-text,var(--color-danger))]'
                 : 'bg-[color:var(--color-surface-elevated)] text-[color:var(--color-blush-300)]',
             )}
           >
@@ -2098,7 +2098,7 @@ export function GalleryTab() {
             <button
               type="button"
               onClick={bulkReject}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[color:var(--color-border-strong)] px-3 py-1.5 text-xs text-[color:var(--color-danger)] transition-colors hover:border-[color:var(--color-danger)]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[color:var(--color-border-strong)] px-3 py-1.5 text-xs text-[color:var(--color-danger-text,var(--color-danger))] transition-colors hover:border-[color:var(--color-danger)]"
             >
               <ThumbsDown className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden />{' '}
               {t('gallery.rejectAll')}
@@ -2219,7 +2219,7 @@ export function GalleryTab() {
                 </span>
               </div>
               {sub === 'rejected' && p.reasonKey ? (
-                <div className="flex items-center gap-1 border-t border-[color:var(--color-border)] px-3 py-1.5 text-[11px] text-[color:var(--color-danger)]">
+                <div className="flex items-center gap-1 border-t border-[color:var(--color-border)] px-3 py-1.5 text-[11px] text-[color:var(--color-danger-text,var(--color-danger))]">
                   <X className="h-3 w-3" strokeWidth={2.2} aria-hidden />{' '}
                   {t('gallery.reasonLabel', { reason: t(p.reasonKey) })}
                 </div>

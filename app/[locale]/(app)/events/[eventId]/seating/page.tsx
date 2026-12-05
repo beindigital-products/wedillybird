@@ -1,14 +1,17 @@
 import type { ComponentProps } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { notFound } from 'next/navigation';
 import { ArmchairIcon, ArrowLeft, Lock } from 'lucide-react';
 import { Link, redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { AppShell } from '@/components/app/app-shell';
 import { SeatingBoard } from '@/components/seating/seating-board';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
+import { loadEventOrNotFound } from '@/lib/events/load-event';
+import { pageTitle } from '@/lib/seo/page-title';
+
+export const generateMetadata = pageTitle('eventSeating');
 
 export default async function SeatingPage({
   params,
@@ -23,14 +26,10 @@ export default async function SeatingPage({
     redirect({ href: '/sign-in', locale });
   }
 
-  const convex = getConvexServerClient();
-  const event = await convex.query(convexApi.getEventById, {
-    eventId,
-    requesterId: session!.userId,
-  });
-  if (!event) notFound();
+  const convex = getAuthedConvexClient();
+  const event = await loadEventOrNotFound(convex, eventId);
 
-  const user = await convex.query(convexApi.currentUser, { userId: session!.userId });
+  const user = await convex.query(convexApi.currentUser, {});
   const t = await getTranslations('Seating');
 
   // Entitlement par formule : le plan de table est réservé à Premium + Pro.
@@ -66,7 +65,7 @@ export default async function SeatingPage({
         </header>
 
         {canUseSeating ? (
-          <SeatingBoardSection eventId={eventId} requesterId={session!.userId} />
+          <SeatingBoardSection eventId={eventId} />
         ) : (
           <div className="flex flex-col items-center gap-4 rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-ivory-100)] px-6 py-16 text-center">
             <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[color:var(--color-surface)] text-[color:var(--color-accent)]">
@@ -92,15 +91,9 @@ export default async function SeatingPage({
   );
 }
 
-async function SeatingBoardSection({
-  eventId,
-  requesterId,
-}: {
-  eventId: string;
-  requesterId: string;
-}) {
-  const convex = getConvexServerClient();
-  const plan = await convex.query(convexApi.getSeatingPlan, { eventId, requesterId });
+async function SeatingBoardSection({ eventId }: { eventId: string }) {
+  const convex = getAuthedConvexClient();
+  const plan = await convex.query(convexApi.getSeatingPlan, { eventId });
   // `tables.shape` du schéma partage 7 formes avec le seating /mon-mariage ; le
   // board agence ne gère que round/rect. Un event agence n'a jamais de forme
   // exotique → cast sûr (typé, pas d'any).

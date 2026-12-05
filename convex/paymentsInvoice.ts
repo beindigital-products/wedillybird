@@ -1,5 +1,6 @@
 import { v } from 'convex/values';
 import { query } from './_generated/server';
+import { requireUserId } from './lib/identity';
 
 /**
  * Récupère un paiement avec ses méta pour générer la facture PDF.
@@ -17,9 +18,9 @@ import { query } from './_generated/server';
 export const getForInvoice = query({
   args: {
     paymentId: v.id('payments'),
-    requesterId: v.id('users'),
   },
-  handler: async (ctx, { paymentId, requesterId }) => {
+  handler: async (ctx, { paymentId }) => {
+    const requesterId = await requireUserId(ctx);
     const payment = await ctx.db.get(paymentId);
     if (!payment) throw new Error('PAYMENT_NOT_FOUND');
     if (payment.status !== 'succeeded') throw new Error('PAYMENT_NOT_PAID');

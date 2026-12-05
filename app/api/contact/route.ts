@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { sendEmail } from '@/lib/email';
 import { renderContactMessage } from '@/lib/email/templates';
 import { contactFormSchema, isHoneypotTriggered } from '@/lib/validators/contact';
+import { checkPublicSendQuota, tooManyRequests, trustedClientIp } from '../newsletter/_rate-limit';
 
 /**
  * POST /api/contact — formulaire de contact public.
@@ -36,12 +37,6 @@ async function readPayload(request: Request): Promise<Record<string, unknown> | 
   }
 }
 
-function clientIp(request: Request): string | undefined {
-  const forwarded = request.headers.get('x-forwarded-for');
-  if (forwarded) return forwarded.split(',')[0]?.trim();
-  return request.headers.get('x-real-ip') ?? undefined;
-}
-
 export async function POST(request: Request) {
   const payload = await readPayload(request);
   if (!payload) {
@@ -65,7 +60,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true });
   }
 
-  const ip = clientIp(request);
+  // SEC-010 : limite par IP réelle (en-tête plateforme) + plafond global.
+  const quota = await checkPublicSendQuota('contact', request.headers);
+  if (!quota.allowed) return tooManyRequests(quota.retryAfterSec);
+
+  const ip = trustedClientIp(request.headers);
   const rendered = renderContactMessage({
     fromName: parsed.data.name,
     fromEmail: parsed.data.email,
