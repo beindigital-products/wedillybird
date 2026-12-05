@@ -24,7 +24,7 @@ export default async function ProAnalyticsPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const { session, org, user } = await requireProContext(locale);
+  const { org, user } = await requireProContext(locale);
   const t = await getTranslations('ProPages');
   // Palier EFFECTIF : un cadeau expiré ne doit pas laisser la fonctionnalité
   // ouverte, alors que `subscriptionTier` reste écrit sur l'organisation.
@@ -52,7 +52,7 @@ export default async function ProAnalyticsPage({
   }
 
   const convex = getAuthedConvexClient();
-  const data = await convex.query(convexApi.proAnalytics, { userId: session.userId });
+  const data = await convex.query(convexApi.proAnalytics, {});
   const a = data ?? {
     events: { total: 0, active: 0, draft: 0, archived: 0 },
     clients: {

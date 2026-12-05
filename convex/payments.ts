@@ -56,8 +56,6 @@ const PLAN = v.union(v.literal('essential'), v.literal('premium'));
 export const recordIntent = mutation({
   args: {
     webhookSecret: v.string(),
-    /** Ignoré : l'identité vient de `ctx.auth` (retiré en phase 3). */
-    userId: v.optional(v.id('users')),
     eventId: v.id('events'),
     plan: PLAN,
     currency: CURRENCY,
@@ -494,7 +492,7 @@ export const markFailed = mutation({
 });
 
 export const listByEvent = query({
-  args: { eventId: v.id('events'), requesterId: v.optional(v.id('users')) },
+  args: { eventId: v.id('events') },
   handler: async (ctx, { eventId }) => {
     const requesterId = await requireUserId(ctx);
     const event = await ctx.db.get(eventId);
@@ -814,7 +812,7 @@ export const scanOrphanedEntitlements = query({
  * connecté (BYOP) — l'agence encaisse sur son propre compte Stripe.
  */
 export const overview = query({
-  args: { organizationId: v.id('organizations'), requesterId: v.optional(v.id('users')) },
+  args: { organizationId: v.id('organizations') },
   handler: async (ctx, { organizationId }) => {
     const requesterId = await requireUserId(ctx);
     await assertOrgRead(ctx, organizationId, requesterId);

@@ -17,13 +17,12 @@ export async function GET(req: Request): Promise<Response> {
 
   try {
     const convex = getAuthedConvexClient();
-    const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
+    const org = await convex.query(convexApi.myOrganization, {});
     if (!org) return fail();
     if (org.myRole !== 'owner' && org.myRole !== 'admin') return fail();
 
     const conn = await convex.query(convexApi.orgConnectStatus, {
       organizationId: org._id,
-      requesterId: session.userId,
     });
     if (!conn.accountId) return fail();
 

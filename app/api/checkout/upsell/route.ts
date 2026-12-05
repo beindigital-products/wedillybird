@@ -52,7 +52,6 @@ export async function POST(req: Request): Promise<Response> {
   // l'upsell ne s'achète qu'une fois, sur un event déjà payé.
   const event = await convex.query(convexApi.getEventById, {
     eventId: parsed.eventId,
-    requesterId: session.userId,
   });
   if (!event) {
     return NextResponse.json({ error: 'FORBIDDEN' }, { status: 403 });
@@ -95,7 +94,6 @@ export async function POST(req: Request): Promise<Response> {
   let creditReserved = false;
   try {
     const reserved = await convex.mutation(convexApi.reserveCreditForCheckout, {
-      userId: session.userId,
       reservationId,
       currency: routing.currency,
       orderMinor: amountMinor,

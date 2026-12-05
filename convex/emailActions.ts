@@ -183,7 +183,6 @@ export const sendLinkCodeEmail = internalAction({
  */
 export const sendPartnerInvite = action({
   args: {
-    adminId: v.optional(v.id('users')), // ignoré : identité = ctx.auth
     inviteId: v.id('partnerInvites'),
     /** Destinataire explicite ; sinon celui noté sur l'invitation ou l'affilié. */
     to: v.optional(v.string()),
@@ -448,7 +447,6 @@ type SendCampaignResult =
 
 export const sendNewsletterCampaign = action({
   args: {
-    adminId: v.optional(v.id('users')), // ignoré : identité = ctx.auth
     subject: v.string(),
     bodyText: v.string(),
     testEmail: v.optional(v.string()),

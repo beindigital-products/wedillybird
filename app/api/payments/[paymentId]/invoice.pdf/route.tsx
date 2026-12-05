@@ -35,7 +35,6 @@ export async function GET(
   try {
     result = await convex.query(convexApi.getPaymentForInvoice, {
       paymentId,
-      requesterId: session.userId,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'UNKNOWN';

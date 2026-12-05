@@ -34,7 +34,7 @@ export default async function EditEventPage({
   }
 
   const convex = getAuthedConvexClient();
-  const event = await loadEventOrNotFound(convex, eventId, session!.userId);
+  const event = await loadEventOrNotFound(convex, eventId);
 
   // <input type="datetime-local"> attend « yyyy-MM-ddTHH:mm » : on le pré-remplit
   // dans le fuseau de l'événement, le même que celui utilisé à l'enregistrement.

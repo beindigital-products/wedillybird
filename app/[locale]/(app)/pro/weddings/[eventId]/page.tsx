@@ -31,31 +31,28 @@ export default async function ProWeddingHubPage({
 }) {
   const { locale, eventId } = await params;
   setRequestLocale(locale);
-  const { session, org, user } = await requireProContext(locale);
+  const { org, user } = await requireProContext(locale);
   const convex = getAuthedConvexClient();
 
   // Id mal formé → 404 (INT-012), pas un 500.
-  const event = await loadEventOrNotFound(convex, eventId, session.userId);
+  const event = await loadEventOrNotFound(convex, eventId);
   if (event.organizationId !== org._id) {
     redirect({ href: '/pro/weddings', locale });
   }
 
   const [counts, budget, planning, orgEvents, guests, cockpit, seatingPlan, coupleLinks] =
     await Promise.all([
-      convex.query(convexApi.countGuestsByEvent, { eventId, requesterId: session.userId }),
-      convex.query(convexApi.budgetListByEvent, { eventId, requesterId: session.userId }),
-      convex.query(convexApi.planningListByEvent, { eventId, requesterId: session.userId }),
+      convex.query(convexApi.countGuestsByEvent, { eventId }),
+      convex.query(convexApi.budgetListByEvent, { eventId }),
+      convex.query(convexApi.planningListByEvent, { eventId }),
       convex.query(convexApi.listOrgEvents, {
         organizationId: org._id,
-        requesterId: session.userId,
       }),
-      convex.query(convexApi.listGuestsByEvent, { eventId, requesterId: session.userId }),
-      convex.query(convexApi.proCockpit, { userId: session.userId }),
+      convex.query(convexApi.listGuestsByEvent, { eventId }),
+      convex.query(convexApi.proCockpit, {}),
       // Le plan de table requiert l'entitlement seatingPlan ; on dégrade en null sinon.
-      convex
-        .query(convexApi.getSeatingPlan, { eventId, requesterId: session.userId })
-        .catch(() => null),
-      convex.query(convexApi.coupleLinks, { eventId, requesterId: session.userId }).catch(() => []),
+      convex.query(convexApi.getSeatingPlan, { eventId }).catch(() => null),
+      convex.query(convexApi.coupleLinks, { eventId }).catch(() => []),
     ]);
 
   const tier = effectiveProTier(org);

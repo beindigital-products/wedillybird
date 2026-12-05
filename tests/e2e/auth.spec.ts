@@ -16,8 +16,14 @@ test.describe('Auth — sign-in page', () => {
     await phone.fill('abc');
     await page.getByRole('button', { name: /envoyer le code/i }).click();
 
-    await expect(page.locator('#auth-error')).toBeVisible();
-    await expect(page.locator('#auth-error')).toContainText(/invalide/i);
+    // `abc` est vidé par le champ (chiffres seulement) : « Saisissez votre numéro ».
+    // INT-022 : l'erreur de champ s'affiche sous le champ (`#phone-error`), plus
+    // en bandeau `#auth-error` (qui doublait le message).
+    await expect(page.locator('#phone-error')).toBeVisible();
+    await expect(page.locator('#phone-error')).toContainText(
+      /saisissez votre numéro|invalide|trop court/i,
+    );
+    await expect(page.locator('#auth-error')).toHaveCount(0);
   });
 });
 

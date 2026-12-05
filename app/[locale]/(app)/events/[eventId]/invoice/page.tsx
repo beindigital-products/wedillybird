@@ -64,16 +64,14 @@ export default async function EventInvoicePage({
   const convex = getAuthedConvexClient();
   const event = await convex.query(convexApi.getEventById, {
     eventId,
-    requesterId: session!.userId,
   });
   if (!event) notFound();
 
   const payments = await convex.query(convexApi.listPaymentsByEvent, {
     eventId,
-    requesterId: session!.userId,
   });
 
-  const user = await convex.query(convexApi.currentUser, { userId: session!.userId });
+  const user = await convex.query(convexApi.currentUser, {});
   const t = await getTranslations('InvoicePage');
 
   const succeeded = payments.filter(

@@ -53,7 +53,7 @@ export default async function AdminAcquisitionPage({
 
   const convex = getAuthedConvexClient();
   const [user, data, sessions] = await Promise.all([
-    convex.query(convexApi.currentUser, { userId: session!.userId }),
+    convex.query(convexApi.currentUser, {}),
     getAcquisitionAnalytics(30),
     getRecentSessions(8),
   ]);

@@ -42,7 +42,6 @@ export async function POST(req: Request): Promise<Response> {
   try {
     event = await convexForEvent.query(convexApi.getEventById, {
       eventId: parsed.eventId,
-      requesterId: session.userId,
     });
   } catch {
     return NextResponse.json({ error: 'INVALID_INPUT' }, { status: 400 });
@@ -128,7 +127,6 @@ export async function POST(req: Request): Promise<Response> {
       const reserved =
         creditBudgetMinor > 0
           ? await convex.mutation(convexApi.reserveCreditForCheckout, {
-              userId: session.userId,
               reservationId,
               currency: routing.currency,
               orderMinor: creditBudgetMinor,

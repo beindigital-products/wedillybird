@@ -26,9 +26,9 @@ export default async function AdminPromotionsPage({
 
   const convex = getAuthedConvexClient();
   const [user, promos, orgs] = await Promise.all([
-    convex.query(convexApi.currentUser, { userId: session!.userId }),
+    convex.query(convexApi.currentUser, {}),
     adminListPromotionsAction(),
-    convex.query(convexApi.adminListAllOrganizations, { adminId: session!.userId }),
+    convex.query(convexApi.adminListAllOrganizations, {}),
   ]);
 
   // Seules les orgs avec un abonnement Stripe peuvent recevoir une remise directe.

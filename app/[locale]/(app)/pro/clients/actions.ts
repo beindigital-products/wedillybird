@@ -42,7 +42,7 @@ export async function createClientAction(formData: FormData): Promise<ClientActi
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
   const convex = getAuthedConvexClient();
-  const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
+  const org = await convex.query(convexApi.myOrganization, {});
   if (!org) return { ok: false, error: 'NO_ORG' };
 
   const partnerA = str(formData, 'partnerA');
@@ -57,7 +57,6 @@ export async function createClientAction(formData: FormData): Promise<ClientActi
   try {
     const r = await convex.mutation(convexApi.createClient, {
       organizationId: org._id,
-      requesterId: session.userId,
       partnerA,
       partnerB: str(formData, 'partnerB'),
       phone: str(formData, 'phone'),
@@ -99,7 +98,6 @@ export async function updateClientAction(
   try {
     await convex.mutation(convexApi.updateClient, {
       clientId,
-      requesterId: session.userId,
       partnerA,
       partnerB: str(formData, 'partnerB') ?? '',
       phone: str(formData, 'phone') ?? '',
@@ -136,7 +134,6 @@ export async function getClientNotesAction(clientId: string): Promise<ClientNote
   try {
     const notes = await convex.query(convexApi.clientNotesByClient, {
       clientId,
-      requesterId: session.userId,
     });
     return notes ?? [];
   } catch {
@@ -155,7 +152,6 @@ export async function addClientNoteAction(
   try {
     await convex.mutation(convexApi.addClientNote, {
       clientId,
-      requesterId: session.userId,
       text: text.trim(),
     });
     revalidatePath('/pro/clients');
@@ -176,7 +172,6 @@ export async function updateClientStageAction(
   try {
     await convex.mutation(convexApi.updateClientStage, {
       clientId,
-      requesterId: session.userId,
       stage,
     });
     revalidatePath('/pro/clients');
@@ -191,7 +186,7 @@ export async function removeClientAction(clientId: string): Promise<ClientAction
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
   const convex = getAuthedConvexClient();
   try {
-    await convex.mutation(convexApi.removeClient, { clientId, requesterId: session.userId });
+    await convex.mutation(convexApi.removeClient, { clientId });
     revalidatePath('/pro/clients');
     return { ok: true };
   } catch (e) {
@@ -206,7 +201,6 @@ export async function convertClientAction(clientId: string): Promise<ClientActio
   try {
     const r = await convex.mutation(convexApi.convertClientToWedding, {
       clientId,
-      requesterId: session.userId,
     });
     revalidatePath('/pro/clients');
     return { ok: true, eventId: r.eventId };

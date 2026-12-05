@@ -28,7 +28,6 @@ export async function checkInByTokenAction(eventId: string, token: string): Prom
     const result = await convex.mutation(convexApi.checkInByToken, {
       token,
       eventId,
-      requesterId: session.userId,
     });
     revalidatePath(`/events/${eventId}/check-in`);
     return {
@@ -57,7 +56,6 @@ export async function undoCheckInAction(
     const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.undoCheckIn, {
       guestId,
-      requesterId: session.userId,
     });
     revalidatePath(`/events/${eventId}/check-in`);
     return { ok: true };

@@ -83,7 +83,6 @@ function validateCtaLabel(label: string): string {
 export const create = mutation({
   args: {
     eventId: v.id('events'),
-    requesterId: v.optional(v.id('users')),
     bodyText: v.string(),
     ctaLabel: v.string(),
     nameHint: v.optional(v.string()),
@@ -128,7 +127,6 @@ export const create = mutation({
 export const updateDraft = mutation({
   args: {
     templateId: v.id('whatsappTemplates'),
-    requesterId: v.optional(v.id('users')),
     bodyText: v.optional(v.string()),
     ctaLabel: v.optional(v.string()),
   },
@@ -217,7 +215,6 @@ type SubmitResult =
 export const submitToMeta = action({
   args: {
     templateId: v.id('whatsappTemplates'),
-    requesterId: v.optional(v.id('users')),
   },
   handler: async (ctx, args): Promise<SubmitResult> => {
     const requesterId = await requireUserId(ctx);
@@ -350,7 +347,7 @@ export const _getForSubmission = internalQuery({
 });
 
 export const listByEvent = query({
-  args: { eventId: v.id('events'), requesterId: v.optional(v.id('users')) },
+  args: { eventId: v.id('events') },
   handler: async (ctx, { eventId }) => {
     const requesterId = await requireUserId(ctx);
     const ev = await ctx.db.get(eventId);

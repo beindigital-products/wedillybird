@@ -30,7 +30,6 @@ export async function createContractAction(
   try {
     const r = await convex.mutation(convexApi.contractsCreate, {
       organizationId,
-      requesterId: session.userId,
       clientId: payload.clientId,
       eventId: payload.eventId,
       quoteId: payload.quoteId,
@@ -56,7 +55,6 @@ export async function updateContractAction(
   try {
     await convex.mutation(convexApi.contractsUpdate, {
       contractId,
-      requesterId: session.userId,
       sections: payload.sections,
       totalMinor: payload.totalMinor,
       jurisdiction: payload.jurisdiction,
@@ -75,7 +73,6 @@ export async function advanceContractAction(contractId: string): Promise<Contrac
   try {
     const r = await convex.mutation(convexApi.contractsAdvance, {
       contractId,
-      requesterId: session.userId,
     });
     revalidatePath('/pro/contracts');
     return { ok: true, id: contractId, status: r.status };
@@ -91,7 +88,6 @@ export async function cancelContractAction(contractId: string): Promise<Contract
   try {
     await convex.mutation(convexApi.contractsSetStatus, {
       contractId,
-      requesterId: session.userId,
       status: 'cancelled',
     });
     revalidatePath('/pro/contracts');
@@ -106,7 +102,7 @@ export async function removeContractAction(contractId: string): Promise<Contract
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
   const convex = getAuthedConvexClient();
   try {
-    await convex.mutation(convexApi.contractsRemove, { contractId, requesterId: session.userId });
+    await convex.mutation(convexApi.contractsRemove, { contractId });
     revalidatePath('/pro/contracts');
     return { ok: true, id: contractId };
   } catch (e) {

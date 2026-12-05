@@ -37,15 +37,14 @@ export default async function ProSettingsPage({ params }: { params: Promise<{ lo
   if (!session) redirect({ href: '/sign-in', locale });
 
   const convex = getAuthedConvexClient();
-  const org = await convex.query(convexApi.myOrganization, { userId: session!.userId });
+  const org = await convex.query(convexApi.myOrganization, {});
   if (!org) redirect({ href: '/pro/onboarding', locale });
 
-  const user = await convex.query(convexApi.currentUser, { userId: session!.userId });
+  const user = await convex.query(convexApi.currentUser, {});
   const members =
     org!.myRole === 'owner'
       ? await convex.query(convexApi.listOrgMembers, {
           organizationId: org!._id,
-          requesterId: session!.userId,
         })
       : [];
 

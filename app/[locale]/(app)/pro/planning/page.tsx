@@ -24,7 +24,7 @@ export default async function ProPlanningPage({
   const { locale } = await params;
   const sp = await searchParams;
   setRequestLocale(locale);
-  const { session, org, user } = await requireProContext(locale);
+  const { org, user } = await requireProContext(locale);
   const t = await getTranslations('ProPages');
   const shellOrg = {
     name: org.name,
@@ -37,7 +37,6 @@ export default async function ProPlanningPage({
   const convex = getAuthedConvexClient();
   const events = await convex.query(convexApi.listOrgEvents, {
     organizationId: org._id,
-    requesterId: session.userId,
   });
 
   if (events.length === 0) {
@@ -74,7 +73,6 @@ export default async function ProPlanningPage({
   const selectedId = sp.event && events.some((e) => e._id === sp.event) ? sp.event : events[0]!._id;
   const planning = await convex.query(convexApi.planningListByEvent, {
     eventId: selectedId,
-    requesterId: session.userId,
   });
   const eventOptions = events.map((e) => ({
     _id: e._id,
@@ -89,11 +87,9 @@ export default async function ProPlanningPage({
   const [rawMembers, customTemplates] = await Promise.all([
     convex.query(convexApi.listOrgMembers, {
       organizationId: org._id,
-      requesterId: session.userId,
     }),
     convex.query(convexApi.planningListTemplates, {
       organizationId: org._id,
-      requesterId: session.userId,
     }),
   ]);
   const members = rawMembers

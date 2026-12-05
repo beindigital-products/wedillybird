@@ -18,15 +18,14 @@ export default async function ProTeamPage({ params }: { params: Promise<{ locale
   if (!session) redirect({ href: '/sign-in', locale });
 
   const convex = getAuthedConvexClient();
-  const org = await convex.query(convexApi.myOrganization, { userId: session!.userId });
+  const org = await convex.query(convexApi.myOrganization, {});
   if (!org) redirect({ href: '/pro/onboarding', locale });
 
   const members = await convex.query(convexApi.listOrgMembers, {
     organizationId: org!._id,
-    requesterId: session!.userId,
   });
 
-  const user = await convex.query(convexApi.currentUser, { userId: session!.userId });
+  const user = await convex.query(convexApi.currentUser, {});
   const t = await getTranslations('Pro');
 
   return (

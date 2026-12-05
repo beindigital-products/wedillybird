@@ -52,22 +52,20 @@ async function seedLink(
 describe('SEC-004 — lier un canal uniquement au compte authentifié', () => {
   it('requestLinkPhone / requestLinkEmail : anonyme rejeté', async () => {
     const t = newHarness();
-    const victim = await seedUser(t, { email: 'v@test.dev' });
-    await expect(
-      t.action(api.auth.requestLinkPhone, { userId: victim, phone: '+33699990001' }),
-    ).rejects.toThrow('UNAUTHENTICATED');
-    await expect(
-      t.action(api.auth.requestLinkEmail, { userId: victim, email: 'x@test.dev' }),
-    ).rejects.toThrow('UNAUTHENTICATED');
+    await expect(t.action(api.auth.requestLinkPhone, { phone: '+33699990001' })).rejects.toThrow(
+      'UNAUTHENTICATED',
+    );
+    await expect(t.action(api.auth.requestLinkEmail, { email: 'x@test.dev' })).rejects.toThrow(
+      'UNAUTHENTICATED',
+    );
   });
 
-  it('requestLinkPhone : le userId passé en argument est ignoré (la vérification va à l’appelant)', async () => {
+  it('requestLinkPhone : la vérification va à l’appelant authentifié', async () => {
     const t = newHarness();
-    const victim = await seedUser(t, { email: 'v@test.dev' });
     const attacker = await seedUser(t, { email: 'a@test.dev' });
     await t
       .withIdentity({ subject: attacker })
-      .action(api.auth.requestLinkPhone, { userId: victim, phone: '+33699990001' });
+      .action(api.auth.requestLinkPhone, { phone: '+33699990001' });
     const rows = await t.run(async (ctx) => ctx.db.query('linkVerifications').collect());
     expect(rows).toHaveLength(1);
     expect(rows[0]!.userId).toBe(attacker);
@@ -80,12 +78,12 @@ describe('SEC-004 — lier un canal uniquement au compte authentifié', () => {
     await seedLink(t, victim, 'phone', '+33699990001');
 
     await expect(
-      t.mutation(api.auth.verifyLinkPhone, { userId: victim, phone: '+33699990001', code: GOOD }),
+      t.mutation(api.auth.verifyLinkPhone, { phone: '+33699990001', code: GOOD }),
     ).rejects.toThrow('UNAUTHENTICATED');
     await expect(
       t
         .withIdentity({ subject: attacker })
-        .mutation(api.auth.verifyLinkPhone, { userId: victim, phone: '+33699990001', code: GOOD }),
+        .mutation(api.auth.verifyLinkPhone, { phone: '+33699990001', code: GOOD }),
     ).rejects.toThrow('NO_ACTIVE_LINK');
     const v = await t.run(async (ctx) => ctx.db.get(victim));
     expect(v?.phone).toBeUndefined();
@@ -97,12 +95,12 @@ describe('SEC-004 — lier un canal uniquement au compte authentifié', () => {
     const attacker = await seedUser(t, { phone: '+33622222222' });
     await seedLink(t, victim, 'email', 'v@test.dev');
     await expect(
-      t.mutation(api.auth.verifyLinkEmail, { userId: victim, email: 'v@test.dev', code: GOOD }),
+      t.mutation(api.auth.verifyLinkEmail, { email: 'v@test.dev', code: GOOD }),
     ).rejects.toThrow('UNAUTHENTICATED');
     await expect(
       t
         .withIdentity({ subject: attacker })
-        .mutation(api.auth.verifyLinkEmail, { userId: victim, email: 'v@test.dev', code: GOOD }),
+        .mutation(api.auth.verifyLinkEmail, { email: 'v@test.dev', code: GOOD }),
     ).rejects.toThrow('NO_ACTIVE_LINK');
   });
 
@@ -246,15 +244,12 @@ describe('SEC-001 — admin, onboarding, userByPhone, currentUser', () => {
     const t = newHarness();
     const admin = await seedAdmin(t);
     const couple = await seedUser(t, { email: 'c@test.dev' });
-    await expect(t.query(api.admin.listUsers, { adminId: admin })).rejects.toThrow(
-      'UNAUTHENTICATED',
-    );
+    await expect(t.query(api.admin.listUsers, {})).rejects.toThrow('UNAUTHENTICATED');
     await expect(
-      t.withIdentity({ subject: couple }).query(api.admin.listUsers, { adminId: admin }),
+      t.withIdentity({ subject: couple }).query(api.admin.listUsers, {}),
     ).rejects.toThrow('FORBIDDEN');
     await expect(
       t.withIdentity({ subject: couple }).mutation(api.admin.changeUserRole, {
-        adminId: admin,
         targetUserId: couple,
         newRole: 'admin',
       }),
@@ -269,13 +264,11 @@ describe('SEC-001 — admin, onboarding, userByPhone, currentUser', () => {
     const attacker = await seedUser(t, { phone: '+33622222222' });
     await expect(
       t.mutation(api.users.completeOnboarding, {
-        userId: victim,
         fullName: 'Pirate',
         email: 'p@test.dev',
       }),
     ).rejects.toThrow('UNAUTHENTICATED');
     await t.withIdentity({ subject: attacker }).mutation(api.users.completeOnboarding, {
-      userId: victim,
       fullName: 'Pirate',
       email: 'p@test.dev',
     });
@@ -350,12 +343,12 @@ describe('SEC-001 — admin, onboarding, userByPhone, currentUser', () => {
   it('users.getById et auth.currentUser : anonyme sans donnée, jamais les données d’un autre', async () => {
     const t = newHarness();
     const a = await seedUser(t, { email: 'a@test.dev', fullName: 'A' });
-    const b = await seedUser(t, { email: 'b@test.dev', fullName: 'B' });
-    expect(await t.query(api.auth.currentUser, { userId: a })).toBeNull();
-    const me = await t.withIdentity({ subject: a }).query(api.auth.currentUser, { userId: b });
+    await seedUser(t, { email: 'b@test.dev', fullName: 'B' });
+    expect(await t.query(api.auth.currentUser, {})).toBeNull();
+    const me = await t.withIdentity({ subject: a }).query(api.auth.currentUser, {});
     expect(me?._id).toBe(a);
-    await expect(t.query(api.users.getById, { userId: a })).rejects.toThrow('UNAUTHENTICATED');
-    const own = await t.withIdentity({ subject: a }).query(api.users.getById, { userId: b });
+    await expect(t.query(api.users.getById, {})).rejects.toThrow('UNAUTHENTICATED');
+    const own = await t.withIdentity({ subject: a }).query(api.users.getById, {});
     expect(own?._id).toBe(a);
   });
 

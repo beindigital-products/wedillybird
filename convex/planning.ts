@@ -35,7 +35,7 @@ async function loadTaskForWrite(
 }
 
 export const listByEvent = query({
-  args: { eventId: v.id('events'), requesterId: v.optional(v.id('users')) },
+  args: { eventId: v.id('events') },
   handler: async (ctx, { eventId }) => {
     const requesterId = await requireUserId(ctx);
     const event = await ctx.db.get(eventId);
@@ -72,7 +72,6 @@ export const listByEvent = query({
 export const createTask = mutation({
   args: {
     eventId: v.id('events'),
-    requesterId: v.optional(v.id('users')),
     phase: PHASE,
     title: v.string(),
     dueDate: v.optional(v.number()),
@@ -120,7 +119,6 @@ export const createTask = mutation({
 export const createTasks = mutation({
   args: {
     eventId: v.id('events'),
-    requesterId: v.optional(v.id('users')),
     tasks: v.array(v.object({ phase: PHASE, title: v.string() })),
   },
   handler: async (ctx, { eventId, tasks }) => {
@@ -154,7 +152,6 @@ export const createTasks = mutation({
 export const toggleTask = mutation({
   args: {
     taskId: v.id('planningTasks'),
-    requesterId: v.optional(v.id('users')),
     done: v.boolean(),
   },
   handler: async (ctx, { taskId, done }) => {
@@ -170,7 +167,6 @@ export const toggleTask = mutation({
 export const setSubtasks = mutation({
   args: {
     taskId: v.id('planningTasks'),
-    requesterId: v.optional(v.id('users')),
     subtasks: v.array(v.object({ label: v.string(), done: v.boolean() })),
   },
   handler: async (ctx, { taskId, subtasks }) => {
@@ -187,7 +183,7 @@ export const setSubtasks = mutation({
 
 /** Change le statut tri-état (vue Tableau) et synchronise `done`. */
 export const setTaskStatus = mutation({
-  args: { taskId: v.id('planningTasks'), requesterId: v.optional(v.id('users')), status: STATUS },
+  args: { taskId: v.id('planningTasks'), status: STATUS },
   handler: async (ctx, { taskId, status }) => {
     const requesterId = await requireUserId(ctx);
     await loadTaskForWrite(ctx, taskId, requesterId);
@@ -199,7 +195,6 @@ export const setTaskStatus = mutation({
 export const updateTask = mutation({
   args: {
     taskId: v.id('planningTasks'),
-    requesterId: v.optional(v.id('users')),
     title: v.optional(v.string()),
     phase: v.optional(PHASE),
     notes: v.optional(v.string()),
@@ -233,7 +228,7 @@ export const updateTask = mutation({
 });
 
 export const removeTask = mutation({
-  args: { taskId: v.id('planningTasks'), requesterId: v.optional(v.id('users')) },
+  args: { taskId: v.id('planningTasks') },
   handler: async (ctx, { taskId }) => {
     const requesterId = await requireUserId(ctx);
     await loadTaskForWrite(ctx, taskId, requesterId);
@@ -251,7 +246,7 @@ const TEMPLATE_LIMIT = 20;
 
 /** Liste les modèles personnalisés d'une organisation (ordre alpha). */
 export const listTemplates = query({
-  args: { organizationId: v.id('organizations'), requesterId: v.optional(v.id('users')) },
+  args: { organizationId: v.id('organizations') },
   handler: async (ctx, { organizationId }) => {
     const requesterId = await requireUserId(ctx);
     await assertOrgRead(ctx, organizationId, requesterId);
@@ -275,7 +270,7 @@ export const listTemplates = query({
  * (instantané des tâches : phase + titre, sans dates ni statuts).
  */
 export const saveTemplateFromEvent = mutation({
-  args: { eventId: v.id('events'), requesterId: v.optional(v.id('users')), name: v.string() },
+  args: { eventId: v.id('events'), name: v.string() },
   handler: async (ctx, { eventId, name }) => {
     const requesterId = await requireUserId(ctx);
     const event = await ctx.db.get(eventId);
@@ -319,7 +314,6 @@ export const saveTemplateFromEvent = mutation({
 export const applyTemplate = mutation({
   args: {
     eventId: v.id('events'),
-    requesterId: v.optional(v.id('users')),
     templateId: v.id('planningTemplates'),
   },
   handler: async (ctx, { eventId, templateId }) => {
@@ -358,7 +352,7 @@ export const applyTemplate = mutation({
 
 /** Supprime un modèle personnalisé. */
 export const deleteTemplate = mutation({
-  args: { templateId: v.id('planningTemplates'), requesterId: v.optional(v.id('users')) },
+  args: { templateId: v.id('planningTemplates') },
   handler: async (ctx, { templateId }) => {
     const requesterId = await requireUserId(ctx);
     const template = await ctx.db.get(templateId);

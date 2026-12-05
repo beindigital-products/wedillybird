@@ -43,8 +43,8 @@ export default async function ProDashboardPage({
 
   const convex = getAuthedConvexClient();
   const [data, user] = await Promise.all([
-    convex.query(convexApi.proCockpit, { userId: session!.userId }),
-    convex.query(convexApi.currentUser, { userId: session!.userId }),
+    convex.query(convexApi.proCockpit, {}),
+    convex.query(convexApi.currentUser, {}),
   ]);
   if (!data) redirect({ href: '/pro/onboarding', locale });
 
@@ -93,7 +93,7 @@ export default async function ProDashboardPage({
         locale={locale}
       />
       <div className="container-page pb-12">
-        <NotificationsPanel userId={session!.userId} />
+        <NotificationsPanel />
       </div>
     </ProSidebarShell>
   );

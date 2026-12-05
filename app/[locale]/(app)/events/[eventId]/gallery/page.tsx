@@ -28,9 +28,9 @@ export default async function GalleryPage({
   }
 
   const convex = getAuthedConvexClient();
-  const event = await loadEventOrNotFound(convex, eventId, session!.userId);
+  const event = await loadEventOrNotFound(convex, eventId);
 
-  const user = await convex.query(convexApi.currentUser, { userId: session!.userId });
+  const user = await convex.query(convexApi.currentUser, {});
   const t = await getTranslations('Gallery');
 
   // Verrou côté UI : la mutation Convex `confirmOwnerUpload` jette
@@ -44,9 +44,7 @@ export default async function GalleryPage({
   const nowMs = Date.now();
   // Mariage d'agence : la galerie suit la couverture de l'organisation, pas une
   // date figée sur l'event — `galleryExpiresAt` n'y est jamais écrit.
-  const org = event.organizationId
-    ? await convex.query(convexApi.myOrganization, { userId: session!.userId })
-    : null;
+  const org = event.organizationId ? await convex.query(convexApi.myOrganization, {}) : null;
   // Essentiel : SANS galerie partagée (grille canonique, FON-011). Le serveur
   // refuse aussi (`GALLERY_NOT_IN_PLAN`) : ici on propose l'upgrade.
   const hasSharedGallery = event.planTier !== 'essential';
@@ -61,7 +59,6 @@ export default async function GalleryPage({
     hasSharedGallery && (galleryStatus === 'open' || galleryStatus === 'grace')
       ? await convex.query(convexApi.listPhotosForOwner, {
           eventId,
-          requesterId: session!.userId,
         })
       : [];
 

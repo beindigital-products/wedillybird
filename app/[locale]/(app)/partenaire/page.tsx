@@ -31,7 +31,7 @@ export default async function PartnerPage({ params }: { params: Promise<{ locale
   if (!session) redirect({ href: '/sign-in', locale });
 
   const convex = getAuthedConvexClient();
-  const data = await convex.query(convexApi.partnerDashboard, { userId: session!.userId });
+  const data = await convex.query(convexApi.partnerDashboard, {});
   // Pas partenaire = page inexistante (plutôt qu'une page vide qui révèle
   // l'existence du programme à qui n'y est pas).
   if (!data.isPartner) notFound();

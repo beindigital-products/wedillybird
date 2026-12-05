@@ -84,7 +84,7 @@ export const markPurchase = mutation({
 });
 
 export const getCreditsByOrganization = query({
-  args: { organizationId: v.id('organizations'), requesterId: v.optional(v.id('users')) },
+  args: { organizationId: v.id('organizations') },
   handler: async (ctx, { organizationId }) => {
     const requesterId = await requireUserId(ctx);
     const org = await ctx.db.get(organizationId);
@@ -109,7 +109,7 @@ export const getCreditsByOrganization = query({
  * largement au-delà de la volumétrie attendue par compte pro.
  */
 export const listByOrganization = query({
-  args: { organizationId: v.id('organizations'), requesterId: v.optional(v.id('users')) },
+  args: { organizationId: v.id('organizations') },
   handler: async (ctx, { organizationId }) => {
     const requesterId = await requireUserId(ctx);
     const org = await ctx.db.get(organizationId);

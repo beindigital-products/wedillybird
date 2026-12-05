@@ -37,8 +37,8 @@ export default async function AdminDashboardPage({
 
   const convex = getAuthedConvexClient();
   const [user, kpi] = await Promise.all([
-    convex.query(convexApi.currentUser, { userId: session!.userId }),
-    convex.query(convexApi.adminDashboardKpi, { adminId: session!.userId }),
+    convex.query(convexApi.currentUser, {}),
+    convex.query(convexApi.adminDashboardKpi, {}),
   ]);
 
   const alerts = [

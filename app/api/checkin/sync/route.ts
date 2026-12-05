@@ -75,7 +75,6 @@ export async function POST(request: Request) {
       const result = await convex.mutation(convexApi.checkInByToken, {
         token: item.token,
         eventId,
-        requesterId: session.userId,
       });
       results.push({
         token: item.token,

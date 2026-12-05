@@ -64,7 +64,6 @@ async function makeUploadUrl(
 export const createOwnerS3UploadUrl = action({
   args: {
     eventId: v.id('events'),
-    requesterId: v.optional(v.id('users')), // ignoré : identité = ctx.auth,
     contentType: v.string(),
   },
   handler: async (

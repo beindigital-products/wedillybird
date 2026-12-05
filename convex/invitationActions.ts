@@ -43,7 +43,6 @@ interface BroadcastResult {
 export const broadcast = action({
   args: {
     eventId: v.id('events'),
-    requesterId: v.optional(v.id('users')), // ignoré : identité = ctx.auth,
   },
   handler: async (ctx, { eventId }): Promise<BroadcastResult> => {
     const requesterId = await requireUserId(ctx);

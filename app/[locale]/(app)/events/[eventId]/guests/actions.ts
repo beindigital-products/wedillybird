@@ -47,7 +47,6 @@ export async function addGuestAction(
   try {
     created = await convex.mutation(convexApi.addGuest, {
       eventId,
-      requesterId: session.userId,
       fullName: parsed.data.fullName,
       plusOnesAllowed: parsed.data.plusOnesAllowed,
       ...(parsed.data.phone ? { phone: parsed.data.phone } : {}),
@@ -90,7 +89,6 @@ export async function importGuestsAction(
   try {
     const res = await convex.mutation(convexApi.addGuests, {
       eventId,
-      requesterId: session.userId,
       guests: parsed.data.map((g) => ({
         fullName: g.fullName,
         plusOnesAllowed: g.plusOnesAllowed,
@@ -140,7 +138,6 @@ export async function updateGuestAction(
   try {
     await convex.mutation(convexApi.updateGuest, {
       guestId,
-      requesterId: session.userId,
       ...(parsed.data.fullName !== undefined ? { fullName: parsed.data.fullName } : {}),
       // Champ présent mais vidé dans le formulaire = on efface la valeur (Convex
       // traite '' comme « effacer »).
@@ -180,7 +177,6 @@ export async function removeGuestAction(
   try {
     await convex.mutation(convexApi.removeGuest, {
       guestId,
-      requesterId: session.userId,
     });
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : 'UNKNOWN' };

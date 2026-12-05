@@ -13,7 +13,7 @@ import { newPurge, purgeSummary, purgeUser } from './lib/purge';
 // ---------------------------------------------------------------------------
 
 export const dashboardKpi = query({
-  args: { adminId: v.optional(v.id('users')) },
+  args: {},
   handler: async (ctx) => {
     await requireAdmin(ctx);
 
@@ -126,7 +126,7 @@ export const dashboardKpi = query({
 // ---------------------------------------------------------------------------
 
 export const platformAnalytics = query({
-  args: { adminId: v.optional(v.id('users')), now: v.optional(v.number()) },
+  args: { now: v.optional(v.number()) },
   handler: async (ctx, { now: nowArg }) => {
     await requireAdmin(ctx);
     const now = nowArg ?? Date.now();
@@ -147,7 +147,7 @@ export const platformAnalytics = query({
 // ---------------------------------------------------------------------------
 
 export const listUsers = query({
-  args: { adminId: v.optional(v.id('users')) },
+  args: {},
   handler: async (ctx) => {
     await requireAdmin(ctx);
     const users = await ctx.db.query('users').collect();
@@ -200,7 +200,7 @@ export const listUsers = query({
 // ---------------------------------------------------------------------------
 
 export const listAllEvents = query({
-  args: { adminId: v.optional(v.id('users')) },
+  args: {},
   handler: async (ctx) => {
     await requireAdmin(ctx);
     const events = await ctx.db.query('events').collect();
@@ -233,7 +233,7 @@ export const listAllEvents = query({
 // ---------------------------------------------------------------------------
 
 export const listAllPayments = query({
-  args: { adminId: v.optional(v.id('users')) },
+  args: {},
   handler: async (ctx) => {
     await requireAdmin(ctx);
     const payments = await ctx.db.query('payments').collect();
@@ -269,7 +269,6 @@ export const listAllPayments = query({
 
 export const logAction = mutation({
   args: {
-    adminId: v.optional(v.id('users')),
     action: v.string(),
     targetType: v.union(
       v.literal('coupon'),
@@ -301,7 +300,7 @@ export const logAction = mutation({
 // ---------------------------------------------------------------------------
 
 export const getPaymentRefundInfo = query({
-  args: { adminId: v.optional(v.id('users')), paymentId: v.id('payments') },
+  args: { paymentId: v.id('payments') },
   handler: async (ctx, { paymentId }) => {
     await requireAdmin(ctx);
     const p = await ctx.db.get(paymentId);
@@ -320,7 +319,6 @@ export const getPaymentRefundInfo = query({
 
 export const markPaymentRefunded = mutation({
   args: {
-    adminId: v.optional(v.id('users')),
     paymentId: v.id('payments'),
     refundAmountMinor: v.number(),
     /**
@@ -388,7 +386,7 @@ export const markPaymentRefunded = mutation({
 // ---------------------------------------------------------------------------
 
 export const listAllOrganizations = query({
-  args: { adminId: v.optional(v.id('users')) },
+  args: {},
   handler: async (ctx) => {
     await requireAdmin(ctx);
     const orgs = await ctx.db.query('organizations').collect();
@@ -423,7 +421,7 @@ export const listAllOrganizations = query({
 // ---------------------------------------------------------------------------
 
 export const getOrgSubscriptionInfo = query({
-  args: { adminId: v.optional(v.id('users')), organizationId: v.id('organizations') },
+  args: { organizationId: v.id('organizations') },
   handler: async (ctx, { organizationId }) => {
     await requireAdmin(ctx);
     const o = await ctx.db.get(organizationId);
@@ -442,7 +440,6 @@ export const getOrgSubscriptionInfo = query({
 
 export const markSubscriptionCanceled = mutation({
   args: {
-    adminId: v.optional(v.id('users')),
     organizationId: v.id('organizations'),
     mode: v.union(v.literal('period_end'), v.literal('immediate')),
   },
@@ -476,7 +473,7 @@ export const markSubscriptionCanceled = mutation({
 });
 
 export const markSubscriptionReactivated = mutation({
-  args: { adminId: v.optional(v.id('users')), organizationId: v.id('organizations') },
+  args: { organizationId: v.id('organizations') },
   handler: async (ctx, { organizationId }) => {
     const adminId = (await requireAdmin(ctx))._id;
     const o = await ctx.db.get(organizationId);
@@ -502,7 +499,7 @@ export const markSubscriptionReactivated = mutation({
 // ---------------------------------------------------------------------------
 
 export const listPendingPhotos = query({
-  args: { adminId: v.optional(v.id('users')) },
+  args: {},
   handler: async (ctx) => {
     await requireAdmin(ctx);
     const photos = await ctx.db.query('photos').collect();
@@ -524,7 +521,7 @@ export const listPendingPhotos = query({
 });
 
 export const listAllWhatsappTemplates = query({
-  args: { adminId: v.optional(v.id('users')) },
+  args: {},
   handler: async (ctx) => {
     await requireAdmin(ctx);
     const templates = await ctx.db.query('whatsappTemplates').collect();
@@ -548,7 +545,7 @@ export const listAllWhatsappTemplates = query({
 // ---------------------------------------------------------------------------
 
 export const listNewsletterSubscribers = query({
-  args: { adminId: v.optional(v.id('users')) },
+  args: {},
   handler: async (ctx) => {
     await requireAdmin(ctx);
     const subs = await ctx.db.query('newsletterSubscribers').collect();
@@ -568,7 +565,7 @@ export const listNewsletterSubscribers = query({
 // ---------------------------------------------------------------------------
 
 export const listAuditLog = query({
-  args: { adminId: v.optional(v.id('users')) },
+  args: {},
   handler: async (ctx) => {
     await requireAdmin(ctx);
     const logs = await ctx.db.query('adminAuditLog').order('desc').collect();
@@ -596,7 +593,6 @@ export const listAuditLog = query({
 
 export const suspendUser = mutation({
   args: {
-    adminId: v.optional(v.id('users')),
     targetUserId: v.id('users'),
   },
   handler: async (ctx, { targetUserId }) => {
@@ -624,7 +620,6 @@ export const suspendUser = mutation({
 
 export const unsuspendUser = mutation({
   args: {
-    adminId: v.optional(v.id('users')),
     targetUserId: v.id('users'),
   },
   handler: async (ctx, { targetUserId }) => {
@@ -650,7 +645,6 @@ export const unsuspendUser = mutation({
 
 export const changeUserRole = mutation({
   args: {
-    adminId: v.optional(v.id('users')),
     targetUserId: v.id('users'),
     newRole: v.union(v.literal('couple'), v.literal('pro'), v.literal('guest'), v.literal('admin')),
   },
@@ -705,7 +699,7 @@ function hasLiveSubscription(org: Doc<'organizations'>): boolean {
  * photos, paiements) et ce qui l'en empêche, avant de demander confirmation.
  */
 export const userDeletionPreview = query({
-  args: { adminId: v.optional(v.id('users')), targetUserId: v.id('users') },
+  args: { targetUserId: v.id('users') },
   handler: async (ctx, { targetUserId }) => {
     await requireAdmin(ctx);
     const target = await ctx.db.get(targetUserId);
@@ -823,7 +817,6 @@ export const userDeletionPreview = query({
  */
 export const deleteUser = mutation({
   args: {
-    adminId: v.optional(v.id('users')),
     targetUserId: v.id('users'),
     confirmLabel: v.string(),
   },
@@ -875,7 +868,6 @@ export const deleteUser = mutation({
 
 export const updateEventStatus = mutation({
   args: {
-    adminId: v.optional(v.id('users')),
     eventId: v.id('events'),
     newStatus: v.union(
       v.literal('draft'),
@@ -905,7 +897,6 @@ export const updateEventStatus = mutation({
 
 export const adminModeratePhoto = mutation({
   args: {
-    adminId: v.optional(v.id('users')),
     photoId: v.id('photos'),
     decision: v.union(v.literal('approved'), v.literal('rejected')),
   },
@@ -938,7 +929,6 @@ export const adminModeratePhoto = mutation({
 
 export const deleteEvent = mutation({
   args: {
-    adminId: v.optional(v.id('users')),
     eventId: v.id('events'),
   },
   handler: async (ctx, { eventId }) => {
@@ -966,7 +956,7 @@ export const deleteEvent = mutation({
 // ---------------------------------------------------------------------------
 
 export const listPhotoBookOrders = query({
-  args: { adminId: v.optional(v.id('users')) },
+  args: {},
   handler: async (ctx) => {
     await requireAdmin(ctx);
     const orders = await ctx.db.query('photoBookOrders').order('desc').collect();
@@ -1001,7 +991,6 @@ export const listPhotoBookOrders = query({
 
 export const updatePhotoBookStatus = mutation({
   args: {
-    adminId: v.optional(v.id('users')),
     orderId: v.id('photoBookOrders'),
     status: v.union(
       v.literal('requested'),
@@ -1040,7 +1029,6 @@ export const updatePhotoBookStatus = mutation({
 
 export const grantEventPlan = mutation({
   args: {
-    adminId: v.optional(v.id('users')),
     eventId: v.id('events'),
     /** Omis ⇒ `DEFAULT_COMPED_EVENT_PLAN` : on offre le palier complet. */
     planTier: v.optional(v.union(v.literal('essential'), v.literal('premium'))),
@@ -1086,7 +1074,6 @@ export const grantEventPlan = mutation({
  */
 export const revokeEventPlan = mutation({
   args: {
-    adminId: v.optional(v.id('users')),
     eventId: v.id('events'),
     reason: v.optional(v.string()),
   },

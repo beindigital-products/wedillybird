@@ -101,7 +101,7 @@ function trimmedOrThrow(value: string, field: string, min = 1, max = 120): strin
 }
 
 export const listByOrg = query({
-  args: { organizationId: v.id('organizations'), requesterId: v.optional(v.id('users')) },
+  args: { organizationId: v.id('organizations') },
   handler: async (ctx, { organizationId }) => {
     const requesterId = await requireUserId(ctx);
     await assertOrgRead(ctx, organizationId, requesterId);
@@ -152,7 +152,7 @@ export const listByOrg = query({
 
 /** Timeline d'activité d'un client (ordre antéchronologique). */
 export const notesByClient = query({
-  args: { clientId: v.id('clients'), requesterId: v.optional(v.id('users')) },
+  args: { clientId: v.id('clients') },
   handler: async (ctx, { clientId }) => {
     const requesterId = await requireUserId(ctx);
     const client = await ctx.db.get(clientId);
@@ -177,7 +177,6 @@ export const notesByClient = query({
 export const create = mutation({
   args: {
     organizationId: v.id('organizations'),
-    requesterId: v.optional(v.id('users')),
     partnerA: v.string(),
     partnerB: v.optional(v.string()),
     phone: v.optional(v.string()),
@@ -249,7 +248,6 @@ export const create = mutation({
 export const update = mutation({
   args: {
     clientId: v.id('clients'),
-    requesterId: v.optional(v.id('users')),
     partnerA: v.optional(v.string()),
     partnerB: v.optional(v.string()),
     phone: v.optional(v.string()),
@@ -312,7 +310,7 @@ export const update = mutation({
 });
 
 export const updateStage = mutation({
-  args: { clientId: v.id('clients'), requesterId: v.optional(v.id('users')), stage: STAGE },
+  args: { clientId: v.id('clients'), stage: STAGE },
   handler: async (ctx, { clientId, stage }) => {
     const requesterId = await requireUserId(ctx);
     const client = await loadClientForWrite(ctx, clientId, requesterId);
@@ -333,7 +331,7 @@ export const updateStage = mutation({
 });
 
 export const addClientNote = mutation({
-  args: { clientId: v.id('clients'), requesterId: v.optional(v.id('users')), text: v.string() },
+  args: { clientId: v.id('clients'), text: v.string() },
   handler: async (ctx, { clientId, text }) => {
     const requesterId = await requireUserId(ctx);
     const client = await loadClientForWrite(ctx, clientId, requesterId);
@@ -347,7 +345,7 @@ export const addClientNote = mutation({
 });
 
 export const remove = mutation({
-  args: { clientId: v.id('clients'), requesterId: v.optional(v.id('users')) },
+  args: { clientId: v.id('clients') },
   handler: async (ctx, { clientId }) => {
     const requesterId = await requireUserId(ctx);
     await loadClientForWrite(ctx, clientId, requesterId);
@@ -362,7 +360,7 @@ export const remove = mutation({
 });
 
 export const convertToWedding = mutation({
-  args: { clientId: v.id('clients'), requesterId: v.optional(v.id('users')) },
+  args: { clientId: v.id('clients') },
   handler: async (ctx, { clientId }) => {
     const requesterId = await requireUserId(ctx);
     const client = await loadClientForWrite(ctx, clientId, requesterId);

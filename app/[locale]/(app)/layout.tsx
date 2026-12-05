@@ -25,7 +25,7 @@ export default async function AppLayout({
   // bloquer le rendu de l'espace authentifié.
   const user = session
     ? await getAuthedConvexClient()
-        .query(convexApi.currentUser, { userId: session.userId })
+        .query(convexApi.currentUser, {})
         .catch(() => null)
     : null;
 

@@ -47,16 +47,12 @@ describe('events — identité', () => {
     ).rejects.toThrow('UNAUTHENTICATED');
   });
 
-  it('un argument requesterId usurpé est ignoré : seul le JWT compte', async () => {
+  it('seul le JWT compte : un tiers ne modifie ni ne publie l’event', async () => {
     await expect(
-      asOther().mutation(api.events.update, { eventId, requesterId: ownerId, title: 'Pirate' }),
+      asOther().mutation(api.events.update, { eventId, title: 'Pirate' }),
     ).rejects.toThrow('FORBIDDEN');
-    await expect(
-      asOther().mutation(api.events.publish, { eventId, requesterId: ownerId }),
-    ).rejects.toThrow('FORBIDDEN');
-    await expect(
-      asOther().mutation(api.events.archive, { eventId, requesterId: ownerId }),
-    ).rejects.toThrow('FORBIDDEN');
+    await expect(asOther().mutation(api.events.publish, { eventId })).rejects.toThrow('FORBIDDEN');
+    await expect(asOther().mutation(api.events.archive, { eventId })).rejects.toThrow('FORBIDDEN');
   });
 
   it('getById ne révèle pas l’event à un tiers (null)', async () => {
@@ -66,7 +62,6 @@ describe('events — identité', () => {
 
   it('create : le propriétaire est l’identité authentifiée', async () => {
     const { id } = await asOther().mutation(api.events.create, {
-      ownerId,
       title: 'Mariage X',
       partnerA: 'A',
       partnerB: 'B',
@@ -92,7 +87,6 @@ describe('guests / seating / photoBooks / coupleSpace — identité', () => {
     await expect(
       asOther().mutation(api.guests.add, {
         eventId,
-        requesterId: ownerId,
         fullName: 'X',
         plusOnesAllowed: 0,
       }),

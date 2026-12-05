@@ -31,11 +31,10 @@ export default async function MessagingPage({
   }
 
   const convex = getAuthedConvexClient();
-  const event = await loadEventOrNotFound(convex, eventId, session!.userId);
+  const event = await loadEventOrNotFound(convex, eventId);
 
   const customTemplates = await convex.query(convexApi.listWhatsappTemplatesByEvent, {
     eventId,
-    requesterId: session!.userId,
   });
 
   const eventDateFormatted = new Intl.DateTimeFormat(locale, {

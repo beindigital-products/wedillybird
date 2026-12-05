@@ -60,7 +60,6 @@ async function assertCanRead(
 
 export const create = mutation({
   args: {
-    ownerId: v.optional(v.id('users')), // ignoré : identité = ctx.auth
     name: v.string(),
     primaryColor: v.optional(v.string()),
     accentColor: v.optional(v.string()),
@@ -112,7 +111,6 @@ function assertHexColor(value: string, field: string): void {
 export const updateBranding = mutation({
   args: {
     organizationId: v.id('organizations'),
-    requesterId: v.optional(v.id('users')),
     name: v.optional(v.string()),
     primaryColor: v.optional(v.string()),
     accentColor: v.optional(v.string()),
@@ -144,7 +142,6 @@ export const updateBranding = mutation({
 export const updateMessagingDefaults = mutation({
   args: {
     organizationId: v.id('organizations'),
-    requesterId: v.optional(v.id('users')),
     defaults: v.object({
       channel: v.union(v.literal('whatsapp'), v.literal('sms'), v.literal('auto')),
       senderName: v.string(),
@@ -176,7 +173,6 @@ const NOTIF_CHANNEL = v.object({ email: v.boolean(), app: v.boolean() });
 export const updateNotificationPrefs = mutation({
   args: {
     organizationId: v.id('organizations'),
-    requesterId: v.optional(v.id('users')),
     prefs: v.object({
       rsvp: NOTIF_CHANNEL,
       payment: NOTIF_CHANNEL,
@@ -203,7 +199,6 @@ export const updateNotificationPrefs = mutation({
 export const setPaymentsSettings = mutation({
   args: {
     organizationId: v.id('organizations'),
-    requesterId: v.optional(v.id('users')),
     mode: v.optional(v.union(v.literal('byop'), v.literal('manual'))),
   },
   handler: async (ctx, args) => {
@@ -222,7 +217,6 @@ export const setPaymentsSettings = mutation({
 export const transferOwnership = mutation({
   args: {
     organizationId: v.id('organizations'),
-    requesterId: v.optional(v.id('users')),
     newOwnerUserId: v.id('users'),
   },
   handler: async (ctx, args) => {
@@ -267,7 +261,6 @@ export const transferOwnership = mutation({
 export const deleteOrganization = mutation({
   args: {
     organizationId: v.id('organizations'),
-    requesterId: v.optional(v.id('users')),
     confirmName: v.string(),
   },
   handler: async (ctx, args) => {
@@ -291,7 +284,6 @@ export const deleteOrganization = mutation({
 export const updateWhiteLabel = mutation({
   args: {
     organizationId: v.id('organizations'),
-    requesterId: v.optional(v.id('users')),
     customDomain: v.optional(v.string()),
     senderEmail: v.optional(v.string()),
     whiteLabelFull: v.optional(v.boolean()),
@@ -335,7 +327,6 @@ export const updateWhiteLabel = mutation({
 export const generateLogoUploadUrl = mutation({
   args: {
     organizationId: v.id('organizations'),
-    requesterId: v.optional(v.id('users')),
   },
   handler: async (ctx, { organizationId }) => {
     await assertCanManage(ctx, organizationId, await requireUserId(ctx));
@@ -353,7 +344,6 @@ export const generateLogoUploadUrl = mutation({
 export const setLogo = mutation({
   args: {
     organizationId: v.id('organizations'),
-    requesterId: v.optional(v.id('users')),
     logoStorageId: v.id('_storage'),
   },
   handler: async (ctx, { organizationId, logoStorageId }) => {
@@ -386,7 +376,6 @@ export const setLogo = mutation({
 export const clearLogo = mutation({
   args: {
     organizationId: v.id('organizations'),
-    requesterId: v.optional(v.id('users')),
   },
   handler: async (ctx, { organizationId }) => {
     await assertCanManage(ctx, organizationId, await requireUserId(ctx));
@@ -408,7 +397,7 @@ export const clearLogo = mutation({
 });
 
 export const myOrganization = query({
-  args: { userId: v.optional(v.id('users')) }, // ignoré : identité = ctx.auth
+  args: {}, // identité = ctx.auth
   handler: async (ctx) => {
     const userId = await optionalUserId(ctx);
     if (!userId) return null;
@@ -453,7 +442,7 @@ export const myOrganization = query({
 });
 
 export const getById = query({
-  args: { organizationId: v.id('organizations'), requesterId: v.optional(v.id('users')) },
+  args: { organizationId: v.id('organizations') },
   handler: async (ctx, { organizationId }) => {
     const membership = await assertCanRead(ctx, organizationId, await requireUserId(ctx));
     const org = await ctx.db.get(organizationId);
@@ -507,7 +496,7 @@ export const findBySlug = query({
 });
 
 export const listEvents = query({
-  args: { organizationId: v.id('organizations'), requesterId: v.optional(v.id('users')) },
+  args: { organizationId: v.id('organizations') },
   handler: async (ctx, { organizationId }) => {
     const callerId = await requireUserId(ctx);
     await assertCanRead(ctx, organizationId, callerId);
@@ -536,7 +525,7 @@ export const listEvents = query({
 });
 
 export const listMembers = query({
-  args: { organizationId: v.id('organizations'), requesterId: v.optional(v.id('users')) },
+  args: { organizationId: v.id('organizations') },
   handler: async (ctx, { organizationId }) => {
     const callerId = await requireUserId(ctx);
     await assertCanRead(ctx, organizationId, callerId);
@@ -589,7 +578,6 @@ function generateInviteToken(): string {
 export const invite = mutation({
   args: {
     organizationId: v.id('organizations'),
-    requesterId: v.optional(v.id('users')),
     phone: v.optional(v.string()),
     email: v.optional(v.string()),
     role: ROLE,
@@ -728,7 +716,7 @@ export const inviteStatus = query({
 });
 
 export const acceptInvite = mutation({
-  args: { token: v.string(), userId: v.optional(v.id('users')) }, // userId ignoré
+  args: { token: v.string() },
   handler: async (ctx, { token }) => {
     const user = await requireUser(ctx);
     const userId = user._id;
@@ -753,7 +741,7 @@ export const acceptInvite = mutation({
 });
 
 export const revokeMembership = mutation({
-  args: { membershipId: v.id('organizationMemberships'), requesterId: v.optional(v.id('users')) },
+  args: { membershipId: v.id('organizationMemberships') },
   handler: async (ctx, { membershipId }) => {
     const requesterId = await requireUserId(ctx);
     const m = await ctx.db.get(membershipId);
@@ -769,7 +757,6 @@ export const revokeMembership = mutation({
 export const updateMemberRole = mutation({
   args: {
     membershipId: v.id('organizationMemberships'),
-    requesterId: v.optional(v.id('users')),
     role: ROLE,
   },
   handler: async (ctx, { membershipId, role }) => {
@@ -786,7 +773,7 @@ export const updateMemberRole = mutation({
 
 /** Annule une invitation en attente (supprime la ligne). */
 export const cancelInvite = mutation({
-  args: { membershipId: v.id('organizationMemberships'), requesterId: v.optional(v.id('users')) },
+  args: { membershipId: v.id('organizationMemberships') },
   handler: async (ctx, { membershipId }) => {
     const requesterId = await requireUserId(ctx);
     const m = await ctx.db.get(membershipId);
@@ -800,7 +787,7 @@ export const cancelInvite = mutation({
 
 /** Renvoie une invitation en attente (régénère un token). */
 export const resendInvite = mutation({
-  args: { membershipId: v.id('organizationMemberships'), requesterId: v.optional(v.id('users')) },
+  args: { membershipId: v.id('organizationMemberships') },
   handler: async (ctx, { membershipId }) => {
     const requesterId = await requireUserId(ctx);
     const m = await ctx.db.get(membershipId);
@@ -819,7 +806,7 @@ export const resendInvite = mutation({
 
 /** Réactive un membre révoqué (reconsomme un siège — quota vérifié). */
 export const reactivateMember = mutation({
-  args: { membershipId: v.id('organizationMemberships'), requesterId: v.optional(v.id('users')) },
+  args: { membershipId: v.id('organizationMemberships') },
   handler: async (ctx, { membershipId }) => {
     const requesterId = await requireUserId(ctx);
     const m = await ctx.db.get(membershipId);
@@ -1055,7 +1042,7 @@ export const cancelSubscriptionByStripeId = mutation({
 
 /** Statut Connect d'une agence (lecture pour tout membre). */
 export const connectStatus = query({
-  args: { organizationId: v.id('organizations'), requesterId: v.optional(v.id('users')) },
+  args: { organizationId: v.id('organizations') },
   handler: async (ctx, { organizationId }) => {
     const callerId = await requireUserId(ctx);
     await assertCanRead(ctx, organizationId, callerId);
@@ -1079,7 +1066,6 @@ export const connectStatus = query({
 export const setConnectAccount = mutation({
   args: {
     organizationId: v.id('organizations'),
-    requesterId: v.optional(v.id('users')),
     stripeConnectAccountId: v.string(),
   },
   handler: async (ctx, { organizationId, stripeConnectAccountId }) => {
@@ -1103,7 +1089,6 @@ export const setConnectAccount = mutation({
 export const updateConnectStatus = mutation({
   args: {
     organizationId: v.id('organizations'),
-    requesterId: v.optional(v.id('users')),
     chargesEnabled: v.boolean(),
     detailsSubmitted: v.boolean(),
     payoutsEnabled: v.boolean(),
@@ -1122,7 +1107,7 @@ export const updateConnectStatus = mutation({
 
 /** Déconnecte le compte Stripe de l'agence (oubli + repli en suivi manuel). */
 export const disconnectStripeAccount = mutation({
-  args: { organizationId: v.id('organizations'), requesterId: v.optional(v.id('users')) },
+  args: { organizationId: v.id('organizations') },
   handler: async (ctx, { organizationId }) => {
     await assertCanManage(ctx, organizationId, await requireUserId(ctx));
     await ctx.db.patch(organizationId, {

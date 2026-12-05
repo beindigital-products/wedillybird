@@ -78,10 +78,10 @@ export async function subscribeAction(formData: FormData): Promise<void> {
   const billing: SubscriptionBilling = isSubscriptionBilling(billingRaw) ? billingRaw : 'monthly';
 
   const convex = getAuthedConvexClient();
-  const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
+  const org = await convex.query(convexApi.myOrganization, {});
   if (!org) redirectUnsafe('/pro/onboarding');
 
-  const user = await convex.query(convexApi.getUserById, { userId: session.userId });
+  const user = await convex.query(convexApi.getUserById, {});
   if (!user?.email) redirectUnsafe('/pro/billing?status=error&code=email_required');
 
   const currency = await resolveProBillingCurrency(tier, billing);
@@ -110,10 +110,10 @@ export async function payAsYouGoAction(): Promise<void> {
   if (!session) redirectUnsafe('/sign-in?next=%2Fpro%2Fbilling');
 
   const convex = getAuthedConvexClient();
-  const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
+  const org = await convex.query(convexApi.myOrganization, {});
   if (!org) redirectUnsafe('/pro/onboarding');
 
-  const user = await convex.query(convexApi.getUserById, { userId: session.userId });
+  const user = await convex.query(convexApi.getUserById, {});
   if (!user?.email) redirectUnsafe('/pro/billing?status=error&code=email_required');
 
   const origin = await appOrigin();
@@ -139,7 +139,7 @@ export async function openBillingPortalAction(): Promise<void> {
   if (!session) redirectUnsafe('/sign-in?next=%2Fpro%2Fbilling');
 
   const convex = getAuthedConvexClient();
-  const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
+  const org = await convex.query(convexApi.myOrganization, {});
   if (!org?.stripeCustomerId) redirectUnsafe('/pro/billing?status=error&code=no_customer');
 
   const origin = await appOrigin();

@@ -29,8 +29,8 @@ export default async function MonMariagePage({ params }: { params: Promise<{ loc
   // eslint-disable-next-line react-hooks/purity -- Server Component, no re-render concern
   const nowMs = Date.now();
   const [user, initialBundle] = await Promise.all([
-    convex.query(convexApi.currentUser, { userId: session!.userId }),
-    convex.query(convexApi.coupleSpaceBundle, { requesterId: session!.userId }),
+    convex.query(convexApi.currentUser, {}),
+    convex.query(convexApi.coupleSpaceBundle, {}),
   ]);
 
   // Première visite : sème le rétroplanning par défaut puis relit le snapshot
@@ -39,9 +39,8 @@ export default async function MonMariagePage({ params }: { params: Promise<{ loc
   if (bundle && bundle.phases.length === 0) {
     await convex.mutation(convexApi.coupleEnsureDefaultPlanning, {
       eventId: bundle.event.id,
-      requesterId: session!.userId,
     });
-    bundle = await convex.query(convexApi.coupleSpaceBundle, { requesterId: session!.userId });
+    bundle = await convex.query(convexApi.coupleSpaceBundle, {});
   }
 
   return <MonMariageApp bundle={bundle} now={nowMs} userName={user?.fullName ?? undefined} />;

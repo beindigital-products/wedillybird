@@ -117,7 +117,7 @@ function serialize(d: Doc<'quoteDocs'>) {
 }
 
 export const listByOrg = query({
-  args: { organizationId: v.id('organizations'), requesterId: v.optional(v.id('users')) },
+  args: { organizationId: v.id('organizations') },
   handler: async (ctx, { organizationId }) => {
     const requesterId = await requireUserId(ctx);
     await assertOrgRead(ctx, organizationId, requesterId);
@@ -151,7 +151,7 @@ export const listByOrg = query({
 });
 
 export const getById = query({
-  args: { docId: v.id('quoteDocs'), requesterId: v.optional(v.id('users')) },
+  args: { docId: v.id('quoteDocs') },
   handler: async (ctx, { docId }) => {
     const requesterId = await requireUserId(ctx);
     const doc = await ctx.db.get(docId);
@@ -173,7 +173,6 @@ export const getById = query({
 export const create = mutation({
   args: {
     organizationId: v.id('organizations'),
-    requesterId: v.optional(v.id('users')),
     type: v.union(v.literal('quote'), v.literal('invoice')),
     clientId: v.optional(v.id('clients')),
     clientName: v.optional(v.string()),
@@ -255,7 +254,6 @@ async function loadForWrite(ctx: MutationCtx, docId: Id<'quoteDocs'>, requesterI
 export const update = mutation({
   args: {
     docId: v.id('quoteDocs'),
-    requesterId: v.optional(v.id('users')),
     clientId: v.optional(v.id('clients')),
     eventId: v.optional(v.id('events')),
     lineItems: v.optional(v.array(LINE_ITEM)),
@@ -298,7 +296,7 @@ export const update = mutation({
 });
 
 export const updateStatus = mutation({
-  args: { docId: v.id('quoteDocs'), requesterId: v.optional(v.id('users')), status: STATUS },
+  args: { docId: v.id('quoteDocs'), status: STATUS },
   handler: async (ctx, { docId, status }) => {
     const requesterId = await requireUserId(ctx);
     const doc = await loadForWrite(ctx, docId, requesterId);
@@ -323,7 +321,7 @@ export const updateStatus = mutation({
 
 /** Marque une échéance payée (index dans `schedule`) et recalcule le statut. */
 export const recordSchedulePayment = mutation({
-  args: { docId: v.id('quoteDocs'), requesterId: v.optional(v.id('users')), index: v.number() },
+  args: { docId: v.id('quoteDocs'), index: v.number() },
   handler: async (ctx, { docId, index }) => {
     const requesterId = await requireUserId(ctx);
     const doc = await loadForWrite(ctx, docId, requesterId);
@@ -342,7 +340,7 @@ export const recordSchedulePayment = mutation({
 
 /** Crée une facture à partir d'un devis accepté. */
 export const convertToInvoice = mutation({
-  args: { docId: v.id('quoteDocs'), requesterId: v.optional(v.id('users')) },
+  args: { docId: v.id('quoteDocs') },
   handler: async (ctx, { docId }) => {
     const requesterId = await requireUserId(ctx);
     const doc = await loadForWrite(ctx, docId, requesterId);
@@ -383,10 +381,10 @@ export const convertToInvoice = mutation({
 });
 
 export const remove = mutation({
-  args: { docId: v.id('quoteDocs'), requesterId: v.optional(v.id('users')) },
+  args: { docId: v.id('quoteDocs') },
   handler: async (ctx, { docId }) => {
     const requesterId = await requireUserId(ctx);
-    const doc = await loadForWrite(ctx, docId, requesterId);
+    await loadForWrite(ctx, docId, requesterId);
     const activity = await ctx.db
       .query('quoteActivity')
       .withIndex('by_doc', (q) => q.eq('docId', docId))

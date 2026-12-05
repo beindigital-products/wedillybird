@@ -182,10 +182,10 @@ export default async function ProBillingPage({
   const tp = await getTranslations('ProPages');
 
   const convex = getAuthedConvexClient();
-  const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
+  const org = await convex.query(convexApi.myOrganization, {});
   if (!org) redirect('/pro/onboarding');
 
-  const user = await convex.query(convexApi.currentUser, { userId: session.userId });
+  const user = await convex.query(convexApi.currentUser, {});
   const params = await searchParams;
   const intent = parsePlanIntent(params.plan, params.billing);
   const suggested = intent?.kind === 'pro' ? intent : null;
@@ -200,12 +200,10 @@ export default async function ProBillingPage({
 
   const paygCredits = (await convex.query(convexApi.getPaygCreditsByOrganization, {
     organizationId: org._id,
-    requesterId: session.userId,
   })) ?? { credits: 0 };
 
   const paygHistory = await convex.query(convexApi.listPaygPurchasesByOrganization, {
     organizationId: org._id,
-    requesterId: session.userId,
   });
 
   // Factures d'abonnement Stripe (vide si Stripe non configuré / pas de client).
@@ -234,9 +232,7 @@ export default async function ProBillingPage({
   }));
 
   // Consommation réelle (réutilise l'agrégat du cockpit) pour les jauges de quotas.
-  const cockpit = currentTier
-    ? await convex.query(convexApi.proCockpit, { userId: session.userId })
-    : null;
+  const cockpit = currentTier ? await convex.query(convexApi.proCockpit, {}) : null;
   const usage = cockpit?.usage ?? null;
   const periodEndLabel = formatPeriodEnd(org.subscriptionPeriodEnd, locale);
   const hasActive =

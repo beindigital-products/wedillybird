@@ -23,7 +23,6 @@ import type * as events from "../events.js";
 import type * as guests from "../guests.js";
 import type * as health from "../health.js";
 import type * as http from "../http.js";
-import type * as identityProbe from "../identityProbe.js";
 import type * as invitationActions from "../invitationActions.js";
 import type * as invitationAudio from "../invitationAudio.js";
 import type * as lib_accountStatus from "../lib/accountStatus.js";
@@ -112,7 +111,6 @@ declare const fullApi: ApiFromModules<{
   guests: typeof guests;
   health: typeof health;
   http: typeof http;
-  identityProbe: typeof identityProbe;
   invitationActions: typeof invitationActions;
   invitationAudio: typeof invitationAudio;
   "lib/accountStatus": typeof lib_accountStatus;

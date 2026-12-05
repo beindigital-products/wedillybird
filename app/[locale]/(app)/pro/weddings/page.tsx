@@ -68,15 +68,14 @@ export default async function ProWeddingsPage({
   if (!session) redirect({ href: '/sign-in', locale });
 
   const convex = getAuthedConvexClient();
-  const org = await convex.query(convexApi.myOrganization, { userId: session!.userId });
+  const org = await convex.query(convexApi.myOrganization, {});
   if (!org) redirect({ href: '/pro/onboarding', locale });
 
   const [events, user] = await Promise.all([
     convex.query(convexApi.listOrgEvents, {
       organizationId: org!._id,
-      requesterId: session!.userId,
     }),
-    convex.query(convexApi.currentUser, { userId: session!.userId }),
+    convex.query(convexApi.currentUser, {}),
   ]);
   const activeCount = events.filter((e) => e.status === 'active').length;
   const hasAccess = orgHasActiveAccess(org!);

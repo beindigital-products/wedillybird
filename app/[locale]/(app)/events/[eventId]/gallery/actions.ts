@@ -19,7 +19,6 @@ export async function createOwnerUploadUrlAction(
     const convex = getAuthedConvexClient();
     const { uploadUrl, s3Key } = await convex.action(convexApi.createOwnerS3UploadUrl, {
       eventId,
-      requesterId: session.userId,
       contentType,
     });
     return { ok: true, uploadUrl, s3Key };
@@ -50,7 +49,6 @@ export async function confirmOwnerUploadAction(input: {
     const convex = getAuthedConvexClient();
     const { id } = await convex.mutation(convexApi.confirmOwnerUpload, {
       eventId: input.eventId,
-      requesterId: session.userId,
       s3Key: input.s3Key,
       sizeBytes: input.sizeBytes,
       contentType: input.contentType,
@@ -77,7 +75,6 @@ export async function moderatePhotoAction(
     const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.moderatePhoto, {
       photoId,
-      requesterId: session.userId,
       decision,
     });
     revalidatePath(`/events/${eventId}/gallery`);
@@ -98,7 +95,6 @@ export async function removePhotoAction(
     const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.removePhoto, {
       photoId,
-      requesterId: session.userId,
     });
     revalidatePath(`/events/${eventId}/gallery`);
     return { ok: true };
@@ -123,7 +119,6 @@ export async function faceSearchOwnerAction(
     const result = await convex.action(convexApi.searchPhotosByFace, {
       eventId,
       selfieBase64,
-      requesterId: session.userId,
     });
     if (result.ok) {
       return { ok: true, photoIds: result.photoIds, matchCount: result.matchCount };

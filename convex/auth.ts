@@ -271,9 +271,8 @@ export const verifyOtp = mutation({
 });
 
 export const currentUser = query({
-  // `userId` : ignoré (SEC-001). L'identité vient de `ctx.auth`, jamais d'un
-  // argument ; retiré des validateurs en phase 3.
-  args: { userId: v.optional(v.id('users')) },
+  // L'identité vient de `ctx.auth`, jamais d'un argument.
+  args: {},
   handler: async (ctx) => {
     // Pas `requireUser` : un compte suspendu doit rester lisible, c'est à
     // `suspendedAt` que la session Next se fie pour le refuser.
@@ -561,7 +560,6 @@ async function failLinkAttempt(
 
 export const requestLinkPhone = action({
   args: {
-    userId: v.optional(v.id('users')), // ignoré : identité = ctx.auth (SEC-004)
     phone: v.string(),
     ipAddress: v.optional(v.string()),
   },
@@ -655,7 +653,6 @@ export const requestLinkPhone = action({
 
 export const verifyLinkPhone = mutation({
   args: {
-    userId: v.optional(v.id('users')), // ignoré : identité = ctx.auth (SEC-004)
     phone: v.string(),
     code: v.string(),
   },
@@ -706,7 +703,6 @@ export const verifyLinkPhone = mutation({
 
 export const requestLinkEmail = action({
   args: {
-    userId: v.optional(v.id('users')), // ignoré : identité = ctx.auth (SEC-004)
     email: v.string(),
     ipAddress: v.optional(v.string()),
   },
@@ -765,7 +761,6 @@ export const requestLinkEmail = action({
 
 export const verifyLinkEmail = mutation({
   args: {
-    userId: v.optional(v.id('users')), // ignoré : identité = ctx.auth (SEC-004)
     email: v.string(),
     code: v.string(),
   },

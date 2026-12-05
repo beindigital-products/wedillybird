@@ -77,8 +77,9 @@ test.describe('Forfaits-pros pricing', () => {
   test('section visible avec un titre matchant wedding planner', async ({ page }) => {
     const section = page.locator('#pricing-pros');
     await expect(section).toBeVisible();
+    // Le titre de la page (h1) est au-dessus de la section de tarifs.
     await expect(
-      section.getByRole('heading', { name: /wedding planner|forfait pro/i }),
+      page.getByRole('heading', { level: 1, name: /wedding planner|forfait pro/i }),
     ).toBeVisible();
   });
 
@@ -118,9 +119,10 @@ test.describe('Forfaits-pros pricing', () => {
     const annualBtn = section.getByRole('radio', { name: /annuel/i });
     await annualBtn.click();
 
-    // Starter annuel v2 : 95 100 / 12 = 7 925 centimes = 79,25 €
-    // fr-FR formate en "79,25 €" — on cherche "79,25"
-    await expect(section.getByText(/79[,.]25/)).toBeVisible();
+    // Grille v2.4 : Starter annuel = 79 € / mois, facturé 951 € par an.
+    // fr-FR formate en "79,00 €" / "951,00 €".
+    await expect(section.getByText(/951[,.]00/)).toBeVisible();
+    await expect(section.getByText(/facturé annuellement/i).first()).toBeVisible();
     // Badge économies (aria-live, animé)
     await expect(section.getByText(/économisez\s*20\s*%/i)).toBeVisible();
   });

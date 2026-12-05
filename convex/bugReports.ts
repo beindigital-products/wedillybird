@@ -14,7 +14,6 @@ const MAX_ERRORS = 20;
  */
 export const submitBugReport = mutation({
   args: {
-    reporterId: v.optional(v.id('users')), // ignoré : identité = ctx.auth (anonyme accepté)
     url: v.string(),
     pathname: v.string(),
     description: v.string(),
@@ -56,7 +55,6 @@ export const submitBugReport = mutation({
 /** Liste des rapports (admin) — récents d'abord, capture exclue du payload. */
 export const listBugReports = query({
   args: {
-    requesterId: v.optional(v.id('users')),
     status: v.optional(v.union(v.literal('open'), v.literal('triaged'), v.literal('resolved'))),
     limit: v.optional(v.number()),
   },
@@ -78,7 +76,7 @@ export const listBugReports = query({
 
 /** Détail d'un rapport (admin) — inclut la capture. */
 export const getBugReport = query({
-  args: { requesterId: v.optional(v.id('users')), reportId: v.id('bugReports') },
+  args: { reportId: v.id('bugReports') },
   handler: async (ctx, args) => {
     await requireAdmin(ctx);
     return await ctx.db.get(args.reportId);
@@ -88,7 +86,6 @@ export const getBugReport = query({
 /** Change le statut d'un rapport (admin). */
 export const updateBugReportStatus = mutation({
   args: {
-    requesterId: v.optional(v.id('users')),
     reportId: v.id('bugReports'),
     status: v.union(v.literal('open'), v.literal('triaged'), v.literal('resolved')),
   },

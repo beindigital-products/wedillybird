@@ -23,8 +23,8 @@ export default async function AdminInvoicesPage({
 
   const convex = getAuthedConvexClient();
   const [user, payments] = await Promise.all([
-    convex.query(convexApi.currentUser, { userId: session!.userId }),
-    convex.query(convexApi.adminListAllPayments, { adminId: session!.userId }),
+    convex.query(convexApi.currentUser, {}),
+    convex.query(convexApi.adminListAllPayments, {}),
   ]);
 
   return (

@@ -24,9 +24,9 @@ export default async function AdminModerationPage({
 
   const convex = getAuthedConvexClient();
   const [user, photos, templates] = await Promise.all([
-    convex.query(convexApi.currentUser, { userId: session!.userId }),
-    convex.query(convexApi.adminListPendingPhotos, { adminId: session!.userId }),
-    convex.query(convexApi.adminListAllWhatsappTemplates, { adminId: session!.userId }),
+    convex.query(convexApi.currentUser, {}),
+    convex.query(convexApi.adminListPendingPhotos, {}),
+    convex.query(convexApi.adminListAllWhatsappTemplates, {}),
   ]);
 
   return (

@@ -57,7 +57,6 @@ function getS3(): S3Client {
 export const createInvitationMusicUploadUrl = action({
   args: {
     eventId: v.id('events'),
-    requesterId: v.optional(v.id('users')), // ignoré : identité = ctx.auth,
     contentType: v.string(),
   },
   handler: async (ctx, { eventId, contentType }): Promise<{ uploadUrl: string; s3Key: string }> => {
@@ -89,7 +88,6 @@ export const createInvitationMusicUploadUrl = action({
 export const createInvitationPhotoUploadUrl = action({
   args: {
     eventId: v.id('events'),
-    requesterId: v.optional(v.id('users')), // ignoré : identité = ctx.auth,
     contentType: v.string(),
   },
   handler: async (ctx, { eventId, contentType }): Promise<{ uploadUrl: string; s3Key: string }> => {

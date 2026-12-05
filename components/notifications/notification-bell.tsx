@@ -14,10 +14,10 @@ import { renderNotificationText, relativeTime } from '@/lib/notifications/render
  * Rendu **inline** (pas de portail) : hérite du `data-theme` du shell parent →
  * theme-portable (light couple / dark agence) via tokens sémantiques.
  */
-export function NotificationBell({ userId }: { userId: string }) {
+export function NotificationBell() {
   const t = useTranslations('Notifications');
   const locale = useLocale();
-  const data = useQuery(clientApi.notificationsForUser, { userId });
+  const data = useQuery(clientApi.notificationsForUser, {});
   const markAllRead = useMutation(clientApi.markAllNotificationsRead);
   const markRead = useMutation(clientApi.markNotificationRead);
   const [open, setOpen] = useState(false);
@@ -74,7 +74,7 @@ export function NotificationBell({ userId }: { userId: string }) {
               {unread > 0 ? (
                 <button
                   type="button"
-                  onClick={() => void markAllRead({ userId })}
+                  onClick={() => void markAllRead({})}
                   className="focus-ring inline-flex items-center gap-1 text-xs text-[color:var(--color-primary)] transition-opacity hover:opacity-80"
                 >
                   <CheckCheck className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />
@@ -133,7 +133,7 @@ export function NotificationBell({ userId }: { userId: string }) {
                             className={cls}
                             onClick={() => {
                               setOpen(false);
-                              if (isUnread) void markRead({ notificationId: n._id, userId });
+                              if (isUnread) void markRead({ notificationId: n._id });
                             }}
                           >
                             {body}

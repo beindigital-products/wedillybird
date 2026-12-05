@@ -78,16 +78,20 @@ test.describe('Parcours partenaire', () => {
     // On simule ce que Stripe aurait renvoyé, pour dérouler la suite.
     const affiliates = await callConvex<
       Array<{ id: string; code: string; shareCode: string | null }>
-    >('query', 'affiliate:listAffiliates', { adminId: await adminId() });
+    >('query', 'affiliate:listAffiliates', {}, await adminId());
     const sarah = affiliates.find((a) => a.code === 'SARAH12');
     expect(sarah).toBeTruthy();
     expect(sarah?.shareCode).toBeNull();
-    await callConvex('mutation', 'affiliate:setAffiliateStripeCoupon', {
-      adminId: await adminId(),
-      affiliateId: sarah!.id,
-      stripeCouponId: 'coup_test',
-      stripePromotionCodeId: 'promo_test',
-    });
+    await callConvex(
+      'mutation',
+      'affiliate:setAffiliateStripeCoupon',
+      {
+        affiliateId: sarah!.id,
+        stripeCouponId: 'coup_test',
+        stripePromotionCodeId: 'promo_test',
+      },
+      await adminId(),
+    );
 
     /* ---------------- 2. Il génère le lien d'invitation ---------------- */
     await page.reload();
@@ -131,27 +135,39 @@ test.describe('Parcours partenaire', () => {
     // n'était liée de nulle part et ne s'atteignait qu'en tapant l'URL.
     await signInByEmail(page, ADMIN_EMAIL);
     const admin = await adminId();
-    const affiliate = await callConvex<{ id: string }>('mutation', 'affiliate:createAffiliate', {
-      adminId: admin,
-      code: 'NORAH10',
-      kind: 'partner',
-      rewardType: 'cash',
-      rateBps: 1000,
-      buyerDiscountBps: 1000,
-      displayName: 'Norah — @norah',
-    });
-    await callConvex('mutation', 'affiliate:setAffiliateStripeCoupon', {
-      adminId: admin,
-      affiliateId: affiliate.id,
-      stripeCouponId: 'coup_test',
-      stripePromotionCodeId: 'promo_test',
-    });
-    const invite = await callConvex<{ token: string }>('mutation', 'partnerInvites:create', {
-      adminId: admin,
-      affiliateId: affiliate.id,
-      kind: 'couple',
-      grantEventTier: 'premium',
-    });
+    const affiliate = await callConvex<{ id: string }>(
+      'mutation',
+      'affiliate:createAffiliate',
+      {
+        code: 'NORAH10',
+        kind: 'partner',
+        rewardType: 'cash',
+        rateBps: 1000,
+        buyerDiscountBps: 1000,
+        displayName: 'Norah — @norah',
+      },
+      admin,
+    );
+    await callConvex(
+      'mutation',
+      'affiliate:setAffiliateStripeCoupon',
+      {
+        affiliateId: affiliate.id,
+        stripeCouponId: 'coup_test',
+        stripePromotionCodeId: 'promo_test',
+      },
+      admin,
+    );
+    const invite = await callConvex<{ token: string }>(
+      'mutation',
+      'partnerInvites:create',
+      {
+        affiliateId: affiliate.id,
+        kind: 'couple',
+        grantEventTier: 'premium',
+      },
+      admin,
+    );
 
     const norahContext = await browser.newContext();
     const norah = await norahContext.newPage();
@@ -165,11 +181,12 @@ test.describe('Parcours partenaire', () => {
     const norahUser = await callConvex<{ _id: string }>('query', 'auth:_userByEmail', {
       email: 'norah@test.fr',
     });
-    await callConvex('mutation', 'users:completeOnboarding', {
-      userId: norahUser._id,
-      fullName: 'Norah',
-      email: 'norah@test.fr',
-    });
+    await callConvex(
+      'mutation',
+      'users:completeOnboarding',
+      { fullName: 'Norah', email: 'norah@test.fr' },
+      norahUser._id,
+    );
 
     // Le lien doit être là, dans l'en-tête, sans que personne n'ait donné l'URL.
     //
@@ -194,11 +211,12 @@ test.describe('Parcours partenaire', () => {
     const user = await callConvex<{ _id: string }>('query', 'auth:_userByEmail', {
       email: 'simple-couple@test.fr',
     });
-    await callConvex('mutation', 'users:completeOnboarding', {
-      userId: user._id,
-      fullName: 'Camille',
-      email: 'simple-couple@test.fr',
-    });
+    await callConvex(
+      'mutation',
+      'users:completeOnboarding',
+      { fullName: 'Camille', email: 'simple-couple@test.fr' },
+      user._id,
+    );
     await page.goto('/dashboard');
     await expect(page.getByTestId('partner-space-link')).toHaveCount(0);
   });
@@ -235,7 +253,8 @@ async function inviteToken(): Promise<string> {
   const invites = await callConvex<Array<{ token: string | null; state: string }>>(
     'query',
     'partnerInvites:listForAdmin',
-    { adminId: await adminId() },
+    {},
+    await adminId(),
   );
   const usable = invites.find((i) => i.state === 'usable' && i.token);
   if (!usable?.token) throw new Error('aucun lien d’invitation utilisable');

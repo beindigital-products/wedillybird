@@ -24,14 +24,13 @@ export default async function CheckInPage({
   }
 
   const convex = getAuthedConvexClient();
-  const event = await loadEventOrNotFound(convex, eventId, session!.userId);
+  const event = await loadEventOrNotFound(convex, eventId);
 
   const guests = await convex.query(convexApi.listGuestsForCheckIn, {
     eventId,
-    requesterId: session!.userId,
   });
 
-  const user = await convex.query(convexApi.currentUser, { userId: session!.userId });
+  const user = await convex.query(convexApi.currentUser, {});
   const t = await getTranslations('Checkin');
 
   return (

@@ -83,43 +83,37 @@ describe('organizations — rôle de l’appelant authentifié', () => {
     await expect(
       t.mutation(api.organizations.transferOwnership, {
         organizationId: orgId,
-        requesterId: owner,
         newOwnerUserId: owner,
       }),
     ).rejects.toThrow('UNAUTHENTICATED');
     await expect(
       t.mutation(api.organizations.deleteOrganization, {
         organizationId: orgId,
-        requesterId: owner,
         confirmName: 'Agence Test',
       }),
     ).rejects.toThrow('UNAUTHENTICATED');
-    await expect(
-      t.query(api.organizations.listMembers, { organizationId: orgId, requesterId: owner }),
-    ).rejects.toThrow('UNAUTHENTICATED');
+    await expect(t.query(api.organizations.listMembers, { organizationId: orgId })).rejects.toThrow(
+      'UNAUTHENTICATED',
+    );
     await expect(
       t.mutation(api.organizations.updateBranding, {
         organizationId: orgId,
-        requesterId: owner,
         name: 'Pwned',
       }),
     ).rejects.toThrow('UNAUTHENTICATED');
   });
 
-  it('un membre ne peut pas se faire passer pour le propriétaire (requesterId ignoré)', async () => {
-    const { orgId, owner, planner, adminMember, as } = await world();
-    // Même en passant l'id du propriétaire en argument, seule l'identité compte.
+  it('un membre ne peut pas se faire passer pour le propriétaire', async () => {
+    const { orgId, planner, adminMember, as } = await world();
     await expect(
       as(planner).mutation(api.organizations.transferOwnership, {
         organizationId: orgId,
-        requesterId: owner,
         newOwnerUserId: planner,
       }),
     ).rejects.toThrow('OWNER_ONLY');
     await expect(
       as(adminMember).mutation(api.organizations.deleteOrganization, {
         organizationId: orgId,
-        requesterId: owner,
         confirmName: 'Agence Test',
       }),
     ).rejects.toThrow('OWNER_ONLY');
@@ -239,7 +233,7 @@ describe('organizations — rôle de l’appelant authentifié', () => {
     ).rejects.toThrow('NOT_PRO');
     const res = await t
       .withIdentity({ subject: pro })
-      .mutation(api.organizations.create, { name: 'Mon agence', ownerId: couple });
+      .mutation(api.organizations.create, { name: 'Mon agence' });
     const org = await t.run(async (ctx) => ctx.db.get(res.id));
     expect(org?.ownerId).toBe(pro);
   });
@@ -413,7 +407,7 @@ describe('modules pro — identité et rôle d’équipe', () => {
     await expect(t.query(api.pro.cockpit, {})).rejects.toThrow('UNAUTHENTICATED');
     await expect(t.query(api.analytics.consolidated, {})).rejects.toThrow('UNAUTHENTICATED');
     // Passer l'id du propriétaire ne donne pas ses données à un étranger.
-    expect(await as(stranger).query(api.pro.cockpit, { userId: owner })).toBeNull();
+    expect(await as(stranger).query(api.pro.cockpit, {})).toBeNull();
     expect((await as(owner).query(api.pro.cockpit, {}))?.org?.name).toBe('Agence Test');
   });
 
@@ -429,11 +423,9 @@ describe('modules pro — identité et rôle d’équipe', () => {
       } as never),
     );
     expect((await as(owner).query(api.notifications.listForUser, {})).unread).toBe(1);
-    expect((await as(planner).query(api.notifications.listForUser, { userId: owner })).unread).toBe(
-      0,
-    );
+    expect((await as(planner).query(api.notifications.listForUser, {})).unread).toBe(0);
     await expect(
-      as(planner).mutation(api.notifications.markRead, { notificationId: nid, userId: owner }),
+      as(planner).mutation(api.notifications.markRead, { notificationId: nid }),
     ).rejects.toThrow('NOT_FOUND');
     await as(owner).mutation(api.notifications.markRead, { notificationId: nid });
   });
@@ -457,7 +449,7 @@ describe('partenaires & affiliation — admin par jeton', () => {
     expect(aff === null || typeof aff === 'object').toBe(true);
     await expect(t.query(api.partnerInvites.listForAdmin, {})).rejects.toThrow('UNAUTHENTICATED');
     await expect(
-      t.withIdentity({ subject: pro }).query(api.partnerInvites.listForAdmin, { adminId: admin }),
+      t.withIdentity({ subject: pro }).query(api.partnerInvites.listForAdmin, {}),
     ).rejects.toThrow('FORBIDDEN');
     await expect(
       t.withIdentity({ subject: admin }).query(api.partnerInvites.listForAdmin, {}),
@@ -466,14 +458,12 @@ describe('partenaires & affiliation — admin par jeton', () => {
 
   it('affiliate : un non-admin ne peut pas se faire passer pour admin ; isPartner anonyme = false', async () => {
     const t = newHarness();
-    const admin = await seedAdmin(t);
+    await seedAdmin(t);
     const pro = await seedUser(t, { email: 'pro@test.dev', role: 'pro' });
     await expect(
-      t.withIdentity({ subject: pro }).query(api.affiliate.listAffiliates, { adminId: admin }),
+      t.withIdentity({ subject: pro }).query(api.affiliate.listAffiliates, {}),
     ).rejects.toThrow('FORBIDDEN');
-    await expect(t.query(api.affiliate.listAffiliates, { adminId: admin })).rejects.toThrow(
-      'UNAUTHENTICATED',
-    );
+    await expect(t.query(api.affiliate.listAffiliates, {})).rejects.toThrow('UNAUTHENTICATED');
     expect(await t.query(api.affiliate.isPartner, {})).toBe(false);
     await expect(t.query(api.affiliate.partnerDashboard, {})).rejects.toThrow('UNAUTHENTICATED');
   });
@@ -560,25 +550,20 @@ describe('newsletter, bugs, WhatsApp, fonctions techniques', () => {
     const t = newHarness();
     const admin = await seedAdmin(t);
     const pro = await seedUser(t, { email: 'pro@test.dev', role: 'pro' });
-    await expect(t.query(api.newsletter.listCampaigns, { adminId: admin })).rejects.toThrow(
-      'UNAUTHENTICATED',
-    );
+    await expect(t.query(api.newsletter.listCampaigns, {})).rejects.toThrow('UNAUTHENTICATED');
     await expect(
-      t.withIdentity({ subject: pro }).query(api.newsletter.listCampaigns, { adminId: admin }),
+      t.withIdentity({ subject: pro }).query(api.newsletter.listCampaigns, {}),
     ).rejects.toThrow('FORBIDDEN');
     await expect(
       t.withIdentity({ subject: admin }).query(api.newsletter.listCampaigns, {}),
     ).resolves.toEqual([]);
 
-    await expect(t.query(api.bugReports.listBugReports, { requesterId: admin })).rejects.toThrow(
-      'UNAUTHENTICATED',
-    );
+    await expect(t.query(api.bugReports.listBugReports, {})).rejects.toThrow('UNAUTHENTICATED');
     await expect(
-      t.withIdentity({ subject: pro }).query(api.bugReports.listBugReports, { requesterId: admin }),
+      t.withIdentity({ subject: pro }).query(api.bugReports.listBugReports, {}),
     ).rejects.toThrow('FORBIDDEN');
     // Un signalement anonyme reste possible ; il ne prend pas l'identité de l'argument.
     const report = await t.mutation(api.bugReports.submitBugReport, {
-      reporterId: admin,
       url: 'https://x.test/a',
       pathname: '/a',
       description: 'Le bouton ne répond pas',
@@ -624,7 +609,6 @@ describe('newsletter, bugs, WhatsApp, fonctions techniques', () => {
     await expect(
       t.withIdentity({ subject: other }).mutation(api.whatsappTemplates.create, {
         ...args,
-        requesterId: owner,
       }),
     ).rejects.toThrow('FORBIDDEN');
     await expect(

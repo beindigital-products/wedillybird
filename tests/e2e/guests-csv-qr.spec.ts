@@ -39,14 +39,18 @@ test.describe('Import CSV → RSVP → QR → check-in', () => {
     const { userId } = await callConvex<{ userId: string }>('mutation', 'seed:seedEmailOnlyUser', {
       email: OWNER_EMAIL,
     });
-    const { id: eventId } = await callConvex<{ id: string }>('mutation', 'events:create', {
-      ownerId: userId,
-      title: 'Mariage de test',
-      partnerA: 'Daba',
-      partnerB: 'Alioune',
-      eventDate: Date.now() + 90 * 24 * 3600 * 1000,
-      timezone: 'Europe/Paris',
-    });
+    const { id: eventId } = await callConvex<{ id: string }>(
+      'mutation',
+      'events:create',
+      {
+        title: 'Mariage de test',
+        partnerA: 'Daba',
+        partnerB: 'Alioune',
+        eventDate: Date.now() + 90 * 24 * 3600 * 1000,
+        timezone: 'Europe/Paris',
+      },
+      userId,
+    );
     await signInByEmail(page, OWNER_EMAIL);
 
     /* ---------- 1. Import CSV ---------- */
@@ -82,10 +86,7 @@ test.describe('Import CSV → RSVP → QR → check-in', () => {
     await expect(page.getByTestId('guest-row')).toHaveCount(2);
 
     /* ---------- 2. Ce que la base a reçu ---------- */
-    const guests = await callConvex<GuestRow[]>('query', 'guests:listByEvent', {
-      eventId,
-      requesterId: userId,
-    });
+    const guests = await callConvex<GuestRow[]>('query', 'guests:listByEvent', { eventId }, userId);
     expect(guests.map((g) => g.fullName).sort()).toEqual(['Aminata Diallo', 'Moussa Sow']);
     const aminata = guests.find((g) => g.fullName === 'Aminata Diallo')!;
     expect(aminata).toMatchObject({ phone: '+33612345678', plusOnesAllowed: 2 });

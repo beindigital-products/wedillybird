@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ProQuotesPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const { session, org, user } = await requireProContext(locale);
+  const { org, user } = await requireProContext(locale);
   const t = await getTranslations('ProPages');
   // Palier EFFECTIF : un cadeau expiré ne doit pas laisser la fonctionnalité
   // ouverte, alors que `subscriptionTier` reste écrit sur l'organisation.
@@ -51,11 +51,9 @@ export default async function ProQuotesPage({ params }: { params: Promise<{ loca
   const [data, connect] = await Promise.all([
     convex.query(convexApi.quotesListByOrg, {
       organizationId: org._id,
-      requesterId: session.userId,
     }),
     convex.query(convexApi.orgConnectStatus, {
       organizationId: org._id,
-      requesterId: session.userId,
     }),
   ]);
 

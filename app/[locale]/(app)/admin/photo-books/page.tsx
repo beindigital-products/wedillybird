@@ -24,8 +24,8 @@ export default async function AdminPhotoBooksPage({
 
   const convex = getAuthedConvexClient();
   const [user, orders] = await Promise.all([
-    convex.query(convexApi.currentUser, { userId: session!.userId }),
-    convex.query(convexApi.adminListPhotoBookOrders, { adminId: session!.userId }),
+    convex.query(convexApi.currentUser, {}),
+    convex.query(convexApi.adminListPhotoBookOrders, {}),
   ]);
 
   const pending = orders.filter((o) => o.status === 'requested' || o.status === 'in_production');

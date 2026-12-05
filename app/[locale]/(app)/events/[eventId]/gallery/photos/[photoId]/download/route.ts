@@ -34,7 +34,6 @@ export async function GET(
   try {
     const all = await convex.query(convexApi.listPhotosForOwner, {
       eventId,
-      requesterId: session.userId,
     });
     photo = all.find((p) => p._id === photoId) ?? null;
   } catch (err) {

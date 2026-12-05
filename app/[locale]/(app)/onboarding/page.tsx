@@ -41,13 +41,13 @@ export default async function OnboardingPage({
   }
 
   const convex = getAuthedConvexClient();
-  const user = await convex.query(convexApi.currentUser, { userId: session!.userId });
+  const user = await convex.query(convexApi.currentUser, {});
 
   // Déjà onboardé : on renvoie vers le bon dashboard (agence vs particulier)
   // plutôt que systématiquement vers /dashboard.
   if (user?.fullName && user.role && user.role !== 'guest') {
     const hasActiveOrg = isAgencyRole(user.role)
-      ? Boolean(await convex.query(convexApi.myOrganization, { userId: session!.userId }))
+      ? Boolean(await convex.query(convexApi.myOrganization, {}))
       : false;
     redirect({
       href: intentDestination(intent, resolvePostAuthDestination(user, hasActiveOrg)) as never,

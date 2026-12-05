@@ -45,16 +45,15 @@ export default async function CoupleEventPage({
   try {
     overview = await convex.query(convexApi.coupleOverview, {
       eventId,
-      requesterId: session!.userId,
     });
   } catch {
     notFound();
   }
   const [guests, payments, user, event] = await Promise.all([
-    convex.query(convexApi.listGuestsByEvent, { eventId, requesterId: session!.userId }),
-    convex.query(convexApi.listPaymentLinksForEvent, { eventId, requesterId: session!.userId }),
-    convex.query(convexApi.currentUser, { userId: session!.userId }),
-    convex.query(convexApi.getEventById, { eventId, requesterId: session!.userId }),
+    convex.query(convexApi.listGuestsByEvent, { eventId }),
+    convex.query(convexApi.listPaymentLinksForEvent, { eventId }),
+    convex.query(convexApi.currentUser, {}),
+    convex.query(convexApi.getEventById, { eventId }),
   ]);
 
   const t = await getTranslations('CoupleSpace');
@@ -136,7 +135,7 @@ export default async function CoupleEventPage({
         </section>
 
         {/* Notifications du couple (réponses invités, infos de l'agence…) */}
-        <NotificationsPanel userId={session!.userId} />
+        <NotificationsPanel />
 
         {/* Invités (capacité 2) — composant partagé */}
         <section className="flex flex-col gap-5">

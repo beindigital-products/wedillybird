@@ -41,7 +41,6 @@ export async function createBudgetLineAction(
   try {
     const r = await convex.mutation(convexApi.createBudgetLine, {
       eventId,
-      requesterId: session.userId,
       category: str(formData, 'category') ?? 'Divers',
       label,
       vendorName: str(formData, 'vendorName'),
@@ -69,7 +68,6 @@ export async function updateBudgetLineAction(
   try {
     await convex.mutation(convexApi.updateBudgetLine, {
       lineId,
-      requesterId: session.userId,
       category: str(formData, 'category') ?? 'Divers',
       label,
       vendorName: str(formData, 'vendorName') ?? '',
@@ -94,7 +92,6 @@ export async function setBudgetEnvelopeAction(
   try {
     await convex.mutation(convexApi.setBudgetEnvelope, {
       eventId,
-      requesterId: session.userId,
       envelopeMinor,
     });
     revalidatePath('/pro/budget');
@@ -109,7 +106,7 @@ export async function removeBudgetLineAction(lineId: string): Promise<BudgetActi
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
   const convex = getAuthedConvexClient();
   try {
-    await convex.mutation(convexApi.removeBudgetLine, { lineId, requesterId: session.userId });
+    await convex.mutation(convexApi.removeBudgetLine, { lineId });
     revalidatePath('/pro/budget');
     return { ok: true };
   } catch (e) {
@@ -153,7 +150,6 @@ export async function addBudgetPaymentAction(
     try {
       const { uploadUrl } = await convex.mutation(convexApi.generateBudgetProofUploadUrl, {
         lineId,
-        requesterId: session.userId,
       });
       const buffer = Buffer.from(await file.arrayBuffer());
       const res = await fetch(uploadUrl, {
@@ -173,7 +169,6 @@ export async function addBudgetPaymentAction(
   try {
     const r = await convex.mutation(convexApi.addBudgetPayment, {
       lineId,
-      requesterId: session.userId,
       amountMinor,
       method,
       ...(paidAt ? { paidAt } : {}),
@@ -195,7 +190,6 @@ export async function removeBudgetPaymentAction(paymentId: string): Promise<Budg
   try {
     await convex.mutation(convexApi.removeBudgetPayment, {
       paymentId,
-      requesterId: session.userId,
     });
     revalidatePath('/pro/budget');
     return { ok: true };
@@ -225,7 +219,6 @@ export async function createBudgetPaymentLinkAction(
   try {
     intent = await convex.mutation(convexApi.createBudgetOnlinePaymentIntent, {
       lineId,
-      requesterId: session.userId,
       amountMinor,
     });
   } catch (e) {
@@ -242,7 +235,6 @@ export async function createBudgetPaymentLinkAction(
     try {
       await convex.mutation(convexApi.removeBudgetPayment, {
         paymentId: intent.id,
-        requesterId: session.userId,
       });
     } catch {
       // best-effort
@@ -260,7 +252,6 @@ export async function createBudgetPaymentLinkAction(
     });
     await convex.mutation(convexApi.attachBudgetOnlineSession, {
       paymentId: intent.id,
-      requesterId: session.userId,
       providerSessionId,
       checkoutUrl: redirectUrl,
     });
@@ -272,7 +263,6 @@ export async function createBudgetPaymentLinkAction(
     try {
       await convex.mutation(convexApi.removeBudgetPayment, {
         paymentId: intent.id,
-        requesterId: session.userId,
       });
     } catch {
       // best-effort

@@ -49,7 +49,6 @@ async function openPartner(
   const created = await t
     .withIdentity({ subject: adminId })
     .mutation(api.affiliate.createAffiliate, {
-      adminId,
       code: opts.code ?? 'SARAH12',
       kind: 'partner',
       rewardType: 'cash',
@@ -60,7 +59,6 @@ async function openPartner(
   if (opts.withStripeCode !== false) {
     // Ce que fait la server action après avoir créé coupon + code promo Stripe.
     await t.withIdentity({ subject: adminId }).mutation(api.affiliate.setAffiliateStripeCoupon, {
-      adminId,
       affiliateId: created.id,
       stripeCouponId: 'coup_test',
       stripePromotionCodeId: 'promo_test',
@@ -120,7 +118,6 @@ describe('Parcours nominal — de l’ouverture du partenariat au versement', ()
 
     /* 2. Il génère le lien d'invitation « compte agence offert ». */
     const invite = await t.withIdentity({ subject: adminId }).mutation(api.partnerInvites.create, {
-      adminId,
       affiliateId: affiliate.id,
       inviteeEmail: 'sarah@yourweddingmethod.fr',
       inviteeName: 'Sarah',
@@ -153,7 +150,6 @@ describe('Parcours nominal — de l’ouverture du partenariat au versement', ()
       .withIdentity({ subject: sarahId })
       .mutation(api.partnerInvites.redeem, {
         token: invite.token,
-        userId: sarahId,
         organizationName: 'Your Wedding Method',
       });
     expect(redeemed.kind).toBe('pro');
@@ -182,7 +178,7 @@ describe('Parcours nominal — de l’ouverture du partenariat au versement', ()
     /* 6. Son espace existe et annonce un code réellement partageable. */
     const empty = await t
       .withIdentity({ subject: sarahId })
-      .query(api.affiliate.partnerDashboard, { userId: sarahId });
+      .query(api.affiliate.partnerDashboard, {});
     expect(empty.isPartner).toBe(true);
     expect(empty.codes).toEqual([
       expect.objectContaining({ code: 'SARAH12', shareable: true, status: 'active' }),
@@ -218,7 +214,7 @@ describe('Parcours nominal — de l’ouverture du partenariat au versement', ()
     /* 9. Son espace le montre. */
     const withSale = await t
       .withIdentity({ subject: sarahId })
-      .query(api.affiliate.partnerDashboard, { userId: sarahId });
+      .query(api.affiliate.partnerDashboard, {});
     expect(withSale.salesCount).toBe(1);
     expect(withSale.totals).toEqual([{ currency: 'EUR', status: 'pending', minor: 443 }]);
 
@@ -234,7 +230,6 @@ describe('Parcours nominal — de l’ouverture du partenariat au versement', ()
     const paid = await t
       .withIdentity({ subject: adminId })
       .mutation(api.affiliate.markReferralPaid, {
-        adminId,
         referralId: row!._id,
         payoutReference: 'VIR-2026-001',
       });
@@ -242,7 +237,7 @@ describe('Parcours nominal — de l’ouverture du partenariat au versement', ()
 
     const final = await t
       .withIdentity({ subject: sarahId })
-      .query(api.affiliate.partnerDashboard, { userId: sarahId });
+      .query(api.affiliate.partnerDashboard, {});
     expect(final.totals).toEqual([{ currency: 'EUR', status: 'paid', minor: 443 }]);
   });
 });
@@ -255,14 +250,12 @@ describe('Le lien d’invitation, dans tous ses états', () => {
     await expect(
       t.withIdentity({ subject: sarah }).mutation(api.partnerInvites.redeem, {
         token: 'JETON-QUI-NEXISTE-PAS',
-        userId: sarah,
         organizationName: 'X',
       }),
     ).rejects.toThrow('INVITE_NOT_FOUND');
 
     // Révoqué.
     const revoked = await t.withIdentity({ subject: adminId }).mutation(api.partnerInvites.create, {
-      adminId,
       affiliateId: affiliate.id,
     });
     const revokedId = await t.run(async (ctx) => {
@@ -274,18 +267,16 @@ describe('Le lien d’invitation, dans tous ses états', () => {
     });
     await t
       .withIdentity({ subject: adminId })
-      .mutation(api.partnerInvites.revoke, { adminId, inviteId: revokedId });
+      .mutation(api.partnerInvites.revoke, { inviteId: revokedId });
     await expect(
       t.withIdentity({ subject: sarah }).mutation(api.partnerInvites.redeem, {
         token: revoked.token,
-        userId: sarah,
         organizationName: 'X',
       }),
     ).rejects.toThrow('INVITE_REVOKED');
 
     // Expiré.
     const expired = await t.withIdentity({ subject: adminId }).mutation(api.partnerInvites.create, {
-      adminId,
       affiliateId: affiliate.id,
     });
     await t.run(async (ctx) => {
@@ -298,26 +289,22 @@ describe('Le lien d’invitation, dans tous ses états', () => {
     await expect(
       t.withIdentity({ subject: sarah }).mutation(api.partnerInvites.redeem, {
         token: expired.token,
-        userId: sarah,
         organizationName: 'X',
       }),
     ).rejects.toThrow('INVITE_EXPIRED');
 
     // Consommé : un lien ne sert qu'une fois, même par la même personne.
     const used = await t.withIdentity({ subject: adminId }).mutation(api.partnerInvites.create, {
-      adminId,
       affiliateId: affiliate.id,
     });
     await t.withIdentity({ subject: sarah }).mutation(api.partnerInvites.redeem, {
       token: used.token,
-      userId: sarah,
       organizationName: 'Agence',
     });
     const other = await seedUser(t, { email: 'autre@test.fr' });
     await expect(
       t.withIdentity({ subject: other }).mutation(api.partnerInvites.redeem, {
         token: used.token,
-        userId: other,
         organizationName: 'Autre',
       }),
     ).rejects.toThrow('INVITE_CONSUMED');
@@ -326,12 +313,11 @@ describe('Le lien d’invitation, dans tous ses états', () => {
   it('un nouveau lien révoque le précédent — jamais deux comptes offerts', async () => {
     const affiliate = await openPartner();
     const first = await t.withIdentity({ subject: adminId }).mutation(api.partnerInvites.create, {
-      adminId,
       affiliateId: affiliate.id,
     });
     await t
       .withIdentity({ subject: adminId })
-      .mutation(api.partnerInvites.create, { adminId, affiliateId: affiliate.id });
+      .mutation(api.partnerInvites.create, { affiliateId: affiliate.id });
 
     const preview = await t.query(api.partnerInvites.getByToken, { token: first.token });
     expect(preview?.state).toBe('revoked');
@@ -341,7 +327,6 @@ describe('Le lien d’invitation, dans tous ses états', () => {
     const referral = await t
       .withIdentity({ subject: adminId })
       .mutation(api.affiliate.createAffiliate, {
-        adminId,
         code: 'FILLEUL1',
         kind: 'referral',
         rewardType: 'credit',
@@ -351,21 +336,20 @@ describe('Le lien d’invitation, dans tous ses états', () => {
     await expect(
       t
         .withIdentity({ subject: adminId })
-        .mutation(api.partnerInvites.create, { adminId, affiliateId: referral.id }),
+        .mutation(api.partnerInvites.create, { affiliateId: referral.id }),
     ).rejects.toThrow('NOT_A_PARTNER_AFFILIATE');
   });
 
   it('refuse un lien porté par un affilié désactivé', async () => {
     const affiliate = await openPartner();
     await t.withIdentity({ subject: adminId }).mutation(api.affiliate.setAffiliateStatus, {
-      adminId,
       affiliateId: affiliate.id,
       status: 'disabled',
     });
     await expect(
       t
         .withIdentity({ subject: adminId })
-        .mutation(api.partnerInvites.create, { adminId, affiliateId: affiliate.id }),
+        .mutation(api.partnerInvites.create, { affiliateId: affiliate.id }),
     ).rejects.toThrow('AFFILIATE_DISABLED');
   });
 });
@@ -381,28 +365,23 @@ describe('Régressions — les impasses corrigées', () => {
 
     const inviteA = await t
       .withIdentity({ subject: adminId })
-      .mutation(api.partnerInvites.create, { adminId, affiliateId: first.id });
+      .mutation(api.partnerInvites.create, { affiliateId: first.id });
     await t.withIdentity({ subject: sarah }).mutation(api.partnerInvites.redeem, {
       token: inviteA.token,
-      userId: sarah,
       organizationName: 'Your Wedding Method',
     });
 
     const inviteB = await t.withIdentity({ subject: adminId }).mutation(api.partnerInvites.create, {
-      adminId,
       affiliateId: second.id,
     });
     await expect(
       t.withIdentity({ subject: sarah }).mutation(api.partnerInvites.redeem, {
         token: inviteB.token,
-        userId: sarah,
         organizationName: 'Your Wedding Method',
       }),
     ).rejects.toThrow('USER_ALREADY_HAS_AFFILIATE');
 
-    const dash = await t
-      .withIdentity({ subject: sarah })
-      .query(api.affiliate.partnerDashboard, { userId: sarah });
+    const dash = await t.withIdentity({ subject: sarah }).query(api.affiliate.partnerDashboard, {});
     expect(dash.codes).toHaveLength(1);
   });
 
@@ -425,12 +404,10 @@ describe('Régressions — les impasses corrigées', () => {
     );
 
     const invite = await t.withIdentity({ subject: adminId }).mutation(api.partnerInvites.create, {
-      adminId,
       affiliateId: affiliate.id,
     });
     await t.withIdentity({ subject: sarah }).mutation(api.partnerInvites.redeem, {
       token: invite.token,
-      userId: sarah,
       organizationName: 'Agence déjà là',
     });
 
@@ -453,13 +430,11 @@ describe('Régressions — les impasses corrigées', () => {
       }),
     );
     const invite = await t.withIdentity({ subject: adminId }).mutation(api.partnerInvites.create, {
-      adminId,
       affiliateId: affiliate.id,
     });
     await expect(
       t.withIdentity({ subject: sarah }).mutation(api.partnerInvites.redeem, {
         token: invite.token,
-        userId: sarah,
         organizationName: 'Agence cliente',
       }),
     ).rejects.toThrow('ORG_ALREADY_SUBSCRIBED');
@@ -484,14 +459,13 @@ describe('Régressions — les impasses corrigées', () => {
     );
 
     const invite = await t.withIdentity({ subject: adminId }).mutation(api.partnerInvites.create, {
-      adminId,
       affiliateId: affiliate.id,
       kind: 'couple',
       grantEventTier: 'essential',
     });
     await t
       .withIdentity({ subject: norah })
-      .mutation(api.partnerInvites.redeem, { token: invite.token, userId: norah });
+      .mutation(api.partnerInvites.redeem, { token: invite.token });
 
     const user = await t.run(async (ctx) => ctx.db.get(norah));
     expect(user?.compedEventPlan?.tier).toBe('premium');
@@ -506,14 +480,13 @@ describe('Régressions — les impasses corrigées', () => {
     const affiliate = await openPartner({ code: 'NORAH10' });
     const norah = await seedUser(t, { email: 'norah@test.fr', role: 'couple' });
     const invite = await t.withIdentity({ subject: adminId }).mutation(api.partnerInvites.create, {
-      adminId,
       affiliateId: affiliate.id,
       kind: 'couple',
       grantEventTier: 'premium',
     });
     const res = await t
       .withIdentity({ subject: norah })
-      .mutation(api.partnerInvites.redeem, { token: invite.token, userId: norah });
+      .mutation(api.partnerInvites.redeem, { token: invite.token });
 
     expect(res.kind).toBe('couple');
     expect(res.organizationId).toBeNull();
@@ -529,7 +502,6 @@ describe('Régressions — les impasses corrigées', () => {
     const affiliate = await openPartner({ code: 'SANSCODE', withStripeCode: false });
     const sarah = await seedUser(t, { email: 'sarah@test.fr' });
     const invite = await t.withIdentity({ subject: adminId }).mutation(api.partnerInvites.create, {
-      adminId,
       affiliateId: affiliate.id,
     });
 
@@ -538,53 +510,40 @@ describe('Régressions — les impasses corrigées', () => {
 
     await t.withIdentity({ subject: sarah }).mutation(api.partnerInvites.redeem, {
       token: invite.token,
-      userId: sarah,
       organizationName: 'Agence',
     });
-    const dash = await t
-      .withIdentity({ subject: sarah })
-      .query(api.affiliate.partnerDashboard, { userId: sarah });
+    const dash = await t.withIdentity({ subject: sarah }).query(api.affiliate.partnerDashboard, {});
     expect(dash.codes?.[0]).toMatchObject({ code: 'SANSCODE', shareable: false });
   });
 
   it('l’espace partenaire n’existe pas pour qui n’est pas partenaire', async () => {
     const someone = await seedUser(t, { email: 'quidam@test.fr' });
     expect(
-      await t
-        .withIdentity({ subject: someone })
-        .query(api.affiliate.partnerDashboard, { userId: someone }),
+      await t.withIdentity({ subject: someone }).query(api.affiliate.partnerDashboard, {}),
     ).toEqual({
       isPartner: false,
     });
-    expect(
-      await t
-        .withIdentity({ subject: someone })
-        .query(api.affiliate.isPartner, { userId: someone }),
-    ).toBe(false);
+    expect(await t.withIdentity({ subject: someone }).query(api.affiliate.isPartner, {})).toBe(
+      false,
+    );
   });
 
   it('`isPartner` distingue le partenaire du simple parrain', async () => {
     const affiliate = await openPartner();
     const sarah = await seedUser(t, { email: 'sarah@test.fr' });
-    expect(
-      await t.withIdentity({ subject: sarah }).query(api.affiliate.isPartner, { userId: sarah }),
-    ).toBe(false);
+    expect(await t.withIdentity({ subject: sarah }).query(api.affiliate.isPartner, {})).toBe(false);
 
     await t.withIdentity({ subject: adminId }).mutation(api.affiliate.setAffiliateOwner, {
-      adminId,
       affiliateId: affiliate.id,
       ownerUserId: sarah,
     });
-    expect(
-      await t.withIdentity({ subject: sarah }).query(api.affiliate.isPartner, { userId: sarah }),
-    ).toBe(true);
+    expect(await t.withIdentity({ subject: sarah }).query(api.affiliate.isPartner, {})).toBe(true);
 
     // Un code de parrainage particulier ne donne PAS d'espace partenaire.
     const filleul = await seedUser(t, { email: 'filleul@test.fr' });
     const referral = await t
       .withIdentity({ subject: adminId })
       .mutation(api.affiliate.createAffiliate, {
-        adminId,
         code: 'WBFILLEUL',
         kind: 'referral',
         rewardType: 'credit',
@@ -592,15 +551,12 @@ describe('Régressions — les impasses corrigées', () => {
         buyerDiscountBps: 0,
       });
     await t.withIdentity({ subject: adminId }).mutation(api.affiliate.setAffiliateOwner, {
-      adminId,
       affiliateId: referral.id,
       ownerUserId: filleul,
     });
-    expect(
-      await t
-        .withIdentity({ subject: filleul })
-        .query(api.affiliate.isPartner, { userId: filleul }),
-    ).toBe(false);
+    expect(await t.withIdentity({ subject: filleul }).query(api.affiliate.isPartner, {})).toBe(
+      false,
+    );
   });
 });
 
@@ -611,7 +567,6 @@ describe('Invariants de création d’un affilié', () => {
     // `referral/cash` serait versable mais invisible pour son propriétaire.
     await expect(
       t.withIdentity({ subject: adminId }).mutation(api.affiliate.createAffiliate, {
-        adminId,
         code: 'BANCAL1',
         kind: 'partner',
         rewardType: 'credit',
@@ -622,7 +577,6 @@ describe('Invariants de création d’un affilié', () => {
 
     await expect(
       t.withIdentity({ subject: adminId }).mutation(api.affiliate.createAffiliate, {
-        adminId,
         code: 'BANCAL2',
         kind: 'referral',
         rewardType: 'cash',
@@ -635,7 +589,6 @@ describe('Invariants de création d’un affilié', () => {
   it('refuse un code invalide, un doublon, et un cumul qui casse la marge', async () => {
     await expect(
       t.withIdentity({ subject: adminId }).mutation(api.affiliate.createAffiliate, {
-        adminId,
         code: 'ab',
         kind: 'partner',
         rewardType: 'cash',
@@ -657,7 +610,6 @@ describe('Invariants de création d’un affilié', () => {
     const quidam = await seedUser(t, { email: 'quidam@test.fr' });
     await expect(
       t.withIdentity({ subject: quidam }).mutation(api.affiliate.createAffiliate, {
-        adminId: quidam,
         code: 'PIRATE1',
         kind: 'partner',
         rewardType: 'cash',

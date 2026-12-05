@@ -42,7 +42,6 @@ async function uniqueQrToken(ctx: MutationCtx): Promise<string> {
 export const add = mutation({
   args: {
     eventId: v.id('events'),
-    requesterId: v.optional(v.id('users')),
     fullName: v.string(),
     phone: v.optional(v.string()),
     email: v.optional(v.string()),
@@ -106,7 +105,6 @@ const ADD_MANY_MAX = 500;
 export const addMany = mutation({
   args: {
     eventId: v.id('events'),
-    requesterId: v.optional(v.id('users')),
     guests: v.array(
       v.object({
         fullName: v.string(),
@@ -175,7 +173,6 @@ export const addMany = mutation({
 export const update = mutation({
   args: {
     guestId: v.id('guests'),
-    requesterId: v.optional(v.id('users')),
     fullName: v.optional(v.string()),
     phone: v.optional(v.string()),
     email: v.optional(v.string()),
@@ -217,7 +214,7 @@ export const update = mutation({
 });
 
 export const remove = mutation({
-  args: { guestId: v.id('guests'), requesterId: v.optional(v.id('users')) },
+  args: { guestId: v.id('guests') },
   handler: async (ctx, { guestId }) => {
     const requesterId = await requireUserId(ctx);
     const guest = await ctx.db.get(guestId);
@@ -229,7 +226,7 @@ export const remove = mutation({
 });
 
 export const listByEvent = query({
-  args: { eventId: v.id('events'), requesterId: v.optional(v.id('users')) },
+  args: { eventId: v.id('events') },
   handler: async (ctx, { eventId }) => {
     const requesterId = await requireUserId(ctx);
     await assertEventOwnership(ctx, eventId, requesterId);
@@ -309,7 +306,7 @@ export const getByToken = query({
 });
 
 export const countByEvent = query({
-  args: { eventId: v.id('events'), requesterId: v.optional(v.id('users')) },
+  args: { eventId: v.id('events') },
   handler: async (ctx, { eventId }) => {
     const requesterId = await requireUserId(ctx);
     await assertEventOwnership(ctx, eventId, requesterId);
@@ -337,7 +334,7 @@ export const countByEvent = query({
 });
 
 export const listForCheckIn = query({
-  args: { eventId: v.id('events'), requesterId: v.optional(v.id('users')) },
+  args: { eventId: v.id('events') },
   handler: async (ctx, { eventId }) => {
     const requesterId = await requireUserId(ctx);
     await assertEventOwnership(ctx, eventId, requesterId);
@@ -361,7 +358,6 @@ export const checkInByToken = mutation({
   args: {
     token: v.string(),
     eventId: v.id('events'),
-    requesterId: v.optional(v.id('users')),
   },
   handler: async (ctx, { token, eventId }) => {
     const requesterId = await requireUserId(ctx);
@@ -401,7 +397,7 @@ export const checkInByToken = mutation({
 });
 
 export const undoCheckIn = mutation({
-  args: { guestId: v.id('guests'), requesterId: v.optional(v.id('users')) },
+  args: { guestId: v.id('guests') },
   handler: async (ctx, { guestId }) => {
     const requesterId = await requireUserId(ctx);
     const guest = await ctx.db.get(guestId);

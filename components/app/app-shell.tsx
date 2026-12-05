@@ -43,7 +43,7 @@ export async function AppShell({ children, nav, userName }: AppShellProps) {
     getTranslations('Common'),
     session
       ? getAuthedConvexClient()
-          .query(convexApi.isPartner, { userId: session.userId })
+          .query(convexApi.isPartner, {})
           .catch(() => false)
       : Promise.resolve(false),
   ]);
@@ -68,7 +68,7 @@ export async function AppShell({ children, nav, userName }: AppShellProps) {
                 octet, sans dépendre d'une connexion temps réel. Sans lui,
                 `/partenaire` reste inatteignable autrement qu'en tapant l'URL. */}
             {isPartner ? <PartnerSpaceLink /> : null}
-            {session ? <NotificationBell userId={session.userId} /> : null}
+            {session ? <NotificationBell /> : null}
             {userName ? (
               <span className="hidden font-mono text-[10px] tracking-[0.24em] text-[color:var(--color-ink-500)] uppercase sm:inline-block">
                 {userName}

@@ -18,8 +18,6 @@ import { requireUserId } from './lib/identity';
 export const getForInvoice = query({
   args: {
     paymentId: v.id('payments'),
-    /** Ignoré : l'identité vient de `ctx.auth` (retiré en phase 3). */
-    requesterId: v.optional(v.id('users')),
   },
   handler: async (ctx, { paymentId }) => {
     const requesterId = await requireUserId(ctx);

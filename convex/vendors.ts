@@ -22,7 +22,7 @@ async function loadVendorForWrite(
 }
 
 export const listByOrg = query({
-  args: { organizationId: v.id('organizations'), requesterId: v.optional(v.id('users')) },
+  args: { organizationId: v.id('organizations') },
   handler: async (ctx, { organizationId }) => {
     const requesterId = await requireUserId(ctx);
     await assertOrgRead(ctx, organizationId, requesterId);
@@ -53,7 +53,6 @@ export const listByOrg = query({
 export const create = mutation({
   args: {
     organizationId: v.id('organizations'),
-    requesterId: v.optional(v.id('users')),
     name: v.string(),
     category: v.string(),
     location: v.optional(v.string()),
@@ -109,7 +108,6 @@ export const create = mutation({
 export const update = mutation({
   args: {
     vendorId: v.id('vendors'),
-    requesterId: v.optional(v.id('users')),
     name: v.optional(v.string()),
     category: v.optional(v.string()),
     location: v.optional(v.string()),
@@ -149,7 +147,7 @@ export const update = mutation({
 });
 
 export const remove = mutation({
-  args: { vendorId: v.id('vendors'), requesterId: v.optional(v.id('users')) },
+  args: { vendorId: v.id('vendors') },
   handler: async (ctx, { vendorId }) => {
     const requesterId = await requireUserId(ctx);
     await loadVendorForWrite(ctx, vendorId, requesterId);
@@ -177,7 +175,7 @@ const ENGAGEMENT_STATUS = v.union(
 
 /** Tous les engagements de l'organisation, enrichis (prestataire + mariage). */
 export const listEngagementsByOrg = query({
-  args: { organizationId: v.id('organizations'), requesterId: v.optional(v.id('users')) },
+  args: { organizationId: v.id('organizations') },
   handler: async (ctx, { organizationId }) => {
     const requesterId = await requireUserId(ctx);
     await assertOrgRead(ctx, organizationId, requesterId);
@@ -210,7 +208,6 @@ export const listEngagementsByOrg = query({
 export const attachVendor = mutation({
   args: {
     organizationId: v.id('organizations'),
-    requesterId: v.optional(v.id('users')),
     vendorId: v.id('vendors'),
     eventId: v.id('events'),
     status: ENGAGEMENT_STATUS,
@@ -274,7 +271,6 @@ export const attachVendor = mutation({
 export const setEngagementStatus = mutation({
   args: {
     engagementId: v.id('vendorEngagements'),
-    requesterId: v.optional(v.id('users')),
     status: ENGAGEMENT_STATUS,
   },
   handler: async (ctx, { engagementId, status }) => {
@@ -288,7 +284,7 @@ export const setEngagementStatus = mutation({
 });
 
 export const detachVendor = mutation({
-  args: { engagementId: v.id('vendorEngagements'), requesterId: v.optional(v.id('users')) },
+  args: { engagementId: v.id('vendorEngagements') },
   handler: async (ctx, { engagementId }) => {
     const requesterId = await requireUserId(ctx);
     const eng = await ctx.db.get(engagementId);

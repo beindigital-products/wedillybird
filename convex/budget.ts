@@ -37,7 +37,7 @@ async function loadLineForWrite(
 }
 
 export const listByEvent = query({
-  args: { eventId: v.id('events'), requesterId: v.optional(v.id('users')) },
+  args: { eventId: v.id('events') },
   handler: async (ctx, { eventId }) => {
     const requesterId = await requireUserId(ctx);
     const event = await ctx.db.get(eventId);
@@ -116,7 +116,6 @@ async function recomputeLinePaid(ctx: MutationCtx, lineId: Id<'budgetLines'>): P
 export const createLine = mutation({
   args: {
     eventId: v.id('events'),
-    requesterId: v.optional(v.id('users')),
     category: v.string(),
     label: v.string(),
     vendorName: v.optional(v.string()),
@@ -174,7 +173,6 @@ export const createLine = mutation({
 export const updateLine = mutation({
   args: {
     lineId: v.id('budgetLines'),
-    requesterId: v.optional(v.id('users')),
     category: v.optional(v.string()),
     label: v.optional(v.string()),
     vendorName: v.optional(v.string()),
@@ -208,7 +206,7 @@ export const updateLine = mutation({
 });
 
 export const removeLine = mutation({
-  args: { lineId: v.id('budgetLines'), requesterId: v.optional(v.id('users')) },
+  args: { lineId: v.id('budgetLines') },
   handler: async (ctx, { lineId }) => {
     const requesterId = await requireUserId(ctx);
     await loadLineForWrite(ctx, lineId, requesterId);
@@ -240,7 +238,6 @@ export const removeLine = mutation({
 export const addPayment = mutation({
   args: {
     lineId: v.id('budgetLines'),
-    requesterId: v.optional(v.id('users')),
     amountMinor: v.number(),
     method: v.union(
       v.literal('transfer'),
@@ -282,7 +279,7 @@ export const addPayment = mutation({
 
 /** Supprime un paiement (et son justificatif), puis recalcule le cache. Business+. */
 export const removePayment = mutation({
-  args: { paymentId: v.id('budgetPayments'), requesterId: v.optional(v.id('users')) },
+  args: { paymentId: v.id('budgetPayments') },
   handler: async (ctx, { paymentId }) => {
     const requesterId = await requireUserId(ctx);
     const payment = await ctx.db.get(paymentId);
@@ -308,7 +305,7 @@ export const removePayment = mutation({
  * slot, puis le client POST le fichier et passe le `storageId` à `addPayment`.
  */
 export const generateProofUploadUrl = mutation({
-  args: { lineId: v.id('budgetLines'), requesterId: v.optional(v.id('users')) },
+  args: { lineId: v.id('budgetLines') },
   handler: async (ctx, { lineId }) => {
     const requesterId = await requireUserId(ctx);
     await loadLineForWrite(ctx, lineId, requesterId);
@@ -343,7 +340,6 @@ export function decidePaymentTransition(
 export const createOnlinePaymentIntent = mutation({
   args: {
     lineId: v.id('budgetLines'),
-    requesterId: v.optional(v.id('users')),
     amountMinor: v.number(),
     note: v.optional(v.string()),
   },
@@ -392,7 +388,6 @@ export const createOnlinePaymentIntent = mutation({
 export const attachOnlineSession = mutation({
   args: {
     paymentId: v.id('budgetPayments'),
-    requesterId: v.optional(v.id('users')),
     providerSessionId: v.string(),
     checkoutUrl: v.string(),
   },
@@ -478,7 +473,6 @@ export const markOnlinePaymentFailed = mutation({
 export const setEnvelope = mutation({
   args: {
     eventId: v.id('events'),
-    requesterId: v.optional(v.id('users')),
     envelopeMinor: v.number(),
   },
   handler: async (ctx, { eventId, envelopeMinor }) => {

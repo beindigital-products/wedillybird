@@ -28,8 +28,8 @@ export default async function AdminBugReportsPage({
 
   const convex = getAuthedConvexClient();
   const [user, reports] = await Promise.all([
-    convex.query(convexApi.currentUser, { userId: session!.userId }),
-    convex.query(convexApi.listBugReports, { requesterId: session!.userId }),
+    convex.query(convexApi.currentUser, {}),
+    convex.query(convexApi.listBugReports, {}),
   ]);
 
   const open = reports.filter((r) => r.status === 'open');

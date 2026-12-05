@@ -38,8 +38,8 @@ export async function GET(
 
   try {
     const [guests, event] = await Promise.all([
-      convex.query(convexApi.listGuestsByEvent, { eventId, requesterId: session.userId }),
-      convex.query(convexApi.getEventById, { eventId, requesterId: session.userId }),
+      convex.query(convexApi.listGuestsByEvent, { eventId }),
+      convex.query(convexApi.getEventById, { eventId }),
     ]);
 
     // Une colonne par question custom (dans l'ordre de la config), libellée par

@@ -20,8 +20,8 @@ export default async function AdminEventsPage({ params }: { params: Promise<{ lo
 
   const convex = getAuthedConvexClient();
   const [user, events] = await Promise.all([
-    convex.query(convexApi.currentUser, { userId: session!.userId }),
-    convex.query(convexApi.adminListAllEvents, { adminId: session!.userId }),
+    convex.query(convexApi.currentUser, {}),
+    convex.query(convexApi.adminListAllEvents, {}),
   ]);
 
   const active = events.filter((e) => e.status === 'active').length;

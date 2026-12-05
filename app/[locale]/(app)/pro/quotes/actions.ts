@@ -34,7 +34,6 @@ export async function createDocAction(
   try {
     const r = await convex.mutation(convexApi.quotesCreate, {
       organizationId,
-      requesterId: session.userId,
       type: payload.type,
       clientId: payload.clientId,
       eventId: payload.eventId,
@@ -61,7 +60,6 @@ export async function updateDocAction(
   try {
     await convex.mutation(convexApi.quotesUpdate, {
       docId,
-      requesterId: session.userId,
       clientId: payload.clientId,
       eventId: payload.eventId,
       lineItems: payload.lineItems,
@@ -72,7 +70,6 @@ export async function updateDocAction(
     if (payload.status) {
       await convex.mutation(convexApi.quotesUpdateStatus, {
         docId,
-        requesterId: session.userId,
         status: payload.status,
       });
     }
@@ -93,7 +90,6 @@ export async function updateStatusAction(
   try {
     await convex.mutation(convexApi.quotesUpdateStatus, {
       docId,
-      requesterId: session.userId,
       status,
     });
     revalidatePath('/pro/quotes');
@@ -113,7 +109,6 @@ export async function recordPaymentAction(
   try {
     await convex.mutation(convexApi.quotesRecordSchedulePayment, {
       docId,
-      requesterId: session.userId,
       index,
     });
     revalidatePath('/pro/quotes');
@@ -130,7 +125,6 @@ export async function convertDocAction(docId: string): Promise<QuoteActionResult
   try {
     const r = await convex.mutation(convexApi.quotesConvertToInvoice, {
       docId,
-      requesterId: session.userId,
     });
     revalidatePath('/pro/quotes');
     return { ok: true, id: r.id, number: r.number };
@@ -144,7 +138,7 @@ export async function removeDocAction(docId: string): Promise<QuoteActionResult>
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
   const convex = getAuthedConvexClient();
   try {
-    await convex.mutation(convexApi.quotesRemove, { docId, requesterId: session.userId });
+    await convex.mutation(convexApi.quotesRemove, { docId });
     revalidatePath('/pro/quotes');
     return { ok: true, id: docId };
   } catch (e) {

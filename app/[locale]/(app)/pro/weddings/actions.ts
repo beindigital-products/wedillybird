@@ -18,8 +18,8 @@ export async function togglePublishAction(
   const convex = getAuthedConvexClient();
   try {
     const r = publish
-      ? await convex.mutation(convexApi.publishEvent, { eventId, requesterId: session.userId })
-      : await convex.mutation(convexApi.unpublishEvent, { eventId, requesterId: session.userId });
+      ? await convex.mutation(convexApi.publishEvent, { eventId })
+      : await convex.mutation(convexApi.unpublishEvent, { eventId });
     revalidatePath(`/pro/weddings/${eventId}`);
     return { ok: true, status: r.status };
   } catch (e) {

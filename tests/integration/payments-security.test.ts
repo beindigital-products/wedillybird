@@ -97,10 +97,10 @@ describe('payments:recordIntent', () => {
     );
   });
 
-  it('ignore un userId passé en argument : l’identité vient de ctx.auth', async () => {
+  it('un argument d’identité n’est plus accepté (l’identité vient de ctx.auth)', async () => {
     await expect(
-      asStranger().mutation(api.payments.recordIntent, intentArgs({ userId: owner })),
-    ).rejects.toThrow('FORBIDDEN');
+      asOwner().mutation(api.payments.recordIntent, intentArgs({ userId: owner })),
+    ).rejects.toThrow('Unexpected field `userId`');
   });
 
   it('le propriétaire ouvre un paiement, rattaché à son propre compte', async () => {
@@ -369,9 +369,9 @@ describe('payments:listByEvent / overview / paymentsInvoice:getForInvoice', () =
     await expect(asStranger().query(api.payments.listByEvent, { eventId })).rejects.toThrow(
       'FORBIDDEN',
     );
-    await expect(
-      asStranger().query(api.payments.listByEvent, { eventId, requesterId: owner }),
-    ).rejects.toThrow('FORBIDDEN');
+    await expect(asStranger().query(api.payments.listByEvent, { eventId })).rejects.toThrow(
+      'FORBIDDEN',
+    );
     await pay('essential', 'cs_list');
     const rows = await asOwner().query(api.payments.listByEvent, { eventId });
     expect(rows).toHaveLength(1);
@@ -392,7 +392,7 @@ describe('payments:listByEvent / overview / paymentsInvoice:getForInvoice', () =
       'UNAUTHENTICATED',
     );
     await expect(
-      asStranger().query(api.payments.overview, { organizationId: orgId, requesterId: owner }),
+      asStranger().query(api.payments.overview, { organizationId: orgId }),
     ).rejects.toThrow('FORBIDDEN');
   });
 
@@ -404,7 +404,7 @@ describe('payments:listByEvent / overview / paymentsInvoice:getForInvoice', () =
       'UNAUTHENTICATED',
     );
     await expect(
-      asStranger().query(api.paymentsInvoice.getForInvoice, { paymentId, requesterId: owner }),
+      asStranger().query(api.paymentsInvoice.getForInvoice, { paymentId }),
     ).rejects.toThrow('FORBIDDEN');
     const mine = await asOwner().query(api.paymentsInvoice.getForInvoice, { paymentId });
     expect(mine.payment.userId).toBe(owner);
@@ -469,13 +469,11 @@ describe('paygPurchases — lectures de l’agence', () => {
     await expect(
       asStranger().query(api.paygPurchases.getCreditsByOrganization, {
         organizationId,
-        requesterId: owner,
       }),
     ).rejects.toThrow('FORBIDDEN');
     await expect(
       asStranger().query(api.paygPurchases.listByOrganization, {
         organizationId,
-        requesterId: owner,
       }),
     ).rejects.toThrow('FORBIDDEN');
     expect(
@@ -529,15 +527,14 @@ describe('budget — identité et checkoutUrl (SEC-012)', () => {
   it('un autre utilisateur ne peut ni lire ni écrire, même en se faisant passer pour le propriétaire', async () => {
     const { orgEventId, lineId } = await seedLine();
     await expect(
-      asStranger().query(api.budget.listByEvent, { eventId: orgEventId, requesterId: owner }),
+      asStranger().query(api.budget.listByEvent, { eventId: orgEventId }),
     ).rejects.toThrow('FORBIDDEN');
-    await expect(
-      asStranger().mutation(api.budget.removeLine, { lineId, requesterId: owner }),
-    ).rejects.toThrow('FORBIDDEN');
+    await expect(asStranger().mutation(api.budget.removeLine, { lineId })).rejects.toThrow(
+      'FORBIDDEN',
+    );
     await expect(
       asStranger().mutation(api.budget.setEnvelope, {
         eventId: orgEventId,
-        requesterId: owner,
         envelopeMinor: 5,
       }),
     ).rejects.toThrow('FORBIDDEN');
@@ -619,7 +616,6 @@ describe('paymentLinks — identité et checkoutUrl (SEC-012)', () => {
     await expect(
       asStranger().mutation(api.paymentLinks.createIntent, {
         organizationId,
-        requesterId: owner,
         kind: 'free',
         amountMinor: 5000,
         description: 'x',
@@ -633,7 +629,7 @@ describe('paymentLinks — identité et checkoutUrl (SEC-012)', () => {
       'UNAUTHENTICATED',
     );
     await expect(
-      asStranger().mutation(api.paymentLinks.remove, { paymentLinkId: linkId, requesterId: owner }),
+      asStranger().mutation(api.paymentLinks.remove, { paymentLinkId: linkId }),
     ).rejects.toThrow('FORBIDDEN');
     expect(await asOwner().query(api.paymentLinks.listByOrg, { organizationId })).toHaveLength(1);
   });
@@ -646,7 +642,6 @@ describe('paymentLinks — identité et checkoutUrl (SEC-012)', () => {
     await expect(
       asStranger().query(api.paymentLinks.listForEvent, {
         eventId: orgEventId,
-        requesterId: owner,
       }),
     ).rejects.toThrow();
   });

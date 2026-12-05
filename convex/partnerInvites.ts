@@ -55,7 +55,6 @@ function generateToken(): string {
 
 export const create = mutation({
   args: {
-    adminId: v.optional(v.id('users')), // ignoré : identité = ctx.auth
     affiliateId: v.id('affiliates'),
     inviteeEmail: v.optional(v.string()),
     inviteeName: v.optional(v.string()),
@@ -136,7 +135,7 @@ export const create = mutation({
 });
 
 export const revoke = mutation({
-  args: { adminId: v.optional(v.id('users')), inviteId: v.id('partnerInvites') },
+  args: { inviteId: v.id('partnerInvites') },
   handler: async (ctx, { inviteId }) => {
     const adminId = (await requireAdmin(ctx))._id;
     const invite = await ctx.db.get(inviteId);
@@ -165,7 +164,7 @@ export const revoke = mutation({
  * par ligne, et ils se comptent en dizaines, pas en milliers.
  */
 export const listForAdmin = query({
-  args: { adminId: v.optional(v.id('users')), affiliateId: v.optional(v.id('affiliates')) },
+  args: { affiliateId: v.optional(v.id('affiliates')) },
   handler: async (ctx, { affiliateId }) => {
     await requireAdmin(ctx);
     const now = Date.now();
@@ -305,7 +304,6 @@ export const getByToken = query({
 export const redeem = mutation({
   args: {
     token: v.string(),
-    userId: v.optional(v.id('users')), // ignoré : identité = ctx.auth
     /** Requis pour un lien `pro` uniquement : un compte personnel n'a pas d'agence. */
     organizationName: v.optional(v.string()),
   },

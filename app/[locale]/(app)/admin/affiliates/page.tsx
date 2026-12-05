@@ -29,10 +29,10 @@ export default async function AdminAffiliatesPage({
 
   const convex = getAuthedConvexClient();
   const [user, affiliates, referrals, invites] = await Promise.all([
-    convex.query(convexApi.currentUser, { userId: session!.userId }),
-    convex.query(convexApi.listAffiliates, { adminId: session!.userId }),
-    convex.query(convexApi.listReferrals, { adminId: session!.userId }),
-    convex.query(convexApi.listPartnerInvites, { adminId: session!.userId }),
+    convex.query(convexApi.currentUser, {}),
+    convex.query(convexApi.listAffiliates, {}),
+    convex.query(convexApi.listReferrals, {}),
+    convex.query(convexApi.listPartnerInvites, {}),
   ]);
 
   return (

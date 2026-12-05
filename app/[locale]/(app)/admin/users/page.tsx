@@ -20,9 +20,9 @@ export default async function AdminUsersPage({ params }: { params: Promise<{ loc
 
   const convex = getAuthedConvexClient();
   const [user, users, affiliates] = await Promise.all([
-    convex.query(convexApi.currentUser, { userId: session!.userId }),
-    convex.query(convexApi.adminListUsers, { adminId: session!.userId }),
-    convex.query(convexApi.listAffiliates, { adminId: session!.userId }),
+    convex.query(convexApi.currentUser, {}),
+    convex.query(convexApi.adminListUsers, {}),
+    convex.query(convexApi.listAffiliates, {}),
   ]);
   // Les comptes d'administration ne sont pas des clients : les compter ici
   // gonflerait un chiffre qui se lit comme « combien de gens utilisent

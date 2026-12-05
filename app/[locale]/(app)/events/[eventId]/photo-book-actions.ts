@@ -33,7 +33,6 @@ export async function requestPhotoBookAction(
     const convex = getAuthedConvexClient();
     const res = await convex.mutation(convexApi.requestPhotoBook, {
       eventId,
-      requesterId: session.userId,
       recipientName: validation.value.recipientName,
       addressLine1: validation.value.addressLine1,
       addressLine2: validation.value.addressLine2,

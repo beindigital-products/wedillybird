@@ -17,7 +17,7 @@ export default async function AdminLayout({
   }
 
   const convex = getAuthedConvexClient();
-  const user = await convex.query(convexApi.currentUser, { userId: session!.userId });
+  const user = await convex.query(convexApi.currentUser, {});
 
   if (!user || user.role !== 'admin') {
     redirect({ href: '/dashboard', locale });

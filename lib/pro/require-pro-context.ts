@@ -15,8 +15,8 @@ export async function requireProContext(locale: string) {
 
   const convex = getAuthedConvexClient();
   const [org, user] = await Promise.all([
-    convex.query(convexApi.myOrganization, { userId: session!.userId }),
-    convex.query(convexApi.currentUser, { userId: session!.userId }),
+    convex.query(convexApi.myOrganization, {}),
+    convex.query(convexApi.currentUser, {}),
   ]);
   if (!org) redirect({ href: '/pro/onboarding', locale });
 

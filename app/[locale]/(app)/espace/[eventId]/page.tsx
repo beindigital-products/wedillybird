@@ -37,36 +37,32 @@ export default async function EspaceMariesPage({
   const { locale, eventId } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('CoupleSpace');
-  const { session, org } = await requireProContext(locale);
+  const { org } = await requireProContext(locale);
   const convex = getAuthedConvexClient();
 
   // Identifiant mal formé = événement introuvable, pas une erreur 500 (INT-012).
-  const event = await convex
-    .query(convexApi.getEventById, { eventId, requesterId: session.userId })
-    .catch((err: unknown) => {
-      if (isInvalidIdError(err)) return null;
-      throw err;
-    });
+  const event = await convex.query(convexApi.getEventById, { eventId }).catch((err: unknown) => {
+    if (isInvalidIdError(err)) return null;
+    throw err;
+  });
   if (!event || event.organizationId !== org._id) {
     redirect({ href: '/pro/weddings', locale });
   }
 
   const [counts, budget, planning, organization, guests, quotesRes, contractsRes, user] =
     await Promise.all([
-      convex.query(convexApi.countGuestsByEvent, { eventId, requesterId: session.userId }),
-      convex.query(convexApi.budgetListByEvent, { eventId, requesterId: session.userId }),
-      convex.query(convexApi.planningListByEvent, { eventId, requesterId: session.userId }),
-      convex.query(convexApi.myOrganization, { userId: session.userId }),
-      convex.query(convexApi.listGuestsByEvent, { eventId, requesterId: session.userId }),
+      convex.query(convexApi.countGuestsByEvent, { eventId }),
+      convex.query(convexApi.budgetListByEvent, { eventId }),
+      convex.query(convexApi.planningListByEvent, { eventId }),
+      convex.query(convexApi.myOrganization, {}),
+      convex.query(convexApi.listGuestsByEvent, { eventId }),
       convex.query(convexApi.quotesListByOrg, {
         organizationId: org._id,
-        requesterId: session.userId,
       }),
       convex.query(convexApi.contractsListByOrg, {
         organizationId: org._id,
-        requesterId: session.userId,
       }),
-      convex.query(convexApi.currentUser, { userId: session.userId }),
+      convex.query(convexApi.currentUser, {}),
     ]);
 
   const now = nowMs();

@@ -328,7 +328,7 @@ export const finalizeCampaign = internalMutation({
 
 /** Historique des campagnes pour l'admin (plus récentes d'abord). */
 export const listCampaigns = query({
-  args: { adminId: v.optional(v.id('users')) }, // ignoré : identité = ctx.auth
+  args: {}, // identité = ctx.auth
   handler: async (ctx) => {
     await requireAdmin(ctx);
     const campaigns = await ctx.db

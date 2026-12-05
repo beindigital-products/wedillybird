@@ -34,12 +34,10 @@ export default async function ProOnboardingPage({
   if (!session) redirect({ href: '/sign-in', locale });
 
   const convex = getAuthedConvexClient();
-  const existing = await convex.query(convexApi.myOrganization, {
-    userId: session!.userId,
-  });
+  const existing = await convex.query(convexApi.myOrganization, {});
   if (existing) redirect({ href: '/pro/dashboard', locale });
 
-  const user = await convex.query(convexApi.currentUser, { userId: session!.userId });
+  const user = await convex.query(convexApi.currentUser, {});
   if (!user || (user.role !== 'pro' && user.role !== 'admin')) {
     redirect({ href: '/dashboard', locale });
   }

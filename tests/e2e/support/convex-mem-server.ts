@@ -282,7 +282,10 @@ async function handleTestCall(req: IncomingMessage, res: ServerResponse): Promis
     // `args` en JSON nu par défaut (plus lisible en curl) ; encodage Convex
     // disponible via `format: "convex_encoded_json"` pour les valeurs typées.
     const args = decodeArgs(body, body.format === 'convex_encoded_json');
-    const value = await runUdf(type, path, args);
+    // `asUserId` : agit comme cet utilisateur (identité `ctx.auth`), pour les
+    // fonctions publiques qui n'acceptent plus d'argument d'identité.
+    const asUserId = typeof body.asUserId === 'string' && body.asUserId ? body.asUserId : null;
+    const value = await runUdf(type, path, args, asUserId ? { subject: asUserId } : null);
     sendJson(res, 200, { status: 'success', value: encode(value), logLines: [] });
   } catch (error) {
     udfError(res, error);

@@ -48,7 +48,7 @@ export default async function EventPreviewPage({
   }
 
   const convex = getAuthedConvexClient();
-  const event = await loadEventOrNotFound(convex, eventId, session!.userId);
+  const event = await loadEventOrNotFound(convex, eventId);
 
   // Overrides d'aperçu (?cinematic=floral&music=jardin|off) — permettent aux
   // pickers d'essayer un thème/une piste AVANT d'enregistrer le choix.

@@ -160,7 +160,6 @@ async function persistSeat(
 export const createTable = mutation({
   args: {
     eventId: v.id('events'),
-    requesterId: v.optional(v.id('users')),
     name: v.optional(v.string()),
     capacity: v.optional(v.number()),
   },
@@ -189,7 +188,6 @@ export const createTable = mutation({
 export const updateTable = mutation({
   args: {
     tableId: v.id('tables'),
-    requesterId: v.optional(v.id('users')),
     name: v.optional(v.string()),
     capacity: v.optional(v.number()),
     shape: v.optional(v.union(v.literal('round'), v.literal('rect'))),
@@ -213,7 +211,7 @@ export const updateTable = mutation({
 });
 
 export const deleteTable = mutation({
-  args: { tableId: v.id('tables'), requesterId: v.optional(v.id('users')) },
+  args: { tableId: v.id('tables') },
   handler: async (ctx, { tableId }) => {
     const requesterId = await requireUserId(ctx);
     await requireTableAccess(ctx, tableId, requesterId);
@@ -248,7 +246,6 @@ export const assignSeat = mutation({
     guestId: v.id('guests'),
     memberIndex: v.number(),
     tableId: v.union(v.id('tables'), v.null()),
-    requesterId: v.optional(v.id('users')),
   },
   handler: async (ctx, { eventId, guestId, memberIndex, tableId }) => {
     const requesterId = await requireUserId(ctx);
@@ -280,7 +277,6 @@ export const assignSeat = mutation({
 export const autoAssignGuests = mutation({
   args: {
     eventId: v.id('events'),
-    requesterId: v.optional(v.id('users')),
     // 'unplaced' (défaut) : ne touche qu'aux personnes non placées.
     // 'all' : vide d'abord toutes les assignations puis replace tout le monde.
     mode: v.optional(v.union(v.literal('unplaced'), v.literal('all'))),
@@ -378,7 +374,7 @@ export const autoAssignGuests = mutation({
 });
 
 export const getSeatingPlan = query({
-  args: { eventId: v.id('events'), requesterId: v.optional(v.id('users')) },
+  args: { eventId: v.id('events') },
   handler: async (ctx, { eventId }) => {
     const requesterId = await requireUserId(ctx);
     await requireSeatingAccess(ctx, eventId, requesterId);

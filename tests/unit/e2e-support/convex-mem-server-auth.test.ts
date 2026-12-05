@@ -12,7 +12,7 @@ import { generateConvexAuthKeyPair, signConvexJwt } from '@/lib/auth/convex-jwt-
 const PORT = 3400 + Math.floor(Math.random() * 400);
 const BASE = `http://127.0.0.1:${PORT}`;
 
-const whoAmI = makeFunctionReference<'query'>('identityProbe:whoAmI');
+const whoAmI = makeFunctionReference<'query'>('users:getById');
 
 let privateKeyPem: string;
 let otherKeyPem: string;
@@ -61,7 +61,10 @@ describe('convex-mem-server — authentification Bearer', () => {
 
   it('jeton valide : identité résolue (sub = users._id)', async () => {
     const token = await signConvexJwt({ privateKeyPem, subject: userId });
-    expect(await clientWith(token).query(whoAmI, {})).toMatchObject({ userId, role: 'couple' });
+    expect(await clientWith(token).query(whoAmI, {})).toMatchObject({
+      _id: userId,
+      role: 'couple',
+    });
   });
 
   it('jeton signé par une autre clé : traité en anonyme', async () => {

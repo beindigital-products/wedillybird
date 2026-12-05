@@ -7,8 +7,6 @@ import { requireUser } from './lib/identity';
 
 export const completeOnboarding = mutation({
   args: {
-    // Ignoré (SEC-001) : l'identité vient de `ctx.auth`. Retiré en phase 3.
-    userId: v.optional(v.id('users')),
     fullName: v.string(),
     // Optionnel : le wizard masque le step « rôle » quand le compte en a déjà
     // un (admin promu, partenaire ayant consommé son invitation).
@@ -79,8 +77,8 @@ export const completeOnboarding = mutation({
 });
 
 export const getById = query({
-  // Ignoré (SEC-001) : renvoie le compte de l'appelant, jamais celui d'un tiers.
-  args: { userId: v.optional(v.id('users')) },
+  // Renvoie le compte de l'appelant, jamais celui d'un tiers (identité = ctx.auth).
+  args: {},
   handler: async (ctx) => {
     const user = await requireUser(ctx);
     return {

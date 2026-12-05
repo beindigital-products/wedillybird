@@ -81,7 +81,7 @@ function assertMinor(n: number, field: string): void {
  * aucun event self-serve (l'UI bascule alors en onboarding/empty state).
  */
 export const bundle = query({
-  args: { requesterId: v.optional(v.id('users')) },
+  args: {},
   handler: async (ctx) => {
     const requesterId = await requireUserId(ctx);
     const events = await ctx.db
@@ -277,7 +277,6 @@ export const bundle = query({
 export const addVendor = mutation({
   args: {
     eventId: v.id('events'),
-    requesterId: v.optional(v.id('users')),
     name: v.string(),
     category: v.string(),
     status: vendorStatusValidator,
@@ -316,7 +315,6 @@ export const addVendor = mutation({
 export const updateVendor = mutation({
   args: {
     vendorId: v.id('coupleVendors'),
-    requesterId: v.optional(v.id('users')),
     name: v.optional(v.string()),
     category: v.optional(v.string()),
     status: v.optional(vendorStatusValidator),
@@ -356,7 +354,7 @@ export const updateVendor = mutation({
 });
 
 export const removeVendor = mutation({
-  args: { vendorId: v.id('coupleVendors'), requesterId: v.optional(v.id('users')) },
+  args: { vendorId: v.id('coupleVendors') },
   handler: async (ctx, args) => {
     const requesterId = await requireUserId(ctx);
     const vendor = await ctx.db.get(args.vendorId);
@@ -377,7 +375,6 @@ export const removeVendor = mutation({
 export const addPayment = mutation({
   args: {
     eventId: v.id('events'),
-    requesterId: v.optional(v.id('users')),
     vendorId: v.optional(v.id('coupleVendors')),
     vendorName: v.string(),
     category: v.string(),
@@ -413,7 +410,6 @@ export const addPayment = mutation({
 export const setPaymentPaid = mutation({
   args: {
     paymentId: v.id('couplePayments'),
-    requesterId: v.optional(v.id('users')),
     paidMinor: v.number(),
     paidAt: v.optional(v.number()),
     attachments: attachmentsValidator,
@@ -435,7 +431,7 @@ export const setPaymentPaid = mutation({
 });
 
 export const removePayment = mutation({
-  args: { paymentId: v.id('couplePayments'), requesterId: v.optional(v.id('users')) },
+  args: { paymentId: v.id('couplePayments') },
   handler: async (ctx, args) => {
     const requesterId = await requireUserId(ctx);
     const payment = await ctx.db.get(args.paymentId);
@@ -450,7 +446,6 @@ export const removePayment = mutation({
 export const setBudgetEnvelope = mutation({
   args: {
     eventId: v.id('events'),
-    requesterId: v.optional(v.id('users')),
     budgetEnvelopeMinor: v.number(),
   },
   handler: async (ctx, args) => {
@@ -472,7 +467,6 @@ export const setBudgetEnvelope = mutation({
 export const setInvitationDesign = mutation({
   args: {
     eventId: v.id('events'),
-    requesterId: v.optional(v.id('users')),
     cinematic: v.optional(v.string()),
     music: v.optional(
       v.object({
@@ -536,7 +530,6 @@ export const setInvitationDesign = mutation({
 export const setCeremonySchedule = mutation({
   args: {
     eventId: v.id('events'),
-    requesterId: v.optional(v.id('users')),
     schedule: v.array(
       v.object({
         time: v.string(),
@@ -582,7 +575,7 @@ export const assertOwnerCanCustomizeInvitation = internalQuery({
 
 /** Sème le template par défaut si (et seulement si) l'event n'a aucune phase. */
 export const ensureDefaultPlanning = mutation({
-  args: { eventId: v.id('events'), requesterId: v.optional(v.id('users')) },
+  args: { eventId: v.id('events') },
   handler: async (ctx, args) => {
     const requesterId = await requireUserId(ctx);
     await assertOwnedEvent(ctx, args.eventId, requesterId);
@@ -621,7 +614,6 @@ export const ensureDefaultPlanning = mutation({
 export const addPhase = mutation({
   args: {
     eventId: v.id('events'),
-    requesterId: v.optional(v.id('users')),
     label: v.string(),
     sub: v.optional(v.string()),
   },
@@ -647,7 +639,6 @@ export const addPhase = mutation({
 export const addTask = mutation({
   args: {
     phaseId: v.id('couplePhases'),
-    requesterId: v.optional(v.id('users')),
     label: v.string(),
     dueDate: v.optional(v.number()),
   },
@@ -677,7 +668,6 @@ export const addTask = mutation({
 export const setTaskStatus = mutation({
   args: {
     taskId: v.id('coupleTasks'),
-    requesterId: v.optional(v.id('users')),
     status: v.union(v.literal('todo'), v.literal('doing'), v.literal('done')),
   },
   handler: async (ctx, args) => {
@@ -690,7 +680,7 @@ export const setTaskStatus = mutation({
 });
 
 export const removeTask = mutation({
-  args: { taskId: v.id('coupleTasks'), requesterId: v.optional(v.id('users')) },
+  args: { taskId: v.id('coupleTasks') },
   handler: async (ctx, args) => {
     const requesterId = await requireUserId(ctx);
     const task = await ctx.db.get(args.taskId);
@@ -705,7 +695,6 @@ export const removeTask = mutation({
 export const saveRoom = mutation({
   args: {
     eventId: v.id('events'),
-    requesterId: v.optional(v.id('users')),
     name: v.string(),
     widthM: v.number(),
     lengthM: v.number(),
@@ -775,7 +764,6 @@ export const saveRoom = mutation({
 export const upsertTable = mutation({
   args: {
     eventId: v.id('events'),
-    requesterId: v.optional(v.id('users')),
     tableId: v.optional(v.id('tables')),
     name: v.string(),
     shape: tableShapeValidator,
@@ -833,7 +821,7 @@ export const upsertTable = mutation({
 });
 
 export const removeTable = mutation({
-  args: { tableId: v.id('tables'), requesterId: v.optional(v.id('users')) },
+  args: { tableId: v.id('tables') },
   handler: async (ctx, args) => {
     const requesterId = await requireUserId(ctx);
     const table = await ctx.db.get(args.tableId);
@@ -856,7 +844,6 @@ export const removeTable = mutation({
 export const assignGuestTable = mutation({
   args: {
     guestId: v.id('guests'),
-    requesterId: v.optional(v.id('users')),
     tableId: v.union(v.id('tables'), v.null()),
   },
   handler: async (ctx, args) => {

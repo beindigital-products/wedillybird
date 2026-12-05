@@ -21,8 +21,8 @@ export default async function CoupleSpacePage({ params }: { params: Promise<{ lo
 
   const convex = getAuthedConvexClient();
   const [weddings, user] = await Promise.all([
-    convex.query(convexApi.listMineAsCouple, { userId: session!.userId }),
-    convex.query(convexApi.currentUser, { userId: session!.userId }),
+    convex.query(convexApi.listMineAsCouple, {}),
+    convex.query(convexApi.currentUser, {}),
   ]);
 
   if (weddings.length === 1) {

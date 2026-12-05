@@ -19,7 +19,7 @@ Deux pièges, tous deux payés une fois :
 | Endpoint                            | Usage                                                                     |
 | ----------------------------------- | ------------------------------------------------------------------------- |
 | `POST /api/query\|mutation\|action` | protocole `ConvexHttpClient` (fonctions **publiques** seulement)            |
-| `POST /__test__/call`               | `{type, path, args}` — accepte aussi les fonctions **internes** (seeding)   |
+| `POST /__test__/call`               | `{type, path, args, asUserId?}` — accepte aussi les fonctions **internes** (seeding) ; `asUserId` = identité `ctx.auth` de l'appel (sinon anonyme) |
 | `POST /__test__/reset`              | instance vierge (base + boîte d'envoi)                                      |
 | `GET\|DELETE /__test__/emails`      | e-mails capturés `{to, subject, html, text, sentAt}` / purge                |
 

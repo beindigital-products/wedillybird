@@ -14,14 +14,10 @@ export function isInvalidIdError(err: unknown): boolean {
 }
 
 /** `getEventById` ou 404 : id mal formé, event inconnu ou event d'un tiers. */
-export async function loadEventOrNotFound(
-  convex: ConvexCaller,
-  eventId: string,
-  requesterId: string,
-) {
+export async function loadEventOrNotFound(convex: ConvexCaller, eventId: string) {
   let event;
   try {
-    event = await convex.query(convexApi.getEventById, { eventId, requesterId });
+    event = await convex.query(convexApi.getEventById, { eventId });
   } catch (err) {
     if (isInvalidIdError(err)) notFound();
     throw err;

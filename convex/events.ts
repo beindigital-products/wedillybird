@@ -37,7 +37,7 @@ function toSlugBase(partnerA: string, partnerB: string): string {
 }
 
 export const reconcileMaxGuests = mutation({
-  args: { eventId: v.id('events'), requesterId: v.optional(v.id('users')) },
+  args: { eventId: v.id('events') },
   handler: async (ctx, { eventId }) => {
     const requesterId = await requireUserId(ctx);
     const ev = await ctx.db.get(eventId);
@@ -60,7 +60,6 @@ export const reconcileMaxGuests = mutation({
 export const update = mutation({
   args: {
     eventId: v.id('events'),
-    requesterId: v.optional(v.id('users')),
     title: v.optional(v.string()),
     partnerA: v.optional(v.string()),
     partnerB: v.optional(v.string()),
@@ -209,7 +208,6 @@ export const update = mutation({
 export const updateMessagingConfig = mutation({
   args: {
     eventId: v.id('events'),
-    requesterId: v.optional(v.id('users')),
     templateStyle: v.optional(
       v.union(
         v.literal('classic'),
@@ -286,7 +284,6 @@ export const updateMessagingConfig = mutation({
 export const updateRsvpConfig = mutation({
   args: {
     eventId: v.id('events'),
-    requesterId: v.optional(v.id('users')),
     config: v.object({
       askDietary: v.optional(v.boolean()),
       dietaryLabel: v.optional(v.string()),
@@ -407,7 +404,6 @@ export const updateRsvpConfig = mutation({
 export const setFaceSearchEnabled = mutation({
   args: {
     eventId: v.id('events'),
-    requesterId: v.optional(v.id('users')),
     enabled: v.boolean(),
     weddingState: v.optional(v.string()),
   },
@@ -463,7 +459,6 @@ export const setFaceSearchEnabled = mutation({
 
 export const create = mutation({
   args: {
-    ownerId: v.optional(v.id('users')),
     title: v.string(),
     partnerA: v.string(),
     partnerB: v.string(),
@@ -592,7 +587,7 @@ export const create = mutation({
 });
 
 export const listByOwner = query({
-  args: { ownerId: v.optional(v.id('users')) },
+  args: {},
   handler: async (ctx) => {
     const ownerId = await requireUserId(ctx);
     const rows = await ctx.db
@@ -618,7 +613,7 @@ export const listByOwner = query({
 });
 
 export const getById = query({
-  args: { eventId: v.id('events'), requesterId: v.optional(v.id('users')) },
+  args: { eventId: v.id('events') },
   handler: async (ctx, { eventId }) => {
     const requesterId = await requireUserId(ctx);
     const ev = await ctx.db.get(eventId);
@@ -741,7 +736,7 @@ export function decidePublishGate(input: PaygPublishGateInput): PaygPublishGateD
  * crédit n'est pas touché.
  */
 export const publish = mutation({
-  args: { eventId: v.id('events'), requesterId: v.optional(v.id('users')) },
+  args: { eventId: v.id('events') },
   handler: async (ctx, { eventId }) => {
     const requesterId = await requireUserId(ctx);
     const ev = await ctx.db.get(eventId);
@@ -807,7 +802,7 @@ export const publish = mutation({
  * Le compte exclut l'event courant (celui qu'on s'apprête à publier).
  */
 export const orgPublishQuotaStatus = query({
-  args: { eventId: v.id('events'), requesterId: v.optional(v.id('users')) },
+  args: { eventId: v.id('events') },
   handler: async (ctx, { eventId }) => {
     const requesterId = await requireUserId(ctx);
     const event = await ctx.db.get(eventId);
@@ -891,7 +886,7 @@ async function cleanupEventFaceCollection(
  * true }` sans rien faire.
  */
 export const archive = mutation({
-  args: { eventId: v.id('events'), requesterId: v.optional(v.id('users')) },
+  args: { eventId: v.id('events') },
   handler: async (ctx, { eventId }) => {
     const requesterId = await requireUserId(ctx);
     const ev = await ctx.db.get(eventId);
@@ -953,7 +948,7 @@ export const purgeExpiredBiometricData = internalMutation({
 });
 
 export const unpublish = mutation({
-  args: { eventId: v.id('events'), requesterId: v.optional(v.id('users')) },
+  args: { eventId: v.id('events') },
   handler: async (ctx, { eventId }) => {
     const requesterId = await requireUserId(ctx);
     const ev = await ctx.db.get(eventId);
@@ -1099,7 +1094,7 @@ export type EventListItem = {
  * cf. auth.verifyOtp). Réservé à l'agence propriétaire du mariage (org-write).
  */
 export const linkCouple = mutation({
-  args: { eventId: v.id('events'), requesterId: v.optional(v.id('users')), phone: v.string() },
+  args: { eventId: v.id('events'), phone: v.string() },
   handler: async (ctx, args) => {
     const requesterId = await requireUserId(ctx);
     const event = await ctx.db.get(args.eventId);
@@ -1149,7 +1144,7 @@ export const linkCouple = mutation({
 
 /** Détache le couple d'un mariage (retire les collaborateurs rôle `couple`). Org-write. */
 export const unlinkCouple = mutation({
-  args: { eventId: v.id('events'), requesterId: v.optional(v.id('users')) },
+  args: { eventId: v.id('events') },
   handler: async (ctx, { eventId }) => {
     const requesterId = await requireUserId(ctx);
     const event = await ctx.db.get(eventId);
@@ -1167,7 +1162,7 @@ export const unlinkCouple = mutation({
 
 /** Le ou les couples rattachés à un mariage (affichage agence). Org-read implicite via owner. */
 export const coupleLinks = query({
-  args: { eventId: v.id('events'), requesterId: v.optional(v.id('users')) },
+  args: { eventId: v.id('events') },
   handler: async (ctx, { eventId }) => {
     const requesterId = await requireUserId(ctx);
     const event = await ctx.db.get(eventId);
@@ -1194,7 +1189,7 @@ export const coupleLinks = query({
  * PAS le budget ni les marges de l'agence.
  */
 export const coupleOverview = query({
-  args: { eventId: v.id('events'), requesterId: v.optional(v.id('users')) },
+  args: { eventId: v.id('events') },
   handler: async (ctx, { eventId }) => {
     const requesterId = await requireUserId(ctx);
     const event = await assertEventAccess(ctx, eventId, requesterId);
@@ -1217,7 +1212,7 @@ export const coupleOverview = query({
 
 /** Mariages où l'user est rattaché comme `couple` — entrée de l'espace couple. */
 export const listMineAsCouple = query({
-  args: { userId: v.optional(v.id('users')) },
+  args: {},
   handler: async (ctx) => {
     const userId = await requireUserId(ctx);
     const collabs = await ctx.db

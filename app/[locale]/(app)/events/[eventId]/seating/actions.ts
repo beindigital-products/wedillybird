@@ -30,7 +30,6 @@ export async function createTableAction(
     const convex = getAuthedConvexClient();
     const res = await convex.mutation(convexApi.createTable, {
       eventId,
-      requesterId: session.userId,
       ...(input?.name ? { name: input.name } : {}),
       ...(input?.capacity ? { capacity: input.capacity } : {}),
     });
@@ -56,7 +55,6 @@ export async function updateTableAction(
     const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.updateTable, {
       tableId,
-      requesterId: session.userId,
       ...(input.name !== undefined ? { name: input.name } : {}),
       ...(input.capacity !== undefined ? { capacity: input.capacity } : {}),
       ...(input.shape !== undefined ? { shape: input.shape } : {}),
@@ -94,13 +92,11 @@ export async function autoAssignGuestsAction(
     const convex = getAuthedConvexClient();
     const res = await convex.mutation(convexApi.autoAssignGuests, {
       eventId,
-      requesterId: session.userId,
       ...(opts?.mode ? { mode: opts.mode } : {}),
       ...(opts?.settings ? { settings: opts.settings } : {}),
     });
     const plan = (await convex.query(convexApi.getSeatingPlan, {
       eventId,
-      requesterId: session.userId,
     })) as SeatingPlan;
     return {
       ok: true,
@@ -119,7 +115,7 @@ export async function deleteTableAction(tableId: string): Promise<SeatingActionR
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
   try {
     const convex = getAuthedConvexClient();
-    await convex.mutation(convexApi.deleteTable, { tableId, requesterId: session.userId });
+    await convex.mutation(convexApi.deleteTable, { tableId });
     return { ok: true };
   } catch (err) {
     return mapError(err);
@@ -141,7 +137,6 @@ export async function assignSeatAction(
       guestId,
       memberIndex,
       tableId,
-      requesterId: session.userId,
     });
     return { ok: true };
   } catch (err) {

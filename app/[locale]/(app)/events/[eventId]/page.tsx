@@ -79,7 +79,7 @@ export default async function EventDetailPage({
   }
 
   const convex = getAuthedConvexClient();
-  const event = await loadEventOrNotFound(convex, eventId, session!.userId);
+  const event = await loadEventOrNotFound(convex, eventId);
 
   // Un couple rattaché à une agence (collaborateur, pas propriétaire) ne doit pas voir
   // cette page « propriétaire » B2C (upgrade, publication…) : on l'envoie sur son espace.
@@ -89,7 +89,6 @@ export default async function EventDetailPage({
 
   const counts = await convex.query(convexApi.countGuestsByEvent, {
     eventId,
-    requesterId: session!.userId,
   });
 
   // Livraison SMS RÉELLE (délivrés / en attente / non délivrés) — remplace le
@@ -97,15 +96,13 @@ export default async function EventDetailPage({
   // broadcast, mis à jour par le webhook StatusCallback + le cron de secours.
   const delivery = await convex.query(convexApi.deliveryForEvent, {
     eventId,
-    requesterId: session!.userId,
   });
 
-  const user = await convex.query(convexApi.currentUser, { userId: session!.userId });
+  const user = await convex.query(convexApi.currentUser, {});
   // Commande de livre photo : seulement pertinente une fois l'upsell HD acheté.
   const photoBookOrder = event.hdUpsellPurchasedAt
     ? await convex.query(convexApi.getPhotoBookOrder, {
         eventId,
-        requesterId: session!.userId,
       })
     : null;
   const t = await getTranslations('EventDetail');
@@ -136,12 +133,9 @@ export default async function EventDetailPage({
     const credits = await convex
       .query(convexApi.getPaygCreditsByOrganization, {
         organizationId: orgId,
-        requesterId: session!.userId,
       })
       .catch(() => null);
-    const orgRole = await convex
-      .query(convexApi.myOrganization, { userId: session!.userId })
-      .catch(() => null);
+    const orgRole = await convex.query(convexApi.myOrganization, {}).catch(() => null);
     // Miroir de `decidePublishGate` : un **compte offert** vaut abonnement tant
     // qu'il court. Sans cette branche, une partenaire à qui l'on vient d'ouvrir
     // six mois voyait « achetez un crédit » et un bouton Publier grisé, alors
@@ -158,7 +152,6 @@ export default async function EventDetailPage({
       const quotaStatus = await convex
         .query(convexApi.orgPublishQuotaStatus, {
           eventId,
-          requesterId: session!.userId,
         })
         .catch(() => null);
       if (quotaStatus?.applicable && quotaStatus.atQuota) {
@@ -468,12 +461,7 @@ export default async function EventDetailPage({
   );
 
   const statsSection = (
-    <LiveGuestStats
-      eventId={eventId}
-      requesterId={session!.userId}
-      initialCounts={counts}
-      maxGuests={event.maxGuests}
-    />
+    <LiveGuestStats eventId={eventId} initialCounts={counts} maxGuests={event.maxGuests} />
   );
 
   // Un mariage porté par une agence est couvert par l'abonnement (ou le compte
@@ -509,7 +497,7 @@ export default async function EventDetailPage({
               (stats live, broadcast quotidien) et les actions invités. */}
         {headerSection}
         {detailsSection}
-        <NotificationsPanel userId={session!.userId} />
+        <NotificationsPanel />
         {isDraft ? (
           <>
             {pilotSection}

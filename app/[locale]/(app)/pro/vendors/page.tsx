@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ProVendorsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const { session, org, user } = await requireProContext(locale);
+  const { org, user } = await requireProContext(locale);
   // Palier EFFECTIF : un cadeau expiré ne doit pas laisser la fonctionnalité
   // ouverte, alors que `subscriptionTier` reste écrit sur l'organisation.
   const tier = effectiveProTier(org);
@@ -26,12 +26,10 @@ export default async function ProVendorsPage({ params }: { params: Promise<{ loc
   const [vendors, orgEvents, engagements] = await Promise.all([
     convex.query(convexApi.vendorsListByOrg, {
       organizationId: org._id,
-      requesterId: session.userId,
     }),
-    convex.query(convexApi.listOrgEvents, { organizationId: org._id, requesterId: session.userId }),
+    convex.query(convexApi.listOrgEvents, { organizationId: org._id }),
     convex.query(convexApi.vendorListEngagementsByOrg, {
       organizationId: org._id,
-      requesterId: session.userId,
     }),
   ]);
 

@@ -43,7 +43,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
   }
 
   const convex = getAuthedConvexClient();
-  const user = await convex.query(convexApi.currentUser, { userId: session!.userId });
+  const user = await convex.query(convexApi.currentUser, {});
 
   if (!user?.fullName) {
     redirect({ href: '/onboarding', locale });
@@ -53,20 +53,18 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
   // sans organisation → onboarding pro (créer/rejoindre une agence). Un couple
   // poursuit sur ce dashboard.
   if (isAgencyRole(user!.role)) {
-    const myOrg = await convex.query(convexApi.myOrganization, { userId: session!.userId });
+    const myOrg = await convex.query(convexApi.myOrganization, {});
     const destination = resolvePostAuthDestination(user, Boolean(myOrg));
     if (destination !== '/dashboard') {
       redirect({ href: destination, locale });
     }
   }
 
-  const events = await convex.query(convexApi.listEventsByOwner, { ownerId: session!.userId });
+  const events = await convex.query(convexApi.listEventsByOwner, {});
 
   // Couple rattaché à une agence (collaborateur, sans mariage en propre) → son espace
   // couple dédié (suivi, invités, paiements de SON mariage géré par l'agence).
-  const coupleWeddings = await convex.query(convexApi.listMineAsCouple, {
-    userId: session!.userId,
-  });
+  const coupleWeddings = await convex.query(convexApi.listMineAsCouple, {});
   if (coupleWeddings.length > 0 && events.length === 0) {
     redirect({ href: '/espace-couple', locale });
   }
@@ -116,7 +114,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
         <LinkMethodSection user={user!} />
 
         <div className="mb-10">
-          <NotificationsPanel userId={session!.userId} />
+          <NotificationsPanel />
         </div>
 
         {coupleWeddings.length > 0 ? (

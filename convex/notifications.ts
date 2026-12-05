@@ -11,7 +11,7 @@ const MARK_SCAN_LIMIT = 200;
  * `unread` est calculé sur la fenêtre récente (badge « 30+ » au-delà).
  */
 export const listForUser = query({
-  args: { userId: v.optional(v.id('users')) }, // ignoré : identité = ctx.auth
+  args: {}, // identité = ctx.auth
   handler: async (ctx) => {
     // Requête réactive côté navigateur : tant que le jeton n'est pas posé
     // l'appel est anonyme, on répond « rien » plutôt que de jeter.
@@ -39,7 +39,7 @@ export const listForUser = query({
 });
 
 export const markAllRead = mutation({
-  args: { userId: v.optional(v.id('users')) }, // ignoré : identité = ctx.auth
+  args: {}, // identité = ctx.auth
   handler: async (ctx) => {
     const userId = await requireUserId(ctx);
     const now = Date.now();
@@ -60,7 +60,7 @@ export const markAllRead = mutation({
 });
 
 export const markRead = mutation({
-  args: { notificationId: v.id('notifications'), userId: v.optional(v.id('users')) },
+  args: { notificationId: v.id('notifications') },
   handler: async (ctx, { notificationId }) => {
     const userId = await requireUserId(ctx);
     const notif = await ctx.db.get(notificationId);

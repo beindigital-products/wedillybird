@@ -29,7 +29,6 @@ beforeEach(async () => {
 /** Partenaire tel que l'ouvre /admin/affiliates. */
 async function openPartner(code = 'TESTPART') {
   return t.withIdentity({ subject: adminId }).mutation(api.affiliate.createAffiliate, {
-    adminId,
     code,
     kind: 'partner',
     rewardType: 'cash',
@@ -77,11 +76,11 @@ describe('affiliate.deleteAffiliate', () => {
     const created = await openPartner();
     await t
       .withIdentity({ subject: adminId })
-      .mutation(api.affiliate.deleteAffiliate, { adminId, affiliateId: created.id });
+      .mutation(api.affiliate.deleteAffiliate, { affiliateId: created.id });
 
     const remaining = await t
       .withIdentity({ subject: adminId })
-      .query(api.affiliate.listAffiliates, { adminId });
+      .query(api.affiliate.listAffiliates, {});
     expect(remaining).toHaveLength(0);
 
     // Le code est unique en base : le reprendre est la preuve qu'il est rendu.
@@ -92,20 +91,16 @@ describe('affiliate.deleteAffiliate', () => {
     const created = await openPartner();
     await t
       .withIdentity({ subject: adminId })
-      .mutation(api.partnerInvites.create, { adminId, affiliateId: created.id });
+      .mutation(api.partnerInvites.create, { affiliateId: created.id });
     expect(
-      await t
-        .withIdentity({ subject: adminId })
-        .query(api.partnerInvites.listForAdmin, { adminId }),
+      await t.withIdentity({ subject: adminId }).query(api.partnerInvites.listForAdmin, {}),
     ).toHaveLength(1);
 
     await t
       .withIdentity({ subject: adminId })
-      .mutation(api.affiliate.deleteAffiliate, { adminId, affiliateId: created.id });
+      .mutation(api.affiliate.deleteAffiliate, { affiliateId: created.id });
     expect(
-      await t
-        .withIdentity({ subject: adminId })
-        .query(api.partnerInvites.listForAdmin, { adminId }),
+      await t.withIdentity({ subject: adminId }).query(api.partnerInvites.listForAdmin, {}),
     ).toHaveLength(0);
   });
 
@@ -127,10 +122,10 @@ describe('affiliate.deleteAffiliate', () => {
     await expect(
       t
         .withIdentity({ subject: adminId })
-        .mutation(api.affiliate.deleteAffiliate, { adminId, affiliateId: created.id }),
+        .mutation(api.affiliate.deleteAffiliate, { affiliateId: created.id }),
     ).rejects.toThrow(/AFFILIATE_HAS_REFERRALS/);
     expect(
-      await t.withIdentity({ subject: adminId }).query(api.affiliate.listAffiliates, { adminId }),
+      await t.withIdentity({ subject: adminId }).query(api.affiliate.listAffiliates, {}),
     ).toHaveLength(1);
   });
 
@@ -140,7 +135,7 @@ describe('affiliate.deleteAffiliate', () => {
     await expect(
       t
         .withIdentity({ subject: intruder })
-        .mutation(api.affiliate.deleteAffiliate, { adminId: intruder, affiliateId: created.id }),
+        .mutation(api.affiliate.deleteAffiliate, { affiliateId: created.id }),
     ).rejects.toThrow(/FORBIDDEN/);
   });
 
@@ -148,9 +143,9 @@ describe('affiliate.deleteAffiliate', () => {
     const created = await openPartner('AUDITCODE');
     await t
       .withIdentity({ subject: adminId })
-      .mutation(api.affiliate.deleteAffiliate, { adminId, affiliateId: created.id });
+      .mutation(api.affiliate.deleteAffiliate, { affiliateId: created.id });
 
-    const log = await asAdmin().query(api.admin.listAuditLog, { adminId });
+    const log = await asAdmin().query(api.admin.listAuditLog, {});
     const entry = log.find((l) => l.action === 'delete_affiliate');
     expect(entry).toBeDefined();
     expect(JSON.parse(entry!.details!)).toMatchObject({ code: 'AUDITCODE', kind: 'partner' });
@@ -202,7 +197,6 @@ describe('admin.deleteUser', () => {
     });
 
     const res = await asAdmin().mutation(api.admin.deleteUser, {
-      adminId,
       targetUserId: userId,
       confirmLabel: 'test@wedillybird.com',
     });
@@ -222,7 +216,6 @@ describe('admin.deleteUser', () => {
     const userId = await seedUser(t, { email: 'confirm@wedillybird.com' });
     await expect(
       asAdmin().mutation(api.admin.deleteUser, {
-        adminId,
         targetUserId: userId,
         confirmLabel: 'confirm@',
       }),
@@ -236,7 +229,6 @@ describe('admin.deleteUser', () => {
     const other = await seedAdmin(t, '+33600000002');
     await expect(
       asAdmin().mutation(api.admin.deleteUser, {
-        adminId,
         targetUserId: other,
         confirmLabel: '+33600000002',
       }),
@@ -249,7 +241,6 @@ describe('admin.deleteUser', () => {
 
     await expect(
       asAdmin().mutation(api.admin.deleteUser, {
-        adminId,
         targetUserId: userId,
         confirmLabel: 'pro@wedillybird.com',
       }),
@@ -274,7 +265,6 @@ describe('admin.deleteUser', () => {
 
     await expect(
       asAdmin().mutation(api.admin.deleteUser, {
-        adminId,
         targetUserId: ownerId,
         confirmLabel: 'owner@wedillybird.com',
       }),
@@ -303,7 +293,6 @@ describe('admin.deleteUser', () => {
     });
 
     await asAdmin().mutation(api.admin.deleteUser, {
-      adminId,
       targetUserId: ownerId,
       confirmLabel: 'partner@wedillybird.com',
     });
@@ -335,7 +324,6 @@ describe('admin.deleteUser', () => {
     });
 
     const res = await asAdmin().mutation(api.admin.deleteUser, {
-      adminId,
       targetUserId: planner,
       confirmLabel: 'salariee@wedillybird.com',
     });
@@ -353,20 +341,18 @@ describe('admin.deleteUser', () => {
     const created = await openPartner('DETACH12');
     const ownerId = await seedUser(t, { email: 'affilie@wedillybird.com' });
     await t.withIdentity({ subject: adminId }).mutation(api.affiliate.setAffiliateOwner, {
-      adminId,
       affiliateId: created.id,
       ownerUserId: ownerId,
     });
 
     await asAdmin().mutation(api.admin.deleteUser, {
-      adminId,
       targetUserId: ownerId,
       confirmLabel: 'affilie@wedillybird.com',
     });
 
     const affiliates = await t
       .withIdentity({ subject: adminId })
-      .query(api.affiliate.listAffiliates, { adminId });
+      .query(api.affiliate.listAffiliates, {});
     expect(affiliates).toHaveLength(1);
     await t.run(async (ctx) => {
       const aff = await ctx.db.get(created.id);
@@ -378,12 +364,11 @@ describe('admin.deleteUser', () => {
     const userId = await seedUser(t, { email: 'audit@wedillybird.com', fullName: 'Audit' });
     await seedEvent(t, userId);
     await asAdmin().mutation(api.admin.deleteUser, {
-      adminId,
       targetUserId: userId,
       confirmLabel: 'audit@wedillybird.com',
     });
 
-    const log = await asAdmin().query(api.admin.listAuditLog, { adminId });
+    const log = await asAdmin().query(api.admin.listAuditLog, {});
     const entry = log.find((l) => l.action === 'delete_user');
     expect(entry).toBeDefined();
     expect(JSON.parse(entry!.details!)).toMatchObject({
@@ -438,7 +423,6 @@ describe('organizations.deleteOrganization', () => {
 
     await t.withIdentity({ subject: ownerId }).mutation(api.organizations.deleteOrganization, {
       organizationId,
-      requesterId: ownerId,
       confirmName: 'Agence à fermer',
     });
 
@@ -477,13 +461,12 @@ describe('organizations.deleteOrganization', () => {
 
     await t.withIdentity({ subject: ownerId }).mutation(api.organizations.deleteOrganization, {
       organizationId,
-      requesterId: ownerId,
       confirmName: 'Agence payante',
     });
 
     // Le CA reste lisible côté admin, l'acheteur aussi : seul l'événement
     // référencé a disparu, ce que les lectures gèrent déjà.
-    const payments = await asAdmin().query(api.admin.listAllPayments, { adminId });
+    const payments = await asAdmin().query(api.admin.listAllPayments, {});
     expect(payments).toHaveLength(1);
     expect(payments[0]).toMatchObject({ amountMinor: 5900, userEmail: 'couple@wedillybird.com' });
   });
@@ -495,7 +478,6 @@ describe('organizations.deleteOrganization', () => {
     await expect(
       t.withIdentity({ subject: ownerId }).mutation(api.organizations.deleteOrganization, {
         organizationId,
-        requesterId: ownerId,
         confirmName: 'Agence protegee',
       }),
     ).rejects.toThrow(/NAME_MISMATCH/);
@@ -523,7 +505,6 @@ describe('admin.userDeletionPreview', () => {
     });
 
     const preview = await asAdmin().query(api.admin.userDeletionPreview, {
-      adminId,
       targetUserId: userId,
     });
     expect(preview).toMatchObject({
@@ -542,7 +523,6 @@ describe('admin.userDeletionPreview', () => {
     });
 
     const preview = await asAdmin().query(api.admin.userDeletionPreview, {
-      adminId,
       targetUserId: userId,
     });
     expect(preview?.blockers.billedOrgs).toEqual(['Agence facturée']);

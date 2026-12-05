@@ -26,7 +26,7 @@ export async function GET(req: Request): Promise<Response> {
   const month = new URL(req.url).searchParams.get('month') ?? '';
 
   const convex = getAuthedConvexClient();
-  const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
+  const org = await convex.query(convexApi.myOrganization, {});
   if (!org) return NextResponse.json({ error: 'NO_ORG' }, { status: 404 });
 
   const rows: BillingExportRow[] = [];
@@ -35,7 +35,6 @@ export async function GET(req: Request): Promise<Response> {
   try {
     const payg = await convex.query(convexApi.listPaygPurchasesByOrganization, {
       organizationId: org._id,
-      requesterId: session.userId,
     });
     for (const p of payg) {
       rows.push({

@@ -80,7 +80,7 @@ function serialize(c: Doc<'contracts'>) {
 }
 
 export const listByOrg = query({
-  args: { organizationId: v.id('organizations'), requesterId: v.optional(v.id('users')) },
+  args: { organizationId: v.id('organizations') },
   handler: async (ctx, { organizationId }) => {
     const requesterId = await requireUserId(ctx);
     await assertOrgRead(ctx, organizationId, requesterId);
@@ -115,7 +115,7 @@ export const listByOrg = query({
 });
 
 export const getById = query({
-  args: { contractId: v.id('contracts'), requesterId: v.optional(v.id('users')) },
+  args: { contractId: v.id('contracts') },
   handler: async (ctx, { contractId }) => {
     const requesterId = await requireUserId(ctx);
     const c = await ctx.db.get(contractId);
@@ -137,7 +137,6 @@ export const getById = query({
 export const create = mutation({
   args: {
     organizationId: v.id('organizations'),
-    requesterId: v.optional(v.id('users')),
     clientId: v.optional(v.id('clients')),
     clientName: v.optional(v.string()),
     eventId: v.optional(v.id('events')),
@@ -204,7 +203,7 @@ const ADVANCE: Record<Status, { to: Status; event: string } | null> = {
 
 /** Avance le contrat à l'étape suivante du cycle de vie. */
 export const advance = mutation({
-  args: { contractId: v.id('contracts'), requesterId: v.optional(v.id('users')) },
+  args: { contractId: v.id('contracts') },
   handler: async (ctx, { contractId }) => {
     const requesterId = await requireUserId(ctx);
     const c = await loadForWrite(ctx, contractId, requesterId);
@@ -228,7 +227,6 @@ export const advance = mutation({
 export const update = mutation({
   args: {
     contractId: v.id('contracts'),
-    requesterId: v.optional(v.id('users')),
     sections: v.optional(v.array(SECTION)),
     totalMinor: v.optional(v.number()),
     jurisdiction: v.optional(v.string()),
@@ -250,7 +248,7 @@ export const update = mutation({
 });
 
 export const setStatus = mutation({
-  args: { contractId: v.id('contracts'), requesterId: v.optional(v.id('users')), status: STATUS },
+  args: { contractId: v.id('contracts'), status: STATUS },
   handler: async (ctx, { contractId, status }) => {
     const requesterId = await requireUserId(ctx);
     const c = await loadForWrite(ctx, contractId, requesterId);
@@ -266,7 +264,7 @@ export const setStatus = mutation({
 });
 
 export const remove = mutation({
-  args: { contractId: v.id('contracts'), requesterId: v.optional(v.id('users')) },
+  args: { contractId: v.id('contracts') },
   handler: async (ctx, { contractId }) => {
     const requesterId = await requireUserId(ctx);
     await loadForWrite(ctx, contractId, requesterId); // assertion d'accès (owner/admin + tier)

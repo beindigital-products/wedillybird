@@ -18,20 +18,18 @@ export async function GET(req: Request): Promise<Response> {
 
   try {
     const convex = getAuthedConvexClient();
-    const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
+    const org = await convex.query(convexApi.myOrganization, {});
     if (!org) return back('error');
     if (org.myRole !== 'owner' && org.myRole !== 'admin') return back('error');
 
     const conn = await convex.query(convexApi.orgConnectStatus, {
       organizationId: org._id,
-      requesterId: session.userId,
     });
     if (!conn.accountId) return back('error');
 
     const st = await retrieveConnectedAccountStatus(conn.accountId);
     await convex.mutation(convexApi.updateConnectStatus, {
       organizationId: org._id,
-      requesterId: session.userId,
       chargesEnabled: st.chargesEnabled,
       detailsSubmitted: st.detailsSubmitted,
       payoutsEnabled: st.payoutsEnabled,

@@ -24,8 +24,8 @@ export default async function AdminSubscriptionsPage({
 
   const convex = getAuthedConvexClient();
   const [user, orgs] = await Promise.all([
-    convex.query(convexApi.currentUser, { userId: session!.userId }),
-    convex.query(convexApi.adminListAllOrganizations, { adminId: session!.userId }),
+    convex.query(convexApi.currentUser, {}),
+    convex.query(convexApi.adminListAllOrganizations, {}),
   ]);
 
   const pastDue = orgs.filter((o) => o.subscriptionStatus === 'past_due').length;

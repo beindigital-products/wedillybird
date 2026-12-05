@@ -41,7 +41,6 @@ export async function GET(
   try {
     event = await convex.query(convexApi.getEventById, {
       eventId,
-      requesterId: session.userId,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'UNKNOWN';
@@ -70,7 +69,6 @@ export async function GET(
   try {
     const all = await convex.query(convexApi.listPhotosForOwner, {
       eventId,
-      requesterId: session.userId,
       status: 'approved',
     });
     photos = all.flatMap((p) => {

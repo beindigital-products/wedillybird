@@ -30,8 +30,8 @@ export default async function ProWeddingRsvpPage({
   const convex = getAuthedConvexClient();
 
   const [event, orgEvents] = await Promise.all([
-    loadEventOrNotFound(convex, eventId, session.userId),
-    convex.query(convexApi.listOrgEvents, { organizationId: org._id, requesterId: session.userId }),
+    loadEventOrNotFound(convex, eventId),
+    convex.query(convexApi.listOrgEvents, { organizationId: org._id }),
   ]);
   if (event.organizationId !== org._id) {
     redirect({ href: '/pro/weddings', locale });

@@ -220,7 +220,6 @@ export const listAllPendingForReprocess = internalQuery({
 export const confirmOwnerUpload = mutation({
   args: {
     eventId: v.id('events'),
-    requesterId: v.optional(v.id('users')),
     s3Key: v.string(),
     sizeBytes: v.number(),
     contentType: v.string(),
@@ -293,7 +292,6 @@ export const confirmGuestUpload = mutation({
 export const listForOwner = query({
   args: {
     eventId: v.id('events'),
-    requesterId: v.optional(v.id('users')),
     status: v.optional(v.union(v.literal('pending'), v.literal('approved'), v.literal('rejected'))),
   },
   handler: async (ctx, { eventId, status }) => {
@@ -378,7 +376,6 @@ export const listApprovedForGuest = query({
 export const moderate = mutation({
   args: {
     photoId: v.id('photos'),
-    requesterId: v.optional(v.id('users')),
     decision: v.union(v.literal('approved'), v.literal('rejected')),
   },
   handler: async (ctx, { photoId, decision }) => {
@@ -396,7 +393,7 @@ export const moderate = mutation({
 });
 
 export const remove = mutation({
-  args: { photoId: v.id('photos'), requesterId: v.optional(v.id('users')) },
+  args: { photoId: v.id('photos') },
   handler: async (ctx, { photoId }) => {
     const requesterId = await requireUserId(ctx);
     const photo = await ctx.db.get(photoId);
@@ -793,11 +790,10 @@ export const searchPhotosByFace = action({
   args: {
     eventId: v.id('events'),
     selfieBase64: v.string(),
-    requesterId: v.optional(v.id('users')),
     guestToken: v.optional(v.string()),
   },
   handler: async (ctx, args): Promise<SearchPhotosByFaceResult> => {
-    // Identité : ctx.auth uniquement (`args.requesterId` est ignoré). Un invité
+    // Identité : ctx.auth uniquement. Un invité
     // anonyme s'authentifie par `guestToken`.
     const requesterId = await optionalUserId(ctx);
     // Rate-limit avant tout autre travail : on évite de payer un round-trip

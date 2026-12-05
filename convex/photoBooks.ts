@@ -23,7 +23,6 @@ function appUrl(): string {
 export const request = mutation({
   args: {
     eventId: v.id('events'),
-    requesterId: v.optional(v.id('users')),
     recipientName: v.string(),
     addressLine1: v.string(),
     addressLine2: v.optional(v.string()),
@@ -123,7 +122,7 @@ export const request = mutation({
 });
 
 export const getForEvent = query({
-  args: { eventId: v.id('events'), requesterId: v.optional(v.id('users')) },
+  args: { eventId: v.id('events') },
   handler: async (ctx, { eventId }) => {
     const requesterId = await requireUserId(ctx);
     const event = await ctx.db.get(eventId);

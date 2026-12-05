@@ -45,7 +45,6 @@ export async function createTaskAction(
   try {
     const r = await convex.mutation(convexApi.createPlanningTask, {
       eventId,
-      requesterId: session.userId,
       phase,
       title,
       dueDate: dateMs(str(formData, 'dueDate')),
@@ -80,7 +79,6 @@ export async function updateTaskAction(
   try {
     await convex.mutation(convexApi.updatePlanningTask, {
       taskId,
-      requesterId: session.userId,
       title,
       phase,
       ...(due !== undefined ? { dueDate: due } : { clearDueDate: true }),
@@ -105,7 +103,6 @@ export async function setSubtasksAction(
   try {
     await convex.mutation(convexApi.setPlanningSubtasks, {
       taskId,
-      requesterId: session.userId,
       subtasks: subtasks.map((s) => ({ label: String(s.label), done: !!s.done })),
     });
     revalidatePath('/pro/planning');
@@ -125,7 +122,6 @@ export async function toggleTaskAction(
   try {
     await convex.mutation(convexApi.togglePlanningTask, {
       taskId,
-      requesterId: session.userId,
       done,
     });
     revalidatePath('/pro/planning');
@@ -145,7 +141,6 @@ export async function setTaskStatusAction(
   try {
     await convex.mutation(convexApi.setPlanningTaskStatus, {
       taskId,
-      requesterId: session.userId,
       status,
     });
     revalidatePath('/pro/planning');
@@ -160,7 +155,7 @@ export async function removeTaskAction(taskId: string): Promise<PlanningActionRe
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
   const convex = getAuthedConvexClient();
   try {
-    await convex.mutation(convexApi.removePlanningTask, { taskId, requesterId: session.userId });
+    await convex.mutation(convexApi.removePlanningTask, { taskId });
     revalidatePath('/pro/planning');
     return { ok: true };
   } catch (e) {
@@ -179,7 +174,6 @@ export async function applyTemplateAction(
   try {
     const r = await convex.mutation(convexApi.createPlanningTasks, {
       eventId,
-      requesterId: session.userId,
       tasks: PLANNING_TEMPLATES[templateKey].tasks.map((t) => ({ phase: t.phase, title: t.title })),
     });
     revalidatePath('/pro/planning');
@@ -210,7 +204,6 @@ export async function saveTemplateAction(
   try {
     const r = await convex.mutation(convexApi.planningSaveTemplateFromEvent, {
       eventId,
-      requesterId: session.userId,
       name: cleanName,
     });
     revalidatePath('/pro/planning');
@@ -231,7 +224,6 @@ export async function applyCustomTemplateAction(
   try {
     const r = await convex.mutation(convexApi.planningApplyTemplate, {
       eventId,
-      requesterId: session.userId,
       templateId,
     });
     revalidatePath('/pro/planning');
@@ -249,7 +241,6 @@ export async function deleteTemplateAction(templateId: string): Promise<Planning
   try {
     await convex.mutation(convexApi.planningDeleteTemplate, {
       templateId,
-      requesterId: session.userId,
     });
     revalidatePath('/pro/planning');
     return { ok: true };

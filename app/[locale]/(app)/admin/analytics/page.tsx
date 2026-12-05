@@ -57,8 +57,8 @@ export default async function AdminAnalyticsPage({
 
   const convex = getAuthedConvexClient();
   const [user, a] = await Promise.all([
-    convex.query(convexApi.currentUser, { userId: session!.userId }),
-    convex.query(convexApi.adminPlatformAnalytics, { adminId: session!.userId }),
+    convex.query(convexApi.currentUser, {}),
+    convex.query(convexApi.adminPlatformAnalytics, {}),
   ]);
 
   const monthArr = (rec: Record<string, number>) =>

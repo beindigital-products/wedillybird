@@ -67,11 +67,10 @@ export default async function UpsellSuccessPage({
 
   const event = await convex.query(convexApi.getEventById, {
     eventId,
-    requesterId: session!.userId,
   });
   if (!event) notFound();
 
-  const user = await convex.query(convexApi.currentUser, { userId: session!.userId });
+  const user = await convex.query(convexApi.currentUser, {});
   const t = await getTranslations('Upgrade.upsell');
   const isApplied = event.hdUpsellPurchasedAt !== undefined;
 

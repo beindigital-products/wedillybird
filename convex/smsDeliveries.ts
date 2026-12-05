@@ -212,7 +212,7 @@ export const summaryForEvent = internalQuery({
  * (délivrés / en attente / non délivrés). Gardée par `assertEventAccess`.
  */
 export const deliveryForEvent = query({
-  args: { eventId: v.id('events'), requesterId: v.optional(v.id('users')) },
+  args: { eventId: v.id('events') },
   handler: async (ctx, { eventId }) => {
     const requesterId = await requireUserId(ctx);
     await assertEventAccess(ctx, eventId, requesterId);

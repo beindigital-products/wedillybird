@@ -26,8 +26,8 @@ export default async function AdminNewsletterPage({
 
   const convex = getAuthedConvexClient();
   const [user, subscribers, campaignsResult] = await Promise.all([
-    convex.query(convexApi.currentUser, { userId: session!.userId }),
-    convex.query(convexApi.adminListNewsletterSubscribers, { adminId: session!.userId }),
+    convex.query(convexApi.currentUser, {}),
+    convex.query(convexApi.adminListNewsletterSubscribers, {}),
     adminListNewsletterCampaignsAction(),
   ]);
 

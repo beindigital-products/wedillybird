@@ -190,9 +190,9 @@ export async function completeOnboardingAction(formData: FormData): Promise<Acti
   // Aiguillage agence vs particulier : un pro fraîchement onboardé n'a pas
   // encore d'organisation → /pro/onboarding ; un couple → /dashboard.
   const locale = await getLocale();
-  const onboardedUser = await convex.query(convexApi.currentUser, { userId: session.userId });
+  const onboardedUser = await convex.query(convexApi.currentUser, {});
   const hasActiveOrg = isAgencyRole(onboardedUser?.role)
-    ? Boolean(await convex.query(convexApi.myOrganization, { userId: session.userId }))
+    ? Boolean(await convex.query(convexApi.myOrganization, {}))
     : false;
   // Le forfait choisi sur la page tarifs suit la personne (INT-011).
   const planIntent = parsePlanIntent(

@@ -27,9 +27,9 @@ export default async function SeatingPage({
   }
 
   const convex = getAuthedConvexClient();
-  const event = await loadEventOrNotFound(convex, eventId, session!.userId);
+  const event = await loadEventOrNotFound(convex, eventId);
 
-  const user = await convex.query(convexApi.currentUser, { userId: session!.userId });
+  const user = await convex.query(convexApi.currentUser, {});
   const t = await getTranslations('Seating');
 
   // Entitlement par formule : le plan de table est réservé à Premium + Pro.
@@ -65,7 +65,7 @@ export default async function SeatingPage({
         </header>
 
         {canUseSeating ? (
-          <SeatingBoardSection eventId={eventId} requesterId={session!.userId} />
+          <SeatingBoardSection eventId={eventId} />
         ) : (
           <div className="flex flex-col items-center gap-4 rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-ivory-100)] px-6 py-16 text-center">
             <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[color:var(--color-surface)] text-[color:var(--color-accent)]">
@@ -91,15 +91,9 @@ export default async function SeatingPage({
   );
 }
 
-async function SeatingBoardSection({
-  eventId,
-  requesterId,
-}: {
-  eventId: string;
-  requesterId: string;
-}) {
+async function SeatingBoardSection({ eventId }: { eventId: string }) {
   const convex = getAuthedConvexClient();
-  const plan = await convex.query(convexApi.getSeatingPlan, { eventId, requesterId });
+  const plan = await convex.query(convexApi.getSeatingPlan, { eventId });
   // `tables.shape` du schéma partage 7 formes avec le seating /mon-mariage ; le
   // board agence ne gère que round/rect. Un event agence n'a jamais de forme
   // exotique → cast sûr (typé, pas d'any).

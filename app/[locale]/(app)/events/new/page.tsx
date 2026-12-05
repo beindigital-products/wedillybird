@@ -39,10 +39,10 @@ export default async function NewEventPage({
 
   const convex = getAuthedConvexClient();
   const [user, organization] = await Promise.all([
-    convex.query(convexApi.currentUser, { userId: session!.userId }),
+    convex.query(convexApi.currentUser, {}),
     // Même source que `createEventAction` : c'est elle qui décide du
     // rattachement, donc c'est elle qui doit décider de l'étape « forfait ».
-    convex.query(convexApi.myOrganization, { userId: session!.userId }),
+    convex.query(convexApi.myOrganization, {}),
   ]);
   if (!user?.fullName) {
     redirect({ href: '/onboarding', locale });

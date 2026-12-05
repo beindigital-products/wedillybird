@@ -20,7 +20,7 @@ export default async function ProContractsPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const { session, org, user } = await requireProContext(locale);
+  const { org, user } = await requireProContext(locale);
   const t = await getTranslations('ProPages');
   // Palier EFFECTIF : un cadeau expiré ne doit pas laisser la fonctionnalité
   // ouverte, alors que `subscriptionTier` reste écrit sur l'organisation.
@@ -52,7 +52,6 @@ export default async function ProContractsPage({
   const convex = getAuthedConvexClient();
   const data = await convex.query(convexApi.contractsListByOrg, {
     organizationId: org._id,
-    requesterId: session.userId,
   });
   const canWrite = org.myRole !== 'viewer';
 
