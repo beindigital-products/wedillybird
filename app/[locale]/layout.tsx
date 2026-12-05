@@ -54,6 +54,11 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'Metadata.landing' });
   return {
+    // Gabarit de titre (INT-027). Les pages fournissent un titre court sans
+    // marque (`pageMetadata` de `lib/seo/alternates.ts` retire le suffixe
+    // « — Wedillybird » déjà présent dans les messages, SEO-005). Pas
+    // d'`alternates` ici : canonical et hreflang sont posés PAR PAGE ; hérités
+    // du layout, ils pointaient tous vers l'accueil (SEO-002).
     title: {
       default: t('title'),
       template: '%s · Wedillybird',
@@ -69,11 +74,6 @@ export async function generateMetadata({
       title: 'Wedillybird',
       capable: true,
       statusBarStyle: 'default',
-    },
-    alternates: {
-      languages: Object.fromEntries(
-        routing.locales.map((l) => [l, l === routing.defaultLocale ? '/' : `/${l}`]),
-      ),
     },
   };
 }

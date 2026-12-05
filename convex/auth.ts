@@ -1,7 +1,14 @@
 import { v } from 'convex/values';
-import { action, internalMutation, internalQuery, mutation, query } from './_generated/server';
+import {
+  action,
+  internalMutation,
+  internalQuery,
+  mutation,
+  query,
+  type MutationCtx,
+} from './_generated/server';
 import { internal } from './_generated/api';
-import type { Id } from './_generated/dataModel';
+import type { Doc, Id } from './_generated/dataModel';
 import {
   MAGIC_LINK_EXPIRY_MS,
   MAGIC_LINK_RATE_WINDOW_MS,
@@ -26,6 +33,8 @@ import { isTwilioConfigured, sendTwilioSms } from './lib/twilioSms';
 import { isValidEmail, normalizeEmail } from './lib/email';
 import { matchesConfiguredAdmin } from './lib/adminPromotion';
 import { isSuspended } from './lib/accountStatus';
+import { optionalUserId, requireUser, requireUserId } from './lib/identity';
+import { assertWebhookSecret } from './lib/webhookSecret';
 
 export const requestOtp = action({
   args: {
@@ -200,13 +209,22 @@ export const verifyOtp = mutation({
     }
 
     const valid = await verifyOtpHash(code, normalized, session.codeHash);
-    await ctx.db.patch(session._id, { attempts: session.attempts + 1 });
 
     if (!valid) {
-      throw new Error('INVALID_CODE');
+      // SEC-005 : on RENVOIE l'échec au lieu de le lever. Une mutation qui
+      // lève annule toutes ses écritures : le compteur d'essais n'était jamais
+      // persisté et le plafond ne protégeait rien. À la dernière tentative, le
+      // code est invalidé (`consumedAt`) : même le bon code ne passe plus.
+      const attempts = session.attempts + 1;
+      const exhausted = attempts >= MAX_ATTEMPTS;
+      await ctx.db.patch(session._id, { attempts, ...(exhausted ? { consumedAt: now } : {}) });
+      return {
+        ok: false as const,
+        error: exhausted ? ('TOO_MANY_ATTEMPTS' as const) : ('INVALID_CODE' as const),
+      };
     }
 
-    await ctx.db.patch(session._id, { consumedAt: now });
+    await ctx.db.patch(session._id, { attempts: session.attempts + 1, consumedAt: now });
 
     let userId: Id<'users'>;
     const existing = await ctx.db
@@ -248,14 +266,20 @@ export const verifyOtp = mutation({
     const sessionToken = crypto.randomUUID();
     // `isNewUser` distingue une vraie inscription d'une reconnexion (l'OTP sert
     // aux deux) — exploité pour l'event analytics `signup_completed`.
-    return { userId, sessionToken, phone: normalized, isNewUser: !existing };
+    return { ok: true as const, userId, sessionToken, phone: normalized, isNewUser: !existing };
   },
 });
 
 export const currentUser = query({
-  args: { userId: v.id('users') },
-  handler: async (ctx, { userId }) => {
-    const user = await ctx.db.get(userId);
+  // `userId` : ignoré (SEC-001). L'identité vient de `ctx.auth`, jamais d'un
+  // argument ; retiré des validateurs en phase 3.
+  args: { userId: v.optional(v.id('users')) },
+  handler: async (ctx) => {
+    // Pas `requireUser` : un compte suspendu doit rester lisible, c'est à
+    // `suspendedAt` que la session Next se fie pour le refuser.
+    const callerId = await optionalUserId(ctx);
+    const normalizedId = callerId ? ctx.db.normalizeId('users', callerId) : null;
+    const user = normalizedId ? await ctx.db.get(normalizedId) : null;
     if (!user) return null;
     const { phone, email, fullName, avatarUrl, role, locale, planTier, createdAt, lastSeenAt } =
       user;
@@ -278,8 +302,12 @@ export const currentUser = query({
 });
 
 export const userByPhone = query({
-  args: { phone: v.string() },
-  handler: async (ctx, { phone }) => {
+  // Réservé au serveur Next (`/api/dev/login`, route bloquée en production) :
+  // reste publique parce que `ConvexHttpClient` n'appelle pas d'`internalQuery`,
+  // donc protégée par le secret partagé (SEC-001).
+  args: { phone: v.string(), secret: v.string() },
+  handler: async (ctx, { phone, secret }) => {
+    assertWebhookSecret(secret);
     const user = await ctx.db
       .query('users')
       .withIndex('by_phone', (q) => q.eq('phone', phone))
@@ -512,24 +540,57 @@ const MAX_LINK_ATTEMPTS = 5;
 const MAX_LINKS_PER_HOUR = 5;
 const LINK_RATE_WINDOW_MS = 60 * 60 * 1000;
 
+/**
+ * SEC-005 : enregistre un mauvais code SANS lever. Lever annulait l'incrément
+ * avec la transaction ; ici le compteur est validé, et la vérification est
+ * invalidée à la dernière tentative.
+ */
+async function failLinkAttempt(
+  ctx: MutationCtx,
+  verification: Doc<'linkVerifications'>,
+  now: number,
+) {
+  const attempts = verification.attempts + 1;
+  const exhausted = attempts >= MAX_LINK_ATTEMPTS;
+  await ctx.db.patch(verification._id, { attempts, ...(exhausted ? { consumedAt: now } : {}) });
+  return {
+    ok: false as const,
+    error: exhausted ? ('TOO_MANY_ATTEMPTS' as const) : ('INVALID_CODE' as const),
+  };
+}
+
 export const requestLinkPhone = action({
   args: {
-    userId: v.id('users'),
+    userId: v.optional(v.id('users')), // ignoré : identité = ctx.auth (SEC-004)
     phone: v.string(),
     ipAddress: v.optional(v.string()),
   },
-  handler: async (ctx, { userId, phone, ipAddress }) => {
+  handler: async (
+    ctx,
+    { phone, ipAddress },
+  ): Promise<{ phone: string; channel: 'whatsapp'; provider: 'meta_cloud' }> => {
+    const userId = await requireUserId(ctx);
+    const requester: Doc<'users'> | null = await ctx.runQuery(internal.auth._userById, { userId });
+    if (!requester) throw new Error('UNAUTHENTICATED');
+    if (isSuspended(requester)) throw new Error('ACCOUNT_SUSPENDED');
+
     const normalized = normalizePhone(phone);
     if (!normalized || !isValidE164(normalized)) {
       throw new Error('INVALID_PHONE');
     }
 
+    // SEC-004 : un numéro déjà présent ne se remplace pas ici. Remplacer le
+    // canal d'un compte par un autre numéro revenait à en prendre le contrôle
+    // et à en évincer le titulaire.
+    if (requester.phone === normalized) {
+      throw new Error('ALREADY_LINKED');
+    }
+    if (requester.phone) {
+      throw new Error('PHONE_ALREADY_SET');
+    }
     const conflict = await ctx.runQuery(internal.auth._userByPhone, { phone: normalized });
     if (conflict && conflict._id !== userId) {
       throw new Error('PHONE_TAKEN');
-    }
-    if (conflict && conflict._id === userId) {
-      throw new Error('ALREADY_LINKED');
     }
 
     const rateOk = await ctx.runQuery(internal.auth._checkLinkRate, {
@@ -594,11 +655,12 @@ export const requestLinkPhone = action({
 
 export const verifyLinkPhone = mutation({
   args: {
-    userId: v.id('users'),
+    userId: v.optional(v.id('users')), // ignoré : identité = ctx.auth (SEC-004)
     phone: v.string(),
     code: v.string(),
   },
-  handler: async (ctx, { userId, phone, code }) => {
+  handler: async (ctx, { phone, code }) => {
+    const { _id: userId, phone: currentPhone } = await requireUser(ctx);
     const normalized = normalizePhone(phone);
     if (!normalized || !isValidE164(normalized)) {
       throw new Error('INVALID_PHONE');
@@ -620,10 +682,11 @@ export const verifyLinkPhone = mutation({
     if (!verification) throw new Error('NO_ACTIVE_LINK');
     if (verification.expiresAt < now) throw new Error('LINK_EXPIRED');
     if (verification.attempts >= MAX_LINK_ATTEMPTS) throw new Error('TOO_MANY_ATTEMPTS');
+    if (currentPhone && currentPhone !== normalized) throw new Error('PHONE_ALREADY_SET');
 
     const valid = await verifyOtpHash(code, normalized, verification.codeHash);
+    if (!valid) return failLinkAttempt(ctx, verification, now);
     await ctx.db.patch(verification._id, { attempts: verification.attempts + 1 });
-    if (!valid) throw new Error('INVALID_CODE');
 
     // Race-condition defense : revérifier qu'aucun autre user n'a pris ce
     // phone entre le request et le verify.
@@ -643,22 +706,31 @@ export const verifyLinkPhone = mutation({
 
 export const requestLinkEmail = action({
   args: {
-    userId: v.id('users'),
+    userId: v.optional(v.id('users')), // ignoré : identité = ctx.auth (SEC-004)
     email: v.string(),
     ipAddress: v.optional(v.string()),
   },
-  handler: async (ctx, { userId, email, ipAddress }) => {
+  handler: async (ctx, { email, ipAddress }): Promise<{ email: string }> => {
+    const userId = await requireUserId(ctx);
+    const requester: Doc<'users'> | null = await ctx.runQuery(internal.auth._userById, { userId });
+    if (!requester) throw new Error('UNAUTHENTICATED');
+    if (isSuspended(requester)) throw new Error('ACCOUNT_SUSPENDED');
+
     const normalized = normalizeEmail(email);
     if (!isValidEmail(normalized)) {
       throw new Error('INVALID_EMAIL');
     }
 
+    // SEC-004 : même règle que pour le téléphone, on ne remplace pas un e-mail.
+    if (requester.email === normalized) {
+      throw new Error('ALREADY_LINKED');
+    }
+    if (requester.email) {
+      throw new Error('EMAIL_ALREADY_SET');
+    }
     const conflict = await ctx.runQuery(internal.auth._userByEmail, { email: normalized });
     if (conflict && conflict._id !== userId) {
       throw new Error('EMAIL_TAKEN');
-    }
-    if (conflict && conflict._id === userId) {
-      throw new Error('ALREADY_LINKED');
     }
 
     const rateOk = await ctx.runQuery(internal.auth._checkLinkRate, {
@@ -680,15 +752,11 @@ export const requestLinkEmail = action({
       ipAddress,
     });
 
-    // L'user existe déjà (puisqu'on lie un email à un compte) — on récupère
-    // sa locale pour le rendu de l'email.
-    const requester = await ctx.runQuery(internal.auth._userById, { userId });
-
     await ctx.runAction(internal.emailActions.sendLinkCodeEmail, {
       to: normalized,
       code,
       ipAddress,
-      locale: requester?.locale,
+      locale: requester.locale,
     });
 
     return { email: normalized };
@@ -697,11 +765,12 @@ export const requestLinkEmail = action({
 
 export const verifyLinkEmail = mutation({
   args: {
-    userId: v.id('users'),
+    userId: v.optional(v.id('users')), // ignoré : identité = ctx.auth (SEC-004)
     email: v.string(),
     code: v.string(),
   },
-  handler: async (ctx, { userId, email, code }) => {
+  handler: async (ctx, { email, code }) => {
+    const { _id: userId, email: currentEmail } = await requireUser(ctx);
     const normalized = normalizeEmail(email);
     if (!isValidEmail(normalized)) {
       throw new Error('INVALID_EMAIL');
@@ -723,10 +792,11 @@ export const verifyLinkEmail = mutation({
     if (!verification) throw new Error('NO_ACTIVE_LINK');
     if (verification.expiresAt < now) throw new Error('LINK_EXPIRED');
     if (verification.attempts >= MAX_LINK_ATTEMPTS) throw new Error('TOO_MANY_ATTEMPTS');
+    if (currentEmail && currentEmail !== normalized) throw new Error('EMAIL_ALREADY_SET');
 
     const valid = await verifyOtpHash(code, normalized, verification.codeHash);
+    if (!valid) return failLinkAttempt(ctx, verification, now);
     await ctx.db.patch(verification._id, { attempts: verification.attempts + 1 });
-    if (!valid) throw new Error('INVALID_CODE');
 
     const conflict = await ctx.db
       .query('users')
@@ -814,6 +884,14 @@ export const _saveLinkVerification = internalMutation({
 /*  vérifient `process.env.E2E_MODE === '1'` côté Convex et lèvent une        */
 /*  erreur sinon. Ne JAMAIS activer `E2E_MODE` en prod.                       */
 /* -------------------------------------------------------------------------- */
+
+/*
+ * Les deux helpers `_e2eIssueLink*Code` ci-dessous gardent un `userId` en
+ * argument : c'est une CIBLE de fixture (le test fabrique un code pour un
+ * compte qu'il a semé), jamais une identité, et ils sont inertes hors
+ * `E2E_MODE === '1'`. La vérification réelle (`verifyLink*`) lit, elle, son
+ * identité dans `ctx.auth`.
+ */
 
 /**
  * Pendant E2E uniquement : génère un OTP de linking phone, le persiste en

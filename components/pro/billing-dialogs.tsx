@@ -222,7 +222,7 @@ export function CancelSubscriptionButton({
         type="button"
         onClick={() => setOpen(true)}
         data-testid="cancel-subscription"
-        className="focus-ring inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm text-[color:var(--color-danger)]/80 transition-colors hover:text-[color:var(--color-danger)]"
+        className="focus-ring inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm text-[color:var(--color-danger-text,var(--color-danger))] transition-colors hover:text-[color:var(--color-danger-text,var(--color-danger))]"
       >
         <XCircle className="h-4 w-4" strokeWidth={1.9} aria-hidden />
         {t('billing.cancelSubscription')}

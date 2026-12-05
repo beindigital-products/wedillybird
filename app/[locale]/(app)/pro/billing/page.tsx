@@ -171,7 +171,7 @@ export default async function ProBillingPage({
   searchParams: Promise<{ status?: string; kind?: string }>;
 }) {
   const session = await getSession();
-  if (!session) redirect('/login?next=/pro/billing');
+  if (!session) redirect('/sign-in?next=%2Fpro%2Fbilling' as never);
 
   const locale = await getLocale();
   const tBilling = await getTranslations('Billing');

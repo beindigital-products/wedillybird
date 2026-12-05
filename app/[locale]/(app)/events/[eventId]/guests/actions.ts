@@ -8,7 +8,7 @@ import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { getSession } from '@/lib/auth/session';
 
 export type GuestActionResult =
-  | { ok: true }
+  | { ok: true; id?: string; qrCodeToken?: string }
   | { ok: false; error: string; fieldErrors?: Record<string, string[] | undefined> };
 
 function rawFromForm(fd: FormData, key: string): string | undefined {
@@ -43,8 +43,9 @@ export async function addGuestAction(
   }
 
   const convex = getAuthedConvexClient();
+  let created: { id: string; qrCodeToken: string };
   try {
-    await convex.mutation(convexApi.addGuest, {
+    created = await convex.mutation(convexApi.addGuest, {
       eventId,
       requesterId: session.userId,
       fullName: parsed.data.fullName,
@@ -63,7 +64,7 @@ export async function addGuestAction(
   }
 
   revalidatePath(`/events/${eventId}/guests`);
-  return { ok: true };
+  return { ok: true, id: created.id, qrCodeToken: created.qrCodeToken };
 }
 
 export type ImportGuestsResult = { ok: true; created: number } | { ok: false; error: string };
@@ -141,13 +142,15 @@ export async function updateGuestAction(
       guestId,
       requesterId: session.userId,
       ...(parsed.data.fullName !== undefined ? { fullName: parsed.data.fullName } : {}),
-      ...(parsed.data.phone !== undefined ? { phone: parsed.data.phone } : {}),
-      ...(parsed.data.email !== undefined ? { email: parsed.data.email } : {}),
-      ...(parsed.data.category !== undefined ? { category: parsed.data.category } : {}),
+      // Champ présent mais vidé dans le formulaire = on efface la valeur (Convex
+      // traite '' comme « effacer »).
+      ...clearable('phone', parsed.data.phone, formData),
+      ...clearable('email', parsed.data.email, formData),
+      ...clearable('category', parsed.data.category, formData),
       ...(parsed.data.plusOnesAllowed !== undefined
         ? { plusOnesAllowed: parsed.data.plusOnesAllowed }
         : {}),
-      ...(parsed.data.notes !== undefined ? { notes: parsed.data.notes } : {}),
+      ...clearable('notes', parsed.data.notes, formData),
     });
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : 'UNKNOWN' };
@@ -155,6 +158,15 @@ export async function updateGuestAction(
 
   revalidatePath(`/events/${eventId}/guests`);
   return { ok: true };
+}
+
+function clearable(
+  key: 'phone' | 'email' | 'category' | 'notes',
+  value: string | undefined,
+  fd: FormData,
+): Record<string, string> {
+  if (value !== undefined) return { [key]: value };
+  return fd.has(key) ? { [key]: '' } : {};
 }
 
 export async function removeGuestAction(

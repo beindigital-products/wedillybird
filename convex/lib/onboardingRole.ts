@@ -36,11 +36,17 @@ const ROLE_RANK: Record<StoredRole, number> = {
 };
 
 /**
- * Un rôle est « établi » dès qu'il n'est plus `guest` : le wizard n'a alors
- * plus à poser la question, et l'aiguillage post-auth sait où envoyer l'user.
+ * Un rôle est « établi » quand le wizard n'a plus de question à poser : `pro`
+ * (partenaire passé pro par son lien d'invitation) et `admin`.
+ *
+ * `couple` n'est PAS établi : c'est le rôle par défaut de tout compte neuf
+ * (`verifyOtp` / `verifyMagicLink`). Le tenir pour établi (commit 3fa7075)
+ * masquait l'étape « rôle » pour tout le monde et rendait l'inscription agence
+ * impossible (FON-001). Aucun risque de rétrogradation : `resolveOnboardingRole`
+ * ne descend jamais l'échelle, un `couple` qui choisit « couple » reste `couple`.
  */
 export function isSettledRole(role: StoredRole | null | undefined): boolean {
-  return role != null && role !== 'guest';
+  return role === 'pro' || role === 'admin';
 }
 
 /**

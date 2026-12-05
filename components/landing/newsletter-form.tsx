@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { CheckCircle2, Send } from 'lucide-react';
 
@@ -45,67 +44,58 @@ export function NewsletterForm() {
 
   return (
     <div className="flex flex-col gap-3">
-      <AnimatePresence mode="wait">
-        {state.kind === 'success' ? (
-          <motion.div
-            key="success"
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } }}
-            exit={{ opacity: 0, y: -6 }}
-            className="flex items-center gap-3 rounded-full border border-[color:var(--color-blush-200)] bg-[color:var(--color-blush-50)] px-5 py-3 text-sm text-[color:var(--color-blush-800)]"
-            role="status"
-            aria-live="polite"
+      {state.kind === 'success' ? (
+        <div
+          className="animate-fade-in flex items-center gap-3 rounded-full border border-[color:var(--color-blush-200)] bg-[color:var(--color-blush-50)] px-5 py-3 text-sm text-[color:var(--color-blush-800)]"
+          role="status"
+          aria-live="polite"
+        >
+          <CheckCircle2
+            className="h-4 w-4 flex-shrink-0 text-[color:var(--color-blush-700)]"
+            strokeWidth={2}
+            aria-hidden
+          />
+          <span>{t('newsletterSuccess')}</span>
+        </div>
+      ) : (
+        <form
+          action={submit}
+          className="flex flex-col gap-2 sm:flex-row"
+          aria-label={t('newsletterAriaLabel')}
+          noValidate
+        >
+          <label className="sr-only" htmlFor="footer-newsletter-email">
+            {t('newsletterPlaceholder')}
+          </label>
+          <input
+            id="footer-newsletter-email"
+            type="email"
+            name="email"
+            autoComplete="email"
+            required
+            placeholder={t('newsletterPlaceholder')}
+            className="focus-ring flex-1 rounded-full border border-[color:var(--color-border-strong)] bg-white px-5 py-3 text-sm text-[color:var(--color-ink-900)] placeholder:text-[color:var(--color-ink-400)]"
+          />
+          {/* Honeypot */}
+          <input
+            type="text"
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            defaultValue=""
+            aria-hidden
+            className="wbb-trap"
+          />
+          <button
+            type="submit"
+            disabled={pending}
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-[color:var(--color-blush-700)] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[color:var(--color-blush-800)] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <CheckCircle2
-              className="h-4 w-4 flex-shrink-0 text-[color:var(--color-blush-700)]"
-              strokeWidth={2}
-              aria-hidden
-            />
-            <span>{t('newsletterSuccess')}</span>
-          </motion.div>
-        ) : (
-          <motion.form
-            key="form"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            action={submit}
-            className="flex flex-col gap-2 sm:flex-row"
-            aria-label={t('newsletterAriaLabel')}
-            noValidate
-          >
-            <label className="sr-only" htmlFor="footer-newsletter-email">
-              {t('newsletterPlaceholder')}
-            </label>
-            <input
-              id="footer-newsletter-email"
-              type="email"
-              name="email"
-              required
-              placeholder={t('newsletterPlaceholder')}
-              className="focus-ring flex-1 rounded-full border border-[color:var(--color-border-strong)] bg-white px-5 py-3 text-sm text-[color:var(--color-ink-900)] placeholder:text-[color:var(--color-ink-400)]"
-            />
-            {/* Honeypot */}
-            <input
-              type="text"
-              name="website"
-              tabIndex={-1}
-              autoComplete="off"
-              defaultValue=""
-              aria-hidden
-              className="pointer-events-none absolute -left-[9999px] h-0 w-0 opacity-0"
-            />
-            <button
-              type="submit"
-              disabled={pending}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-[color:var(--color-blush-700)] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[color:var(--color-blush-800)] disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {t('newsletterCta')}
-              <Send className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />
-            </button>
-          </motion.form>
-        )}
-      </AnimatePresence>
+            {t('newsletterCta')}
+            <Send className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />
+          </button>
+        </form>
+      )}
       {state.kind === 'error' ? (
         <p role="alert" className="text-xs text-[color:var(--color-destructive)]">
           {state.message}

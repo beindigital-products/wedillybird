@@ -164,3 +164,44 @@ describe('canAddSeat — limite dure sur les invitations équipe', () => {
     expect(canAddSeat('agency', 999)).toBe(true);
   });
 });
+
+/* -------------------------------------------------------------------------- */
+/*  Mutants survivants de la revue senior (lot B) : bornes et précédences     */
+/* -------------------------------------------------------------------------- */
+import { eventHasPremiumOnlyFeature, galleryAccessFor } from '../../../lib/payments/entitlements';
+
+describe('eventHasPremiumOnlyFeature — l’Essentiel ne débloque jamais le Premium', () => {
+  it('Essentiel : non, même rattaché à une agence (le forfait particulier prime)', () => {
+    expect(eventHasPremiumOnlyFeature({ planTier: 'essential' })).toBe(false);
+    expect(eventHasPremiumOnlyFeature({ planTier: 'essential', organizationId: 'org_1' })).toBe(
+      false,
+    );
+  });
+  it('Premium : oui ; event d’agence sans forfait : oui ; event non payé : non', () => {
+    expect(eventHasPremiumOnlyFeature({ planTier: 'premium' })).toBe(true);
+    expect(eventHasPremiumOnlyFeature({ organizationId: 'org_1' })).toBe(true);
+    expect(eventHasPremiumOnlyFeature({})).toBe(false);
+  });
+});
+
+describe('galleryAccessFor — borne d’expiration', () => {
+  const EXPIRES = 1_000_000;
+  it('encore ouverte à la milliseconde d’expiration, expirée juste après', () => {
+    expect(galleryAccessFor({ galleryExpiresAt: EXPIRES }, null, EXPIRES)).toBe('open');
+    expect(galleryAccessFor({ galleryExpiresAt: EXPIRES }, null, EXPIRES + 1)).toBe('expired');
+  });
+  it('Essentiel sans galerie (FON-011) : verrouillée', () => {
+    expect(galleryAccessFor({ galleryExpiresAt: undefined }, null, EXPIRES)).toBe('locked');
+  });
+});
+
+describe('quotaStatus — seuils exacts', () => {
+  it('100 % pile = danger ; juste en dessous = warning', () => {
+    expect(quotaStatus(100, 100).level).toBe('danger');
+    expect(quotaStatus(99, 100).level).toBe('warning');
+  });
+  it('80 % pile = warning ; juste en dessous = ok', () => {
+    expect(quotaStatus(80, 100).level).toBe('warning');
+    expect(quotaStatus(79, 100).level).toBe('ok');
+  });
+});

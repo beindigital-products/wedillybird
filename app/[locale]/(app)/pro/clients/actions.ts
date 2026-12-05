@@ -17,6 +17,17 @@ function str(fd: FormData, key: string): string | undefined {
   return t.length > 0 ? t : undefined;
 }
 
+/**
+ * Budget saisi en euros : vide = « non renseigné », valeur illisible = erreur
+ * (INT-024 : « -500abc » était jusque-là ignoré en silence).
+ */
+function budgetField(fd: FormData, key: string): { ok: true; minor?: number } | { ok: false } {
+  const raw = str(fd, key);
+  if (raw === undefined) return { ok: true };
+  const minor = parseEurToMinor(raw);
+  return minor === null ? { ok: false } : { ok: true, minor };
+}
+
 function msg(e: unknown): string {
   return e instanceof Error ? e.message : 'UNKNOWN';
 }
@@ -38,7 +49,10 @@ export async function createClientAction(formData: FormData): Promise<ClientActi
   if (!partnerA) return { ok: false, error: 'INVALID_PARTNER_A' };
   const stageRaw = str(formData, 'stage');
   const stage = isClientStage(stageRaw) ? stageRaw : undefined;
-  const budgetMinor = parseEurToMinor(str(formData, 'budgetEur')) ?? undefined;
+  const budget = budgetField(formData, 'budgetEur');
+  const booked = budgetField(formData, 'budgetBookedEur');
+  if (!budget.ok || !booked.ok) return { ok: false, error: 'INVALID_BUDGET' };
+  const budgetMinor = budget.minor;
 
   try {
     const r = await convex.mutation(convexApi.createClient, {
@@ -54,7 +68,7 @@ export async function createClientAction(formData: FormData): Promise<ClientActi
       weddingDate: dateMs(str(formData, 'weddingDate')),
       venue: str(formData, 'venue'),
       budgetMinor,
-      budgetBookedMinor: parseEurToMinor(str(formData, 'budgetBookedEur')) ?? undefined,
+      budgetBookedMinor: booked.minor,
       assigneeId: str(formData, 'assigneeId'),
       notes: str(formData, 'notes'),
     });
@@ -78,6 +92,9 @@ export async function updateClientAction(
   const stageRaw = str(formData, 'stage');
   const stage = isClientStage(stageRaw) ? stageRaw : undefined;
   const assigneeId = str(formData, 'assigneeId');
+  const budget = budgetField(formData, 'budgetEur');
+  const booked = budgetField(formData, 'budgetBookedEur');
+  if (!budget.ok || !booked.ok) return { ok: false, error: 'INVALID_BUDGET' };
 
   try {
     await convex.mutation(convexApi.updateClient, {
@@ -92,8 +109,8 @@ export async function updateClientAction(
       source: str(formData, 'source') ?? '',
       weddingDate: dateMs(str(formData, 'weddingDate')) ?? 0,
       venue: str(formData, 'venue') ?? '',
-      budgetMinor: parseEurToMinor(str(formData, 'budgetEur')) ?? 0,
-      budgetBookedMinor: parseEurToMinor(str(formData, 'budgetBookedEur')) ?? 0,
+      budgetMinor: budget.minor ?? 0,
+      budgetBookedMinor: booked.minor ?? 0,
       ...(assigneeId ? { assigneeId } : { clearAssignee: true }),
       notes: str(formData, 'notes') ?? '',
     });

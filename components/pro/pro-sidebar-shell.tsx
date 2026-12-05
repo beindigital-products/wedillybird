@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { ThemeProvider } from '@/components/ui/theme-provider';
 import {
   LayoutDashboard,
@@ -229,9 +229,15 @@ export function ProSidebarShell({
     <ThemeProvider theme="dark">
       <div
         data-theme="dark"
+        // Rouge de TEXTE plus clair que `--color-danger` (3,92:1 sur le fond du
+        // back-office sombre, A11Y-005) ; le fond danger des boutons ne change pas.
+        style={{ '--color-danger-text': 'oklch(74% 0.15 25)' } as CSSProperties}
         className={cn(
           'grid min-h-screen bg-[color:var(--color-background)] text-[color:var(--color-foreground)]',
-          collapsed ? 'lg:grid-cols-[76px_1fr]' : 'lg:grid-cols-[256px_1fr]',
+          // `minmax(0,1fr)` : sans lui la colonne unique s'élargit au contenu
+          // minimal (tableaux min-w-[640px]) et la page déborde sur mobile (VIS-008).
+          'grid-cols-[minmax(0,1fr)]',
+          collapsed ? 'lg:grid-cols-[76px_minmax(0,1fr)]' : 'lg:grid-cols-[256px_minmax(0,1fr)]',
         )}
       >
         {/* Backdrop mobile */}
@@ -464,7 +470,7 @@ export function ProSidebarShell({
             </div>
           </header>
 
-          <main id="main-content" className="flex-1" tabIndex={-1}>
+          <main id="main-content" className="min-w-0 flex-1" tabIndex={-1}>
             {children}
           </main>
         </div>

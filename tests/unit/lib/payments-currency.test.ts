@@ -38,13 +38,9 @@ describe('convertFromEur', () => {
   });
 });
 
-describe('defaultCurrencyForLocale', () => {
-  it('en → USD', () => {
-    expect(defaultCurrencyForLocale('en')).toBe('USD');
-  });
-
-  it('fr, es, it, pt, de, ar → EUR', () => {
-    for (const locale of ['fr', 'es', 'it', 'pt', 'de', 'ar'] as const) {
+describe('defaultCurrencyForLocale — la langue ne détermine JAMAIS la devise (FON-008/012)', () => {
+  it('anglais comme les autres langues : repli neutre EUR, jamais USD', () => {
+    for (const locale of ['en', 'fr', 'es', 'it', 'pt', 'de', 'ar'] as const) {
       expect(defaultCurrencyForLocale(locale)).toBe('EUR');
     }
   });

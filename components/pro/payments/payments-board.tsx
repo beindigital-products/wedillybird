@@ -629,7 +629,10 @@ function ConnectedFinancesSection({
             </DialogDescription>
           </DialogHeader>
           {refundError ? (
-            <p role="alert" className="text-xs text-[color:var(--color-danger)]">
+            <p
+              role="alert"
+              className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]"
+            >
               {refundError}
             </p>
           ) : null}
@@ -677,6 +680,7 @@ function DashboardScreen({
   canManage: boolean;
 }) {
   const t = useTranslations('Pro.payments');
+  const tc = useTranslations('Common');
   return (
     <div className="flex flex-col gap-5">
       {!account.connected ? (
@@ -732,7 +736,9 @@ function DashboardScreen({
                     <th className="px-4 py-3 text-right font-medium">{t('table.stripeFees')}</th>
                     <th className="px-4 py-3 text-right font-medium">{t('table.netReceived')}</th>
                     <th className="px-4 py-3 font-medium">{t('table.status')}</th>
-                    <th className="px-4 py-3" />
+                    <th scope="col" className="px-4 py-3">
+                      <span className="sr-only">{tc('rowActions')}</span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -949,7 +955,10 @@ function FreePayLinkDialog({
               </p>
             ) : null}
             {error ? (
-              <p role="alert" className="text-xs text-[color:var(--color-danger)]">
+              <p
+                role="alert"
+                className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]"
+              >
                 {error}
               </p>
             ) : null}

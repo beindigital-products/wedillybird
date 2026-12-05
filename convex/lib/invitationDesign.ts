@@ -115,13 +115,17 @@ export function assertInvitationDesignAllowed(
       const key = args.music.s3Key ?? '';
       // La clé doit vivre sous le préfixe audio/{eventId}/ (hors modération
       // Lambda `incoming/`, et impossible de pointer le fichier d'un autre event).
-      if (!key.startsWith(`audio/${String(event._id)}/`)) throw new Error('INVALID_MUSIC_KEY');
+      if (!key.startsWith(`audio/${String(event._id)}/`) || key.includes('..'))
+        throw new Error('INVALID_MUSIC_KEY');
     }
   }
   if (args.photo !== undefined) {
     // Même garde que la musique : clé sous invitation/{eventId}/ (hors
     // `incoming/` donc hors modération Lambda, et cloisonnée par event).
-    if (!args.photo.s3Key.startsWith(`invitation/${String(event._id)}/`)) {
+    if (
+      !args.photo.s3Key.startsWith(`invitation/${String(event._id)}/`) ||
+      args.photo.s3Key.includes('..')
+    ) {
       throw new Error('INVALID_PHOTO_KEY');
     }
   }

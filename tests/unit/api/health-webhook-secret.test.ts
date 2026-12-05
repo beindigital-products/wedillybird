@@ -3,18 +3,18 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 /**
  * Health-check post-déploiement indépendant du money-path (T2-1). Deux
  * vérifications séparées : l'URL Convex (seulement contrainte en prod) et le
- * round-trip du secret webhook (query Convex, aucune écriture).
+ * round-trip du secret webhook (pont Convex plafonné, SEC-011).
  */
 
-const queryMock = vi.fn();
+const mutationMock = vi.fn();
 
 vi.mock('@/lib/auth/convex-server', () => ({
-  getConvexServerClient: () => ({ query: queryMock }),
-  convexApi: { verifyWebhookSecretHealth: 'health:verifyWebhookSecret' },
+  getConvexServerClient: () => ({ mutation: mutationMock }),
+  convexApi: { verifyWebhookSecretHealth: 'health:probeWebhookBridge' },
 }));
 
 afterEach(() => {
-  queryMock.mockReset();
+  mutationMock.mockReset();
   vi.unstubAllEnvs();
   delete process.env.CONVEX_WEBHOOK_SECRET;
 });
@@ -32,14 +32,14 @@ describe('GET /api/health/webhook-secret', () => {
     expect(body).toMatchObject({ ok: false, reason: 'URL_MISMATCH' });
     // Court-circuité avant tout appel Convex — la dérive d'URL est détectée
     // localement, pas besoin d'un aller-retour réseau pour la prouver.
-    expect(queryMock).not.toHaveBeenCalled();
+    expect(mutationMock).not.toHaveBeenCalled();
   });
 
   it("ne contraint PAS l'URL hors prod (preview/dev) — seul le secret compte", async () => {
     vi.stubEnv('VERCEL_ENV', 'preview');
     vi.stubEnv('NEXT_PUBLIC_CONVEX_URL', 'https://capable-crocodile-720.convex.cloud');
     vi.stubEnv('CONVEX_WEBHOOK_SECRET', 'secret');
-    queryMock.mockResolvedValue({ ok: true });
+    mutationMock.mockResolvedValue({ ok: true });
 
     const { GET } = await import('@/app/api/health/webhook-secret/route');
     const res = await GET();
@@ -55,13 +55,13 @@ describe('GET /api/health/webhook-secret', () => {
     expect(res.status).toBe(500);
     const body = await res.json();
     expect(body).toMatchObject({ ok: false, reason: 'SECRET_NOT_CONFIGURED' });
-    expect(queryMock).not.toHaveBeenCalled();
+    expect(mutationMock).not.toHaveBeenCalled();
   });
 
   it('500 avec la raison Convex (ex. MISMATCH) si le round-trip du secret échoue', async () => {
     vi.stubEnv('VERCEL_ENV', 'preview');
     vi.stubEnv('CONVEX_WEBHOOK_SECRET', 'secret');
-    queryMock.mockResolvedValue({ ok: false, reason: 'MISMATCH' });
+    mutationMock.mockResolvedValue({ ok: false, reason: 'MISMATCH' });
 
     const { GET } = await import('@/app/api/health/webhook-secret/route');
     const res = await GET();
@@ -73,7 +73,7 @@ describe('GET /api/health/webhook-secret', () => {
   it('500 CONVEX_UNREACHABLE si la query échoue (réseau, déploiement injoignable)', async () => {
     vi.stubEnv('VERCEL_ENV', 'preview');
     vi.stubEnv('CONVEX_WEBHOOK_SECRET', 'secret');
-    queryMock.mockRejectedValue(new Error('NETWORK_ERROR'));
+    mutationMock.mockRejectedValue(new Error('NETWORK_ERROR'));
 
     const { GET } = await import('@/app/api/health/webhook-secret/route');
     const res = await GET();
@@ -86,13 +86,13 @@ describe('GET /api/health/webhook-secret', () => {
     vi.stubEnv('VERCEL_ENV', 'production');
     vi.stubEnv('NEXT_PUBLIC_CONVEX_URL', 'https://fearless-poodle-133.convex.cloud');
     vi.stubEnv('CONVEX_WEBHOOK_SECRET', 'secret');
-    queryMock.mockResolvedValue({ ok: true });
+    mutationMock.mockResolvedValue({ ok: true });
 
     const { GET } = await import('@/app/api/health/webhook-secret/route');
     const res = await GET();
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body).toEqual({ ok: true, convexUrl: 'https://fearless-poodle-133.convex.cloud' });
-    expect(queryMock).toHaveBeenCalledWith('health:verifyWebhookSecret', { secret: 'secret' });
+    expect(mutationMock).toHaveBeenCalledWith('health:probeWebhookBridge', { secret: 'secret' });
   });
 });

@@ -1,5 +1,6 @@
 'use server';
 
+import { z } from 'zod';
 import { headers } from 'next/headers';
 import { getLocale } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
@@ -14,6 +15,8 @@ import { clearSessionCookie, getSession, setSessionCookie } from '@/lib/auth/ses
 import { isAgencyRole, resolvePostAuthDestination } from '@/lib/auth/post-auth-destination';
 import { asBudgetCurrency } from '@/lib/currency';
 import { safeNextPath } from '@/lib/auth/safe-next';
+import { intentDestination, parsePlanIntent } from '@/lib/auth/plan-intent';
+import { emailSchema } from '@/lib/validators/email';
 
 /**
  * Codes d'erreur que le serveur peut lever et que les écrans savent traduire.
@@ -32,6 +35,8 @@ const AUTH_ERROR_CODES = [
   'PHONE_TAKEN',
   'EMAIL_TAKEN',
   'ALREADY_LINKED',
+  'PHONE_ALREADY_SET',
+  'EMAIL_ALREADY_SET',
   'LINK_EXPIRED',
   'NO_ACTIVE_LINK',
   'WHATSAPP_UNDELIVERABLE',
@@ -116,6 +121,10 @@ export async function verifyOtpAction(formData: FormData): Promise<ActionResult>
       code: parsed.data.code,
     });
 
+    // SEC-005 : un mauvais code est un RÉSULTAT (le compteur d'essais doit être
+    // persisté), plus une exception.
+    if (!result.ok) return { ok: false, error: result.error };
+
     await setSessionCookie({
       userId: result.userId,
       phone: result.phone,
@@ -128,11 +137,17 @@ export async function verifyOtpAction(formData: FormData): Promise<ActionResult>
   }
 }
 
+// L'e-mail est facultatif pour un compte créé par téléphone : tant qu'il n'est
+// pas confirmé par code, le serveur ne l'écrit pas (SEC-001).
+const completeOnboardingSchema = onboardingSchema.extend({
+  email: z.union([emailSchema, z.literal('')]).optional(),
+});
+
 export async function completeOnboardingAction(formData: FormData): Promise<ActionResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
 
-  const parsed = onboardingSchema.safeParse({
+  const parsed = completeOnboardingSchema.safeParse({
     fullName: formData.get('fullName') ?? undefined,
     role: formData.get('role') ?? undefined,
     email: formData.get('email') ?? undefined,
@@ -155,10 +170,9 @@ export async function completeOnboardingAction(formData: FormData): Promise<Acti
 
   try {
     await convex.mutation(convexApi.completeOnboarding, {
-      userId: session.userId,
       fullName: parsed.data.fullName,
       ...(parsed.data.role ? { role: parsed.data.role } : {}),
-      email: parsed.data.email,
+      ...(parsed.data.email ? { email: parsed.data.email } : {}),
       ...(preferredCurrency ? { preferredCurrency } : {}),
     });
   } catch (err) {
@@ -180,8 +194,16 @@ export async function completeOnboardingAction(formData: FormData): Promise<Acti
   const hasActiveOrg = isAgencyRole(onboardedUser?.role)
     ? Boolean(await convex.query(convexApi.myOrganization, { userId: session.userId }))
     : false;
-  const destination = resolvePostAuthDestination(onboardedUser, hasActiveOrg);
-  redirect({ href: destination, locale });
+  // Le forfait choisi sur la page tarifs suit la personne (INT-011).
+  const planIntent = parsePlanIntent(
+    typeof formData.get('plan') === 'string' ? String(formData.get('plan')) : null,
+    typeof formData.get('billing') === 'string' ? String(formData.get('billing')) : null,
+  );
+  const destination = intentDestination(
+    planIntent,
+    resolvePostAuthDestination(onboardedUser, hasActiveOrg),
+  );
+  redirect({ href: destination as never, locale });
   return { ok: true };
 }
 

@@ -1,6 +1,7 @@
 import { v } from 'convex/values';
 import { internalMutation, internalQuery, mutation, query } from './_generated/server';
 import type { Id } from './_generated/dataModel';
+import { requireAdmin, requireUser } from './lib/identity';
 import {
   DEFAULT_PARTNER_COMP_MONTHS,
   DEFAULT_PARTNER_COMP_TIER,
@@ -35,15 +36,6 @@ const GRANT_TIER = v.union(v.literal('starter'), v.literal('business'), v.litera
 const INVITE_TOKEN_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const INVITE_TOKEN_LENGTH = 24;
 
-async function assertAdmin(
-  ctx: { db: { get: (id: Id<'users'>) => Promise<{ role: string } | null> } },
-  adminId: Id<'users'>,
-) {
-  const user = await ctx.db.get(adminId);
-  if (!user || user.role !== 'admin') throw new Error('FORBIDDEN: admin role required');
-  return user;
-}
-
 /**
  * Jeton opaque. Un lien devinable donnerait un compte agence gratuit à qui
  * saurait compter : `crypto.getRandomValues` sur 24 caractères d'un alphabet
@@ -63,7 +55,7 @@ function generateToken(): string {
 
 export const create = mutation({
   args: {
-    adminId: v.id('users'),
+    adminId: v.optional(v.id('users')), // ignoré : identité = ctx.auth
     affiliateId: v.id('affiliates'),
     inviteeEmail: v.optional(v.string()),
     inviteeName: v.optional(v.string()),
@@ -75,7 +67,8 @@ export const create = mutation({
     validityDays: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
-    await assertAdmin(ctx, args.adminId);
+    const admin = await requireAdmin(ctx);
+    const adminId = admin._id;
 
     const affiliate = await ctx.db.get(args.affiliateId);
     if (!affiliate) throw new Error('AFFILIATE_NOT_FOUND');
@@ -118,12 +111,12 @@ export const create = mutation({
       grantEventTier: args.grantEventTier ?? DEFAULT_PARTNER_COMP_EVENT_TIER,
       grantMonths,
       expiresAt: inviteExpiresAt(now, validityDays),
-      createdBy: args.adminId,
+      createdBy: adminId,
       createdAt: now,
     });
 
     await ctx.db.insert('adminAuditLog', {
-      adminId: args.adminId,
+      adminId,
       action: 'create_partner_invite',
       targetType: 'partner_invite',
       targetId: id,
@@ -143,9 +136,9 @@ export const create = mutation({
 });
 
 export const revoke = mutation({
-  args: { adminId: v.id('users'), inviteId: v.id('partnerInvites') },
-  handler: async (ctx, { adminId, inviteId }) => {
-    await assertAdmin(ctx, adminId);
+  args: { adminId: v.optional(v.id('users')), inviteId: v.id('partnerInvites') },
+  handler: async (ctx, { inviteId }) => {
+    const adminId = (await requireAdmin(ctx))._id;
     const invite = await ctx.db.get(inviteId);
     if (!invite) throw new Error('INVITE_NOT_FOUND');
     // Un lien déjà utilisé ne se révoque pas : le compte existe, le cadeau est
@@ -172,9 +165,9 @@ export const revoke = mutation({
  * par ligne, et ils se comptent en dizaines, pas en milliers.
  */
 export const listForAdmin = query({
-  args: { adminId: v.id('users'), affiliateId: v.optional(v.id('affiliates')) },
-  handler: async (ctx, { adminId, affiliateId }) => {
-    await assertAdmin(ctx, adminId);
+  args: { adminId: v.optional(v.id('users')), affiliateId: v.optional(v.id('affiliates')) },
+  handler: async (ctx, { affiliateId }) => {
+    await requireAdmin(ctx);
     const now = Date.now();
     const rows = affiliateId
       ? await ctx.db
@@ -223,7 +216,10 @@ export const listForAdmin = query({
 export const prepareSend = internalQuery({
   args: { adminId: v.id('users'), inviteId: v.id('partnerInvites'), to: v.optional(v.string()) },
   handler: async (ctx, { adminId, inviteId, to }) => {
-    await assertAdmin(ctx, adminId);
+    // Interne : l'action publique a déjà authentifié l'appelant (ctx.auth) et
+    // passe SON identité ; on revérifie le rôle en base.
+    const admin = await ctx.db.get(adminId);
+    if (!admin || admin.role !== 'admin') throw new Error('FORBIDDEN');
 
     const invite = await ctx.db.get(inviteId);
     if (!invite) throw new Error('INVITE_NOT_FOUND');
@@ -309,11 +305,13 @@ export const getByToken = query({
 export const redeem = mutation({
   args: {
     token: v.string(),
-    userId: v.id('users'),
+    userId: v.optional(v.id('users')), // ignoré : identité = ctx.auth
     /** Requis pour un lien `pro` uniquement : un compte personnel n'a pas d'agence. */
     organizationName: v.optional(v.string()),
   },
-  handler: async (ctx, { token, userId, organizationName }) => {
+  handler: async (ctx, { token, organizationName }) => {
+    const user = await requireUser(ctx);
+    const userId = user._id;
     const invite = await ctx.db
       .query('partnerInvites')
       .withIndex('by_token', (q) => q.eq('token', token))
@@ -323,9 +321,6 @@ export const redeem = mutation({
     const now = Date.now();
     const state = inviteState(invite, now);
     if (state !== 'usable') throw new Error(`INVITE_${state.toUpperCase()}`);
-
-    const user = await ctx.db.get(userId);
-    if (!user) throw new Error('USER_NOT_FOUND');
 
     // Même invariant que `setAffiliateOwner` : un compte ne porte pas deux
     // affiliés de même nature. Ce chemin-ci posait `ownerUserId` en direct,

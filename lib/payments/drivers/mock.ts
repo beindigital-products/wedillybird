@@ -6,6 +6,7 @@ import type {
   VerifiedWebhookEvent,
 } from '../provider';
 import { isCurrency } from '../plans';
+import { assertMockPaymentAllowed } from '../mock-guard';
 
 function randomId(prefix: string): string {
   return `${prefix}_${Math.random().toString(36).slice(2, 12)}`;
@@ -14,6 +15,7 @@ function randomId(prefix: string): string {
 export const mockDriver: PaymentDriver = {
   name: 'mock',
   async createCheckout(input: CheckoutInput): Promise<CheckoutSession> {
+    assertMockPaymentAllowed();
     const sessionId = randomId('mock_sess');
     const sep = input.successUrl.includes('?') ? '&' : '?';
     const successWithSession = `${input.successUrl}${sep}session_id=${sessionId}&provider=mock`;
@@ -33,6 +35,7 @@ export const mockDriver: PaymentDriver = {
   },
 
   async retrieveSessionStatus(providerSessionId: string): Promise<SessionStatus> {
+    assertMockPaymentAllowed();
     // Mock: assumes the auto-success endpoint already marked the payment.
     // Returns paid:true so the success page reconciliation succeeds idempotently.
     return {
@@ -48,6 +51,7 @@ export const mockDriver: PaymentDriver = {
     rawBody: string,
     signature: string | null,
   ): Promise<VerifiedWebhookEvent> {
+    assertMockPaymentAllowed();
     if (!signature || signature !== 'mock-signature') {
       throw new Error('INVALID_SIGNATURE');
     }

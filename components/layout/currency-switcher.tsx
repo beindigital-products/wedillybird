@@ -105,7 +105,7 @@ export function CurrencySwitcher({ className }: { className?: string }) {
         <ul
           role="listbox"
           aria-label={t('chooseLabel')}
-          className="absolute end-0 bottom-[calc(100%+0.5rem)] z-40 min-w-[12rem] overflow-hidden rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] py-1 shadow-lg"
+          className="absolute start-0 bottom-[calc(100%+0.5rem)] z-40 min-w-[12rem] overflow-hidden rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] py-1 shadow-lg"
         >
           {SELECTABLE_CURRENCIES.map((cur) => {
             const isCurrent = cur === effective;
@@ -117,7 +117,7 @@ export function CurrencySwitcher({ className }: { className?: string }) {
                   aria-selected={isCurrent}
                   onClick={() => onSelect(cur)}
                   className={cn(
-                    'flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm transition-colors',
+                    'flex w-full items-center gap-2.5 px-3 py-2 text-start text-sm transition-colors',
                     isCurrent
                       ? 'bg-[color:var(--color-surface-elevated)] font-medium text-[color:var(--color-foreground)]'
                       : 'text-[color:var(--color-muted-foreground)] hover:bg-[color:var(--color-surface-elevated)]',
@@ -127,7 +127,7 @@ export function CurrencySwitcher({ className }: { className?: string }) {
                     {CURRENCY_SYMBOLS[cur]}
                   </span>
                   <span className="font-mono text-xs tracking-wide">{cur}</span>
-                  <span className="ml-auto text-xs text-[color:var(--color-muted-foreground)]">
+                  <span className="ms-auto text-xs text-[color:var(--color-muted-foreground)]">
                     {t(`names.${cur}` as Parameters<typeof t>[0])}
                   </span>
                 </button>

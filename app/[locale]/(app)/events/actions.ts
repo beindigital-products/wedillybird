@@ -218,12 +218,27 @@ export async function updateEventAction(
   const rawThemeAccent = formData.get('themeAccent');
   const rawThemeFont = formData.get('themeFont');
 
+  // L'heure saisie est une heure murale : sans fuseau dans le formulaire, on lit
+  // celui de l'événement (jamais celui du serveur).
+  let timezoneForDate = rawTimezone ? String(rawTimezone) : undefined;
+  if (rawDate && !timezoneForDate) {
+    try {
+      const current = await getAuthedConvexClient().query(convexApi.getEventById, {
+        eventId,
+        requesterId: session.userId,
+      });
+      timezoneForDate = current?.timezone;
+    } catch {
+      // Event introuvable : le validateur refusera la date sans fuseau.
+    }
+  }
+
   const parsed = updateEventSchema.safeParse({
     title: rawTitle ? String(rawTitle) : undefined,
     partnerA: rawPartnerA ? String(rawPartnerA) : undefined,
     partnerB: rawPartnerB ? String(rawPartnerB) : undefined,
     eventDate: rawDate ? String(rawDate) : undefined,
-    timezone: rawTimezone ? String(rawTimezone) : undefined,
+    timezone: timezoneForDate,
     venueName: rawVenueName ? String(rawVenueName) : undefined,
     venueAddress: rawVenueAddress ? String(rawVenueAddress) : undefined,
     clearVenue: rawClearVenue || undefined,

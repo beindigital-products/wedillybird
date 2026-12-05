@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { LogOut } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
@@ -39,6 +39,7 @@ export function ProShell({ children, nav, orgName, orgPrimaryColor, userName }: 
     <ThemeProvider theme="dark">
       <div
         data-theme="dark"
+        style={{ '--color-danger-text': 'oklch(74% 0.15 25)' } as CSSProperties}
         className="flex min-h-screen flex-col bg-[color:var(--color-background)] text-[color:var(--color-foreground)]"
       >
         <header className="sticky top-0 z-30 border-b border-[color:var(--color-border)] bg-[color:var(--color-background)]/85 backdrop-blur supports-[backdrop-filter]:bg-[color:var(--color-background)]/65">

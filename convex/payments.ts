@@ -1,11 +1,18 @@
 import { v } from 'convex/values';
 import { internalMutation, mutation, query } from './_generated/server';
 import { assertWebhookSecret } from './lib/webhookSecret';
+import { requireUserId } from './lib/identity';
+import { assertProviderAllowed } from './lib/mockPayments';
 import { internal } from './_generated/api';
 import { toIntlTag } from '../lib/i18n/locale-tags';
 import { assertOrgRead } from './lib/orgAuth';
 import { proTierAtLeast } from './lib/entitlements';
-import { MS_PER_DAY, POST_EVENT_UPSELL_RETENTION_DAYS, galleryExpiresAtFor } from './lib/eventPlan';
+import {
+  MS_PER_DAY,
+  POST_EVENT_UPSELL_RETENTION_DAYS,
+  computeEventReconciliation,
+  isPlanUpgrade,
+} from './lib/eventPlan';
 import {
   applyReferral,
   ensureReferralAffiliate,
@@ -30,45 +37,27 @@ const CURRENCY = v.union(
 );
 const PLAN = v.union(v.literal('essential'), v.literal('premium'));
 
-// Gallery retention is feature-based now: Essentiel = J+30, Premium = J+180.
-// Post-event upsell pushes this to J+5y (cf. extendRetentionPostEvent below).
-// Règle partagée avec `admin:grantEventPlan` (forfait offert) — cf. lib/eventPlan.
-
-// keep in sync with lib/payments/reconcile.ts
-// `convex/` and `lib/` cannot import each other (separate tsconfig projects),
-// so the reconciliation logic is duplicated. Both copies must stay aligned.
-type ReconciliationPatch = {
-  planTier: 'essential' | 'premium';
-  paidAt: number;
-  galleryExpiresAt: number;
-};
-function computeEventReconciliation(input: {
-  event: {
-    planTier?: 'essential' | 'premium';
-    paidAt?: number;
-    galleryExpiresAt?: number;
-    eventDate: number;
-  };
-  payment: { plan: 'essential' | 'premium' };
-  now: number;
-}): ReconciliationPatch | null {
-  const { event, payment, now } = input;
-  const expectedExpiresAt = galleryExpiresAtFor(payment.plan, event.eventDate);
-  const needsUpdate =
-    event.planTier !== payment.plan ||
-    event.paidAt === undefined ||
-    event.galleryExpiresAt !== expectedExpiresAt;
-  if (!needsUpdate) return null;
-  return {
-    planTier: payment.plan,
-    paidAt: event.paidAt ?? now,
-    galleryExpiresAt: expectedExpiresAt,
-  };
-}
-
+/**
+ * Ouvre un paiement de forfait `pending` (appelé par `/api/checkout` après la
+ * création de la session chez le prestataire).
+ *
+ * Deux barrières cumulées :
+ *  - `webhookSecret` : la mutation reste publique parce que la route Next
+ *    l'appelle via `ConvexHttpClient`, mais elle n'est plus utilisable depuis un
+ *    navigateur (SEC-002 : n'importe quel connecté pouvait enregistrer un
+ *    paiement « mock » puis le faire confirmer) ;
+ *  - identité `ctx.auth` : l'appelant doit être le propriétaire de l'event.
+ *
+ * Règles métier : provider « mock » refusé hors mode test ; un forfait ne se
+ * rachète pas et ne régresse pas (FON-002) — seul un forfait strictement
+ * supérieur à celui de l'event est accepté. Le montant est celui calculé par la
+ * route : plein tarif, ou la différence pour Essentiel → Premium (FON-009).
+ */
 export const recordIntent = mutation({
   args: {
-    userId: v.id('users'),
+    webhookSecret: v.string(),
+    /** Ignoré : l'identité vient de `ctx.auth` (retiré en phase 3). */
+    userId: v.optional(v.id('users')),
     eventId: v.id('events'),
     plan: PLAN,
     currency: CURRENCY,
@@ -81,12 +70,20 @@ export const recordIntent = mutation({
     creditReservationId: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
+    assertWebhookSecret(args.webhookSecret);
+    const userId = await requireUserId(ctx);
+    assertProviderAllowed(args.provider);
+    if (!Number.isFinite(args.amountMinor) || args.amountMinor <= 0) {
+      throw new Error('INVALID_AMOUNT');
+    }
+
     const event = await ctx.db.get(args.eventId);
     if (!event) throw new Error('EVENT_NOT_FOUND');
-    if (event.ownerId !== args.userId) throw new Error('FORBIDDEN');
+    if (event.ownerId !== userId) throw new Error('FORBIDDEN');
+    if (!isPlanUpgrade(event.planTier, args.plan)) throw new Error('PLAN_NOT_AN_UPGRADE');
 
     const id = await ctx.db.insert('payments', {
-      userId: args.userId,
+      userId,
       eventId: args.eventId,
       plan: args.plan,
       currency: args.currency,
@@ -103,9 +100,15 @@ export const recordIntent = mutation({
   },
 });
 
+/**
+ * Lecture d'un paiement par session — SERVEUR SEULEMENT (webhook, page de
+ * succès). Elle renvoie toute la ligne `payments` : sans secret, n'importe qui
+ * pouvait sonder des identifiants de session.
+ */
 export const findBySession = query({
-  args: { provider: PROVIDER, providerSessionId: v.string() },
-  handler: async (ctx, { provider, providerSessionId }) => {
+  args: { webhookSecret: v.string(), provider: PROVIDER, providerSessionId: v.string() },
+  handler: async (ctx, { webhookSecret, provider, providerSessionId }) => {
+    assertWebhookSecret(webhookSecret);
     return ctx.db
       .query('payments')
       .withIndex('by_session', (q) =>
@@ -159,6 +162,7 @@ export const markSucceeded = mutation({
     },
   ) => {
     assertWebhookSecret(webhookSecret);
+    assertProviderAllowed(provider);
     const payment = await ctx.db
       .query('payments')
       .withIndex('by_session', (q) =>
@@ -178,13 +182,12 @@ export const markSucceeded = mutation({
       });
     }
 
-    // Self-healing event reconciliation: even when the payment is already
-    // marked `succeeded`, the corresponding event document may have been left
-    // in an inconsistent state (e.g. `planTier` set but `paidAt` /
-    // `galleryExpiresAt` missing because of a partial earlier write or a bug
-    // in a previous webhook handler). We always attempt to bring the event
-    // back in line with the payment's plan — but only patch when something
-    // actually diverges, to avoid spurious `updatedAt` churn.
+    // Réconciliation auto-réparatrice, MAIS monotone (FON-002) : même quand le
+    // paiement est déjà `succeeded`, on remet l'event en phase avec le forfait
+    // payé (planTier / paidAt manquants après une écriture partielle), sans
+    // jamais le faire régresser — rejouer l'ancien paiement Essentiel d'un
+    // event passé Premium (ou prolongé 5 ans par l'upsell HD) ne change rien.
+    // On ne patche que si quelque chose diverge.
     const event = await ctx.db.get(payment.eventId);
     // Réconciliation réservée aux paiements de forfait. Un upsell HD
     // (`kind: 'post_event_upsell'`, sans `plan`) ne passe jamais par ce
@@ -460,6 +463,7 @@ export const markFailed = mutation({
   },
   handler: async (ctx, args) => {
     assertWebhookSecret(args.webhookSecret);
+    assertProviderAllowed(args.provider);
     const payment = await ctx.db
       .query('payments')
       .withIndex('by_session', (q) =>
@@ -490,8 +494,9 @@ export const markFailed = mutation({
 });
 
 export const listByEvent = query({
-  args: { eventId: v.id('events'), requesterId: v.id('users') },
-  handler: async (ctx, { eventId, requesterId }) => {
+  args: { eventId: v.id('events'), requesterId: v.optional(v.id('users')) },
+  handler: async (ctx, { eventId }) => {
+    const requesterId = await requireUserId(ctx);
     const event = await ctx.db.get(eventId);
     if (!event) throw new Error('EVENT_NOT_FOUND');
     if (event.ownerId !== requesterId) throw new Error('FORBIDDEN');
@@ -561,6 +566,7 @@ export const applyPostEventUpsell = mutation({
     // Garde webhook canonique (helper partagé) — même barrière que les autres
     // bridges de ce fichier. Remplace l'ancien check inline `FORBIDDEN`.
     assertWebhookSecret(args.webhookSecret);
+    assertProviderAllowed(args.provider);
 
     const event = await ctx.db.get(args.eventId);
     if (!event) throw new Error('EVENT_NOT_FOUND');
@@ -683,7 +689,13 @@ export const _repairOrphanedEventGalleries = internalMutation({
     const events = await ctx.db.query('events').collect();
     for (const event of events) {
       if (event.planTier === undefined) continue;
-      if (event.paidAt !== undefined && event.galleryExpiresAt !== undefined) continue;
+      // Un Essentiel n'a plus de galerie (FON-011) : `galleryExpiresAt` absent y est normal.
+      if (
+        event.paidAt !== undefined &&
+        (event.galleryExpiresAt !== undefined || event.planTier === 'essential')
+      ) {
+        continue;
+      }
 
       scanned += 1;
 
@@ -802,8 +814,9 @@ export const scanOrphanedEntitlements = query({
  * connecté (BYOP) — l'agence encaisse sur son propre compte Stripe.
  */
 export const overview = query({
-  args: { organizationId: v.id('organizations'), requesterId: v.id('users') },
-  handler: async (ctx, { organizationId, requesterId }) => {
+  args: { organizationId: v.id('organizations'), requesterId: v.optional(v.id('users')) },
+  handler: async (ctx, { organizationId }) => {
+    const requesterId = await requireUserId(ctx);
     await assertOrgRead(ctx, organizationId, requesterId);
     const org = await ctx.db.get(organizationId);
     const allowed = proTierAtLeast(org?.subscriptionTier, 'business');

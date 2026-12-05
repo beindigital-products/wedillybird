@@ -1,6 +1,5 @@
 import type { ComponentProps } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { notFound } from 'next/navigation';
 import { ArmchairIcon, ArrowLeft, Lock } from 'lucide-react';
 import { Link, redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
@@ -9,6 +8,7 @@ import { AppShell } from '@/components/app/app-shell';
 import { SeatingBoard } from '@/components/seating/seating-board';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
+import { loadEventOrNotFound } from '@/lib/events/load-event';
 
 export default async function SeatingPage({
   params,
@@ -24,11 +24,7 @@ export default async function SeatingPage({
   }
 
   const convex = getAuthedConvexClient();
-  const event = await convex.query(convexApi.getEventById, {
-    eventId,
-    requesterId: session!.userId,
-  });
-  if (!event) notFound();
+  const event = await loadEventOrNotFound(convex, eventId, session!.userId);
 
   const user = await convex.query(convexApi.currentUser, { userId: session!.userId });
   const t = await getTranslations('Seating');

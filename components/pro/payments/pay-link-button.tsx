@@ -132,7 +132,10 @@ export function PayLinkButton({
         {pending ? t('actions.creating') : t('payLink.cta')}
       </button>
       {error ? (
-        <span role="alert" className="text-[10px] text-[color:var(--color-danger)]">
+        <span
+          role="alert"
+          className="text-[10px] text-[color:var(--color-danger-text,var(--color-danger))]"
+        >
           {error}
         </span>
       ) : null}

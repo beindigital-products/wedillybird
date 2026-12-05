@@ -1,14 +1,39 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { PLANS, formatAmount, type Currency, type PlanTier } from '@/lib/payments/plans';
+import { checkoutAmountMinor } from '@/lib/payments/upgrade-pricing';
+import { useEffectiveCurrency } from '@/stores/currency-store';
+
+/** Codes d'erreur de `/api/checkout` qui ont un message traduit ; le reste → `unknown`. */
+const KNOWN_ERRORS = new Set([
+  'invalid_input',
+  'invalid_plan_price',
+  'forbidden',
+  'payment_record_failed',
+  'stripe_driver_not_configured',
+  'plan_not_an_upgrade',
+  'event_not_found',
+  'mock_payments_disabled',
+  'network',
+]);
+
+function errorKey(code: string): string {
+  const key = code.toLowerCase();
+  return KNOWN_ERRORS.has(key) ? key : 'unknown';
+}
 
 interface Props {
   eventId: string;
   /** Current event plan. Undefined = unpaid draft (must purchase before publishing). */
   currentTier: PlanTier | undefined;
+  /**
+   * Devise par défaut du rendu serveur. Côté client, la devise effective suit le
+   * pays de facturation (cookie `wbb_ccy`) ou le choix explicite du visiteur —
+   * jamais la langue (FON-006).
+   */
   currency: Currency;
 }
 
@@ -17,7 +42,9 @@ const UPGRADE_TARGETS: Record<'unpaid' | 'essential', PlanTier[]> = {
   essential: ['premium'],
 };
 
-export function UpgradeCard({ eventId, currentTier, currency }: Props) {
+export function UpgradeCard({ eventId, currentTier, currency: serverCurrency }: Props) {
+  const currency = useEffectiveCurrency(serverCurrency);
+  const locale = useLocale();
   const t = useTranslations('Upgrade');
   const tPlans = useTranslations('Plans');
   const [pending, startTransition] = useTransition();
@@ -70,7 +97,10 @@ export function UpgradeCard({ eventId, currentTier, currency }: Props) {
       </header>
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {upgrades.map((plan) => {
-          const price = PLANS[plan].prices[currency];
+          // Un SEUL montant : ce qu'il reste à payer (le prix plein pour un forfait
+          // neuf, la différence pour Essentiel → Premium, FON-009).
+          const price = checkoutAmountMinor(plan, currentTier, currency);
+          if (!price) return null;
           return (
             <li
               key={plan}
@@ -79,8 +109,19 @@ export function UpgradeCard({ eventId, currentTier, currency }: Props) {
             >
               <div className="flex items-baseline justify-between">
                 <span className="font-display text-lg font-semibold">{t(`plans.${plan}`)}</span>
-                <span className="font-display text-lg">{formatAmount(price, currency)}</span>
+                <span className="font-display text-lg" data-testid={`upgrade-price-${plan}`}>
+                  {formatAmount(price.amountMinor, currency, locale)}
+                </span>
               </div>
+              {price.credit > 0 ? (
+                <p className="text-sm font-medium" data-testid="upgrade-remaining">
+                  {t('upgradeRemaining', {
+                    paid: formatAmount(price.credit, currency, locale),
+                    amount: formatAmount(price.amountMinor, currency, locale),
+                    total: formatAmount(price.fullMinor, currency, locale),
+                  })}
+                </p>
+              ) : null}
               <p className="text-sm font-medium">
                 {t('galleryRetention', { days: PLANS[plan].galleryRetentionDays })}
               </p>
@@ -107,7 +148,7 @@ export function UpgradeCard({ eventId, currentTier, currency }: Props) {
       </ul>
       {error ? (
         <p role="alert" className="text-sm text-[color:var(--color-destructive)]">
-          {t(`errors.${error.toLowerCase()}` as const)}
+          {t(`errors.${errorKey(error)}` as const)}
         </p>
       ) : null}
     </section>

@@ -1,5 +1,4 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { notFound } from 'next/navigation';
 import { ArrowLeft, Lock, Clock } from 'lucide-react';
 import { Link, redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
@@ -10,6 +9,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { canDownloadGalleryZip } from '@/lib/gallery/zip-access';
 import { galleryAccessFor, galleryGraceDaysLeft } from '@/lib/payments/entitlements';
 import { cn } from '@/lib/cn';
+import { loadEventOrNotFound } from '@/lib/events/load-event';
 
 export default async function GalleryPage({
   params,
@@ -25,11 +25,7 @@ export default async function GalleryPage({
   }
 
   const convex = getAuthedConvexClient();
-  const event = await convex.query(convexApi.getEventById, {
-    eventId,
-    requesterId: session!.userId,
-  });
-  if (!event) notFound();
+  const event = await loadEventOrNotFound(convex, eventId, session!.userId);
 
   const user = await convex.query(convexApi.currentUser, { userId: session!.userId });
   const t = await getTranslations('Gallery');
@@ -48,6 +44,9 @@ export default async function GalleryPage({
   const org = event.organizationId
     ? await convex.query(convexApi.myOrganization, { userId: session!.userId })
     : null;
+  // Essentiel : SANS galerie partagée (grille canonique, FON-011). Le serveur
+  // refuse aussi (`GALLERY_NOT_IN_PLAN`) : ici on propose l'upgrade.
+  const hasSharedGallery = event.planTier !== 'essential';
   const galleryStatus = galleryAccessFor(event, org, nowMs);
   const isOrgEvent = Boolean(event.organizationId);
 
@@ -56,7 +55,7 @@ export default async function GalleryPage({
   // round-trip inutile).
   // `'grace'` charge les photos comme `'open'` : c'est tout l'objet du sursis.
   const photos =
-    galleryStatus === 'open' || galleryStatus === 'grace'
+    hasSharedGallery && (galleryStatus === 'open' || galleryStatus === 'grace')
       ? await convex.query(convexApi.listPhotosForOwner, {
           eventId,
           requesterId: session!.userId,
@@ -90,7 +89,15 @@ export default async function GalleryPage({
           </p>
         </header>
 
-        {galleryStatus === 'locked' ? (
+        {!hasSharedGallery ? (
+          <GalleryGate
+            Icon={Lock}
+            title={t('essentialTitle')}
+            hint={t('essentialHint')}
+            cta={t('essentialCta')}
+            href={`/events/${eventId}#upgrade` as never}
+          />
+        ) : galleryStatus === 'locked' ? (
           <GalleryGate
             Icon={Lock}
             title={t('lockedTitle')}

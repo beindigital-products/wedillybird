@@ -61,7 +61,7 @@ export function QuotaGauges({ tier, usage }: { tier: SubscriptionTier; usage: Pr
                 </div>
               ) : null}
               {r.status.overage > 0 ? (
-                <span className="font-mono text-[10px] text-[color:var(--color-danger)]">
+                <span className="font-mono text-[10px] text-[color:var(--color-danger-text,var(--color-danger))]">
                   {t('quotaGauges.overage', { value: r.fmt(r.status.overage) })}
                 </span>
               ) : null}

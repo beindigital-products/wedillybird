@@ -37,7 +37,6 @@ export async function POST(request: Request) {
   try {
     const ip = clientIp(request);
     await getAuthedConvexClient().action(convexApi.requestLinkPhone, {
-      userId: session.userId,
       phone: parsed.data.phone,
       ...(ip ? { ipAddress: ip } : {}),
     });
@@ -55,6 +54,7 @@ export async function POST(request: Request) {
 function mapErrorCode(message: string): string {
   if (message.includes('PHONE_TAKEN')) return 'PHONE_TAKEN';
   if (message.includes('ALREADY_LINKED')) return 'ALREADY_LINKED';
+  if (message.includes('PHONE_ALREADY_SET')) return 'PHONE_ALREADY_SET';
   if (message.includes('RATE_LIMITED')) return 'RATE_LIMITED';
   if (message.includes('INVALID_PHONE')) return 'INVALID_PHONE';
   if (message.includes('WHATSAPP_SEND_FAILED')) return 'SEND_FAILED';

@@ -1,4 +1,5 @@
 import { v } from 'convex/values';
+import { optionalUserId, requireUserId } from './lib/identity';
 import {
   action,
   internalMutation,
@@ -20,6 +21,51 @@ import {
 
 const MAX_BYTES_PER_UPLOAD = 15 * 1024 * 1024;
 const ALLOWED_CONTENT_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+/** Préfixe des clés S3 émises par `photosActions.makeUploadUrl` pour CET event. */
+function incomingKeyPrefix(eventId: Id<'events'>): string {
+  return `incoming/${eventId}/`;
+}
+
+/**
+ * Clé S3 émise par le serveur pour CET event : `incoming/<eventId>/<uuid>.<ext>`
+ * (cf. `makeUploadUrl`). Tout autre forme est refusée (SEC-008) : le client ne
+ * peut pas faire enregistrer la clé d'un autre mariage, ni un chemin remonté
+ * (`..`), ni un autre préfixe (`processed/`, `invitation/`…).
+ */
+const ISSUED_KEY_TAIL = /^[0-9a-fA-F-]{8,64}\.(jpg|png|webp)$/;
+
+export function isIssuedUploadKey(eventId: Id<'events'>, s3Key: string): boolean {
+  const prefix = incomingKeyPrefix(eventId);
+  if (!s3Key.startsWith(prefix)) return false;
+  return ISSUED_KEY_TAIL.test(s3Key.slice(prefix.length));
+}
+
+async function assertKeyIssuedFor(
+  ctx: MutationCtx,
+  eventId: Id<'events'>,
+  s3Key: string,
+): Promise<void> {
+  if (!isIssuedUploadKey(eventId, s3Key)) throw new Error('INVALID_S3_KEY');
+  // Une clé n'ouvre qu'une seule photo : pas de double enregistrement, donc pas
+  // de photo « fantôme » dont la suppression viderait l'objet d'une autre.
+  const dup = await ctx.db
+    .query('photos')
+    .withIndex('by_event', (q) => q.eq('eventId', eventId))
+    .filter((q) => q.eq(q.field('s3Key'), s3Key))
+    .first();
+  if (dup) throw new Error('INVALID_S3_KEY');
+}
+
+/**
+ * L'Essentiel est SANS galerie partagée (FON-011). Un event non payé garde son
+ * refus historique `GALLERY_NOT_PURCHASED` (cf. `assertGalleryOpen`).
+ */
+function assertGalleryInPlan(event: Doc<'events'>): void {
+  if (event.planTier && !eventHasFeature(event, 'sharedGallery')) {
+    throw new Error('GALLERY_NOT_IN_PLAN');
+  }
+}
 
 async function assertEventOwnership(
   ctx: MutationCtx | QueryCtx,
@@ -113,6 +159,7 @@ async function assertGalleryOpen(
   ctx: { db: { get: (id: Id<'organizations'>) => Promise<Doc<'organizations'> | null> } },
   event: Doc<'events'>,
 ): Promise<void> {
+  assertGalleryInPlan(event);
   const org = event.organizationId ? await ctx.db.get(event.organizationId) : null;
   const access = galleryAccessFor(event, org);
   if (access === 'locked') throw new Error('GALLERY_NOT_PURCHASED');
@@ -128,7 +175,8 @@ async function assertGalleryOpen(
 export const assertOwnerCanUpload = internalQuery({
   args: { eventId: v.id('events'), requesterId: v.id('users') },
   handler: async (ctx, { eventId, requesterId }) => {
-    await assertEventOwnership(ctx, eventId, requesterId);
+    const event = await assertEventOwnership(ctx, eventId, requesterId);
+    assertGalleryInPlan(event);
     return { ok: true as const };
   },
 });
@@ -137,6 +185,7 @@ export const assertGuestCanUpload = internalQuery({
   args: { token: v.string() },
   handler: async (ctx, { token }) => {
     const event = await resolveEventForToken(ctx, token);
+    assertGalleryInPlan(event);
     return { eventId: event._id };
   },
 });
@@ -171,7 +220,7 @@ export const listAllPendingForReprocess = internalQuery({
 export const confirmOwnerUpload = mutation({
   args: {
     eventId: v.id('events'),
-    requesterId: v.id('users'),
+    requesterId: v.optional(v.id('users')),
     s3Key: v.string(),
     sizeBytes: v.number(),
     contentType: v.string(),
@@ -179,9 +228,11 @@ export const confirmOwnerUpload = mutation({
     height: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
-    const event = await assertEventOwnership(ctx, args.eventId, args.requesterId);
+    const requesterId = await requireUserId(ctx);
+    const event = await assertEventOwnership(ctx, args.eventId, requesterId);
     assertUploadShape(args.sizeBytes, args.contentType);
     await assertGalleryOpen(ctx, event);
+    await assertKeyIssuedFor(ctx, args.eventId, args.s3Key);
 
     // Toutes les photos (owner ET guest) entrent en `pending` et passent par
     // la modération Rekognition (Lambda S3 → callback Convex). C'est le seul
@@ -191,7 +242,7 @@ export const confirmOwnerUpload = mutation({
     const id = await ctx.db.insert('photos', {
       eventId: args.eventId,
       s3Key: args.s3Key,
-      uploadedBy: args.requesterId,
+      uploadedBy: requesterId,
       status: 'pending',
       sizeBytes: args.sizeBytes,
       contentType: args.contentType,
@@ -217,6 +268,7 @@ export const confirmGuestUpload = mutation({
     const event = await resolveEventForToken(ctx, args.token);
     assertUploadShape(args.sizeBytes, args.contentType);
     await assertGalleryOpen(ctx, event);
+    await assertKeyIssuedFor(ctx, event._id, args.s3Key);
 
     const id = await ctx.db.insert('photos', {
       eventId: event._id,
@@ -241,11 +293,13 @@ export const confirmGuestUpload = mutation({
 export const listForOwner = query({
   args: {
     eventId: v.id('events'),
-    requesterId: v.id('users'),
+    requesterId: v.optional(v.id('users')),
     status: v.optional(v.union(v.literal('pending'), v.literal('approved'), v.literal('rejected'))),
   },
-  handler: async (ctx, { eventId, requesterId, status }) => {
-    await assertEventOwnership(ctx, eventId, requesterId);
+  handler: async (ctx, { eventId, status }) => {
+    const requesterId = await requireUserId(ctx);
+    const event = await assertEventOwnership(ctx, eventId, requesterId);
+    assertGalleryInPlan(event);
     const rows = status
       ? await ctx.db
           .query('photos')
@@ -282,6 +336,7 @@ export const listApprovedForGuest = query({
   args: { token: v.string() },
   handler: async (ctx, { token }) => {
     const event = await resolveEventForToken(ctx, token);
+    assertGalleryInPlan(event);
     const approved = await ctx.db
       .query('photos')
       .withIndex('by_event_status', (q) => q.eq('eventId', event._id).eq('status', 'approved'))
@@ -323,10 +378,11 @@ export const listApprovedForGuest = query({
 export const moderate = mutation({
   args: {
     photoId: v.id('photos'),
-    requesterId: v.id('users'),
+    requesterId: v.optional(v.id('users')),
     decision: v.union(v.literal('approved'), v.literal('rejected')),
   },
-  handler: async (ctx, { photoId, requesterId, decision }) => {
+  handler: async (ctx, { photoId, decision }) => {
+    const requesterId = await requireUserId(ctx);
     const photo = await ctx.db.get(photoId);
     if (!photo) throw new Error('PHOTO_NOT_FOUND');
     await assertEventOwnership(ctx, photo.eventId, requesterId);
@@ -340,8 +396,9 @@ export const moderate = mutation({
 });
 
 export const remove = mutation({
-  args: { photoId: v.id('photos'), requesterId: v.id('users') },
-  handler: async (ctx, { photoId, requesterId }) => {
+  args: { photoId: v.id('photos'), requesterId: v.optional(v.id('users')) },
+  handler: async (ctx, { photoId }) => {
+    const requesterId = await requireUserId(ctx);
     const photo = await ctx.db.get(photoId);
     if (!photo) throw new Error('PHOTO_NOT_FOUND');
     const event = await assertEventOwnership(ctx, photo.eventId, requesterId);
@@ -367,10 +424,14 @@ export const remove = mutation({
       });
     }
 
+    // N'efface un objet S3 que s'il appartient à CET event (SEC-008) : une ligne
+    // dont la clé pointe ailleurs est supprimée de la base, jamais du bucket.
     if (photo.s3Key) {
-      await ctx.scheduler.runAfter(0, internal.photosActions.deleteS3Object, {
-        s3Key: photo.s3Key,
-      });
+      if (isIssuedUploadKey(event._id, photo.s3Key)) {
+        await ctx.scheduler.runAfter(0, internal.photosActions.deleteS3Object, {
+          s3Key: photo.s3Key,
+        });
+      }
     } else if (photo.storageId) {
       await ctx.storage.delete(photo.storageId);
     }
@@ -736,12 +797,15 @@ export const searchPhotosByFace = action({
     guestToken: v.optional(v.string()),
   },
   handler: async (ctx, args): Promise<SearchPhotosByFaceResult> => {
+    // Identité : ctx.auth uniquement (`args.requesterId` est ignoré). Un invité
+    // anonyme s'authentifie par `guestToken`.
+    const requesterId = await optionalUserId(ctx);
     // Rate-limit avant tout autre travail : on évite de payer un round-trip
     // à Rekognition pour un caller en abus. La clé combine requesterId OU
     // guestToken — un caller anonyme sans rien fournir tombe sur la chaîne
     // `anonymous` (rare mais possible dans les tests).
-    const rateKey = args.requesterId
-      ? `user:${args.requesterId}`
+    const rateKey = requesterId
+      ? `user:${requesterId}`
       : args.guestToken
         ? `guest:${args.guestToken}`
         : 'anonymous';
@@ -754,7 +818,7 @@ export const searchPhotosByFace = action({
 
     const access = await ctx.runQuery(internal.photos._resolveSearchAccess, {
       eventId: args.eventId,
-      requesterId: args.requesterId,
+      requesterId: requesterId ?? undefined,
       guestToken: args.guestToken,
     });
     if (!access.ok) {

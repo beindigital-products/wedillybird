@@ -1,20 +1,30 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Check, LogIn, Menu, X } from 'lucide-react';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { buttonVariants } from '@/components/ui/button';
 import { Drawer, DrawerContent, DrawerTitle, DrawerTrigger } from '@/components/ui/drawer';
 import { LOCALE_FLAGS, LOCALE_NATIVE_NAMES, routing, type Locale } from '@/i18n/routing';
-import { useCurrencyStore } from '@/stores/currency-store';
 import { cn } from '@/lib/cn';
 import { analytics } from '@/lib/analytics/posthog-client';
 
-const SECTION_ITEMS: ReadonlyArray<{ id: string; key: string }> = [
-  { id: 'features', key: 'features' },
-  { id: 'pricing', key: 'pricing' },
-  { id: 'faq', key: 'faq' },
+type NavItem = { href: string; labelKey: 'features' | 'pricing' | 'faq' | 'pros' | 'couples' };
+
+const LANDING_ITEMS: ReadonlyArray<NavItem> = [
+  { href: '/#features', labelKey: 'features' },
+  { href: '/#pricing', labelKey: 'pricing' },
+  { href: '/#faq', labelKey: 'faq' },
+  { href: '/pros', labelKey: 'pros' },
+];
+
+// Menu des pages « pros » : sans lui, le seul accès à « Se connecter » et aux
+// tarifs disparaissait sous 768 px (VIS-016).
+const PROS_ITEMS: ReadonlyArray<NavItem> = [
+  { href: '/forfaits-pros', labelKey: 'pricing' },
+  { href: '/', labelKey: 'couples' },
+  { href: '/faq', labelKey: 'faq' },
 ];
 
 /**
@@ -29,7 +39,7 @@ const SECTION_ITEMS: ReadonlyArray<{ id: string; key: string }> = [
  * existant peut le trouver — et c'est précisément ce qu'on ne trouvait pas.
  * D'où sa place en TÊTE, avant les ancres de section.
  */
-export function MobileMenu() {
+export function MobileMenu({ variant = 'landing' }: { variant?: 'landing' | 'pros' }) {
   const t = useTranslations('Landing.mobileMenu');
   const tNav = useTranslations('Landing.sectionNav');
   const tCommon = useTranslations('Common');
@@ -38,15 +48,20 @@ export function MobileMenu() {
   const pathname = usePathname();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const items = variant === 'pros' ? PROS_ITEMS : LANDING_ITEMS;
+
+  function labelFor(key: NavItem['labelKey']): string {
+    return key === 'pros' || key === 'couples' ? t(key) : tNav(key);
+  }
 
   function onLocaleSelect(next: Locale) {
     if (next === currentLocale) {
       setOpen(false);
       return;
     }
-    // Changer de langue réinitialise l'override devise : la nouvelle locale
-    // impose sa devise par défaut (en → USD, langues européennes → EUR).
-    useCurrencyStore.getState().clearCurrency();
+    // Changer de langue ne change que la traduction : la devise suit le pays
+    // de facturation, jamais la langue d'interface (règle v2.4).
     startTransition(() => {
       router.replace(pathname, { locale: next });
       setOpen(false);
@@ -61,12 +76,22 @@ export function MobileMenu() {
       >
         <Menu className="h-6 w-6" strokeWidth={1.5} aria-hidden />
       </DrawerTrigger>
-      <DrawerContent>
+      <DrawerContent
+        aria-modal="true"
+        // Le focus entre dans le menu (bouton Fermer) et reste piégé dedans
+        // jusqu'à la fermeture ; il retourne ensuite au bouton d'ouverture
+        // (INT-020).
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          closeRef.current?.focus();
+        }}
+      >
         <div className="flex items-center justify-between pb-2">
           <DrawerTitle className="font-mono text-[10px] tracking-[0.32em] text-[color:var(--color-ink-500)] uppercase not-italic">
             {t('title')}
           </DrawerTitle>
           <button
+            ref={closeRef}
             type="button"
             onClick={() => setOpen(false)}
             className="focus-ring inline-flex h-9 w-9 items-center justify-center rounded-full text-[color:var(--color-ink-900)] [@media(hover:hover)]:hover:bg-[color:var(--color-ivory-200)]"
@@ -94,24 +119,37 @@ export function MobileMenu() {
             <LogIn className="h-4 w-4" strokeWidth={1.75} aria-hidden />
             {tCommon('signIn')}
           </Link>
+          <Link
+            href="/sign-up"
+            onClick={() => {
+              analytics.ctaClicked({ source: 'mobile_menu', destination: '/sign-up' });
+              setOpen(false);
+            }}
+            className={cn(
+              buttonVariants({ variant: 'primary', size: 'lg' }),
+              'mt-2 w-full justify-center',
+            )}
+          >
+            {tCommon('signUp')}
+          </Link>
         </div>
 
         <nav aria-label={t('navAriaLabel')} className="flex flex-col gap-1 pt-5 pb-2">
-          {SECTION_ITEMS.map((item) => (
+          {items.map((item) => (
             <Link
-              key={item.id}
-              href={`/#${item.id}` as never}
+              key={item.href}
+              href={item.href as never}
               onClick={() => {
                 analytics.ctaClicked({
                   source: 'nav',
-                  destination: `#${item.id}`,
-                  label: tNav(item.key),
+                  destination: item.href,
+                  label: labelFor(item.labelKey),
                 });
                 setOpen(false);
               }}
               className="focus-ring font-display rounded-2xl px-4 py-4 text-2xl text-[color:var(--color-ink-900)] italic [@media(hover:hover)]:hover:bg-[color:var(--color-ivory-200)]"
             >
-              {tNav(item.key)}
+              {labelFor(item.labelKey)}
             </Link>
           ))}
         </nav>

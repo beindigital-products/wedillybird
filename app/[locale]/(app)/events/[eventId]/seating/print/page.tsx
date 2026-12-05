@@ -4,6 +4,7 @@ import { redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { PrintButton } from '@/components/seating/print-button';
+import { loadEventOrNotFound } from '@/lib/events/load-event';
 
 /**
  * Vue imprimable du plan de table (traiteur + jour J). Document propre sans
@@ -25,11 +26,7 @@ export default async function SeatingPrintPage({
   }
 
   const convex = getAuthedConvexClient();
-  const event = await convex.query(convexApi.getEventById, {
-    eventId,
-    requesterId: session!.userId,
-  });
-  if (!event) notFound();
+  const event = await loadEventOrNotFound(convex, eventId, session!.userId);
 
   // Même gate que la page seating : Premium/Pro uniquement.
   const canUseSeating = event.planTier === 'premium' || Boolean(event.organizationId);

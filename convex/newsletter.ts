@@ -1,15 +1,117 @@
 import { v } from 'convex/values';
 import { internalMutation, internalQuery, mutation, query } from './_generated/server';
+import type { MutationCtx, QueryCtx } from './_generated/server';
 import type { Id } from './_generated/dataModel';
+import { requireAdmin } from './lib/identity';
+import { decideRateLimit } from './lib/rateLimit';
+import { assertWebhookSecret } from './lib/webhookSecret';
 
-async function assertAdmin(
-  ctx: { db: { get: (id: Id<'users'>) => Promise<{ role: string } | null> } },
-  adminId: Id<'users'>,
-) {
+/**
+ * Adresse acceptable pour un envoi : plus stricte que `isValidEmail` (qui
+ * laisse passer `<script>@x.test`). Partie locale limitée aux caractères
+ * usuels d'une adresse (lettres, chiffres, `._%+'-`), domaine en labels
+ * alphanumériques (FON-021).
+ */
+const STRICT_EMAIL_RE = /^[A-Za-z0-9._%+'-]+@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}$/;
+
+export function isStrictEmail(value: string): boolean {
+  return value.length <= 254 && STRICT_EMAIL_RE.test(value);
+}
+
+/** Revérifie le rôle admin d'un id déjà authentifié par l'appelant (fonctions internes). */
+async function assertAdminDoc(ctx: MutationCtx | QueryCtx, adminId: Id<'users'>) {
   const u = await ctx.db.get(adminId);
-  if (!u || u.role !== 'admin') throw new Error('FORBIDDEN: admin role required');
+  if (!u || u.role !== 'admin') throw new Error('FORBIDDEN');
   return u;
 }
+
+/* ----------------------- Limitation de débit (SEC-010) ---------------------- */
+
+/**
+ * Seuils. La clé « par IP » est fournie par la route Next à partir de l'en-tête
+ * de la plateforme (jamais d'un champ de formulaire) ; les plafonds globaux et
+ * par adresse protègent aussi un appelant qui parle directement à Convex.
+ */
+export const PUBLIC_SEND_LIMITS = {
+  newsletter: {
+    perKey: { max: 5, windowMs: 3_600_000 },
+    global: { max: 200, windowMs: 3_600_000 },
+  },
+  contact: { perKey: { max: 5, windowMs: 3_600_000 }, global: { max: 100, windowMs: 3_600_000 } },
+} as const;
+
+type RateDecision = { allow: true } | { allow: false; retryAfterMs: number };
+
+async function consumeBucket(
+  ctx: MutationCtx,
+  scope: string,
+  key: string,
+  max: number,
+  windowMs: number,
+): Promise<RateDecision> {
+  const existing = await ctx.db
+    .query('rateLimitBuckets')
+    .withIndex('by_scope_key', (q) => q.eq('scope', scope).eq('key', key))
+    .first();
+  const now = Date.now();
+  const decision = decideRateLimit(
+    existing ? { count: existing.count, windowStartedAt: existing.windowStartedAt } : null,
+    now,
+    max,
+    windowMs,
+  );
+  if (!decision.allow) return { allow: false, retryAfterMs: decision.retryAfterMs };
+  if (existing) {
+    await ctx.db.patch(existing._id, {
+      count: decision.nextState.count,
+      windowStartedAt: decision.nextState.windowStartedAt,
+      updatedAt: now,
+    });
+  } else {
+    await ctx.db.insert('rateLimitBuckets', {
+      scope,
+      key,
+      count: decision.nextState.count,
+      windowStartedAt: decision.nextState.windowStartedAt,
+      updatedAt: now,
+    });
+  }
+  return { allow: true };
+}
+
+/**
+ * Pont pour les routes publiques `/api/contact` et `/api/newsletter` : consomme
+ * un jeton de débit pour (scope, clé d'appelant) puis pour le plafond global.
+ * Protégé par le secret partagé (la route est le seul appelant légitime ; un
+ * appel direct ne peut ni lire ni vider les compteurs).
+ */
+export const consumePublicSendQuota = mutation({
+  args: {
+    webhookSecret: v.string(),
+    scope: v.union(v.literal('newsletter'), v.literal('contact')),
+    /** Empreinte de l'IP réelle, calculée côté Next. */
+    key: v.string(),
+  },
+  handler: async (ctx, { webhookSecret, scope, key }) => {
+    assertWebhookSecret(webhookSecret);
+    const limits = PUBLIC_SEND_LIMITS[scope];
+    const perKey = await consumeBucket(
+      ctx,
+      `${scope}_ip`,
+      key.slice(0, 128),
+      limits.perKey.max,
+      limits.perKey.windowMs,
+    );
+    if (!perKey.allow) return perKey;
+    return consumeBucket(
+      ctx,
+      `${scope}_global`,
+      'global',
+      limits.global.max,
+      limits.global.windowMs,
+    );
+  },
+});
 
 /**
  * Newsletter subscribers — store-first MVP.
@@ -33,12 +135,27 @@ export const subscribe = mutation({
   },
   handler: async (ctx, { email, source, ipAddress }) => {
     const normalized = email.trim().toLowerCase();
-    if (normalized.length === 0) {
-      throw new Error('INVALID_EMAIL');
-    }
-    if (!normalized.includes('@')) {
-      throw new Error('INVALID_EMAIL');
-    }
+    if (!isStrictEmail(normalized)) throw new Error('INVALID_EMAIL');
+
+    // Plafond global + par adresse (`ipAddress` vient de l'appelant : jamais
+    // une clé de limite). Une réponse `rateLimited` plutôt qu'une exception :
+    // l'exception annulerait l'incrément du compteur.
+    const global = await consumeBucket(
+      ctx,
+      'newsletter_subscribe_global',
+      'global',
+      PUBLIC_SEND_LIMITS.newsletter.global.max,
+      PUBLIC_SEND_LIMITS.newsletter.global.windowMs,
+    );
+    if (!global.allow) return { rateLimited: true as const, retryAfterMs: global.retryAfterMs };
+    const perEmail = await consumeBucket(
+      ctx,
+      'newsletter_subscribe_email',
+      normalized,
+      PUBLIC_SEND_LIMITS.newsletter.perKey.max,
+      PUBLIC_SEND_LIMITS.newsletter.perKey.windowMs,
+    );
+    if (!perEmail.allow) return { rateLimited: true as const, retryAfterMs: perEmail.retryAfterMs };
 
     const now = Date.now();
     const existing = await ctx.db
@@ -54,11 +171,21 @@ export const subscribe = mutation({
         subscribedAt: now,
         ipAddress,
       });
-      return { id, alreadyActive: false as const, reactivated: false as const };
+      return {
+        rateLimited: false as const,
+        id,
+        alreadyActive: false as const,
+        reactivated: false as const,
+      };
     }
 
     if (existing.status === 'active') {
-      return { id: existing._id, alreadyActive: true as const, reactivated: false as const };
+      return {
+        rateLimited: false as const,
+        id: existing._id,
+        alreadyActive: true as const,
+        reactivated: false as const,
+      };
     }
 
     // status === 'unsubscribed' → réactivation
@@ -69,7 +196,12 @@ export const subscribe = mutation({
       source: source ?? existing.source,
       ipAddress: ipAddress ?? existing.ipAddress,
     });
-    return { id: existing._id, alreadyActive: false as const, reactivated: true as const };
+    return {
+      rateLimited: false as const,
+      id: existing._id,
+      alreadyActive: false as const,
+      reactivated: true as const,
+    };
   },
 });
 
@@ -142,7 +274,7 @@ export const countActive = internalQuery({
 export const campaignContext = internalQuery({
   args: { adminId: v.id('users') },
   handler: async (ctx, { adminId }) => {
-    const admin = await assertAdmin(ctx, adminId);
+    const admin = await assertAdminDoc(ctx, adminId);
     const subscribers = await ctx.db
       .query('newsletterSubscribers')
       .withIndex('by_status_subscribedAt', (q) => q.eq('status', 'active'))
@@ -162,7 +294,7 @@ export const createCampaign = internalMutation({
     totalRecipients: v.number(),
   },
   handler: async (ctx, { adminId, subject, bodyText, totalRecipients }) => {
-    await assertAdmin(ctx, adminId);
+    await assertAdminDoc(ctx, adminId);
     const id = await ctx.db.insert('newsletterCampaigns', {
       subject,
       bodyText,
@@ -196,9 +328,9 @@ export const finalizeCampaign = internalMutation({
 
 /** Historique des campagnes pour l'admin (plus récentes d'abord). */
 export const listCampaigns = query({
-  args: { adminId: v.id('users') },
-  handler: async (ctx, { adminId }) => {
-    await assertAdmin(ctx, adminId);
+  args: { adminId: v.optional(v.id('users')) }, // ignoré : identité = ctx.auth
+  handler: async (ctx) => {
+    await requireAdmin(ctx);
     const campaigns = await ctx.db
       .query('newsletterCampaigns')
       .withIndex('by_createdAt')

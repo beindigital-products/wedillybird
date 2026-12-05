@@ -32,6 +32,7 @@ const ROUTES: ReadonlyArray<RouteConfig> = [
   { path: '/faq', priority: 0.6, changeFrequency: 'monthly' },
   { path: '/legal/terms', priority: 0.5, changeFrequency: 'yearly' },
   { path: '/legal/privacy', priority: 0.5, changeFrequency: 'yearly' },
+  { path: '/legal/mentions', priority: 0.5, changeFrequency: 'yearly' },
   { path: '/legal/cookies', priority: 0.5, changeFrequency: 'yearly' },
   // Programme sur invitation, mais page publique et indexable : une créatrice
   // doit pouvoir lire les conditions AVANT d'accepter, sans compte.
@@ -52,9 +53,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const entries: MetadataRoute.Sitemap = [];
   for (const route of ROUTES) {
-    const languages = Object.fromEntries(
+    const languages: Record<string, string> = Object.fromEntries(
       routing.locales.map((l) => [l, localizedUrl(baseUrl, l, route.path)]),
     );
+    // `x-default` : version française (SEO-006), comme les <link hreflang> des pages.
+    languages['x-default'] = localizedUrl(baseUrl, routing.defaultLocale, route.path);
     for (const locale of routing.locales) {
       entries.push({
         url: localizedUrl(baseUrl, locale, route.path),

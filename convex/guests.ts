@@ -1,4 +1,5 @@
 import { v } from 'convex/values';
+import { requireUserId } from './lib/identity';
 import {
   internalMutation,
   internalQuery,
@@ -10,6 +11,8 @@ import {
 import type { Doc, Id } from './_generated/dataModel';
 import { generateQrToken } from './lib/qrToken';
 import { assertEventAccess } from './lib/eventAuth';
+import { guestCapForEvent } from './lib/guestCap';
+import { eventHasFeature } from './lib/entitlements';
 import { musicForClient, photoForClient } from './lib/invitationDesign';
 
 const QR_MAX_ATTEMPTS = 6;
@@ -39,7 +42,7 @@ async function uniqueQrToken(ctx: MutationCtx): Promise<string> {
 export const add = mutation({
   args: {
     eventId: v.id('events'),
-    requesterId: v.id('users'),
+    requesterId: v.optional(v.id('users')),
     fullName: v.string(),
     phone: v.optional(v.string()),
     email: v.optional(v.string()),
@@ -48,7 +51,8 @@ export const add = mutation({
     notes: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    const event = await assertEventOwnership(ctx, args.eventId, args.requesterId);
+    const requesterId = await requireUserId(ctx);
+    const event = await assertEventOwnership(ctx, args.eventId, requesterId);
 
     const fullName = args.fullName.trim();
     if (fullName.length < 1 || fullName.length > 120) throw new Error('INVALID_FULL_NAME');
@@ -66,7 +70,7 @@ export const add = mutation({
       .query('guests')
       .withIndex('by_event', (q) => q.eq('eventId', args.eventId))
       .collect();
-    if (existing.length >= event.maxGuests) {
+    if (existing.length >= guestCapForEvent(event)) {
       throw new Error('INVITATION_LIMIT_REACHED');
     }
 
@@ -102,7 +106,7 @@ const ADD_MANY_MAX = 500;
 export const addMany = mutation({
   args: {
     eventId: v.id('events'),
-    requesterId: v.id('users'),
+    requesterId: v.optional(v.id('users')),
     guests: v.array(
       v.object({
         fullName: v.string(),
@@ -115,7 +119,8 @@ export const addMany = mutation({
     ),
   },
   handler: async (ctx, args) => {
-    const event = await assertEventOwnership(ctx, args.eventId, args.requesterId);
+    const requesterId = await requireUserId(ctx);
+    const event = await assertEventOwnership(ctx, args.eventId, requesterId);
 
     if (args.guests.length === 0) return { created: 0 };
     if (args.guests.length > ADD_MANY_MAX) throw new Error('TOO_MANY_GUESTS');
@@ -132,7 +137,7 @@ export const addMany = mutation({
       .query('guests')
       .withIndex('by_event', (q) => q.eq('eventId', args.eventId))
       .collect();
-    if (existing.length + args.guests.length > event.maxGuests) {
+    if (existing.length + args.guests.length > guestCapForEvent(event)) {
       throw new Error('INVITATION_LIMIT_REACHED');
     }
 
@@ -170,7 +175,7 @@ export const addMany = mutation({
 export const update = mutation({
   args: {
     guestId: v.id('guests'),
-    requesterId: v.id('users'),
+    requesterId: v.optional(v.id('users')),
     fullName: v.optional(v.string()),
     phone: v.optional(v.string()),
     email: v.optional(v.string()),
@@ -179,9 +184,10 @@ export const update = mutation({
     notes: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
+    const requesterId = await requireUserId(ctx);
     const guest = await ctx.db.get(args.guestId);
     if (!guest) throw new Error('GUEST_NOT_FOUND');
-    await assertEventOwnership(ctx, guest.eventId, args.requesterId);
+    await assertEventOwnership(ctx, guest.eventId, requesterId);
 
     const patch: Partial<Doc<'guests'>> = { updatedAt: Date.now() };
 
@@ -211,8 +217,9 @@ export const update = mutation({
 });
 
 export const remove = mutation({
-  args: { guestId: v.id('guests'), requesterId: v.id('users') },
-  handler: async (ctx, { guestId, requesterId }) => {
+  args: { guestId: v.id('guests'), requesterId: v.optional(v.id('users')) },
+  handler: async (ctx, { guestId }) => {
+    const requesterId = await requireUserId(ctx);
     const guest = await ctx.db.get(guestId);
     if (!guest) throw new Error('GUEST_NOT_FOUND');
     await assertEventOwnership(ctx, guest.eventId, requesterId);
@@ -222,8 +229,9 @@ export const remove = mutation({
 });
 
 export const listByEvent = query({
-  args: { eventId: v.id('events'), requesterId: v.id('users') },
-  handler: async (ctx, { eventId, requesterId }) => {
+  args: { eventId: v.id('events'), requesterId: v.optional(v.id('users')) },
+  handler: async (ctx, { eventId }) => {
+    const requesterId = await requireUserId(ctx);
     await assertEventOwnership(ctx, eventId, requesterId);
     const rows = await ctx.db
       .query('guests')
@@ -292,14 +300,18 @@ export const getByToken = query({
         // pour masquer le bouton « Find my photos » quand l'event n'a pas
         // activé la feature.
         faceSearchEnabled: event.faceSearchEnabled === true,
+        // Galerie partagée : absente de l'Essentiel (FON-011). L'invitation
+        // masque le lien, la page galerie propose de revenir.
+        sharedGallery: !event.planTier || eventHasFeature(event, 'sharedGallery'),
       },
     };
   },
 });
 
 export const countByEvent = query({
-  args: { eventId: v.id('events'), requesterId: v.id('users') },
-  handler: async (ctx, { eventId, requesterId }) => {
+  args: { eventId: v.id('events'), requesterId: v.optional(v.id('users')) },
+  handler: async (ctx, { eventId }) => {
+    const requesterId = await requireUserId(ctx);
     await assertEventOwnership(ctx, eventId, requesterId);
     const rows = await ctx.db
       .query('guests')
@@ -325,8 +337,9 @@ export const countByEvent = query({
 });
 
 export const listForCheckIn = query({
-  args: { eventId: v.id('events'), requesterId: v.id('users') },
-  handler: async (ctx, { eventId, requesterId }) => {
+  args: { eventId: v.id('events'), requesterId: v.optional(v.id('users')) },
+  handler: async (ctx, { eventId }) => {
+    const requesterId = await requireUserId(ctx);
     await assertEventOwnership(ctx, eventId, requesterId);
     const rows = await ctx.db
       .query('guests')
@@ -348,9 +361,10 @@ export const checkInByToken = mutation({
   args: {
     token: v.string(),
     eventId: v.id('events'),
-    requesterId: v.id('users'),
+    requesterId: v.optional(v.id('users')),
   },
-  handler: async (ctx, { token, eventId, requesterId }) => {
+  handler: async (ctx, { token, eventId }) => {
+    const requesterId = await requireUserId(ctx);
     await assertEventOwnership(ctx, eventId, requesterId);
 
     const guest = await ctx.db
@@ -387,8 +401,9 @@ export const checkInByToken = mutation({
 });
 
 export const undoCheckIn = mutation({
-  args: { guestId: v.id('guests'), requesterId: v.id('users') },
-  handler: async (ctx, { guestId, requesterId }) => {
+  args: { guestId: v.id('guests'), requesterId: v.optional(v.id('users')) },
+  handler: async (ctx, { guestId }) => {
+    const requesterId = await requireUserId(ctx);
     const guest = await ctx.db.get(guestId);
     if (!guest) throw new Error('GUEST_NOT_FOUND');
     await assertEventOwnership(ctx, guest.eventId, requesterId);

@@ -100,8 +100,11 @@ export function CustomTemplateForm({ eventId, defaultNotifyChannel = 'email' }: 
   }
 
   return (
-    <form
-      action={submit}
+    // Pas de <form> : ce composant vit DANS le formulaire de messagerie, et un
+    // <form> imbriqué est invalide en HTML (avertissement d'hydratation, INT-028).
+    <div
+      role="group"
+      aria-label={t('customBodyLabel')}
       className="flex flex-col gap-6 rounded-2xl border border-[color:var(--color-border)] bg-white p-5 shadow-[var(--shadow-soft)] sm:p-6"
     >
       <div className="flex flex-col gap-2">
@@ -223,11 +226,17 @@ export function CustomTemplateForm({ eventId, defaultNotifyChannel = 'email' }: 
       ) : null}
 
       <div className="flex justify-end">
-        <Button type="submit" variant="primary" size="md" disabled={!canSubmit}>
+        <Button
+          type="button"
+          variant="primary"
+          size="md"
+          onClick={() => submit()}
+          disabled={!canSubmit}
+        >
           <Send className="h-4 w-4" strokeWidth={2} aria-hidden />
           {pending ? t('customSubmitting') : t('customSubmit')}
         </Button>
       </div>
-    </form>
+    </div>
   );
 }

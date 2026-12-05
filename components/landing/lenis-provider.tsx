@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect } from 'react';
-import Lenis from 'lenis';
 
 /**
  * Lenis smooth scroll provider — non-négociable selon les standards 2026.
@@ -22,38 +21,57 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) return;
 
-    const lenis = new Lenis({
-      duration: 1.1,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      touchMultiplier: 1.4,
-    });
+    // Lenis et GSAP ne servent qu'au confort de défilement : ils sont chargés
+    // à la demande, quand le navigateur est inactif, pour ne pas concurrencer
+    // le LCP ni gonfler le JS initial (PERF-007).
+    let cancelled = false;
+    let cleanup: (() => void) | undefined;
 
-    let rafId: number;
-    function raf(time: number) {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    }
-    rafId = requestAnimationFrame(raf);
-
-    // Synchronise GSAP ScrollTrigger avec Lenis (lazy import pour éviter
-    // de plomber le bundle initial si la cinematic n'est pas chargée).
-    void (async () => {
+    const start = async () => {
       try {
-        const { gsap } = await import('gsap');
-        const { ScrollTrigger } = await import('gsap/ScrollTrigger');
+        const [{ default: Lenis }, { gsap }, { ScrollTrigger }] = await Promise.all([
+          import('lenis'),
+          import('gsap'),
+          import('gsap/ScrollTrigger'),
+        ]);
+        if (cancelled) return;
         gsap.registerPlugin(ScrollTrigger);
+        const lenis = new Lenis({
+          duration: 1.1,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          smoothWheel: true,
+          touchMultiplier: 1.4,
+          // Le ticker GSAP pilote Lenis (un seul rAF partagé).
+          autoRaf: false,
+        });
         lenis.on('scroll', ScrollTrigger.update);
-        gsap.ticker.add((time) => lenis.raf(time * 1000));
+        const tick = (time: number) => lenis.raf(time * 1000);
+        gsap.ticker.add(tick);
         gsap.ticker.lagSmoothing(0);
+        cleanup = () => {
+          gsap.ticker.remove(tick);
+          lenis.destroy();
+        };
       } catch {
-        // GSAP non chargé encore — pas grave, on continue sans la sync.
+        // Chunk indisponible : le défilement natif suffit.
       }
-    })();
+    };
+
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let idleId: number | undefined;
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    if (w.requestIdleCallback)
+      idleId = w.requestIdleCallback(() => void start(), { timeout: 3000 });
+    else timeoutId = setTimeout(() => void start(), 1500);
 
     return () => {
-      cancelAnimationFrame(rafId);
-      lenis.destroy();
+      cancelled = true;
+      if (idleId !== undefined) w.cancelIdleCallback?.(idleId);
+      if (timeoutId !== undefined) clearTimeout(timeoutId);
+      cleanup?.();
     };
   }, []);
 

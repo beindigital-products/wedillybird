@@ -865,7 +865,7 @@ function TableNode({
             </span>
             {st === 'over' ? (
               <AlertTriangle
-                className="h-3.5 w-3.5 text-[color:var(--color-danger)]"
+                className="h-3.5 w-3.5 text-[color:var(--color-danger-text,var(--color-danger))]"
                 strokeWidth={2}
                 aria-hidden
               />
@@ -1025,7 +1025,7 @@ function Inspector({
             className={cn(
               'text-xs',
               st === 'over'
-                ? 'text-[color:var(--color-danger)]'
+                ? 'text-[color:var(--color-danger-text,var(--color-danger))]'
                 : st === 'full'
                   ? 'text-[color:var(--color-sage-500)]'
                   : 'text-[color:var(--color-muted-foreground)]',
@@ -1064,7 +1064,7 @@ function Inspector({
                     onPointerDown={(e) => e.stopPropagation()}
                     onClick={() => onRemoveGuest(g._id)}
                     aria-label={t('removeGuestAria', { name: g.fullName })}
-                    className="text-[color:var(--color-muted-foreground)] hover:text-[color:var(--color-danger)]"
+                    className="text-[color:var(--color-muted-foreground)] hover:text-[color:var(--color-danger-text,var(--color-danger))]"
                   >
                     <X className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />
                   </button>
@@ -1078,7 +1078,7 @@ function Inspector({
       <button
         type="button"
         onClick={onDelete}
-        className="mt-auto inline-flex items-center justify-center gap-1.5 rounded-lg border border-[color:var(--color-danger)]/40 px-3 py-2 text-sm text-[color:var(--color-danger)] transition-colors hover:bg-[color:var(--color-danger)]/10"
+        className="mt-auto inline-flex items-center justify-center gap-1.5 rounded-lg border border-[color:var(--color-danger)]/40 px-3 py-2 text-sm text-[color:var(--color-danger-text,var(--color-danger))] transition-colors hover:bg-[color:var(--color-danger)]/10"
       >
         <Trash2 className="h-4 w-4" strokeWidth={1.8} aria-hidden /> {t('deleteTable')}
       </button>

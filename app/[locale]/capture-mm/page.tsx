@@ -6,9 +6,9 @@ import { getMessages } from '@/lib/i18n/server-translator';
 import { CaptureClient } from './client';
 
 /**
- * Route de CAPTURE (développement uniquement) — rend l'app « Mon mariage » sans auth
+ * Route de CAPTURE (développement et preview uniquement) — rend l'app « Mon mariage » sans auth
  * ni Convex, pour produire screenshots / enregistrements (simulateur iOS) destinés au
- * design de la vidéo de lancement. Désactivée hors développement. Supprimable sans risque.
+ * design de la vidéo de lancement. 404 hors développement et preview. Supprimable sans risque.
  *
  *   /fr/capture-mm?screen=home|dashboard|planning|vendors|budget|seating|forfait
  *   /fr/capture-mm?screen=forfait&view=choix   (page tarifs avant achat)
@@ -35,10 +35,12 @@ export default async function CaptureMonMariagePage({
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ screen?: string; view?: string }>;
 }) {
-  // Bloquée uniquement en *vraie* production (wedillybird.com). Autorisée en dev
-  // et sur les déploiements **preview** Vercel (captures vidéo, protégés par la
-  // preview protection). Aucune donnée réelle : rend la démo mock client-only.
-  if (process.env.VERCEL_ENV === 'production') notFound();
+  // Liste blanche (INT-032) : développement local et déploiements **preview**
+  // Vercel (captures vidéo, protégés par la preview protection). Tout le reste
+  // (production, `next start` en local, autre hébergeur) répond 404 : l'espace
+  // de démonstration « Camille & Hugo » n'est plus public.
+  const allowed = process.env.NODE_ENV === 'development' || process.env.VERCEL_ENV === 'preview';
+  if (!allowed) notFound();
 
   const { locale } = await params;
   setRequestLocale(locale);

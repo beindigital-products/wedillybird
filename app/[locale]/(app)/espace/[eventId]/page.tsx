@@ -5,6 +5,7 @@ import { requireProContext } from '@/lib/pro/require-pro-context';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { nowMs } from '@/lib/pro/format';
 import { CouplePortal } from '@/components/portal/couple-portal';
+import { isInvalidIdError } from '@/lib/events/load-event';
 
 export async function generateMetadata({
   params,
@@ -39,10 +40,13 @@ export default async function EspaceMariesPage({
   const { session, org } = await requireProContext(locale);
   const convex = getAuthedConvexClient();
 
-  const event = await convex.query(convexApi.getEventById, {
-    eventId,
-    requesterId: session.userId,
-  });
+  // Identifiant mal formé = événement introuvable, pas une erreur 500 (INT-012).
+  const event = await convex
+    .query(convexApi.getEventById, { eventId, requesterId: session.userId })
+    .catch((err: unknown) => {
+      if (isInvalidIdError(err)) return null;
+      throw err;
+    });
   if (!event || event.organizationId !== org._id) {
     redirect({ href: '/pro/weddings', locale });
   }

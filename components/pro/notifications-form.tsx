@@ -141,7 +141,10 @@ export function NotificationsForm({
       </div>
 
       {error ? (
-        <p role="alert" className="text-sm text-[color:var(--color-danger)]">
+        <p
+          role="alert"
+          className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+        >
           {error}
         </p>
       ) : null}

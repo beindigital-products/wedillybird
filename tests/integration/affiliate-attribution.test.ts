@@ -44,16 +44,18 @@ async function partner(
   code: string,
   opts: { rateBps?: number; discountBps?: number; withStripeCode?: boolean } = {},
 ) {
-  const created = await t.mutation(api.affiliate.createAffiliate, {
-    adminId,
-    code,
-    kind: 'partner',
-    rewardType: 'cash',
-    rateBps: opts.rateBps ?? 1000,
-    buyerDiscountBps: opts.discountBps ?? 1000,
-  });
+  const created = await t
+    .withIdentity({ subject: adminId })
+    .mutation(api.affiliate.createAffiliate, {
+      adminId,
+      code,
+      kind: 'partner',
+      rewardType: 'cash',
+      rateBps: opts.rateBps ?? 1000,
+      buyerDiscountBps: opts.discountBps ?? 1000,
+    });
   if (opts.withStripeCode !== false) {
-    await t.mutation(api.affiliate.setAffiliateStripeCoupon, {
+    await t.withIdentity({ subject: adminId }).mutation(api.affiliate.setAffiliateStripeCoupon, {
       adminId,
       affiliateId: created.id,
       stripeCouponId: `coup_${code}`,
@@ -143,14 +145,16 @@ describe('Les deux surfaces d’attribution', () => {
     // remise (tout code de parrainage particulier), le checkout laisse le champ
     // code promo ouvert ; la partenaire dont le code était tapé offrait la
     // remise pendant qu'un tiers encaissait la commission.
-    const cookieAff = await t.mutation(api.affiliate.createAffiliate, {
-      adminId,
-      code: 'WBCOPAIN',
-      kind: 'referral',
-      rewardType: 'credit',
-      rateBps: 2000,
-      buyerDiscountBps: 0,
-    });
+    const cookieAff = await t
+      .withIdentity({ subject: adminId })
+      .mutation(api.affiliate.createAffiliate, {
+        adminId,
+        code: 'WBCOPAIN',
+        kind: 'referral',
+        rewardType: 'credit',
+        rateBps: 2000,
+        buyerDiscountBps: 0,
+      });
     const typed = await partner('SARAH12');
 
     const buyer = await seedUser(t, { email: 'filleule@test.fr' });
@@ -258,7 +262,7 @@ describe('Les deux surfaces d’attribution', () => {
   it('un code promo inconnu ou d’un affilié désactivé laisse le cookie en place', async () => {
     const cookieAff = await partner('SARAH12');
     const disabled = await partner('MORTE99');
-    await t.mutation(api.affiliate.setAffiliateStatus, {
+    await t.withIdentity({ subject: adminId }).mutation(api.affiliate.setAffiliateStatus, {
       adminId,
       affiliateId: disabled.id,
       status: 'disabled',
@@ -342,7 +346,7 @@ describe('Le ledger — ce qui doit rester vrai', () => {
 
   it('un affilié désactivé ne génère aucune commission', async () => {
     const aff = await partner('SARAH12');
-    await t.mutation(api.affiliate.setAffiliateStatus, {
+    await t.withIdentity({ subject: adminId }).mutation(api.affiliate.setAffiliateStatus, {
       adminId,
       affiliateId: aff.id,
       status: 'disabled',
@@ -354,7 +358,7 @@ describe('Le ledger — ce qui doit rester vrai', () => {
   it('bloque l’auto-parrainage, par compte comme par e-mail', async () => {
     const sarah = await seedUser(t, { email: 'sarah@test.fr' });
     const byAccount = await partner('SARAH12');
-    await t.mutation(api.affiliate.setAffiliateOwner, {
+    await t.withIdentity({ subject: adminId }).mutation(api.affiliate.setAffiliateOwner, {
       adminId,
       affiliateId: byAccount.id,
       ownerUserId: sarah,
@@ -371,15 +375,17 @@ describe('Le ledger — ce qui doit rester vrai', () => {
     expect(await ledger()).toHaveLength(0);
 
     // Même e-mail, compte différent : bloqué aussi.
-    const byEmail = await t.mutation(api.affiliate.createAffiliate, {
-      adminId,
-      code: 'SARAH34',
-      kind: 'partner',
-      rewardType: 'cash',
-      rateBps: 1000,
-      buyerDiscountBps: 1000,
-      ownerEmail: 'Sarah@Test.FR',
-    });
+    const byEmail = await t
+      .withIdentity({ subject: adminId })
+      .mutation(api.affiliate.createAffiliate, {
+        adminId,
+        code: 'SARAH34',
+        kind: 'partner',
+        rewardType: 'cash',
+        rateBps: 1000,
+        buyerDiscountBps: 1000,
+        ownerEmail: 'Sarah@Test.FR',
+      });
     const sameEmail = await seedUser(t, { email: 'sarah@test.fr' });
     const ev2 = await seedEvent(t, sameEmail);
     await seedPendingPayment(t, {
@@ -418,7 +424,7 @@ describe('Le ledger — ce qui doit rester vrai', () => {
         )
         .first(),
     );
-    await t.mutation(api.admin.markPaymentRefunded, {
+    await t.withIdentity({ subject: adminId }).mutation(api.admin.markPaymentRefunded, {
       adminId,
       paymentId: payment!._id,
       refundAmountMinor: CATALOG,
@@ -434,7 +440,9 @@ describe('Le ledger — ce qui doit rester vrai', () => {
     const [row] = await ledger();
     await t.run(async (ctx) => ctx.db.patch(row!._id, { vestsAt: Date.now() - 1 }));
     await t.mutation(internal.affiliate.vestDueReferrals, {});
-    await t.mutation(api.affiliate.markReferralPaid, { adminId, referralId: row!._id });
+    await t
+      .withIdentity({ subject: adminId })
+      .mutation(api.affiliate.markReferralPaid, { adminId, referralId: row!._id });
 
     const payment = await t.run(async (ctx) =>
       ctx.db
@@ -444,7 +452,7 @@ describe('Le ledger — ce qui doit rester vrai', () => {
         )
         .first(),
     );
-    await t.mutation(api.admin.markPaymentRefunded, {
+    await t.withIdentity({ subject: adminId }).mutation(api.admin.markPaymentRefunded, {
       adminId,
       paymentId: payment!._id,
       refundAmountMinor: CATALOG,
@@ -475,13 +483,15 @@ describe('Versement — ce qui se verse et ce qui ne se verse pas', () => {
 
     // Pas encore acquise : rien à verser.
     expect(
-      await t.mutation(api.affiliate.markReferralPaid, { adminId, referralId: row!._id }),
+      await t
+        .withIdentity({ subject: adminId })
+        .mutation(api.affiliate.markReferralPaid, { adminId, referralId: row!._id }),
     ).toEqual({ outcome: 'noop', status: 'pending' });
 
     await t.run(async (ctx) => ctx.db.patch(row!._id, { vestsAt: Date.now() - 1 }));
     await t.mutation(internal.affiliate.vestDueReferrals, {});
     expect(
-      await t.mutation(api.affiliate.markReferralPaid, {
+      await t.withIdentity({ subject: adminId }).mutation(api.affiliate.markReferralPaid, {
         adminId,
         referralId: row!._id,
         payoutReference: 'VIR-1',
@@ -489,7 +499,9 @@ describe('Versement — ce qui se verse et ce qui ne se verse pas', () => {
     ).toEqual({ outcome: 'settled', status: 'paid' });
     // Idempotent.
     expect(
-      await t.mutation(api.affiliate.markReferralPaid, { adminId, referralId: row!._id }),
+      await t
+        .withIdentity({ subject: adminId })
+        .mutation(api.affiliate.markReferralPaid, { adminId, referralId: row!._id }),
     ).toEqual({ outcome: 'noop', status: 'paid' });
 
     const audit = await t.run(async (ctx) => ctx.db.query('adminAuditLog').collect());
@@ -500,14 +512,16 @@ describe('Versement — ce qui se verse et ce qui ne se verse pas', () => {
     // Régression : marquer versé une ligne `credit` la sortait du solde du
     // parrain sans qu'aucun achat ne l'ait consommée, et sans possibilité de
     // restitution (aucune session consommatrice enregistrée).
-    const filleul = await t.mutation(api.affiliate.createAffiliate, {
-      adminId,
-      code: 'WBCREDIT',
-      kind: 'referral',
-      rewardType: 'credit',
-      rateBps: 2000,
-      buyerDiscountBps: 0,
-    });
+    const filleul = await t
+      .withIdentity({ subject: adminId })
+      .mutation(api.affiliate.createAffiliate, {
+        adminId,
+        code: 'WBCREDIT',
+        kind: 'referral',
+        rewardType: 'credit',
+        rateBps: 2000,
+        buyerDiscountBps: 0,
+      });
     const buyer = await seedUser(t, { email: 'f@test.fr' });
     const eventId = await seedEvent(t, buyer);
     await seedPendingPayment(t, {
@@ -523,7 +537,9 @@ describe('Versement — ce qui se verse et ce qui ne se verse pas', () => {
     await t.mutation(internal.affiliate.vestDueReferrals, {});
 
     await expect(
-      t.mutation(api.affiliate.markReferralPaid, { adminId, referralId: row!._id }),
+      t
+        .withIdentity({ subject: adminId })
+        .mutation(api.affiliate.markReferralPaid, { adminId, referralId: row!._id }),
     ).rejects.toThrow('REFERRAL_NOT_PAYABLE');
 
     const [after] = await ledger();
@@ -535,7 +551,7 @@ describe('Crédit de parrainage — réservation et dépense', () => {
   /** Parrain avec une ligne de crédit acquise, prête à être dépensée. */
   async function sponsorWithCredit(amount: number) {
     const sponsor = await seedUser(t, { email: 'parrain@test.fr' });
-    const aff = await t.mutation(api.affiliate.createAffiliate, {
+    const aff = await t.withIdentity({ subject: adminId }).mutation(api.affiliate.createAffiliate, {
       adminId,
       code: 'WBPARRAIN',
       kind: 'referral',
@@ -543,7 +559,7 @@ describe('Crédit de parrainage — réservation et dépense', () => {
       rateBps: 2000,
       buyerDiscountBps: 0,
     });
-    await t.mutation(api.affiliate.setAffiliateOwner, {
+    await t.withIdentity({ subject: adminId }).mutation(api.affiliate.setAffiliateOwner, {
       adminId,
       affiliateId: aff.id,
       ownerUserId: sponsor,
@@ -570,32 +586,38 @@ describe('Crédit de parrainage — réservation et dépense', () => {
 
   it('réserve puis consomme le crédit à la confirmation du paiement', async () => {
     const { sponsor, referralId } = await sponsorWithCredit(1000);
-    const reserved = await t.mutation(api.affiliate.reserveCreditForCheckout, {
-      userId: sponsor,
-      reservationId: 'resa-1',
-      currency: 'EUR',
-      orderMinor: CATALOG,
-    });
+    const reserved = await t
+      .withIdentity({ subject: sponsor })
+      .mutation(api.affiliate.reserveCreditForCheckout, {
+        userId: sponsor,
+        reservationId: 'resa-1',
+        currency: 'EUR',
+        orderMinor: CATALOG,
+      });
     expect(reserved.appliedMinor).toBe(1000);
 
     // Réservé = plus sélectionnable par un second checkout (anti double-dépense).
-    const second = await t.mutation(api.affiliate.reserveCreditForCheckout, {
-      userId: sponsor,
-      reservationId: 'resa-2',
-      currency: 'EUR',
-      orderMinor: CATALOG,
-    });
+    const second = await t
+      .withIdentity({ subject: sponsor })
+      .mutation(api.affiliate.reserveCreditForCheckout, {
+        userId: sponsor,
+        reservationId: 'resa-2',
+        currency: 'EUR',
+        orderMinor: CATALOG,
+      });
     expect(second.appliedMinor).toBe(0);
 
     // Idempotence : la même réservation rejouée rend le même montant.
     expect(
       (
-        await t.mutation(api.affiliate.reserveCreditForCheckout, {
-          userId: sponsor,
-          reservationId: 'resa-1',
-          currency: 'EUR',
-          orderMinor: CATALOG,
-        })
+        await t
+          .withIdentity({ subject: sponsor })
+          .mutation(api.affiliate.reserveCreditForCheckout, {
+            userId: sponsor,
+            reservationId: 'resa-1',
+            currency: 'EUR',
+            orderMinor: CATALOG,
+          })
       ).appliedMinor,
     ).toBe(1000);
 
@@ -627,35 +649,41 @@ describe('Crédit de parrainage — réservation et dépense', () => {
 
   it('relâcher une réservation rend le crédit à nouveau dépensable', async () => {
     const { sponsor, referralId } = await sponsorWithCredit(1000);
-    await t.mutation(api.affiliate.reserveCreditForCheckout, {
+    await t.withIdentity({ subject: sponsor }).mutation(api.affiliate.reserveCreditForCheckout, {
       userId: sponsor,
       reservationId: 'resa-x',
       currency: 'EUR',
       orderMinor: CATALOG,
     });
-    await t.mutation(api.affiliate.releaseCreditReservationMutation, { reservationId: 'resa-x' });
+    await t
+      .withIdentity({ subject: sponsor })
+      .mutation(api.affiliate.releaseCreditReservationMutation, { reservationId: 'resa-x' });
 
     const line = await t.run(async (ctx) => ctx.db.get(referralId));
     expect(line?.status).toBe('vested');
     expect(line?.reservedForSession).toBeUndefined();
 
-    const again = await t.mutation(api.affiliate.reserveCreditForCheckout, {
-      userId: sponsor,
-      reservationId: 'resa-y',
-      currency: 'EUR',
-      orderMinor: CATALOG,
-    });
+    const again = await t
+      .withIdentity({ subject: sponsor })
+      .mutation(api.affiliate.reserveCreditForCheckout, {
+        userId: sponsor,
+        reservationId: 'resa-y',
+        currency: 'EUR',
+        orderMinor: CATALOG,
+      });
     expect(again.appliedMinor).toBe(1000);
   });
 
   it('ne mélange jamais les devises', async () => {
     const { sponsor } = await sponsorWithCredit(1000);
-    const usd = await t.mutation(api.affiliate.reserveCreditForCheckout, {
-      userId: sponsor,
-      reservationId: 'resa-usd',
-      currency: 'USD',
-      orderMinor: CATALOG,
-    });
+    const usd = await t
+      .withIdentity({ subject: sponsor })
+      .mutation(api.affiliate.reserveCreditForCheckout, {
+        userId: sponsor,
+        reservationId: 'resa-usd',
+        currency: 'USD',
+        orderMinor: CATALOG,
+      });
     expect(usd.appliedMinor).toBe(0);
   });
 });
@@ -717,7 +745,7 @@ describe('Remboursement et litige — le webhook reprend la commission', () => {
 
   it('restitue le crédit que l’acheteur avait dépensé sur cet achat', async () => {
     const sponsor = await seedUser(t, { email: 'parrain@test.fr' });
-    const aff = await t.mutation(api.affiliate.createAffiliate, {
+    const aff = await t.withIdentity({ subject: adminId }).mutation(api.affiliate.createAffiliate, {
       adminId,
       code: 'WBPARRAIN',
       kind: 'referral',
@@ -725,7 +753,7 @@ describe('Remboursement et litige — le webhook reprend la commission', () => {
       rateBps: 2000,
       buyerDiscountBps: 0,
     });
-    await t.mutation(api.affiliate.setAffiliateOwner, {
+    await t.withIdentity({ subject: adminId }).mutation(api.affiliate.setAffiliateOwner, {
       adminId,
       affiliateId: aff.id,
       ownerUserId: sponsor,
@@ -747,7 +775,7 @@ describe('Remboursement et litige — le webhook reprend la commission', () => {
         updatedAt: now - DAY,
       }),
     );
-    await t.mutation(api.affiliate.reserveCreditForCheckout, {
+    await t.withIdentity({ subject: sponsor }).mutation(api.affiliate.reserveCreditForCheckout, {
       userId: sponsor,
       reservationId: 'resa-r',
       currency: 'EUR',
@@ -902,12 +930,14 @@ describe('Remboursement et litige — le webhook reprend la commission', () => {
       chargedAmountMinor: CATALOG,
     });
     // …puis la mutation admin arrive avec SON cumul, calculé avant Stripe.
-    const marked = await t.mutation(api.admin.markPaymentRefunded, {
-      adminId,
-      paymentId: payment!._id,
-      refundAmountMinor: CATALOG,
-      totalRefundedMinor: CATALOG,
-    });
+    const marked = await t
+      .withIdentity({ subject: adminId })
+      .mutation(api.admin.markPaymentRefunded, {
+        adminId,
+        paymentId: payment!._id,
+        refundAmountMinor: CATALOG,
+        totalRefundedMinor: CATALOG,
+      });
     expect(marked).toEqual({ ok: true, status: 'refunded' });
 
     const after = await t.run(async (ctx) => ctx.db.get(payment!._id));

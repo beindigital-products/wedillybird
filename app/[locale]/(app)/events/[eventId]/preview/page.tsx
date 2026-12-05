@@ -1,10 +1,9 @@
 import type { CSSProperties } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { notFound } from 'next/navigation';
 import { ArrowLeft, Calendar, Camera, Eye, MapPin } from 'lucide-react';
 import { Link, redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
+import { getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { asCinematicId, isCinematicId } from '@/components/invitation/cinematics/registry';
 import { isMusicTrackId, musicTrackSrc } from '@/lib/invitation/music';
 import { InvitationShell } from '@/components/invitation/invitation-shell';
@@ -13,6 +12,7 @@ import { InvitationSchedule } from '@/components/invitation/invitation-schedule'
 import { WeddingCountdown } from '@/components/invitation/wedding-countdown';
 import { LandingFooterRich } from '@/components/landing/footer-rich';
 import { InvitationFooter } from '@/components/invitation/invitation-footer';
+import { loadEventOrNotFound } from '@/lib/events/load-event';
 
 export const dynamic = 'force-dynamic';
 
@@ -45,11 +45,7 @@ export default async function EventPreviewPage({
   }
 
   const convex = getAuthedConvexClient();
-  const event = await convex.query(convexApi.getEventById, {
-    eventId,
-    requesterId: session!.userId,
-  });
-  if (!event) notFound();
+  const event = await loadEventOrNotFound(convex, eventId, session!.userId);
 
   // Overrides d'aperçu (?cinematic=floral&music=jardin|off) — permettent aux
   // pickers d'essayer un thème/une piste AVANT d'enregistrer le choix.

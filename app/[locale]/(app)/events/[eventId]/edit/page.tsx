@@ -1,15 +1,16 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { Link, redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
+import { getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { eventHasFeature } from '@/convex/lib/entitlements';
 import { AppShell } from '@/components/app/app-shell';
 import { EventEditForm } from '@/components/events/event-edit-form';
 import { RsvpQuestionsEditor } from '@/components/events/rsvp-questions-editor';
 import { FaceSearchPrivacySection } from '@/components/events/face-search-privacy-section';
 import { eventHasPremiumOnlyFeature } from '@/lib/payments/entitlements';
+import { utcMsToZonedLocal } from '@/lib/events/zoned-time';
+import { loadEventOrNotFound } from '@/lib/events/load-event';
 
 /**
  * Page d'édition des détails d'un événement.
@@ -30,15 +31,12 @@ export default async function EditEventPage({
   }
 
   const convex = getAuthedConvexClient();
-  const event = await convex.query(convexApi.getEventById, {
-    eventId,
-    requesterId: session!.userId,
-  });
-  if (!event) notFound();
+  const event = await loadEventOrNotFound(convex, eventId, session!.userId);
 
-  // Format date pour <input type="datetime-local"> = "yyyy-MM-ddTHH:mm" en
-  // local timezone du browser. On reconstruit côté client à partir d'ISO.
-  const initialIsoDate = new Date(event.eventDate).toISOString().slice(0, 16);
+  // <input type="datetime-local"> attend « yyyy-MM-ddTHH:mm » : on le pré-remplit
+  // dans le fuseau de l'événement, le même que celui utilisé à l'enregistrement.
+  // Enregistrer sans rien changer ne décale donc plus l'heure (SEN-001).
+  const initialIsoDate = utcMsToZonedLocal(event.eventDate, event.timezone);
 
   // Propriétaire (couple solo ou agence) vs couple rattaché : ce dernier ne peut
   // éditer le questionnaire que si l'agence l'a autorisé (rsvpConfig.coupleCanEdit).

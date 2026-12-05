@@ -1,5 +1,5 @@
 import { cronJobs } from 'convex/server';
-import { api, internal } from './_generated/api';
+import { internal } from './_generated/api';
 
 const crons = cronJobs();
 
@@ -29,7 +29,7 @@ crons.cron(
 crons.cron(
   'dispatch whatsapp template notifications',
   '*/5 * * * *',
-  api.whatsappTemplateNotifications.dispatchPendingNotifications,
+  internal.whatsappTemplateNotifications.dispatchPendingNotifications,
   {},
 );
 

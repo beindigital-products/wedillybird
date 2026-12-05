@@ -209,7 +209,7 @@ const rawConvexApi = {
   markPaymentRefundedByWebhook: api.payments.markRefundedByWebhook,
   listPaymentsByEvent: api.payments.listByEvent,
   // ---- Observabilité T2 (health-check, cron réconciliation, monitor entitlement) ----
-  verifyWebhookSecretHealth: api.health.verifyWebhookSecret,
+  verifyWebhookSecretHealth: api.health.probeWebhookBridge,
   listStalePendingPayments: api.payments.listStalePending,
   scanOrphanedEntitlements: api.payments.scanOrphanedEntitlements,
   getPaymentForInvoice: api.paymentsInvoice.getForInvoice,
@@ -297,6 +297,7 @@ const rawConvexApi = {
   deleteOrganization: api.organizations.deleteOrganization,
   inviteOrgMember: api.organizations.invite,
   acceptOrgInvite: api.organizations.acceptInvite,
+  orgInviteStatus: api.organizations.inviteStatus,
   revokeOrgMembership: api.organizations.revokeMembership,
   updateMemberRole: api.organizations.updateMemberRole,
   cancelOrgInvite: api.organizations.cancelInvite,
@@ -308,12 +309,13 @@ const rawConvexApi = {
   // `internalMutation` pour fix F-01 (audit avril 2026) — on ne peut plus
   // l'appeler depuis le client.
   updateOrgSubscriptionFromWebhook: api.organizations.updateSubscriptionFromWebhook,
-  findOrgByStripeSubscription: api.organizations.findByStripeSubscription,
+  cancelOrgSubscriptionByStripeId: api.organizations.cancelSubscriptionByStripeId,
   markPaygPurchase: api.paygPurchases.markPurchase,
   getPaygCreditsByOrganization: api.paygPurchases.getCreditsByOrganization,
   listPaygPurchasesByOrganization: api.paygPurchases.listByOrganization,
   getUserById: api.users.getById,
   newsletterSubscribe: api.newsletter.subscribe,
+  consumePublicSendQuota: api.newsletter.consumePublicSendQuota,
   newsletterUnsubscribe: api.newsletter.unsubscribe,
   newsletterListCampaigns: api.newsletter.listCampaigns,
   newsletterSendCampaign: api.emailActions.sendNewsletterCampaign,
@@ -329,7 +331,6 @@ const rawConvexApi = {
   submitWhatsappTemplateToMeta: api.whatsappTemplates.submitToMeta,
   listWhatsappTemplatesByEvent: api.whatsappTemplates.listByEvent,
   applyWhatsappTemplateWebhook: api.whatsappTemplates.applyWebhookStatusUpdate,
-  dispatchTemplateNotifications: api.whatsappTemplateNotifications.dispatchPendingNotifications,
 
   // ---- Admin dashboard ----
   adminDashboardKpi: api.admin.dashboardKpi,

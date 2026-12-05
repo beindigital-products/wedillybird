@@ -1,5 +1,4 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { notFound } from 'next/navigation';
 import {
   ArrowLeft,
   Calendar,
@@ -29,6 +28,7 @@ import { eventNeedsConsumerPlan } from '@/lib/payments/entitlements';
 import { isCompActive } from '@/lib/payments/comped-trial';
 import { togglePublishAction } from '@/app/[locale]/(app)/events/actions';
 import { cn } from '@/lib/cn';
+import { loadEventOrNotFound } from '@/lib/events/load-event';
 
 type EventStatus = 'draft' | 'active' | 'archived' | 'cancelled';
 
@@ -76,11 +76,7 @@ export default async function EventDetailPage({
   }
 
   const convex = getAuthedConvexClient();
-  const event = await convex.query(convexApi.getEventById, {
-    eventId,
-    requesterId: session!.userId,
-  });
-  if (!event) notFound();
+  const event = await loadEventOrNotFound(convex, eventId, session!.userId);
 
   // Un couple rattaché à une agence (collaborateur, pas propriétaire) ne doit pas voir
   // cette page « propriétaire » B2C (upgrade, publication…) : on l'envoie sur son espace.

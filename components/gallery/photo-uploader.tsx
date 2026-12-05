@@ -138,6 +138,8 @@ export function PhotoUploader(props: PhotoUploaderProps) {
         type="file"
         accept="image/jpeg,image/png,image/webp"
         multiple
+        aria-label={t('dropzoneTitle')}
+        tabIndex={-1}
         className="sr-only"
         onChange={handleInputChange}
         data-testid="photo-uploader-input"

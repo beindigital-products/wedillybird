@@ -1,5 +1,4 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { Link, redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
@@ -7,6 +6,7 @@ import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { AppShell } from '@/components/app/app-shell';
 import { EventMessagingForm } from '@/components/events/event-messaging-form';
 import { DEFAULT_INVITATION_STYLE } from '@/lib/whatsapp/templates';
+import { loadEventOrNotFound } from '@/lib/events/load-event';
 
 /**
  * Page de personnalisation du message d'invitation WhatsApp.
@@ -28,11 +28,7 @@ export default async function MessagingPage({
   }
 
   const convex = getAuthedConvexClient();
-  const event = await convex.query(convexApi.getEventById, {
-    eventId,
-    requesterId: session!.userId,
-  });
-  if (!event) notFound();
+  const event = await loadEventOrNotFound(convex, eventId, session!.userId);
 
   const customTemplates = await convex.query(convexApi.listWhatsappTemplatesByEvent, {
     eventId,

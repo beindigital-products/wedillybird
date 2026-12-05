@@ -327,6 +327,7 @@
     "remove": "Remove this moment"
   },
   "Common": {
+    "rowActions": "Actions",
     "confirm": "Confirm",
     "appName": "Wedillybird",
     "tagline": "Your wedding, organised stress-free",
@@ -371,7 +372,7 @@
       "article3Title": "3. Account and access",
       "article3Body": "Access to the Service requires creating an account by verifying a phone number. The User is responsible for the confidentiality of their number and for any action taken from their account. Any unauthorised use must be reported immediately.",
       "article4Title": "4. Pricing and payment",
-      "article4Body": "The Service is offered with no free tier. For individuals planning a wedding, two one-shot plans are available: Essential ($40 / €29, core features + 30-day gallery) and Premium ($80 / €59, Essential + 6-month gallery + PDF album). A post-wedding upsell (+$30 / +€29) extends the gallery to 5 years and adds the HD photo book. For professionals, monthly or annual subscriptions (Starter $99 / €99 per month, Business $219 / €219 per month, Agency $449 / €449 per month, -20% annual) or pay-as-you-go ($79 / €79 per event). Payments are processed by Stripe. Full refund within 7 days if the event has not been sent. If the wedding is cancelled, free postponement to another date.",
+      "article4Body": "The Service is offered with no free tier. For individuals planning a wedding, two one-shot plans are available: Essential ($40 / €29, core features, no shared gallery) and Premium ($80 / €59, Essential + 6-month gallery + PDF album). Moving from Essential to Premium costs only the price difference ($40 / €30). A post-wedding upsell, available on Premium events only (+$30 / +€29), extends the gallery to 5 years and adds the HD photo book. For professionals, monthly or annual subscriptions (Starter $99 / €99 per month, Business $219 / €219 per month, Agency $449 / €449 per month, -20% annual) or pay-as-you-go ($79 / €79 per event). Payments are processed by Stripe. Full refund within 7 days if the event has not been sent. If the wedding is cancelled, free postponement to another date.",
       "article5Title": "5. Intellectual property",
       "article5Body": "The User retains ownership of the content they upload. They grant Wedillybird a non-exclusive licence to use this content solely for the operation of the Service. Wedillybird retains ownership of the platform, its code and brand.",
       "article6Title": "6. Liability",
@@ -749,7 +750,7 @@
         "q1": "Can I switch plans?",
         "q1Body": "Yes, at any time. Pro-rata is calculated automatically.",
         "q2": "What happens if I exceed my message quota?",
-        "q2Body": "Beyond the included quota, +€0.06 per message sent, billed at the end of the month.",
+        "q2Body": "Beyond the included quota, +{price} per message sent, billed at the end of the month.",
         "q3": "Is annual really -20%?",
         "q3Body": "Yes, the annual total is equivalent to 12 months × 0.80. No hidden fees."
       }
@@ -802,6 +803,7 @@
     },
     "footer": {
       "tagline": "The wedding concierge that lives in your guests' texts. Designed for weddings around the world.",
+      "invitationNote": "Invitation made with Wedillybird.",
       "newsletterTitle": "Get our free invitation templates",
       "newsletterSubtitle": "Once a month, templates signed by renowned wedding designers, and zero spam.",
       "newsletterPlaceholder": "you@email.com",
@@ -899,6 +901,8 @@
       "faq": "FAQ"
     },
     "mobileMenu": {
+      "pros": "For pros",
+      "couples": "For couples",
       "open": "Open menu",
       "close": "Close menu",
       "title": "Menu",
@@ -974,6 +978,8 @@
     "errors": {
       "invalidPhone": "Invalid phone number",
       "invalidEmail": "Invalid email address",
+      "phoneRequired": "Enter your phone number.",
+      "emailRequired": "Enter your email address.",
       "invalidCode": "Incorrect or expired code",
       "tooManyAttempts": "Too many attempts, try again in a few minutes",
       "rateLimited": "Too many requests. Please wait a few minutes.",
@@ -1003,7 +1009,8 @@
     "emailLabel": "Email",
     "emailPlaceholder": "you@example.com",
     "emailInvalid": "Invalid email address",
-    "emailRequiredHint": "Needed to sign in with a magic link and to receive your invoices.",
+    "emailRequiredHint": "We will ask you to confirm this address with a code from your dashboard.",
+    "skipPhone": "Later",
     "emailLockedHint": "This is the address you signed in with. To change it, contact support.",
     "phoneLabel": "Phone number",
     "phonePlaceholder": "+33 6 12 34 56 78",
@@ -1113,7 +1120,8 @@
     "rsvpMaybe": "Maybe",
     "errors": {
       "submit": "Couldn't add the invitation. Try again.",
-      "limitReached": "Invitation quota reached for this plan. Upgrade to add more."
+      "limitReached": "Invitation quota reached for this plan. Upgrade to add more.",
+      "updateFailed": "Could not save the changes. Try again."
     },
     "answersDietary": "Dietary",
     "import": {
@@ -1165,7 +1173,15 @@
       "resultTitle": "{count, plural, one {# guest imported} other {# guests imported}}",
       "resultSkipped": "{count, plural, one {# row skipped} other {# rows skipped}} (duplicates or errors).",
       "again": "Import another file"
-    }
+    },
+    "editGuest": "Edit",
+    "inviteLink": "Link and QR",
+    "linkLabel": "Invitation link",
+    "copyLink": "Copy",
+    "linkCopied": "Copied",
+    "linkHint": "Send this link to the guest, or have them scan the QR code at the entrance.",
+    "linkPending": "The link will be available in a moment. Reload the page.",
+    "qrAlt": "Entrance QR code for {name}"
   },
   "Invitation": {
     "qrEyebrow": "Your pass",
@@ -1227,7 +1243,12 @@
     "booleanNo": "No",
     "requiredMark": "Required",
     "openInvitation": "Open the invitation",
-    "tapSeal": "Tap the seal"
+    "tapSeal": "Tap the seal",
+    "scheduleTitle": "The day's schedule",
+    "actOne": "Act I",
+    "passDate": "Date",
+    "passGate": "Gate",
+    "passSeat": "Seat"
   },
   "OrgPublic": {
     "poweredBy": "Powered by",
@@ -1236,7 +1257,8 @@
     "venueLabel": "Venue",
     "eventCta": "Did you receive an invitation? Open it from the personal link sent by the couple.",
     "notFoundTitle": "Organisation not found",
-    "notFoundDescription": "The requested subdomain does not match any active Wedillybird organisation."
+    "notFoundDescription": "The requested subdomain does not match any active Wedillybird organisation.",
+    "homeIntro": "Your invitation is waiting in the personal link the couple sent you."
   },
   "EventStats": {
     "liveTitle": "Real-time RSVP",
@@ -1287,7 +1309,7 @@
       "generic": "Something went wrong"
     },
     "lockedTitle": "Gallery locked",
-    "lockedHint": "Activate an Essential or Premium plan to open the photo gallery and moderation.",
+    "lockedHint": "Activate a Premium plan to open the photo gallery and moderation.",
     "lockedCta": "See plans",
     "expiredTitle": "Gallery expired",
     "expiredHint": "Your plan's retention period is over. Extend access to 5 years with the post-wedding upsell.",
@@ -1324,7 +1346,11 @@
     "orgExpiredTitle": "Gallery closed",
     "orgExpiredHint": "Your agency coverage is no longer active. Resume your subscription to reopen your weddings’ galleries.",
     "orgExpiredCta": "Go to billing",
-    "graceNotice": "Your agency's coverage has ended. These photos stay viewable and downloadable for {days} more days — new uploads are closed. Resume a plan to reopen the gallery."
+    "graceNotice": "Your agency's coverage has ended. These photos stay viewable and downloadable for {days} more days — new uploads are closed. Resume a plan to reopen the gallery.",
+    "essentialTitle": "The shared gallery is included in Premium",
+    "essentialHint": "The Essential plan does not include a shared photo gallery. Upgrade to Premium so your guests can add their photos and you can moderate them.",
+    "essentialCta": "Upgrade to Premium",
+    "guestUnavailable": "The couple does not have a shared gallery for this wedding."
   },
   "Checkin": {
     "title": "Guest check-in",
@@ -1347,7 +1373,16 @@
     "undo": "Undo",
     "pendingQueue": "{count, plural, =1 {1 check-in pending sync} other {# check-ins pending sync}}",
     "pendingQueueSyncNow": "Sync now",
-    "pendingQueueSynced": "{count, plural, =1 {1 check-in synced} other {# check-ins synced}}"
+    "pendingQueueSynced": "{count, plural, =1 {1 check-in synced} other {# check-ins synced}}",
+    "manualLabel": "Enter the guest's code or name",
+    "matchAlready": "Already checked in",
+    "matchValidate": "Check in",
+    "camera": {
+      "denied": "The camera is blocked. Allow it in your browser settings, or enter the guest's code or name below.",
+      "none": "No camera was found on this device. Enter the guest's code or name below.",
+      "insecure": "The camera only works on a secure (https) page. Enter the guest's code or name below.",
+      "unknown": "The camera won't start. Enter the guest's code or name below, or reload the page."
+    }
   },
   "Pro": {
     "onboardingTitle": "Create your organisation",
@@ -1390,6 +1425,7 @@
     "acceptTitle": "Join the organisation",
     "acceptSubtitle": "Accept the invitation to collaborate on the team's weddings.",
     "acceptInvite": "Accept invitation",
+    "inviteAlreadyMember": "You are already a member of this agency.",
     "declineInvite": "Decline and return to dashboard",
     "nav": {
       "dashboard": "Weddings",
@@ -1409,6 +1445,7 @@
       "seat_limit_reached": "You've reached your plan's seat limit. Upgrade your plan or remove a member.",
       "invite_not_found": "Invitation not found",
       "invite_already_used": "This invitation has already been used",
+      "invite_for_another_user": "This invitation is for another account. Sign in with the right account.",
       "unknown": "Something went wrong. Try again."
     },
     "main": {
@@ -2381,6 +2418,7 @@
         "generic": "Something went wrong. Please try again.",
         "invalidPartnerA": "Partner A's name is required.",
         "invalidBudget": "The budget entered is invalid.",
+        "invalidPhone": "The phone number is not valid.",
         "featureNotInPlan": "The client CRM isn't included in your plan.",
         "forbidden": "You don't have permission for this action.",
         "needsFutureDate": "The wedding date must be in the future.",
@@ -3075,6 +3113,8 @@
         "publishToDistribute": "Publish the event to put the public page live and send out the invitations.",
         "publishing": "Publishing…",
         "quotaExceeded": "Event quota reached for your plan.",
+        "quotaBlocked": "Quota reached: {cap} active events on your plan. Upgrade your plan or buy a single event to publish.",
+        "quotaBlockedCta": "View billing",
         "publishFailed": "Publishing failed. Please try again.",
         "rsvpResponses": "RSVP responses",
         "viewGuests": "View guests",
@@ -3852,9 +3892,9 @@
           "price": "Included"
         },
         "hdUpsell": {
-          "label": "Perpetual HD gallery",
-          "detail": "HD archive with no time limit, offered to the couple.",
-          "price": "+$30"
+          "label": "5-year HD gallery",
+          "detail": "Gallery kept for 5 years and HD archive, offered to the couple.",
+          "price": "+{amount}"
         },
         "extraSeat": {
           "label": "Extra seat",
@@ -3864,7 +3904,7 @@
         "concurrentEvent": {
           "label": "Extra simultaneous wedding",
           "detail": "Beyond the number of parallel weddings included.",
-          "price": "€19 / month"
+          "price": "{amount} / month"
         }
       },
       "overagesTitle": "Overages",
@@ -3872,17 +3912,17 @@
         "message": {
           "label": "SMS / WhatsApp",
           "detail": "Beyond the included message bundle.",
-          "price": "€0.06 / msg"
+          "price": "{amount} / msg"
         },
         "guest": {
           "label": "Guest beyond the cap",
           "detail": "Per extra guest above the limit.",
-          "price": "€0.25 / guest"
+          "price": "{amount} / guest"
         },
         "storage": {
           "label": "Storage",
           "detail": "Beyond the storage included in the plan.",
-          "price": "€0.03 / GB / month"
+          "price": "{amount} / GB / month"
         }
       },
       "overagesNote": "No hidden fees: overages are billed only as used, beyond what's included.",
@@ -3977,7 +4017,7 @@
       "essential": "Essential",
       "premium": "Premium"
     },
-    "retentionShort": "Gallery {days, plural, =1 {# day} other {# days}} after the wedding",
+    "retentionShort": "Gallery {days, plural, =0 {No shared gallery} =1 {# day} other {# days}} after the wedding",
     "features": {
       "invitationPage": "Personalised public invitation page",
       "qrCodes": "Unique QR code for every guest",
@@ -4074,29 +4114,30 @@
         "a_seats": "Unlimited seats"
       },
       "overflow": {
-        "whatsapp": "WhatsApp/SMS message beyond the bundle: €0.06/message",
-        "storage": "Storage beyond the quota: €0.03/GB/month",
+        "whatsapp": "WhatsApp/SMS message beyond the bundle: {price}/message",
+        "storage": "Storage beyond the quota: {price}/GB/month",
         "title": "Overages",
-        "guests": "Guest beyond the 150 cap: €0.25/guest",
-        "event": "Additional simultaneous event: €19/month (prorated)"
+        "guests": "Guest beyond the 150 cap: {price}/guest",
+        "event": "Additional simultaneous event: {price}/month (prorated)"
       },
-      "addons": "Add-ons: payments via your own Stripe account, extra seat +€19/month, extra wedding +€19/month."
+      "addons": "Add-ons: payments via your own Stripe account, extra wedding +{amount}/month."
     },
     "usTaxNote": "Prices exclude tax. Any local sales tax is added at checkout."
   },
   "Upgrade": {
     "title": "Activate your plan",
-    "subtitle": "One-shot payment, no subscription. You can extend the gallery to 5 years after the wedding.",
+    "subtitle": "One-shot payment, no subscription. Moving from Essential to Premium only costs the difference.",
     "selectPlan": "Choose this plan",
     "redirecting": "Redirecting…",
     "alreadyPremium": "You're already on the most complete plan.",
-    "galleryRetention": "Gallery active {days, plural, =1 {# day} other {# days}} after the wedding",
+    "upgradeRemaining": "You already paid {paid}. {amount} left to pay, {total} in total.",
+    "galleryRetention": "Gallery active {days, plural, =0 {No shared gallery} =1 {# day} other {# days}} after the wedding",
     "plans": {
-      "essential": "Essential — $40",
-      "premium": "Premium — $80"
+      "essential": "Essential",
+      "premium": "Premium"
     },
     "successTitle": "Payment confirmed",
-    "successBody": "Your event is now on the {plan} plan. Gallery active until D+{days}.",
+    "successBody": "Your event is now on the {plan} plan.{days, plural, =0 {} other { Gallery active until D+#.}}",
     "processingTitle": "Payment being processed",
     "processingBody": "We're finalising your payment. Refresh this page in a few seconds to see your new plan.",
     "cancelledTitle": "Payment cancelled",
@@ -4112,9 +4153,23 @@
       "stripe_driver_not_configured": "Stripe not configured on this environment",
       "reconciliation": "The Stripe webhook is delayed. The payment was received but the upgrade will apply in a few moments. Refresh the page.",
       "network": "Network error, try again",
+      "plan_not_an_upgrade": "This event already has this plan or a higher one",
+      "event_not_found": "Event not found",
+      "mock_payments_disabled": "Test payment is not available",
       "unknown": "Something went wrong. Try again."
     },
     "upsell": {
+      "errors": {
+        "invalid_input": "Invalid data",
+        "forbidden": "You don't have permissions on this event",
+        "plan_required": "Activate a plan for this event first",
+        "premium_required": "The HD archive is only available with the Premium plan",
+        "already_purchased": "The HD archive is already active",
+        "invalid_plan_price": "Offer unavailable for this currency",
+        "stripe_driver_not_configured": "Payment is not available right now",
+        "network": "Network error, try again",
+        "unknown": "Something went wrong. Try again."
+      },
       "eyebrow": "AFTER THE WEDDING",
       "title": "Keep your photos in high definition",
       "subtitle": "Your gallery stays online for five years, and you download everything at original quality.",
@@ -4247,7 +4302,8 @@
     "themePrimary": "Primary colour",
     "timezone": "Time zone",
     "venueAddress": "Venue address",
-    "venueName": "Venue name"
+    "venueName": "Venue name",
+    "hexCodeLabel": "{label} (hex code)"
   },
   "Billing": {
     "paygHistory": {
@@ -4554,7 +4610,16 @@
       "description": "Publisher, host and legal information for the Wedillybird service."
     }
   },
+  "NotFound": {
+    "eyebrow": "Error 404",
+    "title": "This page flew away",
+    "body": "This address does not exist or has moved. Go back to the home page, or see a demo invitation.",
+    "home": "Back to home",
+    "demo": "See the demo",
+    "contact": "Contact us"
+  },
   "CookieConsent": {
+    "short": "Cookie-free audience measurement. Session replay and Meta pixel only with your consent.",
     "title": "Cookies and analytics",
     "bodyBefore": "We measure site traffic anonymously, without cookies (PostHog, cookieless mode). With your consent, we also record how you browse (session replay, heatmaps) to improve the site, and enable the Meta pixel. Details in our ",
     "policyLink": "cookie policy",
@@ -4583,7 +4648,7 @@
     "error": "Something failed. Please try again.",
     "defaultTableName": "Table {n}",
     "addTable": "Add a table",
-    "stats": "{seated} seated of {total} · {tables} tables",
+    "stats": "{seated} seated of {total} · {tables, plural, =0 {no tables} one {# table} other {# tables}}",
     "deleteConfirm": "Delete \"{name}\"? Its guests will return to the unassigned list.",
     "noAttending": "No confirmed guests yet. \"Attending\" replies will show up here to seat.",
     "unassignedTitle": "Unassigned",
@@ -4986,7 +5051,7 @@
     "messagingCustomApproved": "Your template is approved.",
     "messagingCustomPending": "Your template is under review.",
     "messagingPersonalSectionTitle": "Personal note",
-    "messagingPersonalSectionDescription": "A personal touch inserted in place of {placeholder} in every invitation ({max} characters max).",
+    "messagingPersonalSectionDescription": "A personal touch added to every invitation (up to {max} characters).",
     "messagingPersonalLabel": "Your message",
     "messagingPersonalPlaceholder": "We look forward to seeing you there.",
     "messagingChannelSectionTitle": "Preferred channel",
@@ -5084,7 +5149,14 @@
     "deliveryUndelivered": "Undelivered",
     "deliveryFailed": "Failed",
     "deliveryWarning": "{count, plural, one {# text wasn't delivered — possible carrier filtering. Contact support if it persists.} other {# texts weren't delivered — possible carrier filtering. Contact support if it persists.}}",
-    "broadcastQueuedNote": "Queued for sending — the real delivery status appears below as confirmations arrive."
+    "broadcastQueuedNote": "Queued for sending — the real delivery status appears below as confirmations arrive.",
+    "editHexCodeLabel": "{label} (hex code)",
+    "broadcastConfirmYes": "{count, plural, one {Send to # guest} other {Send to # guests}}",
+    "broadcastConfirmNo": "Cancel",
+    "editInvitationSectionTitle": "Invitation",
+    "editInvitationSectionDescription": "Choose the animated opening, the music and the couple's photo.",
+    "editCinematicLabel": "Animated opening",
+    "editMusicLabel": "Music"
   },
   "MonMariage": {
     "common": {
@@ -5160,6 +5232,11 @@
         "copy": "Copy link",
         "copied": "Copied",
         "linkAria": "Your referral link"
+      },
+      "noEvent": {
+        "title": "Create your wedding",
+        "body": "Enter the date and venue to open your space: guests, budget, seating plan.",
+        "cta": "Create my wedding"
       }
     },
     "dashboard": {
@@ -5206,7 +5283,8 @@
       "preview": "Preview",
       "qrTitle": "Invitation QR code",
       "qrDesc": "Print it or display it on the big day.",
-      "planTitle": "Planning"
+      "planTitle": "Planning",
+      "customize": "Customize"
     },
     "planning": {
       "eyebrow": "Planning",
@@ -5278,7 +5356,8 @@
       "statusPaid": "Paid",
       "statusPartial": "Partial",
       "statusToPay": "To settle",
-      "statusPlanned": "Planned"
+      "statusPlanned": "Planned",
+      "setBudget": "Set my budget"
     },
     "vendors": {
       "eyebrow": "Directory",
@@ -5362,7 +5441,9 @@
       "receiptPdf": "PDF receipt",
       "overagesTitle": "Beyond your plan",
       "overagesHint": "charged only if you exceed",
-      "overagesFoot": "No surprise charges: you stay in control of your spending."
+      "overagesFoot": "No surprise charges: you stay in control of your spending.",
+      "noInvoices": "No invoices yet.",
+      "upsellPurchased": "Option active"
     },
     "seating": {
       "eyebrow": "Reception",
@@ -5469,7 +5550,78 @@
           "label": "Vendors",
           "short": "Vendors"
         }
-      }
+      },
+      "addElement": "Add an element",
+      "announceDeleted": "Element deleted.",
+      "announceTemplate": "Template “{name}” applied.",
+      "chooseElement": "Choose an element",
+      "chooseShape": "Choose a table shape",
+      "depthLabel": "Depth",
+      "done": "Done",
+      "elementSub": "{w} × {h} m",
+      "emptyDesc": "Add a first table, or start from a room template, to begin your plan.",
+      "emptyTitle": "Your room is empty",
+      "floorLabel": "Floor",
+      "hint3d": "Drag to rotate the view, pinch or scroll to zoom.",
+      "hintPlan": "Drag tables and elements to lay out your room.",
+      "honorLabel": "Head table",
+      "honorHint": "Reserved for the couple and their closest relatives.",
+      "inspectElementAria": "Details for {label}",
+      "locked": {
+        "title": "The seating plan is included in Premium",
+        "body": "Seat your guests table by table, in 2D or 3D. Upgrade to Premium to enable it.",
+        "cta": "See my plan"
+      },
+      "recenter": "Recenter the view",
+      "roomDefaultName": "Reception room",
+      "roomLengthLabel": "Length (m)",
+      "roomWidthLabel": "Width (m)",
+      "roomNameLabel": "Room name",
+      "roomNamePlaceholder": "E.g. Banquet hall",
+      "roomSetup": "Set up the room",
+      "rotateLeft": "Rotate left",
+      "rotateRight": "Rotate right",
+      "rotationLabel": "Rotation",
+      "statArea": "Area",
+      "statComfort_tight": "Tight room",
+      "statComfort_cosy": "Comfortable",
+      "statComfort_roomy": "Spacious",
+      "statSeated": "Seated",
+      "statSeats": "Seats at {tables, plural, one {# table} other {# tables}}",
+      "templatesLabel": "Room templates",
+      "view3d": "3D",
+      "viewLabel": "Display mode",
+      "viewPlan": "Plan",
+      "widthLabel": "Width",
+      "floorCarpet": "Carpet",
+      "floorConcrete": "Concrete",
+      "floorGrass": "Grass",
+      "floorMarble": "Marble",
+      "floorParquet": "Parquet",
+      "elArch": "Arch",
+      "elBar": "Bar",
+      "elBuffet": "Buffet",
+      "elCake": "Wedding cake",
+      "elDancefloor": "Dance floor",
+      "elDj": "DJ",
+      "elEntrance": "Entrance",
+      "elGifts": "Gift table",
+      "elGuestbook": "Guestbook",
+      "elPhotobooth": "Photo booth",
+      "elPlant": "Plant",
+      "elStage": "Stage",
+      "shapeImperial": "Imperial",
+      "shapeImperialShort": "Imperial",
+      "shapeOval": "Oval",
+      "shapeOvalShort": "Oval",
+      "shapeSquare": "Square",
+      "shapeSquareShort": "Square",
+      "shapeSweetheart": "Sweetheart table",
+      "shapeSweetheartShort": "Couple",
+      "tplBallroom": "Ballroom",
+      "tplGarden": "Garden",
+      "tplRestaurant": "Restaurant",
+      "tplTent": "Marquee"
     },
     "nav": {
       "home": "Home",
@@ -5479,6 +5631,174 @@
       "budget": "Budget",
       "seating": "Seating",
       "forfait": "Plan"
+    },
+    "data": {
+      "attachKinds": {
+        "devis": "Quote",
+        "contrat": "Contract",
+        "photo": "Photo",
+        "facture": "Invoice",
+        "autre": "Other",
+        "receiptOther": "Other document"
+      },
+      "cats": {
+        "lieu": "Venue",
+        "traiteur": "Caterer",
+        "photo": "Photographer",
+        "musique": "Music",
+        "fleurs": "Flowers",
+        "patisserie": "Pastry",
+        "tenues": "Attire",
+        "papeterie": "Stationery"
+      },
+      "guestStatus": {
+        "confirmed": "Confirmed",
+        "declined": "Declined",
+        "noreply": "No reply",
+        "pending": "Pending",
+        "unknown": "Unknown status"
+      },
+      "invoices": {
+        "essentielPlan": "Essential plan",
+        "hdUpsell": "Post-wedding HD option",
+        "premiumPlan": "Premium plan"
+      },
+      "overages": {
+        "guest": {
+          "label": "Extra guest",
+          "sub": "Beyond your plan's invitation limit",
+          "price": "€0.25 / guest"
+        },
+        "message": {
+          "label": "Extra message",
+          "sub": "SMS or WhatsApp beyond the plan",
+          "price": "€0.06 / message"
+        },
+        "storage": {
+          "label": "Extra storage",
+          "sub": "Photos beyond the included space",
+          "price": "€0.03 / GB / month"
+        }
+      },
+      "paymentKind": {
+        "balance": "Balance",
+        "deposit": "Deposit"
+      },
+      "plans": {
+        "essentiel": {
+          "name": "Essential",
+          "tagline": "The essentials to invite and track replies",
+          "feats": {
+            "guests": "100 invitations",
+            "invitations": "Animated invitation, WhatsApp and email",
+            "rsvp": "Live reply tracking",
+            "qr": "Entrance QR code for each guest"
+          }
+        },
+        "premium": {
+          "name": "Premium",
+          "tagline": "To share and keep all your memories",
+          "feats": {
+            "guests": "250 invitations",
+            "gallery": "Shared HD gallery, 6 months",
+            "essential": "Everything in Essential",
+            "albums": "PDF album of the day",
+            "faceSearch": "Photo search by face"
+          }
+        }
+      },
+      "steps": {
+        "s1": {
+          "label": "Plan activated",
+          "when": "May 18",
+          "note": "Your Premium plan is active."
+        },
+        "s2": {
+          "label": "Invitation customized",
+          "when": "May 20",
+          "note": "Theme, music and photo chosen."
+        },
+        "s3": {
+          "label": "Invitations sent",
+          "when": "In progress",
+          "note": "Follow your guests' replies."
+        },
+        "s4": {
+          "label": "Seating plan",
+          "when": "July",
+          "note": "Seat your guests table by table."
+        },
+        "s5": {
+          "label": "Wedding day",
+          "when": "September 5",
+          "note": "Scan the QR codes at the entrance."
+        }
+      },
+      "vendorStatus": {
+        "a_contacter": "To contact",
+        "contacte": "Contacted",
+        "devis": "Quote received",
+        "reserve": "Booked",
+        "paye": "Paid",
+        "unknown": "Unknown status"
+      },
+      "phases": {
+        "p1": {
+          "label": "The big decisions",
+          "sub": "Several months ago",
+          "tasks": {
+            "t1": "Set the date and budget",
+            "t2": "Book the reception venue",
+            "t3": "Draw up the guest list"
+          }
+        },
+        "p2": {
+          "label": "Key vendors",
+          "sub": "6 to 9 months before",
+          "tasks": {
+            "t4": "Book the caterer",
+            "t5": "Choose the photographer",
+            "t6": "Book the music or DJ"
+          }
+        },
+        "p3": {
+          "label": "The invitations",
+          "sub": "3 to 4 months before",
+          "tasks": {
+            "t7": "Choose the invitation design",
+            "t8": "Send the invitations",
+            "t9": "Try on the outfits",
+            "t10": "Confirm the menu with the caterer"
+          }
+        },
+        "p4": {
+          "label": "The final details",
+          "sub": "1 to 2 months before",
+          "tasks": {
+            "t11": "Remind guests who haven't replied",
+            "t12": "Draw up the seating plan",
+            "t13": "Confirm timings with the vendors"
+          }
+        },
+        "p5": {
+          "label": "Wedding week",
+          "sub": "The home stretch",
+          "tasks": {
+            "t14": "Give the final list to the caterer",
+            "t15": "Prepare the tips",
+            "t16": "Rehearse the ceremony"
+          }
+        },
+        "p6": {
+          "label": "After the wedding",
+          "sub": "In the following weeks",
+          "tasks": {
+            "t17": "Thank the guests",
+            "t18": "Collect the photos",
+            "t19": "Pay the remaining balances"
+          }
+        }
+      }
     }
   },
   "CouplePortal": {

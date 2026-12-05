@@ -66,13 +66,17 @@ export async function GET(request: Request) {
     return NextResponse.redirect(new URL(next ?? '/onboarding', request.url), { status: 303 });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'UNKNOWN';
-    const errorCode =
-      message === 'LINK_EXPIRED'
-        ? 'expired'
-        : message === 'NO_ACTIVE_LINK'
-          ? 'no_active_link'
-          : message === 'INVALID_TOKEN'
-            ? 'invalid_token'
+    // Convex emballe le message (`[Request ID: …] Server Error … Uncaught
+    // Error: LINK_EXPIRED`) : une égalité stricte ne matchait jamais et tout
+    // finissait en « unknown ». On cherche le code dans le message.
+    const errorCode = message.includes('LINK_EXPIRED')
+      ? 'expired'
+      : message.includes('NO_ACTIVE_LINK')
+        ? 'no_active_link'
+        : message.includes('INVALID_TOKEN')
+          ? 'invalid_token'
+          : message.includes('ACCOUNT_SUSPENDED')
+            ? 'suspended'
             : 'unknown';
     return NextResponse.redirect(new URL(`/sign-in?error=${errorCode}`, request.url), {
       status: 303,

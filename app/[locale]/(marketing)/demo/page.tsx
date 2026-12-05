@@ -1,10 +1,9 @@
 import type { CSSProperties } from 'react';
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo/alternates';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ArrowLeft, RotateCcw, Sparkles } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
-import { OG_DEFAULT_IMAGES, TWITTER_DEFAULT_IMAGES } from '@/lib/seo/og';
-import { toOgLocale } from '@/lib/i18n/locale-tags';
 import { SAMPLE_EVENT_DATE_ISO } from '@/lib/invitation/sample-date';
 import { isCinematicId, DEFAULT_CINEMATIC } from '@/components/invitation/cinematics/registry';
 import { InvitationShell } from '@/components/invitation/invitation-shell';
@@ -40,8 +39,6 @@ const DEMO = {
   plusOnesAllowed: 1,
 } as const;
 
-const BASE_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://wedillybird.com';
-
 export async function generateMetadata({
   params,
 }: {
@@ -49,26 +46,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'Demo' });
-  return {
+  return pageMetadata({
+    locale,
+    path: '/demo',
     title: t('metaTitle'),
     description: t('metaDescription'),
-    alternates: { canonical: '/demo' },
-    openGraph: {
-      type: 'website',
-      url: `${BASE_URL}/demo`,
-      siteName: 'Wedillybird',
-      title: t('metaTitle'),
-      description: t('metaDescription'),
-      locale: toOgLocale(locale),
-      images: [...OG_DEFAULT_IMAGES],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: t('metaTitle'),
-      description: t('metaDescription'),
-      images: [...TWITTER_DEFAULT_IMAGES],
-    },
-  };
+  });
 }
 
 export default async function DemoInvitationPage({
@@ -104,15 +87,17 @@ export default async function DemoInvitationPage({
       className="paper-grain relative flex min-h-screen flex-col bg-[color:var(--color-ivory-50)]"
       style={themeStyle}
     >
-      {/* Bandeau démo — fixed top, au-dessus de la cinématique (z-50) pour que
-          le visiteur puisse toujours revenir au site ou créer la sienne. */}
-      <div className="fixed inset-x-0 top-0 z-[60] flex items-center justify-between gap-3 border-b border-[color:var(--color-border)] bg-[color:var(--color-ink-900)] px-4 py-2 text-white shadow-md sm:px-5">
+      {/* Bandeau démo — fixed top, SOUS la cinématique (z-50 : overlay de
+          l'ouverture). Au-dessus, « Créer la mienne » recouvrait le bouton
+          « Passer la cinématique » (INT-014). Une fois l'enveloppe ouverte ou
+          passée, le bandeau est visible et cliquable. */}
+      <div className="fixed inset-x-0 top-0 z-40 flex items-center justify-between gap-3 border-b border-[color:var(--color-border)] bg-[color:var(--color-ink-900)] px-4 py-2 text-white shadow-md sm:px-5">
         <div className="flex min-w-0 items-center gap-3">
           <Link
             href="/"
             className="focus-ring inline-flex shrink-0 items-center gap-1.5 font-mono text-[10px] tracking-[0.24em] text-white/80 uppercase transition-colors hover:text-white"
           >
-            <ArrowLeft className="h-3 w-3" strokeWidth={2} aria-hidden />
+            <ArrowLeft className="rtl-flip h-3 w-3" strokeWidth={2} aria-hidden />
             <span className="hidden sm:inline">{t('back')}</span>
           </Link>
           <span className="inline-flex min-w-0 items-center gap-2 font-mono text-[10px] tracking-[0.24em] uppercase">

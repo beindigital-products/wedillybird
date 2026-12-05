@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import { useTranslations, useLocale } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import type { CameraProblem } from '@/components/checkin/qr-scanner';
 import {
   checkInByTokenAction,
   undoCheckInAction,
@@ -48,6 +49,15 @@ interface Props {
   initialGuests: GuestForCheckIn[];
 }
 
+/** Minuscules sans accents, pour comparer « Élodie » et « elodie ». */
+function foldText(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
 const UNDO_WINDOW_MS = 30_000;
 const COOLDOWN_MS = 2_000;
 
@@ -58,6 +68,7 @@ export function CheckInManager({ eventId, initialGuests }: Props) {
   const [paused, setPaused] = useState(false);
   const [isOnline, setIsOnline] = useState(true);
   const [manualInput, setManualInput] = useState('');
+  const [cameraProblem, setCameraProblem] = useState<CameraProblem | null>(null);
   const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
   const [now, setNow] = useState<number>(() => Date.now());
   const [pending, startTransition] = useTransition();
@@ -229,11 +240,19 @@ export function CheckInManager({ eventId, initialGuests }: Props) {
     [eventId, handleOfflineScan, handleResult],
   );
 
+  // Repli saisie manuelle : le code OU le nom de l'invité (liste déjà en cache).
+  const nameMatches = (() => {
+    const q = foldText(manualInput);
+    if (q.length < 2) return [];
+    return initialGuests.filter((g) => foldText(g.fullName).includes(q)).slice(0, 6);
+  })();
+
   function onManualSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const token = manualInput.trim();
     if (!token) return;
-    submit(token);
+    // Un seul invité correspond au nom saisi : on le valide directement.
+    submit(nameMatches.length === 1 ? nameMatches[0]!.qrCodeToken : token);
     setManualInput('');
   }
 
@@ -293,18 +312,54 @@ export function CheckInManager({ eventId, initialGuests }: Props) {
         </div>
       ) : null}
 
-      <QrScanner onScan={submit} paused={paused || pending} />
+      <QrScanner onScan={submit} paused={paused || pending} onUnavailable={setCameraProblem} />
 
-      <form onSubmit={onManualSubmit} className="flex gap-2" data-testid="manual-form">
-        <Input
-          placeholder={t('manualPlaceholder')}
-          value={manualInput}
-          onChange={(e) => setManualInput(e.target.value)}
-          data-testid="manual-token"
-        />
-        <Button type="submit" variant="ghost" disabled={pending} data-testid="manual-submit">
-          {t('manualSubmit')}
-        </Button>
+      <form onSubmit={onManualSubmit} className="flex flex-col gap-2" data-testid="manual-form">
+        <label
+          htmlFor="manual-token"
+          className={
+            cameraProblem
+              ? 'text-sm font-medium text-[color:var(--color-ink-900)]'
+              : 'text-xs text-[color:var(--color-muted)]'
+          }
+        >
+          {t('manualLabel')}
+        </label>
+        <div className="flex gap-2">
+          <Input
+            id="manual-token"
+            placeholder={t('manualPlaceholder')}
+            value={manualInput}
+            onChange={(e) => setManualInput(e.target.value)}
+            autoComplete="off"
+            data-testid="manual-token"
+          />
+          <Button type="submit" variant="ghost" disabled={pending} data-testid="manual-submit">
+            {t('manualSubmit')}
+          </Button>
+        </div>
+        {nameMatches.length > 0 ? (
+          <ul className="flex flex-col gap-1" data-testid="manual-matches">
+            {nameMatches.map((g) => (
+              <li key={g._id}>
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => {
+                    submit(g.qrCodeToken);
+                    setManualInput('');
+                  }}
+                  className="focus-ring flex w-full items-center justify-between gap-3 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-left text-sm hover:bg-[color:var(--color-ivory-100)]"
+                >
+                  <span className="font-medium">{g.fullName}</span>
+                  <span className="text-xs text-[color:var(--color-muted)]">
+                    {g.checkedInAt ? t('matchAlready') : (g.category ?? t('matchValidate'))}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </form>
 
       <ul className="flex flex-col gap-2" data-testid="toast-list">

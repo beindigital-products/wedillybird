@@ -850,7 +850,7 @@ export function PlanningBoard({
                         type="button"
                         onClick={() => setDrawerSubtasks((arr) => arr.filter((_, xi) => xi !== i))}
                         aria-label={t('dialog.removeSubtask', { label: s.label })}
-                        className="focus-ring rounded p-0.5 text-[color:var(--color-muted-foreground)] hover:text-[color:var(--color-danger)]"
+                        className="focus-ring rounded p-0.5 text-[color:var(--color-muted-foreground)] hover:text-[color:var(--color-danger-text,var(--color-danger))]"
                       >
                         <X className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />
                       </button>
@@ -882,7 +882,10 @@ export function PlanningBoard({
               </div>
             </div>
             {formError ? (
-              <p role="alert" className="text-sm text-[color:var(--color-danger)]">
+              <p
+                role="alert"
+                className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+              >
                 {formError}
               </p>
             ) : null}
@@ -996,7 +999,10 @@ function SaveTemplateDialog({
             />
           </label>
           {error ? (
-            <p role="alert" className="text-sm text-[color:var(--color-danger)]">
+            <p
+              role="alert"
+              className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+            >
               {error}
             </p>
           ) : null}
@@ -1141,7 +1147,7 @@ function TemplateDialog({
                       type="button"
                       onClick={() => onDelete(tpl.id)}
                       aria-label={t('applyDialog.deleteTemplate', { name: tpl.label })}
-                      className="focus-ring absolute top-1.5 right-1.5 rounded-md p-1 text-[color:var(--color-muted-foreground)] transition-colors hover:text-[color:var(--color-danger)]"
+                      className="focus-ring absolute top-1.5 right-1.5 rounded-md p-1 text-[color:var(--color-muted-foreground)] transition-colors hover:text-[color:var(--color-danger-text,var(--color-danger))]"
                     >
                       <Trash2 className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden />
                     </button>
@@ -1278,7 +1284,7 @@ function PhaseView({
                 </h2>
                 {late > 0 ? (
                   <span
-                    className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 font-mono text-[9px] text-[color:var(--color-danger)]"
+                    className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 font-mono text-[9px] text-[color:var(--color-danger-text,var(--color-danger))]"
                     style={{ background: 'oklch(28% 0.06 25)' }}
                   >
                     {t('lateCount', { count: late })}
@@ -1352,7 +1358,7 @@ function PhaseView({
                       type="button"
                       onClick={() => onRemove(task)}
                       aria-label={t('removeTask', { title: task.title })}
-                      className="focus-ring rounded-md p-1 text-[color:var(--color-muted-foreground)] hover:text-[color:var(--color-danger)]"
+                      className="focus-ring rounded-md p-1 text-[color:var(--color-muted-foreground)] hover:text-[color:var(--color-danger-text,var(--color-danger))]"
                     >
                       <Trash2 className="h-3.5 w-3.5" strokeWidth={1.85} />
                     </button>
@@ -1879,7 +1885,7 @@ function ProgressCard({
           {t('progress.ratio', { done, total })}
         </span>
         {overdue > 0 ? (
-          <span className="inline-flex items-center gap-1 text-xs text-[color:var(--color-danger)]">
+          <span className="inline-flex items-center gap-1 text-xs text-[color:var(--color-danger-text,var(--color-danger))]">
             <AlertTriangle className="h-3.5 w-3.5 flex-shrink-0" strokeWidth={2} aria-hidden />{' '}
             {t('overdueCount', { count: overdue })}
           </span>

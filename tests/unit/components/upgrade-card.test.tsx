@@ -6,6 +6,7 @@ const fetchMock = vi.fn();
 const assignMock = vi.fn();
 
 vi.mock('next-intl', () => ({
+  useLocale: () => 'fr',
   useTranslations: () => (key: string, vars?: Record<string, unknown>) => {
     if (vars) {
       const parts = Object.entries(vars).map(([k, v]) => `${k}=${String(v)}`);
@@ -81,5 +82,55 @@ describe('UpgradeCard', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/forbidden/);
     expect(assignMock).not.toHaveBeenCalled();
+  });
+
+  it('FON-006 : une seule devise, celle du cookie géo (visiteur US = $40, jamais 29 €)', () => {
+    document.cookie = 'wbb_ccy=USD';
+    try {
+      render(<UpgradeCard eventId="evt_1" currentTier={undefined} currency="EUR" />);
+      const essential = screen.getByTestId('upgrade-plan-essential');
+      expect(essential).toHaveTextContent(/40/);
+      expect(essential).not.toHaveTextContent('€');
+      expect(screen.getByTestId('upgrade-plan-premium')).toHaveTextContent(/80/);
+    } finally {
+      document.cookie = 'wbb_ccy=; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+    }
+  });
+
+  it('FON-006 : le checkout reçoit la devise affichée', async () => {
+    document.cookie = 'wbb_ccy=USD';
+    fetchMock.mockResolvedValue({ ok: true, json: async () => ({ redirectUrl: '/x' }) });
+    const user = userEvent.setup();
+    try {
+      render(<UpgradeCard eventId="evt_1" currentTier={undefined} currency="EUR" />);
+      await user.click(screen.getByTestId('upgrade-cta-essential'));
+      await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+      expect(JSON.parse(fetchMock.mock.calls[0]![1].body).currency).toBe('USD');
+    } finally {
+      document.cookie = 'wbb_ccy=; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+    }
+  });
+
+  it('FON-009 : Essentiel → Premium affiche la différence (30 €) et le total (59 €)', () => {
+    render(<UpgradeCard eventId="evt_1" currentTier="essential" currency="EUR" />);
+    const premium = screen.getByTestId('upgrade-plan-premium');
+    expect(premium).toHaveTextContent(/30/);
+    // note « déjà réglé / reste à payer / total »
+    expect(screen.getByTestId('upgrade-remaining')).toHaveTextContent(/paid=29/);
+    expect(screen.getByTestId('upgrade-remaining')).toHaveTextContent(/amount=30/);
+    expect(screen.getByTestId('upgrade-remaining')).toHaveTextContent(/total=59/);
+  });
+
+  it('forfait neuf : aucune note de différence', () => {
+    render(<UpgradeCard eventId="evt_1" currentTier={undefined} currency="EUR" />);
+    expect(screen.queryByTestId('upgrade-remaining')).not.toBeInTheDocument();
+  });
+
+  it('un code d’erreur inconnu retombe sur un message générique (jamais une clé brute)', async () => {
+    fetchMock.mockResolvedValue({ ok: false, json: async () => ({ error: 'SOMETHING_ODD' }) });
+    const user = userEvent.setup();
+    render(<UpgradeCard eventId="evt_1" currentTier={undefined} currency="EUR" />);
+    await user.click(screen.getByTestId('upgrade-cta-premium'));
+    expect(await screen.findByRole('alert')).toHaveTextContent('errors.unknown');
   });
 });

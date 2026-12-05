@@ -202,7 +202,7 @@ export function ContactForm() {
       </div>
 
       {/* Honeypot — caché aux humains via CSS, les bots remplissent. */}
-      <div aria-hidden className="pointer-events-none absolute -left-[9999px] h-0 w-0 opacity-0">
+      <div aria-hidden className="wbb-trap">
         <Label htmlFor="contact-website">{t('websiteLabel')}</Label>
         <input
           id="contact-website"

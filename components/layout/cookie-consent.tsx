@@ -3,7 +3,8 @@
 import { useTranslations } from 'next-intl';
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Link } from '@/i18n/navigation';
+import { Link, usePathname } from '@/i18n/navigation';
+import { isBackOfficePath } from '@/lib/layout/invitation-path';
 import { CONSENT_STORAGE_KEY, setAnalyticsConsent } from '@/lib/analytics/posthog-client';
 
 /**
@@ -16,6 +17,14 @@ import { CONSENT_STORAGE_KEY, setAnalyticsConsent } from '@/lib/analytics/postho
  * - lien vers la politique de cookies ; le choix est réversible.
  *
  * Forme : une barre compacte collée en bas de l'écran, sur toute la largeur.
+ * Sur mobile : un résumé d'une ligne + deux boutons (≈ 110 px au lieu de
+ * 380 px, VIS-004). Le texte complet reste affiché dès `sm`, et la politique de
+ * cookies reste à un clic.
+ *
+ * Elle passe SOUS la cinématique de l'invitation (z-45 < z-50) : l'enveloppe
+ * n'est plus masquée à l'ouverture, la barre apparaît dès que la cinématique
+ * est terminée ou passée. Couleurs en tokens sémantiques : elle suit le thème
+ * sombre du back-office pro.
  * L'ancienne carte flottante (420 px, bas-gauche) recouvrait le sous-titre du
  * hero et, sur mobile, la moitié de l'écran (audit sept. 2026). La barre reste
  * sous le contenu utile : le CTA du hero est visible au-dessus.
@@ -27,21 +36,22 @@ import { CONSENT_STORAGE_KEY, setAnalyticsConsent } from '@/lib/analytics/postho
 export function CookieConsent() {
   const t = useTranslations('CookieConsent');
   const [show, setShow] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
-    // Délai pour une apparition plus fluide (ne pas bloquer le LCP)
-    const timer = setTimeout(() => {
-      let consent: string | null = null;
-      try {
-        consent = localStorage.getItem(CONSENT_STORAGE_KEY);
-      } catch {
-        /* stockage indisponible (navigation privée stricte) : on affiche */
-      }
-      if (!consent) {
-        setShow(true);
-      }
-    }, 1500);
-    return () => clearTimeout(timer);
+    // Pas de délai artificiel : un `setTimeout` de 1,5 s faisait apparaître la
+    // barre APRÈS le premier rendu, et Chrome la retenait alors comme nouvel
+    // élément LCP (+3 s sur mobile, PERF-002). La barre est compacte et
+    // s'affiche dès l'hydratation, plus petite que le contenu principal.
+    let consent: string | null = null;
+    try {
+      consent = localStorage.getItem(CONSENT_STORAGE_KEY);
+    } catch {
+      /* stockage indisponible (navigation privée stricte) : on affiche */
+    }
+    // Lecture du stockage navigateur : possible seulement après l'hydratation.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (!consent) setShow(true);
   }, []);
 
   const persist = (value: 'accepted' | 'declined') => {
@@ -70,10 +80,22 @@ export function CookieConsent() {
     <div
       role="region"
       aria-label={t('title')}
-      className="animate-in slide-in-from-bottom-4 fade-in fixed inset-x-0 bottom-0 z-[100] border-t border-[color:var(--color-border)] bg-white/95 shadow-[0_-8px_30px_-12px_rgba(0,0,0,0.18)] backdrop-blur duration-400 supports-[backdrop-filter]:bg-white/85"
+      data-theme={isBackOfficePath(pathname) ? 'dark' : undefined}
+      className="fixed inset-x-0 bottom-0 z-[45] border-t border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[0_-8px_30px_-12px_rgba(0,0,0,0.18)]"
     >
-      <div className="container-page flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:gap-6 sm:py-3.5">
-        <p className="flex-1 text-[13px] leading-snug text-[color:var(--color-ink-700)]">
+      <div className="container-page flex flex-col gap-2 py-2.5 sm:flex-row sm:items-center sm:gap-6 sm:py-3.5">
+        <p className="text-[12px] leading-snug text-[color:var(--color-ink-700)] sm:hidden">
+          <span className="font-semibold text-[color:var(--color-ink-900)]">{t('title')}</span>
+          <span aria-hidden> — </span>
+          {t('short')}{' '}
+          <Link
+            href="/legal/cookies"
+            className="font-medium text-[color:var(--color-ink-900)] underline underline-offset-2"
+          >
+            {t('policyLink')}
+          </Link>
+        </p>
+        <p className="hidden flex-1 text-[13px] leading-snug text-[color:var(--color-ink-700)] sm:block">
           <span className="font-semibold text-[color:var(--color-ink-900)]">{t('title')}</span>
           <span aria-hidden> — </span>
           {t('bodyBefore')}
@@ -85,12 +107,12 @@ export function CookieConsent() {
           </Link>
           {t('bodyAfter')}
         </p>
-        <div className="flex shrink-0 flex-row-reverse items-center gap-2 sm:flex-row">
+        <div className="flex shrink-0 flex-row items-center gap-2">
           <Button
             onClick={handleDecline}
             variant="outline"
             size="sm"
-            className="flex-1 sm:flex-none"
+            className="h-9 flex-1 px-3 text-[12px] sm:h-auto sm:flex-none sm:px-4 sm:text-sm"
           >
             {t('decline')}
           </Button>
@@ -98,7 +120,7 @@ export function CookieConsent() {
             onClick={handleAccept}
             variant="primary"
             size="sm"
-            className="flex-1 sm:flex-none"
+            className="h-9 flex-1 px-3 text-[12px] sm:h-auto sm:flex-none sm:px-4 sm:text-sm"
           >
             {t('accept')}
           </Button>

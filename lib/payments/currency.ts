@@ -88,23 +88,21 @@ export function pricesFromEur(eurMinor: number): Record<Currency, number> {
 }
 
 /**
- * Devise par défaut associée à une locale. Le français, l'allemand, l'italien,
- * l'espagnol et le portugais affichent en EUR ; l'anglais en USD ; l'arabe
- * tombe sur EUR (RTL ne dicte pas la devise — l'utilisateur peut overrider via
- * le sélecteur footer s'il préfère MAD/TND/XOF).
+ * Devise de repli quand AUCUN signal géographique n'est disponible (premier rendu
+ * sans cookie `wbb_ccy` ni en-tête pays : dev local, hors requête).
+ *
+ * La devise ne dérive JAMAIS de la langue (règle v2.4, FON-008/012) : changer de
+ * langue ne change que la traduction. L'ancienne table `LOCALE_DEFAULT_CURRENCY`
+ * (en → USD) faisait afficher des dollars à un Français lisant le site en
+ * anglais. Le pays de facturation se lit via `getRequestBillingCurrency()`
+ * (serveur) ou `useEffectiveCurrency()` (client, cookie `wbb_ccy`).
+ *
+ * @deprecated Garde la signature pour les appelants historiques ; l'argument est
+ * ignoré. Préférer `getRequestBillingCurrency()`.
  */
-export const LOCALE_DEFAULT_CURRENCY: Record<Locale, Currency> = {
-  fr: 'EUR',
-  en: 'USD',
-  es: 'EUR',
-  it: 'EUR',
-  pt: 'EUR',
-  de: 'EUR',
-  ar: 'EUR',
-};
-
-export function defaultCurrencyForLocale(locale: Locale): Currency {
-  return LOCALE_DEFAULT_CURRENCY[locale];
+export function defaultCurrencyForLocale(locale?: Locale): Currency {
+  void locale;
+  return 'EUR';
 }
 
 /**

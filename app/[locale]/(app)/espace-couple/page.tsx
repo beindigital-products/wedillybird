@@ -75,6 +75,7 @@ export default async function CoupleSpacePage({ params }: { params: Promise<{ lo
                       day: 'numeric',
                       month: 'long',
                       year: 'numeric',
+                      timeZone: w.timezone,
                     })}
                   </span>
                   {w.venue ? (

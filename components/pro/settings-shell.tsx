@@ -173,10 +173,10 @@ export function SettingsShell({
                   'focus-ring flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors',
                   section === n.k
                     ? n.danger
-                      ? 'bg-[color:var(--color-danger)]/12 font-medium text-[color:var(--color-danger)]'
+                      ? 'bg-[color:var(--color-danger)]/12 font-medium text-[color:var(--color-danger-text,var(--color-danger))]'
                       : 'bg-[color:var(--color-surface-elevated)] font-medium text-[color:var(--color-foreground)]'
                     : n.danger
-                      ? 'text-[color:var(--color-danger)]/80 hover:text-[color:var(--color-danger)]'
+                      ? 'text-[color:var(--color-danger-text,var(--color-danger))] hover:text-[color:var(--color-danger-text,var(--color-danger))]'
                       : 'text-[color:var(--color-muted-foreground)] hover:text-[color:var(--color-foreground)]',
                 )}
               >

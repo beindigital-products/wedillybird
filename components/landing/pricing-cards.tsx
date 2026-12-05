@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'motion/react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Calendar, Check, ShieldCheck, Sparkles, Star } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { buttonVariants } from '@/components/ui/button';
@@ -38,13 +38,14 @@ interface Props {
  */
 export function LandingPricingCards({ defaultCurrency }: Props) {
   const currency = useEffectiveCurrency(defaultCurrency);
+  const locale = useLocale();
   // getPlanPrice/getUpsellPrice appliquent l'override USD marché (cf. plans.ts)
   // avant de retomber sur la conversion EUR pour les autres devises.
   const prices = {
-    essential: formatAmount(getPlanPrice('essential', currency), currency),
-    premium: formatAmount(getPlanPrice('premium', currency), currency),
+    essential: formatAmount(getPlanPrice('essential', currency), currency, locale),
+    premium: formatAmount(getPlanPrice('premium', currency), currency, locale),
   };
-  const upsellPriceLabel = formatAmount(getUpsellPrice(currency), currency);
+  const upsellPriceLabel = formatAmount(getUpsellPrice(currency), currency, locale);
 
   const t = useTranslations('Landing');
   const tPlans = useTranslations('Plans');

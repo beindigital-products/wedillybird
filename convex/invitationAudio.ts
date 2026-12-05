@@ -1,6 +1,7 @@
 'use node';
 
 import { v } from 'convex/values';
+import { requireUserId } from './lib/identity';
 import { internal } from './_generated/api';
 import { action } from './_generated/server';
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
@@ -56,13 +57,11 @@ function getS3(): S3Client {
 export const createInvitationMusicUploadUrl = action({
   args: {
     eventId: v.id('events'),
-    requesterId: v.id('users'),
+    requesterId: v.optional(v.id('users')), // ignoré : identité = ctx.auth,
     contentType: v.string(),
   },
-  handler: async (
-    ctx,
-    { eventId, requesterId, contentType },
-  ): Promise<{ uploadUrl: string; s3Key: string }> => {
+  handler: async (ctx, { eventId, contentType }): Promise<{ uploadUrl: string; s3Key: string }> => {
+    const requesterId = await requireUserId(ctx);
     await ctx.runQuery(internal.coupleSpace.assertOwnerCanCustomizeInvitation, {
       eventId,
       requesterId,
@@ -90,13 +89,11 @@ export const createInvitationMusicUploadUrl = action({
 export const createInvitationPhotoUploadUrl = action({
   args: {
     eventId: v.id('events'),
-    requesterId: v.id('users'),
+    requesterId: v.optional(v.id('users')), // ignoré : identité = ctx.auth,
     contentType: v.string(),
   },
-  handler: async (
-    ctx,
-    { eventId, requesterId, contentType },
-  ): Promise<{ uploadUrl: string; s3Key: string }> => {
+  handler: async (ctx, { eventId, contentType }): Promise<{ uploadUrl: string; s3Key: string }> => {
+    const requesterId = await requireUserId(ctx);
     await ctx.runQuery(internal.coupleSpace.assertOwnerCanCustomizeInvitation, {
       eventId,
       requesterId,

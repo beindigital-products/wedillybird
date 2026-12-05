@@ -1,31 +1,21 @@
 import { v } from 'convex/values';
 import { mutation, query } from './_generated/server';
-import type { Doc, Id } from './_generated/dataModel';
+import type { Doc } from './_generated/dataModel';
 import { computePlatformAnalytics, computeRefundOutcome } from './lib/analytics';
 import { reverseReferralBySession, restoreCreditForRefundedSession } from './affiliate';
 import { DEFAULT_COMPED_EVENT_PLAN, galleryExpiresAtFor } from './lib/eventPlan';
 import { isSuspended } from './lib/accountStatus';
+import { requireAdmin } from './lib/identity';
 import { newPurge, purgeSummary, purgeUser } from './lib/purge';
-
-async function assertAdmin(
-  ctx: { db: { get: (id: Id<'users'>) => Promise<{ role: string } | null> } },
-  adminId: Id<'users'>,
-) {
-  const user = await ctx.db.get(adminId);
-  if (!user || user.role !== 'admin') {
-    throw new Error('FORBIDDEN: admin role required');
-  }
-  return user;
-}
 
 // ---------------------------------------------------------------------------
 // Dashboard KPI
 // ---------------------------------------------------------------------------
 
 export const dashboardKpi = query({
-  args: { adminId: v.id('users') },
-  handler: async (ctx, { adminId }) => {
-    await assertAdmin(ctx, adminId);
+  args: { adminId: v.optional(v.id('users')) },
+  handler: async (ctx) => {
+    await requireAdmin(ctx);
 
     const allUsers = await ctx.db.query('users').collect();
     const allEvents = await ctx.db.query('events').collect();
@@ -136,9 +126,9 @@ export const dashboardKpi = query({
 // ---------------------------------------------------------------------------
 
 export const platformAnalytics = query({
-  args: { adminId: v.id('users'), now: v.optional(v.number()) },
-  handler: async (ctx, { adminId, now: nowArg }) => {
-    await assertAdmin(ctx, adminId);
+  args: { adminId: v.optional(v.id('users')), now: v.optional(v.number()) },
+  handler: async (ctx, { now: nowArg }) => {
+    await requireAdmin(ctx);
     const now = nowArg ?? Date.now();
 
     const [users, events, payments, orgs] = await Promise.all([
@@ -157,9 +147,9 @@ export const platformAnalytics = query({
 // ---------------------------------------------------------------------------
 
 export const listUsers = query({
-  args: { adminId: v.id('users') },
-  handler: async (ctx, { adminId }) => {
-    await assertAdmin(ctx, adminId);
+  args: { adminId: v.optional(v.id('users')) },
+  handler: async (ctx) => {
+    await requireAdmin(ctx);
     const users = await ctx.db.query('users').collect();
 
     // Qui est partenaire ? L'information vit sur `affiliates.ownerUserId`, pas
@@ -210,9 +200,9 @@ export const listUsers = query({
 // ---------------------------------------------------------------------------
 
 export const listAllEvents = query({
-  args: { adminId: v.id('users') },
-  handler: async (ctx, { adminId }) => {
-    await assertAdmin(ctx, adminId);
+  args: { adminId: v.optional(v.id('users')) },
+  handler: async (ctx) => {
+    await requireAdmin(ctx);
     const events = await ctx.db.query('events').collect();
     const ownerIds = [...new Set(events.map((e) => e.ownerId))];
     const owners = await Promise.all(ownerIds.map((id) => ctx.db.get(id)));
@@ -243,9 +233,9 @@ export const listAllEvents = query({
 // ---------------------------------------------------------------------------
 
 export const listAllPayments = query({
-  args: { adminId: v.id('users') },
-  handler: async (ctx, { adminId }) => {
-    await assertAdmin(ctx, adminId);
+  args: { adminId: v.optional(v.id('users')) },
+  handler: async (ctx) => {
+    await requireAdmin(ctx);
     const payments = await ctx.db.query('payments').collect();
     const userIds = [...new Set(payments.map((p) => p.userId))];
     const users = await Promise.all(userIds.map((id) => ctx.db.get(id)));
@@ -279,7 +269,7 @@ export const listAllPayments = query({
 
 export const logAction = mutation({
   args: {
-    adminId: v.id('users'),
+    adminId: v.optional(v.id('users')),
     action: v.string(),
     targetType: v.union(
       v.literal('coupon'),
@@ -290,8 +280,8 @@ export const logAction = mutation({
     targetId: v.string(),
     details: v.optional(v.string()),
   },
-  handler: async (ctx, { adminId, action, targetType, targetId, details }) => {
-    await assertAdmin(ctx, adminId);
+  handler: async (ctx, { action, targetType, targetId, details }) => {
+    const adminId = (await requireAdmin(ctx))._id;
     await ctx.db.insert('adminAuditLog', {
       adminId,
       action,
@@ -311,9 +301,9 @@ export const logAction = mutation({
 // ---------------------------------------------------------------------------
 
 export const getPaymentRefundInfo = query({
-  args: { adminId: v.id('users'), paymentId: v.id('payments') },
-  handler: async (ctx, { adminId, paymentId }) => {
-    await assertAdmin(ctx, adminId);
+  args: { adminId: v.optional(v.id('users')), paymentId: v.id('payments') },
+  handler: async (ctx, { paymentId }) => {
+    await requireAdmin(ctx);
     const p = await ctx.db.get(paymentId);
     if (!p) throw new Error('PAYMENT_NOT_FOUND');
     return {
@@ -330,7 +320,7 @@ export const getPaymentRefundInfo = query({
 
 export const markPaymentRefunded = mutation({
   args: {
-    adminId: v.id('users'),
+    adminId: v.optional(v.id('users')),
     paymentId: v.id('payments'),
     refundAmountMinor: v.number(),
     /**
@@ -344,11 +334,8 @@ export const markPaymentRefunded = mutation({
     totalRefundedMinor: v.optional(v.number()),
     stripeRefundId: v.optional(v.string()),
   },
-  handler: async (
-    ctx,
-    { adminId, paymentId, refundAmountMinor, totalRefundedMinor, stripeRefundId },
-  ) => {
-    await assertAdmin(ctx, adminId);
+  handler: async (ctx, { paymentId, refundAmountMinor, totalRefundedMinor, stripeRefundId }) => {
+    const adminId = (await requireAdmin(ctx))._id;
     const p = await ctx.db.get(paymentId);
     if (!p) throw new Error('PAYMENT_NOT_FOUND');
 
@@ -401,9 +388,9 @@ export const markPaymentRefunded = mutation({
 // ---------------------------------------------------------------------------
 
 export const listAllOrganizations = query({
-  args: { adminId: v.id('users') },
-  handler: async (ctx, { adminId }) => {
-    await assertAdmin(ctx, adminId);
+  args: { adminId: v.optional(v.id('users')) },
+  handler: async (ctx) => {
+    await requireAdmin(ctx);
     const orgs = await ctx.db.query('organizations').collect();
     const ownerIds = [...new Set(orgs.map((o) => o.ownerId))];
     const owners = await Promise.all(ownerIds.map((id) => ctx.db.get(id)));
@@ -436,9 +423,9 @@ export const listAllOrganizations = query({
 // ---------------------------------------------------------------------------
 
 export const getOrgSubscriptionInfo = query({
-  args: { adminId: v.id('users'), organizationId: v.id('organizations') },
-  handler: async (ctx, { adminId, organizationId }) => {
-    await assertAdmin(ctx, adminId);
+  args: { adminId: v.optional(v.id('users')), organizationId: v.id('organizations') },
+  handler: async (ctx, { organizationId }) => {
+    await requireAdmin(ctx);
     const o = await ctx.db.get(organizationId);
     if (!o) throw new Error('ORG_NOT_FOUND');
     return {
@@ -455,12 +442,12 @@ export const getOrgSubscriptionInfo = query({
 
 export const markSubscriptionCanceled = mutation({
   args: {
-    adminId: v.id('users'),
+    adminId: v.optional(v.id('users')),
     organizationId: v.id('organizations'),
     mode: v.union(v.literal('period_end'), v.literal('immediate')),
   },
-  handler: async (ctx, { adminId, organizationId, mode }) => {
-    await assertAdmin(ctx, adminId);
+  handler: async (ctx, { organizationId, mode }) => {
+    const adminId = (await requireAdmin(ctx))._id;
     const o = await ctx.db.get(organizationId);
     if (!o) throw new Error('ORG_NOT_FOUND');
     const previousStatus = o.subscriptionStatus;
@@ -489,9 +476,9 @@ export const markSubscriptionCanceled = mutation({
 });
 
 export const markSubscriptionReactivated = mutation({
-  args: { adminId: v.id('users'), organizationId: v.id('organizations') },
-  handler: async (ctx, { adminId, organizationId }) => {
-    await assertAdmin(ctx, adminId);
+  args: { adminId: v.optional(v.id('users')), organizationId: v.id('organizations') },
+  handler: async (ctx, { organizationId }) => {
+    const adminId = (await requireAdmin(ctx))._id;
     const o = await ctx.db.get(organizationId);
     if (!o) throw new Error('ORG_NOT_FOUND');
     await ctx.db.patch(organizationId, {
@@ -515,9 +502,9 @@ export const markSubscriptionReactivated = mutation({
 // ---------------------------------------------------------------------------
 
 export const listPendingPhotos = query({
-  args: { adminId: v.id('users') },
-  handler: async (ctx, { adminId }) => {
-    await assertAdmin(ctx, adminId);
+  args: { adminId: v.optional(v.id('users')) },
+  handler: async (ctx) => {
+    await requireAdmin(ctx);
     const photos = await ctx.db.query('photos').collect();
     const pending = photos.filter((p) => p.status === 'pending');
 
@@ -537,9 +524,9 @@ export const listPendingPhotos = query({
 });
 
 export const listAllWhatsappTemplates = query({
-  args: { adminId: v.id('users') },
-  handler: async (ctx, { adminId }) => {
-    await assertAdmin(ctx, adminId);
+  args: { adminId: v.optional(v.id('users')) },
+  handler: async (ctx) => {
+    await requireAdmin(ctx);
     const templates = await ctx.db.query('whatsappTemplates').collect();
     return templates.map((t) => ({
       _id: t._id,
@@ -561,9 +548,9 @@ export const listAllWhatsappTemplates = query({
 // ---------------------------------------------------------------------------
 
 export const listNewsletterSubscribers = query({
-  args: { adminId: v.id('users') },
-  handler: async (ctx, { adminId }) => {
-    await assertAdmin(ctx, adminId);
+  args: { adminId: v.optional(v.id('users')) },
+  handler: async (ctx) => {
+    await requireAdmin(ctx);
     const subs = await ctx.db.query('newsletterSubscribers').collect();
     return subs.map((s) => ({
       _id: s._id,
@@ -581,9 +568,9 @@ export const listNewsletterSubscribers = query({
 // ---------------------------------------------------------------------------
 
 export const listAuditLog = query({
-  args: { adminId: v.id('users') },
-  handler: async (ctx, { adminId }) => {
-    await assertAdmin(ctx, adminId);
+  args: { adminId: v.optional(v.id('users')) },
+  handler: async (ctx) => {
+    await requireAdmin(ctx);
     const logs = await ctx.db.query('adminAuditLog').order('desc').collect();
 
     const adminIds = [...new Set(logs.map((l) => l.adminId))];
@@ -609,11 +596,11 @@ export const listAuditLog = query({
 
 export const suspendUser = mutation({
   args: {
-    adminId: v.id('users'),
+    adminId: v.optional(v.id('users')),
     targetUserId: v.id('users'),
   },
-  handler: async (ctx, { adminId, targetUserId }) => {
-    await assertAdmin(ctx, adminId);
+  handler: async (ctx, { targetUserId }) => {
+    const adminId = (await requireAdmin(ctx))._id;
     const target = await ctx.db.get(targetUserId);
     if (!target) throw new Error('USER_NOT_FOUND');
     if (target.role === 'admin') throw new Error('CANNOT_SUSPEND_ADMIN');
@@ -637,11 +624,11 @@ export const suspendUser = mutation({
 
 export const unsuspendUser = mutation({
   args: {
-    adminId: v.id('users'),
+    adminId: v.optional(v.id('users')),
     targetUserId: v.id('users'),
   },
-  handler: async (ctx, { adminId, targetUserId }) => {
-    await assertAdmin(ctx, adminId);
+  handler: async (ctx, { targetUserId }) => {
+    const adminId = (await requireAdmin(ctx))._id;
     const target = await ctx.db.get(targetUserId);
     if (!target) throw new Error('USER_NOT_FOUND');
     if (!isSuspended(target)) throw new Error('USER_NOT_SUSPENDED');
@@ -663,12 +650,12 @@ export const unsuspendUser = mutation({
 
 export const changeUserRole = mutation({
   args: {
-    adminId: v.id('users'),
+    adminId: v.optional(v.id('users')),
     targetUserId: v.id('users'),
     newRole: v.union(v.literal('couple'), v.literal('pro'), v.literal('guest'), v.literal('admin')),
   },
-  handler: async (ctx, { adminId, targetUserId, newRole }) => {
-    await assertAdmin(ctx, adminId);
+  handler: async (ctx, { targetUserId, newRole }) => {
+    const adminId = (await requireAdmin(ctx))._id;
     const target = await ctx.db.get(targetUserId);
     if (!target) throw new Error('USER_NOT_FOUND');
 
@@ -718,9 +705,9 @@ function hasLiveSubscription(org: Doc<'organizations'>): boolean {
  * photos, paiements) et ce qui l'en empêche, avant de demander confirmation.
  */
 export const userDeletionPreview = query({
-  args: { adminId: v.id('users'), targetUserId: v.id('users') },
-  handler: async (ctx, { adminId, targetUserId }) => {
-    await assertAdmin(ctx, adminId);
+  args: { adminId: v.optional(v.id('users')), targetUserId: v.id('users') },
+  handler: async (ctx, { targetUserId }) => {
+    await requireAdmin(ctx);
     const target = await ctx.db.get(targetUserId);
     if (!target) return null;
 
@@ -836,12 +823,12 @@ export const userDeletionPreview = query({
  */
 export const deleteUser = mutation({
   args: {
-    adminId: v.id('users'),
+    adminId: v.optional(v.id('users')),
     targetUserId: v.id('users'),
     confirmLabel: v.string(),
   },
-  handler: async (ctx, { adminId, targetUserId, confirmLabel }) => {
-    await assertAdmin(ctx, adminId);
+  handler: async (ctx, { targetUserId, confirmLabel }) => {
+    const adminId = (await requireAdmin(ctx))._id;
     const target = await ctx.db.get(targetUserId);
     if (!target) throw new Error('USER_NOT_FOUND');
     // Un admin ne se supprime pas, et n'en supprime pas un autre : le rôle se
@@ -888,7 +875,7 @@ export const deleteUser = mutation({
 
 export const updateEventStatus = mutation({
   args: {
-    adminId: v.id('users'),
+    adminId: v.optional(v.id('users')),
     eventId: v.id('events'),
     newStatus: v.union(
       v.literal('draft'),
@@ -897,8 +884,8 @@ export const updateEventStatus = mutation({
       v.literal('cancelled'),
     ),
   },
-  handler: async (ctx, { adminId, eventId, newStatus }) => {
-    await assertAdmin(ctx, adminId);
+  handler: async (ctx, { eventId, newStatus }) => {
+    const adminId = (await requireAdmin(ctx))._id;
     const event = await ctx.db.get(eventId);
     if (!event) throw new Error('EVENT_NOT_FOUND');
 
@@ -918,12 +905,12 @@ export const updateEventStatus = mutation({
 
 export const adminModeratePhoto = mutation({
   args: {
-    adminId: v.id('users'),
+    adminId: v.optional(v.id('users')),
     photoId: v.id('photos'),
     decision: v.union(v.literal('approved'), v.literal('rejected')),
   },
-  handler: async (ctx, { adminId, photoId, decision }) => {
-    await assertAdmin(ctx, adminId);
+  handler: async (ctx, { photoId, decision }) => {
+    const adminId = (await requireAdmin(ctx))._id;
     const photo = await ctx.db.get(photoId);
     if (!photo) throw new Error('PHOTO_NOT_FOUND');
 
@@ -951,11 +938,11 @@ export const adminModeratePhoto = mutation({
 
 export const deleteEvent = mutation({
   args: {
-    adminId: v.id('users'),
+    adminId: v.optional(v.id('users')),
     eventId: v.id('events'),
   },
-  handler: async (ctx, { adminId, eventId }) => {
-    await assertAdmin(ctx, adminId);
+  handler: async (ctx, { eventId }) => {
+    const adminId = (await requireAdmin(ctx))._id;
     const event = await ctx.db.get(eventId);
     if (!event) throw new Error('EVENT_NOT_FOUND');
 
@@ -979,9 +966,9 @@ export const deleteEvent = mutation({
 // ---------------------------------------------------------------------------
 
 export const listPhotoBookOrders = query({
-  args: { adminId: v.id('users') },
-  handler: async (ctx, { adminId }) => {
-    await assertAdmin(ctx, adminId);
+  args: { adminId: v.optional(v.id('users')) },
+  handler: async (ctx) => {
+    await requireAdmin(ctx);
     const orders = await ctx.db.query('photoBookOrders').order('desc').collect();
     const eventIds = [...new Set(orders.map((o) => o.eventId))];
     const userIds = [...new Set(orders.map((o) => o.userId))];
@@ -1014,7 +1001,7 @@ export const listPhotoBookOrders = query({
 
 export const updatePhotoBookStatus = mutation({
   args: {
-    adminId: v.id('users'),
+    adminId: v.optional(v.id('users')),
     orderId: v.id('photoBookOrders'),
     status: v.union(
       v.literal('requested'),
@@ -1023,8 +1010,8 @@ export const updatePhotoBookStatus = mutation({
       v.literal('cancelled'),
     ),
   },
-  handler: async (ctx, { adminId, orderId, status }) => {
-    await assertAdmin(ctx, adminId);
+  handler: async (ctx, { orderId, status }) => {
+    const adminId = (await requireAdmin(ctx))._id;
     const order = await ctx.db.get(orderId);
     if (!order) throw new Error('ORDER_NOT_FOUND');
 
@@ -1053,15 +1040,15 @@ export const updatePhotoBookStatus = mutation({
 
 export const grantEventPlan = mutation({
   args: {
-    adminId: v.id('users'),
+    adminId: v.optional(v.id('users')),
     eventId: v.id('events'),
     /** Omis ⇒ `DEFAULT_COMPED_EVENT_PLAN` : on offre le palier complet. */
     planTier: v.optional(v.union(v.literal('essential'), v.literal('premium'))),
     /** Pourquoi (nom du partenariat, ticket support…) — atterrit dans l'audit. */
     reason: v.optional(v.string()),
   },
-  handler: async (ctx, { adminId, eventId, planTier, reason }) => {
-    await assertAdmin(ctx, adminId);
+  handler: async (ctx, { eventId, planTier, reason }) => {
+    const adminId = (await requireAdmin(ctx))._id;
     const event = await ctx.db.get(eventId);
     if (!event) throw new Error('EVENT_NOT_FOUND');
 
@@ -1099,12 +1086,12 @@ export const grantEventPlan = mutation({
  */
 export const revokeEventPlan = mutation({
   args: {
-    adminId: v.id('users'),
+    adminId: v.optional(v.id('users')),
     eventId: v.id('events'),
     reason: v.optional(v.string()),
   },
-  handler: async (ctx, { adminId, eventId, reason }) => {
-    await assertAdmin(ctx, adminId);
+  handler: async (ctx, { eventId, reason }) => {
+    const adminId = (await requireAdmin(ctx))._id;
     const event = await ctx.db.get(eventId);
     if (!event) throw new Error('EVENT_NOT_FOUND');
     if (!event.compedPlan) throw new Error('PLAN_NOT_COMPED');

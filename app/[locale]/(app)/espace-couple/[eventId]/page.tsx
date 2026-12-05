@@ -71,6 +71,7 @@ export default async function CoupleEventPage({
     day: 'numeric',
     month: 'long',
     year: 'numeric',
+    timeZone: overview.timezone,
   });
   const s = overview.guestStats;
 

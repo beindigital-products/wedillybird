@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import { cookies } from 'next/headers';
+import { GEO_CURRENCY_COOKIE, resolveBillingCurrency } from '@/lib/payments/billing-currency';
 import { z } from 'zod';
 import { getActiveSession } from '@/lib/auth/session';
 import { assertSameOrigin } from '@/lib/auth/csrf';
@@ -58,12 +60,23 @@ export async function POST(req: Request): Promise<Response> {
   if (!event.planTier) {
     return NextResponse.json({ error: 'PLAN_REQUIRED' }, { status: 409 });
   }
+  // L'archive HD prolonge une galerie qui existe : seul le Premium en a une.
+  // L'Essentiel est sans galerie partagée (FON-011) — pour y accéder, il passe
+  // d'abord Premium (à la différence de prix).
+  if (event.planTier !== 'premium') {
+    return NextResponse.json({ error: 'PREMIUM_REQUIRED' }, { status: 409 });
+  }
   if (event.hdUpsellPurchasedAt) {
     return NextResponse.json({ error: 'ALREADY_PURCHASED' }, { status: 409 });
   }
 
   const country = detectCountryFromHeaders(req.headers);
-  const routing = routePayment(country, { currency: parsed.currency });
+  const billingCurrency = resolveBillingCurrency({
+    explicit: parsed.currency,
+    cookie: (await cookies()).get(GEO_CURRENCY_COOKIE)?.value,
+    country,
+  });
+  const routing = routePayment(country, { currency: billingCurrency });
   const amountMinor = getUpsellPrice(routing.currency);
   if (amountMinor <= 0) {
     return NextResponse.json({ error: 'INVALID_PLAN_PRICE' }, { status: 400 });

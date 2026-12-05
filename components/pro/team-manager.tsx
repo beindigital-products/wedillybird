@@ -55,6 +55,7 @@ import {
   resendInviteAction,
   reactivateMemberAction,
 } from '@/app/[locale]/(app)/pro/actions';
+import { toast } from '@/components/ui/toast';
 
 export interface MemberItem {
   _id: string;
@@ -161,6 +162,7 @@ export function TeamManager({
   initialMembers,
 }: Props) {
   const t = useTranslations('Pro.main');
+  const tc = useTranslations('Common');
   const errLabel = makeErrLabel(t);
   const router = useRouter();
   const [members, setMembers] = useState<MemberItem[]>(initialMembers);
@@ -181,7 +183,7 @@ export function TeamManager({
     optimistic?.();
     start(async () => {
       const r = await fn();
-      if (!r.ok && r.error) alert(errLabel(r.error));
+      if (!r.ok && r.error) toast.error(errLabel(r.error));
       refresh();
     });
   }
@@ -336,7 +338,7 @@ export function TeamManager({
                               );
                           }}
                           disabled={pending}
-                          className="focus-ring inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] text-[color:var(--color-danger)] hover:opacity-80"
+                          className="focus-ring inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] text-[color:var(--color-danger-text,var(--color-danger))] hover:opacity-80"
                         >
                           <X className="h-3 w-3" strokeWidth={2} />
                           {t('team.cancel')}
@@ -361,7 +363,9 @@ export function TeamManager({
                   <th className="px-4 py-3 font-medium">{t('team.colContact')}</th>
                   <th className="px-4 py-3 font-medium">{t('team.colRole')}</th>
                   <th className="px-4 py-3 font-medium">{t('team.colStatus')}</th>
-                  <th className="px-4 py-3" />
+                  <th scope="col" className="px-4 py-3">
+                    <span className="sr-only">{tc('rowActions')}</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -603,7 +607,7 @@ function RowActions({
                   onRevoke();
                   setOpen(false);
                 }}
-                className="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm text-[color:var(--color-danger)] hover:bg-[color:var(--color-surface)]"
+                className="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm text-[color:var(--color-danger-text,var(--color-danger))] hover:bg-[color:var(--color-surface)]"
                 data-testid="revoke-member"
               >
                 <Ban className="h-3.5 w-3.5" strokeWidth={1.85} />
@@ -762,7 +766,10 @@ function InviteCard({
         </Select>
       </div>
       {error ? (
-        <p role="alert" className="text-sm text-[color:var(--color-danger)]">
+        <p
+          role="alert"
+          className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+        >
           {error}
         </p>
       ) : null}
@@ -880,7 +887,7 @@ function RolesTab({ counts }: { counts: MemberItem[] }) {
                   className={cn(
                     'px-4 py-3.5 text-sm',
                     cap.critical
-                      ? 'text-[color:var(--color-danger)]'
+                      ? 'text-[color:var(--color-danger-text,var(--color-danger))]'
                       : 'text-[color:var(--color-ink-700)]',
                   )}
                 >

@@ -11,8 +11,8 @@ import {
 const EVENT_DATE = Date.UTC(2026, 5, 20); // 20 juin 2026
 
 describe('galleryExpiresAtFor — rétention galerie par forfait', () => {
-  it('Essentiel : J+30 après l’event', () => {
-    expect(galleryExpiresAtFor('essential', EVENT_DATE)).toBe(EVENT_DATE + 30 * MS_PER_DAY);
+  it('Essentiel : pas de galerie partagée (grille canonique, FON-011)', () => {
+    expect(galleryExpiresAtFor('essential', EVENT_DATE)).toBeUndefined();
   });
 
   it('Premium : J+180 après l’event', () => {
@@ -25,8 +25,8 @@ describe('galleryExpiresAtFor — rétention galerie par forfait', () => {
     expect(galleryExpiresAtFor('premium', EVENT_DATE)).toBeGreaterThan(EVENT_DATE);
   });
 
-  it('la grille reste alignée sur la promesse commerciale (30 j / 6 mois)', () => {
-    expect(GALLERY_RETENTION_DAYS.essential).toBe(30);
+  it('la grille reste alignée sur la promesse commerciale (sans galerie / 6 mois / 5 ans)', () => {
+    expect(GALLERY_RETENTION_DAYS.essential).toBe(0);
     expect(GALLERY_RETENTION_DAYS.premium).toBe(180);
     expect(POST_EVENT_UPSELL_RETENTION_DAYS).toBe(5 * 365);
   });

@@ -102,6 +102,11 @@ export default async function ProWeddingHubPage({
           plan: tier ? TIER_LABEL[tier] : '—',
           eventNo: activeCount,
           eventCap: tier ? PRO_TIER_LIMITS[tier].activeEvents : null,
+          publishBlocked:
+            event!.status !== 'active' &&
+            tier !== null &&
+            PRO_TIER_LIMITS[tier].activeEvents != null &&
+            activeCount >= PRO_TIER_LIMITS[tier].activeEvents,
           guestCap: tier ? PRO_TIER_LIMITS[tier].guestsPerEvent : 150,
           guestTotal: counts.total,
           rsvp: { confirmed: counts.attending, declined: counts.declined, pending: counts.pending },

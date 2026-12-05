@@ -29,11 +29,15 @@ export async function POST(request: Request) {
   }
 
   try {
-    await getAuthedConvexClient().mutation(convexApi.verifyLinkPhone, {
-      userId: session.userId,
+    const result = await getAuthedConvexClient().mutation(convexApi.verifyLinkPhone, {
       phone: parsed.data.phone,
       code: parsed.data.code,
     });
+    // SEC-005 : un mauvais code est un résultat `{ ok: false }`, pas une
+    // exception (sinon le compteur d'essais n'est jamais persisté).
+    if (!result.ok) {
+      return NextResponse.json({ ok: false, error: result.error }, { status: 400 });
+    }
     return NextResponse.json({ ok: true });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'UNKNOWN';
@@ -51,6 +55,7 @@ function mapErrorCode(message: string): string {
   if (message.includes('LINK_EXPIRED')) return 'LINK_EXPIRED';
   if (message.includes('TOO_MANY_ATTEMPTS')) return 'TOO_MANY_ATTEMPTS';
   if (message.includes('INVALID_CODE')) return 'INVALID_CODE';
+  if (message.includes('PHONE_ALREADY_SET')) return 'PHONE_ALREADY_SET';
   if (message.includes('INVALID_PHONE')) return 'INVALID_PHONE';
   return 'UNKNOWN';
 }

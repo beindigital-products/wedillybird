@@ -18,6 +18,9 @@ import { newHarness, seedAdmin, seedEvent, seedUser, type Harness } from './util
 let t: Harness;
 let adminId: Id<'users'>;
 
+/** `admin:*` lit l'identité dans `ctx.auth` (SEC-001) : l'`adminId` en argument est ignoré. */
+const asAdmin = () => t.withIdentity({ subject: adminId });
+
 beforeEach(async () => {
   t = newHarness();
   adminId = await seedAdmin(t);
@@ -25,7 +28,7 @@ beforeEach(async () => {
 
 /** Partenaire tel que l'ouvre /admin/affiliates. */
 async function openPartner(code = 'TESTPART') {
-  return t.mutation(api.affiliate.createAffiliate, {
+  return t.withIdentity({ subject: adminId }).mutation(api.affiliate.createAffiliate, {
     adminId,
     code,
     kind: 'partner',
@@ -72,9 +75,13 @@ async function seedOrg(
 describe('affiliate.deleteAffiliate', () => {
   it('efface un partenaire de test et libère son code', async () => {
     const created = await openPartner();
-    await t.mutation(api.affiliate.deleteAffiliate, { adminId, affiliateId: created.id });
+    await t
+      .withIdentity({ subject: adminId })
+      .mutation(api.affiliate.deleteAffiliate, { adminId, affiliateId: created.id });
 
-    const remaining = await t.query(api.affiliate.listAffiliates, { adminId });
+    const remaining = await t
+      .withIdentity({ subject: adminId })
+      .query(api.affiliate.listAffiliates, { adminId });
     expect(remaining).toHaveLength(0);
 
     // Le code est unique en base : le reprendre est la preuve qu'il est rendu.
@@ -83,11 +90,23 @@ describe('affiliate.deleteAffiliate', () => {
 
   it("emporte les liens d'invitation du partenaire", async () => {
     const created = await openPartner();
-    await t.mutation(api.partnerInvites.create, { adminId, affiliateId: created.id });
-    expect(await t.query(api.partnerInvites.listForAdmin, { adminId })).toHaveLength(1);
+    await t
+      .withIdentity({ subject: adminId })
+      .mutation(api.partnerInvites.create, { adminId, affiliateId: created.id });
+    expect(
+      await t
+        .withIdentity({ subject: adminId })
+        .query(api.partnerInvites.listForAdmin, { adminId }),
+    ).toHaveLength(1);
 
-    await t.mutation(api.affiliate.deleteAffiliate, { adminId, affiliateId: created.id });
-    expect(await t.query(api.partnerInvites.listForAdmin, { adminId })).toHaveLength(0);
+    await t
+      .withIdentity({ subject: adminId })
+      .mutation(api.affiliate.deleteAffiliate, { adminId, affiliateId: created.id });
+    expect(
+      await t
+        .withIdentity({ subject: adminId })
+        .query(api.partnerInvites.listForAdmin, { adminId }),
+    ).toHaveLength(0);
   });
 
   it("refuse dès qu'une commission existe — le ledger est comptable", async () => {
@@ -106,24 +125,32 @@ describe('affiliate.deleteAffiliate', () => {
     });
 
     await expect(
-      t.mutation(api.affiliate.deleteAffiliate, { adminId, affiliateId: created.id }),
+      t
+        .withIdentity({ subject: adminId })
+        .mutation(api.affiliate.deleteAffiliate, { adminId, affiliateId: created.id }),
     ).rejects.toThrow(/AFFILIATE_HAS_REFERRALS/);
-    expect(await t.query(api.affiliate.listAffiliates, { adminId })).toHaveLength(1);
+    expect(
+      await t.withIdentity({ subject: adminId }).query(api.affiliate.listAffiliates, { adminId }),
+    ).toHaveLength(1);
   });
 
   it('reste réservée aux admins', async () => {
     const created = await openPartner();
     const intruder = await seedUser(t, { phone: '+33600000011', role: 'pro' });
     await expect(
-      t.mutation(api.affiliate.deleteAffiliate, { adminId: intruder, affiliateId: created.id }),
+      t
+        .withIdentity({ subject: intruder })
+        .mutation(api.affiliate.deleteAffiliate, { adminId: intruder, affiliateId: created.id }),
     ).rejects.toThrow(/FORBIDDEN/);
   });
 
   it('journalise la suppression avec le code effacé', async () => {
     const created = await openPartner('AUDITCODE');
-    await t.mutation(api.affiliate.deleteAffiliate, { adminId, affiliateId: created.id });
+    await t
+      .withIdentity({ subject: adminId })
+      .mutation(api.affiliate.deleteAffiliate, { adminId, affiliateId: created.id });
 
-    const log = await t.query(api.admin.listAuditLog, { adminId });
+    const log = await asAdmin().query(api.admin.listAuditLog, { adminId });
     const entry = log.find((l) => l.action === 'delete_affiliate');
     expect(entry).toBeDefined();
     expect(JSON.parse(entry!.details!)).toMatchObject({ code: 'AUDITCODE', kind: 'partner' });
@@ -174,7 +201,7 @@ describe('admin.deleteUser', () => {
       });
     });
 
-    const res = await t.mutation(api.admin.deleteUser, {
+    const res = await asAdmin().mutation(api.admin.deleteUser, {
       adminId,
       targetUserId: userId,
       confirmLabel: 'test@wedillybird.com',
@@ -194,7 +221,11 @@ describe('admin.deleteUser', () => {
   it('refuse un libellé de confirmation qui ne correspond pas', async () => {
     const userId = await seedUser(t, { email: 'confirm@wedillybird.com' });
     await expect(
-      t.mutation(api.admin.deleteUser, { adminId, targetUserId: userId, confirmLabel: 'confirm@' }),
+      asAdmin().mutation(api.admin.deleteUser, {
+        adminId,
+        targetUserId: userId,
+        confirmLabel: 'confirm@',
+      }),
     ).rejects.toThrow(/CONFIRM_MISMATCH/);
     await t.run(async (ctx) => {
       expect(await ctx.db.get(userId)).not.toBeNull();
@@ -204,7 +235,7 @@ describe('admin.deleteUser', () => {
   it('refuse un compte administrateur', async () => {
     const other = await seedAdmin(t, '+33600000002');
     await expect(
-      t.mutation(api.admin.deleteUser, {
+      asAdmin().mutation(api.admin.deleteUser, {
         adminId,
         targetUserId: other,
         confirmLabel: '+33600000002',
@@ -217,7 +248,7 @@ describe('admin.deleteUser', () => {
     await seedOrg(userId, { stripeSubscriptionId: 'sub_123', subscriptionStatus: 'active' });
 
     await expect(
-      t.mutation(api.admin.deleteUser, {
+      asAdmin().mutation(api.admin.deleteUser, {
         adminId,
         targetUserId: userId,
         confirmLabel: 'pro@wedillybird.com',
@@ -242,7 +273,7 @@ describe('admin.deleteUser', () => {
     );
 
     await expect(
-      t.mutation(api.admin.deleteUser, {
+      asAdmin().mutation(api.admin.deleteUser, {
         adminId,
         targetUserId: ownerId,
         confirmLabel: 'owner@wedillybird.com',
@@ -271,7 +302,7 @@ describe('admin.deleteUser', () => {
       });
     });
 
-    await t.mutation(api.admin.deleteUser, {
+    await asAdmin().mutation(api.admin.deleteUser, {
       adminId,
       targetUserId: ownerId,
       confirmLabel: 'partner@wedillybird.com',
@@ -303,7 +334,7 @@ describe('admin.deleteUser', () => {
       });
     });
 
-    const res = await t.mutation(api.admin.deleteUser, {
+    const res = await asAdmin().mutation(api.admin.deleteUser, {
       adminId,
       targetUserId: planner,
       confirmLabel: 'salariee@wedillybird.com',
@@ -321,19 +352,21 @@ describe('admin.deleteUser', () => {
   it("détache le code d'affiliation sans toucher au ledger", async () => {
     const created = await openPartner('DETACH12');
     const ownerId = await seedUser(t, { email: 'affilie@wedillybird.com' });
-    await t.mutation(api.affiliate.setAffiliateOwner, {
+    await t.withIdentity({ subject: adminId }).mutation(api.affiliate.setAffiliateOwner, {
       adminId,
       affiliateId: created.id,
       ownerUserId: ownerId,
     });
 
-    await t.mutation(api.admin.deleteUser, {
+    await asAdmin().mutation(api.admin.deleteUser, {
       adminId,
       targetUserId: ownerId,
       confirmLabel: 'affilie@wedillybird.com',
     });
 
-    const affiliates = await t.query(api.affiliate.listAffiliates, { adminId });
+    const affiliates = await t
+      .withIdentity({ subject: adminId })
+      .query(api.affiliate.listAffiliates, { adminId });
     expect(affiliates).toHaveLength(1);
     await t.run(async (ctx) => {
       const aff = await ctx.db.get(created.id);
@@ -344,13 +377,13 @@ describe('admin.deleteUser', () => {
   it("journalise l'inventaire de ce qui a été détruit", async () => {
     const userId = await seedUser(t, { email: 'audit@wedillybird.com', fullName: 'Audit' });
     await seedEvent(t, userId);
-    await t.mutation(api.admin.deleteUser, {
+    await asAdmin().mutation(api.admin.deleteUser, {
       adminId,
       targetUserId: userId,
       confirmLabel: 'audit@wedillybird.com',
     });
 
-    const log = await t.query(api.admin.listAuditLog, { adminId });
+    const log = await asAdmin().query(api.admin.listAuditLog, { adminId });
     const entry = log.find((l) => l.action === 'delete_user');
     expect(entry).toBeDefined();
     expect(JSON.parse(entry!.details!)).toMatchObject({
@@ -403,7 +436,7 @@ describe('organizations.deleteOrganization', () => {
       });
     });
 
-    await t.mutation(api.organizations.deleteOrganization, {
+    await t.withIdentity({ subject: ownerId }).mutation(api.organizations.deleteOrganization, {
       organizationId,
       requesterId: ownerId,
       confirmName: 'Agence à fermer',
@@ -442,7 +475,7 @@ describe('organizations.deleteOrganization', () => {
       });
     });
 
-    await t.mutation(api.organizations.deleteOrganization, {
+    await t.withIdentity({ subject: ownerId }).mutation(api.organizations.deleteOrganization, {
       organizationId,
       requesterId: ownerId,
       confirmName: 'Agence payante',
@@ -450,7 +483,7 @@ describe('organizations.deleteOrganization', () => {
 
     // Le CA reste lisible côté admin, l'acheteur aussi : seul l'événement
     // référencé a disparu, ce que les lectures gèrent déjà.
-    const payments = await t.query(api.admin.listAllPayments, { adminId });
+    const payments = await asAdmin().query(api.admin.listAllPayments, { adminId });
     expect(payments).toHaveLength(1);
     expect(payments[0]).toMatchObject({ amountMinor: 5900, userEmail: 'couple@wedillybird.com' });
   });
@@ -460,7 +493,7 @@ describe('organizations.deleteOrganization', () => {
     const organizationId = await seedOrg(ownerId, { name: 'Agence protégée' });
 
     await expect(
-      t.mutation(api.organizations.deleteOrganization, {
+      t.withIdentity({ subject: ownerId }).mutation(api.organizations.deleteOrganization, {
         organizationId,
         requesterId: ownerId,
         confirmName: 'Agence protegee',
@@ -489,7 +522,10 @@ describe('admin.userDeletionPreview', () => {
       });
     });
 
-    const preview = await t.query(api.admin.userDeletionPreview, { adminId, targetUserId: userId });
+    const preview = await asAdmin().query(api.admin.userDeletionPreview, {
+      adminId,
+      targetUserId: userId,
+    });
     expect(preview).toMatchObject({
       label: 'preview@wedillybird.com',
       counts: { events: 1, guests: 1, organizations: 0 },
@@ -505,7 +541,10 @@ describe('admin.userDeletionPreview', () => {
       subscriptionStatus: 'active',
     });
 
-    const preview = await t.query(api.admin.userDeletionPreview, { adminId, targetUserId: userId });
+    const preview = await asAdmin().query(api.admin.userDeletionPreview, {
+      adminId,
+      targetUserId: userId,
+    });
     expect(preview?.blockers.billedOrgs).toEqual(['Agence facturée']);
   });
 });

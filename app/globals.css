@@ -88,7 +88,8 @@
   --color-surface-elevated: var(--color-ivory-100);
   --color-surface-warm: var(--color-blush-50);
   --color-foreground: var(--color-ink-900);
-  --color-muted: oklch(60% 0.018 35);
+  /* AA : 5,3:1 sur ivoire (était 60 % = 3,8:1, A11Y-004 / VIS-014). */
+  --color-muted: oklch(52% 0.018 35);
   --color-muted-foreground: var(--color-ink-500);
   --color-border: oklch(92% 0.012 60);
   --color-border-strong: oklch(84% 0.022 50);
@@ -108,7 +109,7 @@
   --color-gold-600: oklch(66% 0.08 80);
   /* gold-700 assombri (58→55 %) : passe AA en texte (eyebrows) tout en restant
      doré pour filets/bordures/ornements. */
-  --color-gold-700: oklch(55% 0.085 80);
+  --color-gold-700: oklch(51% 0.085 80);
   /* gold-800 : nuance texte lisible (AA ≥ 6:1 sur ivoire) — les eyebrows/liens
      gold utilisent celle-ci ; gold-500/700 restent pour ornements & filets. */
   --color-gold-800: oklch(50% 0.09 78);
@@ -417,4 +418,28 @@ h3,
   width: 4rem;
   height: 1px;
   background: linear-gradient(to right, transparent, currentColor, transparent);
+}
+
+/*
+ * Champ piège anti-robots (honeypot). Masqué par rognage, jamais par
+ * `left: -9999px` : en RTL (arabe), un élément rejeté à gauche élargit la
+ * page à plus de 10 000 px (VIS-001).
+ */
+.wbb-trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Flèches et pictos directionnels : miroir en RTL (VIS-015). */
+[dir='rtl'] .rtl-flip {
+  transform: scaleX(-1);
 }

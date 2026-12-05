@@ -1,3 +1,5 @@
+import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo/alternates';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
 import { ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
@@ -12,6 +14,21 @@ const GUIDE_STEPS = [
   { id: 4, key: 'step4', itemCount: 4 },
   { id: 5, key: 'step5', itemCount: 4 },
 ] as const;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'Marketing.guide' });
+  return pageMetadata({
+    locale,
+    path: '/guide',
+    title: t('title'),
+    description: t('subtitle'),
+  });
+}
 
 export default async function GuidePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -29,13 +46,13 @@ export default async function GuidePage({ params }: { params: Promise<{ locale: 
             href="/"
             className="focus-ring inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.24em] text-[color:var(--color-ink-500)] uppercase transition-colors hover:text-[color:var(--color-ink-900)]"
           >
-            <ArrowLeft className="h-3 w-3" strokeWidth={2.25} aria-hidden />
+            <ArrowLeft className="rtl-flip h-3 w-3" strokeWidth={2.25} aria-hidden />
             {t('guide.back')}
           </Link>
         </div>
       </header>
 
-      <main className="flex-1 py-16 lg:py-24" tabIndex={-1}>
+      <main id="main-content" className="flex-1 py-16 lg:py-24" tabIndex={-1}>
         <div className="container-page flex flex-col gap-16">
           <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
             <span className="mb-4 font-mono text-[11px] tracking-[0.32em] text-[color:var(--color-gold-700)] uppercase">

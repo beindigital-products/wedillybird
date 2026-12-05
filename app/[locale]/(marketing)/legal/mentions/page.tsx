@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
-import { OG_DEFAULT_IMAGES } from '@/lib/seo/og';
-import { toOgLocale } from '@/lib/i18n/locale-tags';
+import { pageMetadata } from '@/lib/seo/alternates';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { EditorialPage, EditorialSection } from '@/components/marketing/editorial-page';
 import { HOST_PROVIDER, LEGAL_ENTITY, formatSiren, formatSiret } from '@/lib/legal/entity';
 
@@ -12,20 +11,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'Metadata.legalMentions' });
-  return {
+  return pageMetadata({
+    locale,
+    path: '/legal/mentions',
     title: t('title'),
     description: t('description'),
-    alternates: { canonical: '/legal/mentions' },
-    openGraph: {
-      type: 'article',
-      title: t('title'),
-      description: t('description'),
-      url: '/legal/mentions',
-      siteName: 'Wedillybird',
-      locale: toOgLocale(locale),
-      images: [...OG_DEFAULT_IMAGES],
-    },
-  };
+  });
 }
 
 /**
@@ -41,9 +32,13 @@ export async function generateMetadata({
  * décrédibilise tout le reste. `pendingLegalFields()` énumère ce qui manque, et
  * un test verrouille cette liste pour qu'elle ne s'oublie pas.
  */
-export default async function LegalNoticePage() {
-  const t = await getTranslations('Legal.mentions');
-  const tm = await getTranslations('Marketing.legal');
+export default async function LegalNoticePage({ params }: { params: Promise<{ locale: string }> }) {
+  // Locale explicite : sans elle, `getTranslations` lit les en-têtes de la
+  // requête et la page devient dynamique (PERF-005).
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations({ locale, namespace: 'Legal.mentions' });
+  const tm = await getTranslations({ locale, namespace: 'Marketing.legal' });
 
   const publisher = [
     LEGAL_ENTITY.legalForm

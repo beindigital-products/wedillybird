@@ -1,6 +1,7 @@
 'use node';
 
 import { v } from 'convex/values';
+import { requireUserId } from './lib/identity';
 import { internal } from './_generated/api';
 import { internalAction, action } from './_generated/server';
 import { S3Client, DeleteObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
@@ -63,16 +64,17 @@ async function makeUploadUrl(
 export const createOwnerS3UploadUrl = action({
   args: {
     eventId: v.id('events'),
-    requesterId: v.id('users'),
+    requesterId: v.optional(v.id('users')), // ignoré : identité = ctx.auth,
     contentType: v.string(),
   },
   handler: async (
     ctx,
-    { eventId, requesterId, contentType },
+    { eventId, contentType },
   ): Promise<{
     uploadUrl: string;
     s3Key: string;
   }> => {
+    const requesterId = await requireUserId(ctx);
     await ctx.runQuery(internal.photos.assertOwnerCanUpload, { eventId, requesterId });
     return await makeUploadUrl(eventId, contentType);
   },

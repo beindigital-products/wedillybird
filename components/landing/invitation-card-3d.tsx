@@ -204,8 +204,9 @@ export function InvitationCard3D() {
             {t('rsvpHint')}
           </p>
 
-          {/* Timbre postal coin haut-droit */}
-          <div className="absolute top-3 right-3 flex h-12 w-12 items-center justify-center">
+          {/* Timbre postal — coin bas-droit. Au coin haut-droit il recouvrait le
+              filet et l'étiquette « INVITATION · date » (VIS-019). */}
+          <div className="absolute right-5 bottom-14 flex h-10 w-10 items-center justify-center">
             <div
               className="flex h-full w-full items-center justify-center rounded-sm"
               style={{

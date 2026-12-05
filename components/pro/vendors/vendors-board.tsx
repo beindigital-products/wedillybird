@@ -532,32 +532,29 @@ export function VendorsBoard({
           ) : view === 'grid' ? (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {filtered.map((v) => (
+                // A11Y-007 : l'article n'a plus de rôle bouton (il contient d'autres
+                // contrôles). Le nom est un vrai bouton dont la zone cliquable couvre
+                // la carte (after:inset-0) ; les contrôles internes passent au-dessus.
                 <article
                   key={v._id}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => setDetailVendor(v)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      setDetailVendor(v);
-                    }
-                  }}
-                  className="focus-ring group flex cursor-pointer flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 transition-[transform,box-shadow,border-color] hover:-translate-y-0.5 hover:border-[color:var(--color-border-strong)] hover:shadow-[var(--shadow-lifted)]"
+                  className="group relative flex cursor-pointer flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 transition-[transform,box-shadow,border-color] hover:-translate-y-0.5 hover:border-[color:var(--color-border-strong)] hover:shadow-[var(--shadow-lifted)]"
                 >
                   <div className="flex items-start gap-3">
                     <VendorAvatar name={v.name} />
                     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <h3 className="font-display truncate text-lg text-[color:var(--color-foreground)] italic">
-                        {v.name}
+                        <button
+                          type="button"
+                          onClick={() => setDetailVendor(v)}
+                          className="focus-ring max-w-full truncate text-left italic after:absolute after:inset-0"
+                        >
+                          {v.name}
+                        </button>
                       </h3>
                       <CategoryTint category={v.category} />
                     </div>
                     {canWrite ? (
-                      <div
-                        className="flex flex-shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 [@media(hover:none)]:opacity-100"
-                        onClick={(e) => e.stopPropagation()}
-                      >
+                      <div className="relative z-10 flex flex-shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
                         <button
                           type="button"
                           onClick={() => openEdit(v)}
@@ -570,7 +567,7 @@ export function VendorsBoard({
                           type="button"
                           onClick={() => onRemove(v)}
                           aria-label={t('actions.removeNamed', { name: v.name })}
-                          className="focus-ring rounded-md p-1.5 text-[color:var(--color-muted-foreground)] hover:text-[color:var(--color-danger)]"
+                          className="focus-ring rounded-md p-1.5 text-[color:var(--color-muted-foreground)] hover:text-[color:var(--color-danger-text,var(--color-danger))]"
                         >
                           <Trash2 className="h-3.5 w-3.5" strokeWidth={1.85} />
                         </button>
@@ -587,7 +584,9 @@ export function VendorsBoard({
                       {v.location}
                     </span>
                   ) : null}
-                  <QuickContacts v={v} />
+                  <div className="relative z-10">
+                    <QuickContacts v={v} />
+                  </div>
                 </article>
               ))}
             </div>
@@ -647,7 +646,7 @@ export function VendorsBoard({
                               type="button"
                               onClick={() => onRemove(v)}
                               aria-label={t('actions.removeNamed', { name: v.name })}
-                              className="focus-ring rounded-md p-1.5 text-[color:var(--color-muted-foreground)] hover:text-[color:var(--color-danger)]"
+                              className="focus-ring rounded-md p-1.5 text-[color:var(--color-muted-foreground)] hover:text-[color:var(--color-danger-text,var(--color-danger))]"
                             >
                               <Trash2 className="h-3.5 w-3.5" strokeWidth={1.85} />
                             </button>
@@ -758,7 +757,10 @@ export function VendorsBoard({
               </label>
             </div>
             {formError ? (
-              <p role="alert" className="text-sm text-[color:var(--color-danger)]">
+              <p
+                role="alert"
+                className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
+              >
                 {formError}
               </p>
             ) : null}

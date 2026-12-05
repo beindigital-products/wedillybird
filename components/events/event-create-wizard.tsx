@@ -18,6 +18,8 @@ import {
 import { cn } from '@/lib/cn';
 import { createEventAction } from '@/app/[locale]/(app)/events/actions';
 import { PLANS, formatAmount } from '@/lib/payments/plans';
+import { translateZodMessage } from '@/lib/validators/translate-zod';
+import { zonedLocalToUtcMs } from '@/lib/events/zoned-time';
 import { US_STATES, CA_PROVINCES, NOT_APPLICABLE_STATE_ID } from '@/lib/geo/regions';
 
 type StepIndex = 0 | 1 | 2 | 3 | 4;
@@ -58,6 +60,9 @@ const FONT_OPTIONS: ReadonlyArray<{ id: string; label: string }> = [
   { id: 'Manrope', label: 'Manrope' },
 ];
 
+const HEX_COLOR = /^#([0-9a-fA-F]{3}){1,2}$/;
+const MIN_FUTURE_BUFFER_MS = 60 * 60 * 1000;
+
 const DEFAULT_THEME = {
   primaryColor: '#C4996C',
   accentColor: '#2B2B2B',
@@ -92,6 +97,8 @@ export function EventCreateWizard({ hasOrganization = false }: Props) {
   const tPlans = useTranslations('Plans');
   const tEvents = useTranslations('Events');
   const tPrivacy = useTranslations('FaceSearchPrivacy');
+  // Racine : les messages de validation arrivent sous forme de clés `Validation.*`.
+  const tRoot = useTranslations();
   const showPlanStep = !hasOrganization;
   const totalSteps = showPlanStep ? 5 : 4;
   const [step, setStep] = useState<StepIndex>(0);
@@ -112,27 +119,55 @@ export function EventCreateWizard({ hasOrganization = false }: Props) {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string | undefined>>({});
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  // Instant de référence figé à l'ouverture du formulaire (règle : pas d'appel
+  // impur au rendu). Largement suffisant pour une marge d'une heure.
+  const [openedAt] = useState(() => Date.now());
 
   const lastStepIndex = (totalSteps - 1) as StepIndex;
   const isPlanStep = showPlanStep && step === lastStepIndex;
+
+  // Erreurs affichées dès la saisie (les mêmes règles que le serveur), pour ne
+  // pas laisser avancer jusqu'au dernier clic avant d'apprendre qu'une saisie
+  // est refusée (INT-031).
+  const liveErrors = useMemo(() => {
+    const out: Record<string, string | undefined> = {};
+    const title = form.title.trim();
+    if (title.length > 120) out.title = tRoot('Validation.titleTooLong');
+    if (form.partnerA.trim().length > 60) out.partnerA = tRoot('Validation.firstNameTooLong');
+    if (form.partnerB.trim().length > 60) out.partnerB = tRoot('Validation.firstNameTooLong');
+    if (form.eventDate && form.timezone) {
+      const ms = zonedLocalToUtcMs(form.eventDate, form.timezone);
+      if (ms === null) out.eventDate = tRoot('Validation.dateInvalid');
+      else if (ms <= openedAt + MIN_FUTURE_BUFFER_MS) {
+        out.eventDate = tRoot('Validation.dateMustBeFuture');
+      }
+    }
+    return out;
+  }, [form.title, form.partnerA, form.partnerB, form.eventDate, form.timezone, tRoot, openedAt]);
 
   const canProceed = useMemo(() => {
     if (step === 0) {
       return (
         form.title.trim().length >= 2 &&
         form.partnerA.trim().length >= 1 &&
-        form.partnerB.trim().length >= 1
+        form.partnerB.trim().length >= 1 &&
+        !liveErrors.title &&
+        !liveErrors.partnerA &&
+        !liveErrors.partnerB
       );
     }
     if (step === 1) {
       if (!form.eventDate || !form.timezone) return false;
-      return !Number.isNaN(Date.parse(form.eventDate));
+      return !liveErrors.eventDate;
+    }
+    if (step === 3) {
+      return HEX_COLOR.test(form.themePrimary) && HEX_COLOR.test(form.themeAccent);
     }
     if (showPlanStep && step === lastStepIndex) {
       return form.pendingPlanTier !== null;
     }
     return true;
-  }, [step, form, showPlanStep, lastStepIndex]);
+  }, [step, form, showPlanStep, lastStepIndex, liveErrors]);
 
   function submit() {
     setError(null);
@@ -164,7 +199,7 @@ export function EventCreateWizard({ hasOrganization = false }: Props) {
       if (result.fieldErrors) {
         const flat: Record<string, string | undefined> = {};
         for (const [k, v] of Object.entries(result.fieldErrors)) {
-          if (v && v.length > 0) flat[k] = v[0];
+          if (v && v.length > 0) flat[k] = translateZodMessage(v[0], tRoot);
         }
         setFieldErrors(flat);
         if (flat.title || flat.partnerA || flat.partnerB) setStep(0);
@@ -191,7 +226,7 @@ export function EventCreateWizard({ hasOrganization = false }: Props) {
             label={t('titleLabel')}
             id="title"
             value={form.title}
-            error={fieldErrors.title}
+            error={liveErrors.title ?? fieldErrors.title}
             placeholder={t('titlePlaceholder')}
             onChange={(v) => setForm({ ...form, title: v })}
           />
@@ -200,14 +235,14 @@ export function EventCreateWizard({ hasOrganization = false }: Props) {
               label={t('partnerALabel')}
               id="partnerA"
               value={form.partnerA}
-              error={fieldErrors.partnerA}
+              error={liveErrors.partnerA ?? fieldErrors.partnerA}
               onChange={(v) => setForm({ ...form, partnerA: v })}
             />
             <Field
               label={t('partnerBLabel')}
               id="partnerB"
               value={form.partnerB}
-              error={fieldErrors.partnerB}
+              error={liveErrors.partnerB ?? fieldErrors.partnerB}
               onChange={(v) => setForm({ ...form, partnerB: v })}
             />
           </div>
@@ -223,7 +258,7 @@ export function EventCreateWizard({ hasOrganization = false }: Props) {
             id="eventDate"
             type="datetime-local"
             value={form.eventDate}
-            error={fieldErrors.eventDate}
+            error={liveErrors.eventDate ?? fieldErrors.eventDate}
             onChange={(v) => setForm({ ...form, eventDate: v })}
           />
 
@@ -324,12 +359,16 @@ export function EventCreateWizard({ hasOrganization = false }: Props) {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <ColorField
+              invalidLabel={tRoot('Validation.colorInvalid')}
+              hexLabel={t('hexCodeLabel', { label: t('primaryColorLabel') })}
               label={t('primaryColorLabel')}
               id="themePrimary"
               value={form.themePrimary}
               onChange={(v) => setForm({ ...form, themePrimary: v })}
             />
             <ColorField
+              invalidLabel={tRoot('Validation.colorInvalid')}
+              hexLabel={t('hexCodeLabel', { label: t('accentColorLabel') })}
               label={t('accentColorLabel')}
               id="themeAccent"
               value={form.themeAccent}
@@ -505,12 +544,17 @@ function ColorField({
   id,
   value,
   onChange,
+  invalidLabel,
+  hexLabel,
 }: {
   label: string;
   id: string;
   value: string;
   onChange: (v: string) => void;
+  invalidLabel: string;
+  hexLabel: string;
 }) {
+  const valid = HEX_COLOR.test(value);
   return (
     <div className="flex flex-col gap-2">
       <Label htmlFor={id}>{label}</Label>
@@ -519,19 +563,29 @@ function ColorField({
           id={id}
           name={id}
           type="color"
-          value={value}
+          // <input type="color"> n'accepte que #rrggbb : on garde la dernière couleur valide.
+          value={valid && value.length === 7 ? value : '#000000'}
           onChange={(e) => onChange(e.target.value)}
           className="h-11 w-14 cursor-pointer rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)]"
         />
-        <Input value={value.toUpperCase()} onChange={(e) => onChange(e.target.value)} />
+        <Input
+          id={`${id}-hex`}
+          aria-label={hexLabel}
+          aria-invalid={!valid}
+          value={value.toUpperCase()}
+          onChange={(e) => onChange(e.target.value)}
+        />
       </div>
+      {valid ? null : (
+        <p className="text-xs text-[color:var(--color-destructive)]">{invalidLabel}</p>
+      )}
     </div>
   );
 }
 
 function Progress({ current, total, label }: { current: number; total: number; label: string }) {
   return (
-    <div className="flex items-center gap-2" aria-label={label}>
+    <div role="group" className="flex items-center gap-2" aria-label={label}>
       {Array.from({ length: total }).map((_, i) => (
         <span
           key={i}

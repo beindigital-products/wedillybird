@@ -1,4 +1,5 @@
 import type { Currency } from './plans';
+import { isMockPaymentAllowed } from './mock-guard';
 
 export type ProviderName = 'stripe' | 'mock';
 
@@ -34,7 +35,7 @@ export function routePayment(
   countryCode: string | undefined,
   preferred?: { provider?: ProviderName; currency?: Currency },
 ): PaymentRouting {
-  if (process.env.PAYMENTS_DRIVER === 'mock') {
+  if (process.env.PAYMENTS_DRIVER === 'mock' && isMockPaymentAllowed()) {
     return {
       provider: 'mock',
       currency: preferred?.currency ?? 'EUR',

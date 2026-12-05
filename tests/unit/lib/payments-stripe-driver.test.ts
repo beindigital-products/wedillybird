@@ -545,3 +545,85 @@ describe('payments/drivers/stripe — remboursement et litige', () => {
     expect(sessionsList()).not.toHaveBeenCalled();
   });
 });
+
+describe('payments/drivers/stripe — montée en gamme et libellés (lot B)', () => {
+  beforeEach(() => {
+    process.env.STRIPE_PRICE_PREMIUM = 'price_premium_stable';
+    process.env.STRIPE_PRICE_ESSENTIAL = 'price_essential_stable';
+    stripeMock.checkout.sessions.create.mockResolvedValue({
+      id: 'cs_up',
+      url: 'https://checkout.stripe.com/cs_up',
+    });
+  });
+  afterEach(() => {
+    delete process.env.STRIPE_PRICE_PREMIUM;
+    delete process.env.STRIPE_PRICE_ESSENTIAL;
+  });
+
+  it('prix catalogue : utilise le Price Stripe stable', async () => {
+    const { stripeDriver } = await import('@/lib/payments/drivers/stripe');
+    await stripeDriver.createCheckout({ ...checkoutInput, plan: 'premium', amountMinor: 5900 });
+    const args = stripeMock.checkout.sessions.create.mock.calls[0]![0];
+    expect(args.line_items[0]).toEqual({ quantity: 1, price: 'price_premium_stable' });
+  });
+
+  it('FON-009 : Essentiel → Premium facture la différence via price_data, pas le Price plein', async () => {
+    const { stripeDriver } = await import('@/lib/payments/drivers/stripe');
+    await stripeDriver.createCheckout({
+      ...checkoutInput,
+      plan: 'premium',
+      amountMinor: 3000,
+      upgradeFrom: 'essential',
+    });
+    const item = stripeMock.checkout.sessions.create.mock.calls[0]![0].line_items[0];
+    expect(item.price).toBeUndefined();
+    expect(item.price_data.unit_amount).toBe(3000);
+    expect(item.price_data.currency).toBe('eur');
+    expect(item.price_data.product_data.name).toBe('Wedillybird — Passage Essentiel → Premium');
+  });
+
+  it('FON-011 : le libellé Stripe de l’Essentiel ne promet plus de galerie', async () => {
+    delete process.env.STRIPE_PRICE_ESSENTIAL;
+    const { stripeDriver } = await import('@/lib/payments/drivers/stripe');
+    await stripeDriver.createCheckout({ ...checkoutInput, plan: 'essential', amountMinor: 2900 });
+    const item = stripeMock.checkout.sessions.create.mock.calls[0]![0].line_items[0];
+    expect(item.price_data.product_data.description).not.toMatch(/30 jours/);
+    expect(item.price_data.product_data.description).toMatch(/Sans galerie partagée/);
+  });
+});
+
+describe('payments/drivers/stripe — erreurs transitoires de remboursement (SEN-002)', () => {
+  const refundedCharge = {
+    id: 'ch_9',
+    amount: 5900,
+    amount_refunded: 5900,
+    currency: 'eur',
+    payment_intent: 'pi_9',
+  };
+
+  it('échec de checkout.sessions.list : STRIPE_LOOKUP_FAILED (le webhook répondra 5xx), pas UNSUPPORTED_EVENT', async () => {
+    stripeMock.webhooks.constructEvent.mockReturnValue({
+      id: 'evt_9',
+      type: 'charge.refunded',
+      data: { object: refundedCharge },
+    });
+    stripeMock.checkout.sessions.list.mockRejectedValue(new Error('rate_limit'));
+    const { stripeDriver } = await import('@/lib/payments/drivers/stripe');
+    await expect(stripeDriver.verifyAndParseWebhook('{}', 'sig')).rejects.toThrow(
+      'STRIPE_LOOKUP_FAILED',
+    );
+  });
+
+  it('échec de charges.retrieve sur un litige : STRIPE_LOOKUP_FAILED', async () => {
+    stripeMock.webhooks.constructEvent.mockReturnValue({
+      id: 'evt_10',
+      type: 'charge.dispute.created',
+      data: { object: { charge: 'ch_9' } },
+    });
+    stripeMock.charges.retrieve.mockRejectedValue(new Error('timeout'));
+    const { stripeDriver } = await import('@/lib/payments/drivers/stripe');
+    await expect(stripeDriver.verifyAndParseWebhook('{}', 'sig')).rejects.toThrow(
+      'STRIPE_LOOKUP_FAILED',
+    );
+  });
+});

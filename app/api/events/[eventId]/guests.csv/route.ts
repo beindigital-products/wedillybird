@@ -2,26 +2,27 @@ import { NextResponse } from 'next/server';
 import { getActiveSession } from '@/lib/auth/session';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { normalizeRsvpConfig } from '@/lib/rsvp/questions';
+import { buildGuestsCsv } from '@/lib/guests/csv-export';
 
-/** Colonnes fixes ; les questions custom sont ajoutées dynamiquement ensuite. */
+/** En-têtes français, alignés sur le modèle d'import (le fichier exporté se ré-importe tel quel). */
 const BASE_HEADERS = [
-  'fullName',
-  'phone',
-  'email',
-  'category',
-  'plusOnesAllowed',
-  'plusOnesNames',
-  'rsvpStatus',
-  'dietaryRestrictions',
+  'Nom',
+  'Téléphone',
+  'Email',
+  'Catégorie',
+  'Accompagnants',
+  'Noms des accompagnants',
+  'Réponse',
+  'Régime alimentaire',
 ];
-const TRAILING_HEADERS = ['notes', 'qrCodeToken'];
+const TRAILING_HEADERS = ['Notes', 'Code QR'];
 
-function escapeField(value: string | number | undefined): string {
-  if (value === undefined || value === null) return '';
-  const s = String(value);
-  if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
-  return s;
-}
+const RSVP_LABELS: Record<string, string> = {
+  pending: 'En attente',
+  attending: 'Confirmé',
+  declined: 'Décliné',
+  maybe: 'Peut-être',
+};
 
 export async function GET(
   _req: Request,
@@ -46,29 +47,25 @@ export async function GET(
     const questions = normalizeRsvpConfig(event?.rsvpConfig).customQuestions;
     const headers = [...BASE_HEADERS, ...questions.map((q) => q.label), ...TRAILING_HEADERS];
 
-    const lines: string[] = [headers.map(escapeField).join(',')];
-    for (const g of guests) {
+    const rows = guests.map((g) => {
       const answerByQuestion = new Map(
         (g.customAnswers ?? []).map((a) => [a.questionId, a.values.join(' | ')]),
       );
-      lines.push(
-        [
-          escapeField(g.fullName),
-          escapeField(g.phone),
-          escapeField(g.email),
-          escapeField(g.category),
-          escapeField(g.plusOnesAllowed),
-          escapeField((g.plusOnesNames ?? []).join(' | ')),
-          escapeField(g.rsvpStatus),
-          escapeField(g.dietaryRestrictions),
-          ...questions.map((q) => escapeField(answerByQuestion.get(q.id) ?? '')),
-          escapeField(g.notes),
-          escapeField(g.qrCodeToken),
-        ].join(','),
-      );
-    }
-
-    const csv = lines.join('\n') + '\n';
+      return [
+        g.fullName,
+        g.phone,
+        g.email,
+        g.category,
+        g.plusOnesAllowed,
+        (g.plusOnesNames ?? []).join(' | '),
+        RSVP_LABELS[g.rsvpStatus] ?? g.rsvpStatus,
+        g.dietaryRestrictions,
+        ...questions.map((q) => answerByQuestion.get(q.id) ?? ''),
+        g.notes,
+        g.qrCodeToken,
+      ];
+    });
+    const csv = buildGuestsCsv(headers, rows);
     return new Response(csv, {
       status: 200,
       headers: {
@@ -82,7 +79,8 @@ export async function GET(
     if (message === 'FORBIDDEN') {
       return NextResponse.json({ error: 'FORBIDDEN' }, { status: 403 });
     }
-    if (message === 'EVENT_NOT_FOUND') {
+    // Identifiant mal formé : Convex refuse l'argument (ArgumentValidationError).
+    if (message === 'EVENT_NOT_FOUND' || /Expected ID|ArgumentValidation/i.test(message)) {
       return NextResponse.json({ error: 'NOT_FOUND' }, { status: 404 });
     }
     return NextResponse.json({ error: 'UNKNOWN' }, { status: 500 });

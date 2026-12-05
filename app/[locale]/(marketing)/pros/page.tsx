@@ -15,8 +15,7 @@ import { ProsWhiteLabel } from '@/components/pros/pros-whitelabel';
 import { ProsPricing } from '@/components/pros/pros-pricing';
 import { ProsFaq } from '@/components/pros/pros-faq';
 import { ProsCta } from '@/components/pros/pros-cta';
-import { defaultCurrencyForLocale } from '@/lib/payments/currency';
-import type { Locale } from '@/i18n/routing';
+import { getRequestBillingCurrency } from '@/lib/payments/billing-currency-server';
 
 const NAV_LINKS = [
   { href: '#fonctionnalites', labelKey: 'nav.features' },
@@ -60,7 +59,8 @@ export default async function ProsPage({ params }: { params: Promise<{ locale: s
   setRequestLocale(locale);
   const t = await getTranslations('Marketing.pros');
   const tCommon = await getTranslations('Common');
-  const defaultCurrency = defaultCurrencyForLocale(locale as Locale);
+  // Devise du pays de facturation, lue côté serveur (FON-012), jamais la langue.
+  const defaultCurrency = await getRequestBillingCurrency();
 
   return (
     <>

@@ -23,6 +23,7 @@
  */
 
 import { convertFromEur, MINOR_UNIT_DIVISOR, pricesFromEur } from './currency';
+import { toIntlTag } from '../i18n/locale-tags';
 
 export type PlanTier = 'essential' | 'premium';
 export type Currency = 'EUR' | 'USD' | 'XOF' | 'MAD' | 'TND';
@@ -31,7 +32,7 @@ export interface PlanDefinition {
   tier: PlanTier;
   /** i18n keys (under `Plans.features.*`) listing what's included. */
   featureKeys: ReadonlyArray<string>;
-  /** Days of gallery retention after event date. */
+  /** Days of gallery retention after event date (0 = pas de galerie partagée). */
   galleryRetentionDays: number;
   /** Montant canonique en centimes d'euro — source de vérité. */
   eurMinor: number;
@@ -100,7 +101,8 @@ export const PLANS: Record<PlanTier, PlanDefinition> = {
   essential: {
     tier: 'essential',
     featureKeys: ESSENTIAL_FEATURES,
-    galleryRetentionDays: 30,
+    // Essentiel = SANS galerie partagée (grille canonique, FON-011).
+    galleryRetentionDays: 0,
     eurMinor: ESSENTIAL_EUR,
     usdMinor: ESSENTIAL_USD,
     prices: { ...pricesFromEur(ESSENTIAL_EUR), USD: ESSENTIAL_USD },
@@ -157,8 +159,9 @@ export function getGalleryRetentionDays(plan: PlanTier): number {
  * Used by `convex/payments.markSucceeded` to set `events.galleryExpiresAt` when
  * a one-shot purchase succeeds. The post-event upsell extends this further (5y).
  */
-export function computeGalleryExpiresAt(eventDateMs: number, plan: PlanTier): number {
+export function computeGalleryExpiresAt(eventDateMs: number, plan: PlanTier): number | undefined {
   const days = getGalleryRetentionDays(plan);
+  if (days <= 0) return undefined;
   return eventDateMs + days * 24 * 60 * 60 * 1000;
 }
 
@@ -174,9 +177,28 @@ const FORMATTER_BY_CURRENCY: Record<Currency, Intl.NumberFormat> = {
   TND: new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'TND' }),
 };
 
-export function formatAmount(minor: number, currency: Currency): string {
+const FORMATTER_BY_LOCALE = new Map<string, Intl.NumberFormat>();
+
+/**
+ * Formate un montant. Sans `locale`, comportement historique (EUR/XOF/MAD/TND
+ * en fr-FR, USD en en-US) — réservé aux documents français (factures, e-mails).
+ *
+ * Avec `locale` (langue d'affichage de la page), le montant suit les usages de
+ * cette langue (« €29.00 » en anglais, « 29,00 € » en français) : la DEVISE
+ * reste celle du pays de facturation, seule la mise en forme suit la langue
+ * (FON-019).
+ */
+export function formatAmount(minor: number, currency: Currency, locale?: string): string {
   const value = minor / MINOR_UNIT_DIVISOR[currency];
-  return FORMATTER_BY_CURRENCY[currency].format(value);
+  if (!locale) return FORMATTER_BY_CURRENCY[currency].format(value);
+  const tag = toIntlTag(locale);
+  const key = `${tag}|${currency}`;
+  let fmt = FORMATTER_BY_LOCALE.get(key);
+  if (!fmt) {
+    fmt = new Intl.NumberFormat(tag, { style: 'currency', currency });
+    FORMATTER_BY_LOCALE.set(key, fmt);
+  }
+  return fmt.format(value);
 }
 
 /**
@@ -184,8 +206,8 @@ export function formatAmount(minor: number, currency: Currency): string {
  * devise cible et renvoie une chaîne formatée. Utilisé partout dans l'UI où
  * l'on part d'un prix canonique EUR.
  */
-export function formatEurAs(eurMinor: number, currency: Currency): string {
-  return formatAmount(convertFromEur(eurMinor, currency), currency);
+export function formatEurAs(eurMinor: number, currency: Currency, locale?: string): string {
+  return formatAmount(convertFromEur(eurMinor, currency), currency, locale);
 }
 
 /**

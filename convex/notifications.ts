@@ -1,4 +1,5 @@
 import { v } from 'convex/values';
+import { optionalUserId, requireUserId } from './lib/identity';
 import { mutation, query } from './_generated/server';
 
 const LIST_LIMIT = 30;
@@ -10,8 +11,12 @@ const MARK_SCAN_LIMIT = 200;
  * `unread` est calculé sur la fenêtre récente (badge « 30+ » au-delà).
  */
 export const listForUser = query({
-  args: { userId: v.id('users') },
-  handler: async (ctx, { userId }) => {
+  args: { userId: v.optional(v.id('users')) }, // ignoré : identité = ctx.auth
+  handler: async (ctx) => {
+    // Requête réactive côté navigateur : tant que le jeton n'est pas posé
+    // l'appel est anonyme, on répond « rien » plutôt que de jeter.
+    const userId = await optionalUserId(ctx);
+    if (!userId) return { unread: 0, items: [] };
     const rows = await ctx.db
       .query('notifications')
       .withIndex('by_user_created', (q) => q.eq('userId', userId))
@@ -34,8 +39,9 @@ export const listForUser = query({
 });
 
 export const markAllRead = mutation({
-  args: { userId: v.id('users') },
-  handler: async (ctx, { userId }) => {
+  args: { userId: v.optional(v.id('users')) }, // ignoré : identité = ctx.auth
+  handler: async (ctx) => {
+    const userId = await requireUserId(ctx);
     const now = Date.now();
     const rows = await ctx.db
       .query('notifications')
@@ -54,8 +60,9 @@ export const markAllRead = mutation({
 });
 
 export const markRead = mutation({
-  args: { notificationId: v.id('notifications'), userId: v.id('users') },
-  handler: async (ctx, { notificationId, userId }) => {
+  args: { notificationId: v.id('notifications'), userId: v.optional(v.id('users')) },
+  handler: async (ctx, { notificationId }) => {
+    const userId = await requireUserId(ctx);
     const notif = await ctx.db.get(notificationId);
     if (!notif || notif.userId !== userId) throw new Error('NOT_FOUND');
     if (notif.readAt === undefined) await ctx.db.patch(notificationId, { readAt: Date.now() });

@@ -24,6 +24,9 @@ import {
   isCinematicId,
 } from '@/components/invitation/cinematics/registry';
 import { MUSIC_TRACK_IDS } from '@/lib/invitation/music';
+import { translateZodMessage } from '@/lib/validators/translate-zod';
+
+const HEX_COLOR = /^#([0-9a-fA-F]{3}){1,2}$/;
 import { compressForUpload, isAllowedContentType, MAX_UPLOAD_BYTES } from '@/lib/photos/compress';
 
 interface InitialValues {
@@ -92,6 +95,8 @@ export function EventEditForm({
   const t = useTranslations('Events');
   const tDesign = useTranslations('InvitationDesign');
   const tSched = useTranslations('CeremonySchedule');
+  // Racine : les messages de validation arrivent sous forme de clés `Validation.*`.
+  const tRoot = useTranslations();
   const locale = useLocale();
   const router = useRouter();
   const [form, setForm] = useState<InitialValues>(initialValues);
@@ -255,7 +260,7 @@ export function EventEditForm({
       if (result.fieldErrors) {
         const flat: Record<string, string | undefined> = {};
         for (const [k, v] of Object.entries(result.fieldErrors)) {
-          if (v && v.length > 0) flat[k] = v[0];
+          if (v && v.length > 0) flat[k] = translateZodMessage(v[0], tRoot);
         }
         setFieldErrors(flat);
         return;
@@ -370,12 +375,16 @@ export function EventEditForm({
       <Section title={t('editThemeSectionTitle')} description={t('editThemeSectionDescription')}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <ColorField
+            invalidLabel={tRoot('Validation.colorInvalid')}
+            hexLabel={t('editHexCodeLabel', { label: t('editPrimaryColorLabel') })}
             label={t('editPrimaryColorLabel')}
             id="themePrimary"
             value={form.themePrimary}
             onChange={(v) => setForm({ ...form, themePrimary: v })}
           />
           <ColorField
+            invalidLabel={tRoot('Validation.colorInvalid')}
+            hexLabel={t('editHexCodeLabel', { label: t('editAccentColorLabel') })}
             label={t('editAccentColorLabel')}
             id="themeAccent"
             value={form.themeAccent}
@@ -509,6 +518,7 @@ export function EventEditForm({
                 <input
                   ref={musicFileRef}
                   type="file"
+                  aria-label={tDesign('chooseFile')}
                   accept=".mp3,.m4a,.aac,audio/mpeg,audio/mp4,audio/x-m4a,audio/aac"
                   hidden
                   onChange={(e) => void onMusicFile(e)}
@@ -569,6 +579,7 @@ export function EventEditForm({
               <input
                 ref={photoFileRef}
                 type="file"
+                aria-label={tDesign('photoSection')}
                 accept="image/jpeg,image/png,image/webp"
                 hidden
                 onChange={(e) => void onPhotoFile(e)}
@@ -631,7 +642,14 @@ export function EventEditForm({
         >
           {tCommon('cancel')}
         </Button>
-        <Button type="submit" variant="primary" size="lg" disabled={pending}>
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          disabled={
+            pending || !HEX_COLOR.test(form.themePrimary) || !HEX_COLOR.test(form.themeAccent)
+          }
+        >
           <Save className="h-4 w-4" strokeWidth={2} aria-hidden />
           {pending ? tCommon('loading') : tCommon('save')}
         </Button>
@@ -711,12 +729,17 @@ function ColorField({
   id,
   value,
   onChange,
+  invalidLabel,
+  hexLabel,
 }: {
   label: string;
   id: string;
   value: string;
   onChange: (v: string) => void;
+  invalidLabel: string;
+  hexLabel: string;
 }) {
+  const valid = HEX_COLOR.test(value);
   return (
     <div className="flex flex-col gap-2">
       <Label htmlFor={id}>{label}</Label>
@@ -725,12 +748,22 @@ function ColorField({
           id={id}
           name={id}
           type="color"
-          value={value}
+          // <input type="color"> n'accepte que #rrggbb.
+          value={valid && value.length === 7 ? value : '#000000'}
           onChange={(e) => onChange(e.target.value)}
           className="h-11 w-14 cursor-pointer rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)]"
         />
-        <Input value={value.toUpperCase()} onChange={(e) => onChange(e.target.value)} />
+        <Input
+          id={`${id}-hex`}
+          aria-label={hexLabel}
+          aria-invalid={!valid}
+          value={value.toUpperCase()}
+          onChange={(e) => onChange(e.target.value)}
+        />
       </div>
+      {valid ? null : (
+        <p className="text-xs text-[color:var(--color-destructive)]">{invalidLabel}</p>
+      )}
     </div>
   );
 }

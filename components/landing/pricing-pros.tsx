@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { motion } from 'motion/react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Check, Sparkles, Star } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { buttonVariants } from '@/components/ui/button';
@@ -14,6 +14,7 @@ import {
   type SubscriptionTier,
 } from '@/lib/payments/subscriptions';
 import { formatAmount, priceFontSizeClamp, type Currency } from '@/lib/payments/plans';
+import { annualMonthlyEquivalentMinor, formatProExtra } from '@/lib/payments/pro-extras';
 import { useEffectiveCurrency } from '@/stores/currency-store';
 import { cn } from '@/lib/cn';
 import { inViewOnce, scrollReveal, scrollRevealParent } from '@/lib/motion/presets';
@@ -94,6 +95,7 @@ export function LandingPricingPros({
   const t = useTranslations('Landing');
   const tPlans = useTranslations('Plans');
   const currency = useEffectiveCurrency(defaultCurrency);
+  const locale = useLocale();
 
   const resolvedEyebrow = eyebrow ?? t('pricing.prosChapter');
 
@@ -113,18 +115,18 @@ export function LandingPricingPros({
   // subscriptions.ts) — ne pas reconvertir l'EUR en direct.
   function getMonthlyEquivalentLabel(tier: SubscriptionTier): string {
     if (billing === 'monthly') {
-      return formatAmount(SUBSCRIPTION_TIER_PRICES[tier].prices[currency], currency);
+      return formatAmount(SUBSCRIPTION_TIER_PRICES[tier].prices[currency], currency, locale);
     }
+    // Annuel : 79 / 175 / 359 par mois comme la grille (FON-018), pas 79,25…
     const annualMinor = SUBSCRIPTION_TIER_ANNUAL_PRICES[tier].prices[currency];
-    const monthlyEquivMinor = Math.round(annualMinor / 12);
-    return formatAmount(monthlyEquivMinor, currency);
+    return formatAmount(annualMonthlyEquivalentMinor(annualMinor), currency, locale);
   }
 
   function getAnnualBilledLabel(tier: SubscriptionTier): string {
-    return formatAmount(SUBSCRIPTION_TIER_ANNUAL_PRICES[tier].prices[currency], currency);
+    return formatAmount(SUBSCRIPTION_TIER_ANNUAL_PRICES[tier].prices[currency], currency, locale);
   }
 
-  const paygLabel = formatAmount(PAYG_PRO_PRICE.prices[currency], currency);
+  const paygLabel = formatAmount(PAYG_PRO_PRICE.prices[currency], currency, locale);
 
   return (
     <section
@@ -456,7 +458,9 @@ export function LandingPricingPros({
           viewport={inViewOnce}
           className="mx-auto mt-8 max-w-6xl text-center text-sm text-[color:var(--color-ink-500)]"
         >
-          {tPlans('pro.addons')}
+          {tPlans('pro.addons', {
+            amount: formatProExtra('concurrentEventMonth', currency, locale),
+          })}
         </motion.p>
 
         {/* Dépassements — bloc complet, une ligne par type (grille v3) */}
@@ -470,10 +474,24 @@ export function LandingPricingPros({
             {tPlans('pro.overflow.title')}
           </p>
           <ul className="grid gap-x-10 gap-y-1.5 font-mono text-[10px] leading-relaxed text-[color:var(--color-ink-400)] sm:grid-cols-2">
-            <li>{tPlans('pro.overflow.whatsapp')}</li>
-            <li>{tPlans('pro.overflow.guests')}</li>
-            <li>{tPlans('pro.overflow.storage')}</li>
-            <li>{tPlans('pro.overflow.event')}</li>
+            <li>
+              {tPlans('pro.overflow.whatsapp', {
+                price: formatProExtra('message', currency, locale),
+              })}
+            </li>
+            <li>
+              {tPlans('pro.overflow.guests', { price: formatProExtra('guest', currency, locale) })}
+            </li>
+            <li>
+              {tPlans('pro.overflow.storage', {
+                price: formatProExtra('storageGbMonth', currency, locale),
+              })}
+            </li>
+            <li>
+              {tPlans('pro.overflow.event', {
+                price: formatProExtra('concurrentEventMonth', currency, locale),
+              })}
+            </li>
           </ul>
         </motion.div>
 

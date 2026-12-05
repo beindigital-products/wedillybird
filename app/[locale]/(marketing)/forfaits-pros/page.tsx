@@ -8,8 +8,8 @@ import { Link } from '@/i18n/navigation';
 import { WedillybirdLogo } from '@/components/brand/wedillybird-logo';
 import { LandingPricingPros } from '@/components/landing/pricing-pros';
 import { LandingFooterRich } from '@/components/landing/footer-rich';
-import { defaultCurrencyForLocale } from '@/lib/payments/currency';
-import type { Locale } from '@/i18n/routing';
+import { getRequestBillingCurrency } from '@/lib/payments/billing-currency-server';
+import { formatProExtra } from '@/lib/payments/pro-extras';
 import type { Currency } from '@/lib/payments/plans';
 
 export async function generateMetadata({
@@ -48,11 +48,19 @@ export default async function ForfaitsProsPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const defaultCurrency = defaultCurrencyForLocale(locale as Locale);
-  return <ForfaitsProsShell defaultCurrency={defaultCurrency} />;
+  // Devise du pays de facturation, lue côté serveur : le HTML contient déjà le
+  // bon prix (FON-012). Jamais dérivée de la langue.
+  const defaultCurrency = await getRequestBillingCurrency();
+  return <ForfaitsProsShell defaultCurrency={defaultCurrency} locale={locale} />;
 }
 
-function ForfaitsProsShell({ defaultCurrency }: { defaultCurrency: Currency }) {
+function ForfaitsProsShell({
+  defaultCurrency,
+  locale,
+}: {
+  defaultCurrency: Currency;
+  locale: string;
+}) {
   const t = useTranslations('Landing.forfaitsPros');
   const tCommon = useTranslations('Common');
   const tm = useTranslations('Marketing.forfaitsPros');
@@ -125,7 +133,9 @@ function ForfaitsProsShell({ defaultCurrency }: { defaultCurrency: Currency }) {
                     {t(qKey)}
                   </dt>
                   <dd className="mt-2 text-sm leading-relaxed text-[color:var(--color-ink-500)]">
-                    {t(aKey)}
+                    {aKey === 'faq.q2Body'
+                      ? t(aKey, { price: formatProExtra('message', defaultCurrency, locale) })
+                      : t(aKey)}
                   </dd>
                 </div>
               ))}

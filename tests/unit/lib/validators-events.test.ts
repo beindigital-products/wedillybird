@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   createEventSchema,
+  updateEventSchema,
   normalizeCreateEvent,
   weddingStateSchema,
 } from '@/lib/validators/events';
@@ -167,5 +168,60 @@ describe('weddingStateSchema', () => {
     expect(weddingStateSchema.safeParse('Illinois').success).toBe(false);
     expect(weddingStateSchema.safeParse('U').success).toBe(false);
     expect(weddingStateSchema.safeParse('USA-IL').success).toBe(false);
+  });
+});
+
+describe('eventDate is read in the event timezone (SEN-001)', () => {
+  const base = {
+    title: 'Mariage F & A',
+    partnerA: 'Fatou',
+    partnerB: 'Amadou',
+  };
+
+  it('createEventSchema: 15:00 in Paris is 13:00 UTC in summer, whatever the server TZ', () => {
+    const r = createEventSchema.safeParse({
+      ...base,
+      eventDate: '2099-06-12T15:00',
+      timezone: 'Europe/Paris',
+    });
+    expect(r.success && r.data.eventDate).toBe(Date.UTC(2099, 5, 12, 13, 0));
+  });
+
+  it('createEventSchema: America/New_York winter', () => {
+    const r = createEventSchema.safeParse({
+      ...base,
+      eventDate: '2099-12-12T18:00',
+      timezone: 'America/New_York',
+    });
+    expect(r.success && r.data.eventDate).toBe(Date.UTC(2099, 11, 12, 23, 0));
+  });
+
+  it('createEventSchema: reports the error on the eventDate field', () => {
+    const r = createEventSchema.safeParse({
+      ...base,
+      eventDate: '2020-01-01T10:00',
+      timezone: 'Europe/Paris',
+    });
+    expect(r.success).toBe(false);
+    if (!r.success) {
+      expect(r.error.flatten().fieldErrors.eventDate).toContain('Validation.dateMustBeFuture');
+    }
+  });
+
+  it('updateEventSchema: converts with the provided timezone', () => {
+    const r = updateEventSchema.safeParse({
+      eventDate: '2099-06-12T15:00',
+      timezone: 'Europe/Paris',
+    });
+    expect(r.success && r.data.eventDate).toBe(Date.UTC(2099, 5, 12, 13, 0));
+  });
+
+  it('updateEventSchema: a date without any timezone is refused (cannot be interpreted)', () => {
+    const r = updateEventSchema.safeParse({ eventDate: '2099-06-12T15:00' });
+    expect(r.success).toBe(false);
+  });
+
+  it('updateEventSchema: no date, no timezone is fine', () => {
+    expect(updateEventSchema.safeParse({ title: 'Nouveau titre' }).success).toBe(true);
   });
 });

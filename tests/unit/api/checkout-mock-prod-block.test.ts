@@ -51,4 +51,33 @@ describe('GET /api/checkout/mock — F-10 prod block', () => {
     const body = await res.json();
     expect(body).toEqual({ error: 'INVALID_PARAMS' });
   });
+
+  it('SEC-002 : refuse aussi hors production quand ni E2E_MODE ni PAYMENTS_DRIVER=mock ne l’autorisent', async () => {
+    vi.stubEnv('NODE_ENV', 'test');
+    vi.stubEnv('E2E_MODE', '');
+    vi.stubEnv('PAYMENTS_DRIVER', '');
+    const { GET } = await import('@/app/api/checkout/mock/route');
+    const res = await GET(
+      new Request(
+        'http://localhost/api/checkout/mock?session=foo&successUrl=http://x&cancelUrl=http://y',
+      ),
+    );
+    expect(res.status).toBe(403);
+    expect(mutationMock).not.toHaveBeenCalled();
+  });
+
+  it('fonctionne en mode test (E2E_MODE=1)', async () => {
+    vi.stubEnv('NODE_ENV', 'test');
+    vi.stubEnv('E2E_MODE', '1');
+    vi.stubEnv('CONVEX_WEBHOOK_SECRET', 's');
+    mutationMock.mockResolvedValue({ ok: true });
+    const { GET } = await import('@/app/api/checkout/mock/route');
+    const res = await GET(
+      new Request(
+        'http://localhost/api/checkout/mock?session=foo&successUrl=http://x&cancelUrl=http://y',
+      ),
+    );
+    expect(res.status).toBe(303);
+    expect(mutationMock).toHaveBeenCalledTimes(1);
+  });
 });

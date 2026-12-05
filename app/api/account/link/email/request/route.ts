@@ -37,7 +37,6 @@ export async function POST(request: Request) {
   try {
     const ip = clientIp(request);
     await getAuthedConvexClient().action(convexApi.requestLinkEmail, {
-      userId: session.userId,
       email: parsed.data.email,
       ...(ip ? { ipAddress: ip } : {}),
     });
@@ -55,6 +54,7 @@ export async function POST(request: Request) {
 function mapErrorCode(message: string): string {
   if (message.includes('EMAIL_TAKEN')) return 'EMAIL_TAKEN';
   if (message.includes('ALREADY_LINKED')) return 'ALREADY_LINKED';
+  if (message.includes('EMAIL_ALREADY_SET')) return 'EMAIL_ALREADY_SET';
   if (message.includes('RATE_LIMITED')) return 'RATE_LIMITED';
   if (message.includes('INVALID_EMAIL')) return 'INVALID_EMAIL';
   return 'UNKNOWN';

@@ -1,11 +1,13 @@
 'use client';
 
 import { motion } from 'motion/react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { LandingPricingPros } from '@/components/landing/pricing-pros';
 import { analytics } from '@/lib/analytics/posthog-client';
-import type { Currency } from '@/lib/payments/plans';
+import { formatAmount, getUpsellPrice, type Currency } from '@/lib/payments/plans';
+import { formatProExtra, type ProExtraKey } from '@/lib/payments/pro-extras';
+import { useEffectiveCurrency } from '@/stores/currency-store';
 import { inViewOnce, scrollReveal, scrollRevealParent } from '@/lib/motion/presets';
 import { ADDONS, CAPACITIES, OVERAGES } from './content';
 
@@ -17,6 +19,20 @@ const CAPACITY_TIERS = ['starter', 'business', 'agency'] as const;
  * comparatif de capacités et les options/dépassements transverses.
  */
 export function ProsPricing({ defaultCurrency }: { defaultCurrency: Currency }) {
+  const currency = useEffectiveCurrency(defaultCurrency);
+  const locale = useLocale();
+  // Tous les montants de la page sont dans la devise du pays de facturation
+  // (FON-013), mis en forme selon la langue d'affichage (FON-019).
+  const extra = (key: ProExtraKey) => formatProExtra(key, currency, locale);
+  const addonAmount: Record<string, string | undefined> = {
+    hdUpsell: formatAmount(getUpsellPrice(currency), currency, locale),
+    concurrentEvent: extra('concurrentEventMonth'),
+  };
+  const overageAmount: Record<string, string | undefined> = {
+    message: extra('message'),
+    guest: extra('guest'),
+    storage: extra('storageGbMonth'),
+  };
   const t = useTranslations('Pros');
   const tPlans = useTranslations('Plans');
 
@@ -132,7 +148,9 @@ export function ProsPricing({ defaultCurrency }: { defaultCurrency: Currency }) 
                       </span>
                     </div>
                     <span className="flex-shrink-0 font-mono text-sm text-[color:var(--color-blush-700)] tabular-nums">
-                      {t(`pricing.addons.${a.key}.price` as Parameters<typeof t>[0])}
+                      {t(`pricing.addons.${a.key}.price` as Parameters<typeof t>[0], {
+                        amount: addonAmount[a.key] ?? '',
+                      })}
                     </span>
                   </li>
                 ))}
@@ -160,7 +178,9 @@ export function ProsPricing({ defaultCurrency }: { defaultCurrency: Currency }) 
                       </span>
                     </div>
                     <span className="flex-shrink-0 font-mono text-sm text-[color:var(--color-ink-700)] tabular-nums">
-                      {t(`pricing.overages.${o.key}.price` as Parameters<typeof t>[0])}
+                      {t(`pricing.overages.${o.key}.price` as Parameters<typeof t>[0], {
+                        amount: overageAmount[o.key] ?? '',
+                      })}
                     </span>
                   </li>
                 ))}

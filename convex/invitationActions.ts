@@ -1,4 +1,5 @@
 import { v } from 'convex/values';
+import { requireUserId } from './lib/identity';
 import { action } from './_generated/server';
 import { internal } from './_generated/api';
 import {
@@ -42,9 +43,10 @@ interface BroadcastResult {
 export const broadcast = action({
   args: {
     eventId: v.id('events'),
-    requesterId: v.id('users'),
+    requesterId: v.optional(v.id('users')), // ignoré : identité = ctx.auth,
   },
-  handler: async (ctx, { eventId, requesterId }): Promise<BroadcastResult> => {
+  handler: async (ctx, { eventId }): Promise<BroadcastResult> => {
+    const requesterId = await requireUserId(ctx);
     const event = await ctx.runQuery(internal.events._getForBroadcast, {
       eventId,
       requesterId,

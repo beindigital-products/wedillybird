@@ -39,15 +39,30 @@ async function countGuests() {
   );
 }
 
-async function setQuota(maxGuests: number) {
-  await t.run(async (ctx) => ctx.db.patch(eventId, { maxGuests }));
+/** Identité : seul le JWT (`ctx.auth`) compte, plus aucun `requesterId`. */
+const asOwner = () => t.withIdentity({ subject: ownerId });
+
+/** Remplit la liste jusqu'à `count` invités (plafond Essentiel = 100, cf. `guestCapForEvent`). */
+async function fillTo(count: number) {
+  await t.run(async (ctx) => {
+    for (let i = 0; i < count; i++) {
+      await ctx.db.insert('guests', {
+        eventId,
+        fullName: `Rempli ${i}`,
+        plusOnesAllowed: 0,
+        rsvpStatus: 'pending',
+        qrCodeToken: `FILL${i}`,
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+      });
+    }
+  });
 }
 
 describe('guests.addMany', () => {
   it('insère tout le lot, en attente, avec un QR unique par invité', async () => {
-    const res = await t.mutation(api.guests.addMany, {
+    const res = await asOwner().mutation(api.guests.addMany, {
       eventId,
-      requesterId: ownerId,
       guests: [
         guest('  Aminata Diallo ', {
           phone: '+33612345678',
@@ -83,51 +98,42 @@ describe('guests.addMany', () => {
   });
 
   it('un lot vide ne fait rien', async () => {
-    const res = await t.mutation(api.guests.addMany, { eventId, requesterId: ownerId, guests: [] });
+    const res = await asOwner().mutation(api.guests.addMany, { eventId, guests: [] });
     expect(res.created).toBe(0);
     expect(await countGuests()).toBe(0);
   });
 
   it('refuse TOUT le lot quand il dépasse le quota restant', async () => {
-    await setQuota(3);
-    await t.mutation(api.guests.add, {
-      eventId,
-      requesterId: ownerId,
-      fullName: 'Déjà là',
-      plusOnesAllowed: 0,
-    });
+    await t.run(async (ctx) => ctx.db.patch(eventId, { planTier: 'essential' }));
+    await fillTo(98);
 
     await expect(
-      t.mutation(api.guests.addMany, {
+      asOwner().mutation(api.guests.addMany, {
         eventId,
-        requesterId: ownerId,
-        guests: [guest('A'), guest('B'), guest('C')],
+        guests: [guest('A'), guest('B'), guest('C')], // 98 + 3 > 100
       }),
     ).rejects.toThrow('INVITATION_LIMIT_REACHED');
-    expect(await countGuests()).toBe(1);
+    expect(await countGuests()).toBe(98);
 
     // Pile au quota : accepté.
-    const ok = await t.mutation(api.guests.addMany, {
+    const ok = await asOwner().mutation(api.guests.addMany, {
       eventId,
-      requesterId: ownerId,
       guests: [guest('A'), guest('B')],
     });
     expect(ok.created).toBe(2);
-    expect(await countGuests()).toBe(3);
+    expect(await countGuests()).toBe(100);
   });
 
   it('une ligne invalide fait échouer le lot entier, sans insertion partielle', async () => {
     await expect(
-      t.mutation(api.guests.addMany, {
+      asOwner().mutation(api.guests.addMany, {
         eventId,
-        requesterId: ownerId,
         guests: [guest('Valide'), guest('Trop', { plusOnesAllowed: 11 })],
       }),
     ).rejects.toThrow('INVALID_PLUS_ONES');
     await expect(
-      t.mutation(api.guests.addMany, {
+      asOwner().mutation(api.guests.addMany, {
         eventId,
-        requesterId: ownerId,
         guests: [guest('Valide'), guest('   ')],
       }),
     ).rejects.toThrow('INVALID_FULL_NAME');
@@ -136,18 +142,18 @@ describe('guests.addMany', () => {
 
   it('refuse plus de 500 invités par appel', async () => {
     const many = Array.from({ length: 501 }, (_, i) => guest(`Invité ${i}`));
-    await expect(
-      t.mutation(api.guests.addMany, { eventId, requesterId: ownerId, guests: many }),
-    ).rejects.toThrow('TOO_MANY_GUESTS');
+    await expect(asOwner().mutation(api.guests.addMany, { eventId, guests: many })).rejects.toThrow(
+      'TOO_MANY_GUESTS',
+    );
     expect(await countGuests()).toBe(0);
   });
 
   it('refuse un utilisateur qui n’a pas accès à l’événement', async () => {
     const stranger = await seedUser(t, { phone: '+33600000099' });
     await expect(
-      t.mutation(api.guests.addMany, {
+      t.withIdentity({ subject: stranger }).mutation(api.guests.addMany, {
         eventId,
-        requesterId: stranger,
+
         guests: [guest('Intrus')],
       }),
     ).rejects.toThrow();

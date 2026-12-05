@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -9,9 +9,12 @@ import { PhoneInput } from '@/components/auth/phone-input';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/cn';
 import { GuestsCsvImport } from '@/components/guests/guests-csv-import';
+import { GuestQr } from '@/components/invitation/guest-qr';
+import { translateZodMessage } from '@/lib/validators/translate-zod';
 import {
   addGuestAction,
   removeGuestAction,
+  updateGuestAction,
   type GuestActionResult,
 } from '@/app/[locale]/(app)/events/[eventId]/guests/actions';
 
@@ -107,7 +110,7 @@ export function GuestsManager({ eventId, initialGuests, maxGuests, questions = [
         <ul className="flex flex-col gap-3">
           {guests.map((g) => (
             <GuestRow
-              key={g._id}
+              key={`${g._id}-${g.updatedAt}`}
               guest={g}
               eventId={eventId}
               questionLabels={questionLabels}
@@ -170,6 +173,8 @@ function GuestRow({
   const tCommon = useTranslations('Common');
   const [pending, startTransition] = useTransition();
   const [confirmRemove, setConfirmRemove] = useState(false);
+  const [mode, setMode] = useState<'view' | 'edit' | 'link'>('view');
+  const [shown, setShown] = useState<GuestItem>(guest);
 
   function handleRemove() {
     startTransition(async () => {
@@ -185,60 +190,280 @@ function GuestRow({
   return (
     <li
       data-testid="guest-row"
-      className="flex flex-col gap-3 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col gap-3 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4"
     >
-      <div className="flex flex-col gap-1">
-        <div className="flex items-center gap-2">
-          <span className="font-medium">{guest.fullName}</span>
-          <Badge variant={rsvpVariant(guest.rsvpStatus)}>{t(rsvpLabel(guest.rsvpStatus))}</Badge>
-          {guest.plusOnesAllowed > 0 ? (
-            <Badge variant="neutral">+{guest.plusOnesAllowed}</Badge>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-2">
+            <span className="font-medium">{shown.fullName}</span>
+            <Badge variant={rsvpVariant(shown.rsvpStatus)}>{t(rsvpLabel(shown.rsvpStatus))}</Badge>
+            {shown.plusOnesAllowed > 0 ? (
+              <Badge variant="neutral">+{shown.plusOnesAllowed}</Badge>
+            ) : null}
+          </div>
+          <div className="flex flex-wrap gap-3 text-xs text-[color:var(--color-muted)]">
+            {shown.phone ? <span>{shown.phone}</span> : null}
+            {shown.email ? <span>{shown.email}</span> : null}
+            {shown.category ? <span>• {shown.category}</span> : null}
+          </div>
+          <GuestAnswers
+            guest={shown}
+            questionLabels={questionLabels}
+            dietaryLabel={t('answersDietary')}
+          />
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {confirmRemove ? (
+            <>
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={handleRemove}
+                disabled={pending}
+                data-testid="confirm-remove"
+              >
+                {pending ? tCommon('loading') : tCommon('delete')}
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setConfirmRemove(false)}
+                disabled={pending}
+              >
+                {tCommon('cancel')}
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setMode(mode === 'link' ? 'view' : 'link')}
+                aria-expanded={mode === 'link'}
+                data-testid="guest-link-toggle"
+              >
+                {t('inviteLink')}
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setMode(mode === 'edit' ? 'view' : 'edit')}
+                aria-expanded={mode === 'edit'}
+                data-testid="edit-guest"
+              >
+                {t('editGuest')}
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setConfirmRemove(true)}
+                data-testid="remove-guest"
+              >
+                {tCommon('delete')}
+              </Button>
+            </>
+          )}
+        </div>
+      </div>
+
+      {mode === 'edit' ? (
+        <EditGuestForm
+          guest={shown}
+          eventId={eventId}
+          onCancel={() => setMode('view')}
+          onSaved={(next) => {
+            setShown(next);
+            setMode('view');
+          }}
+        />
+      ) : null}
+      {mode === 'link' ? <InviteLinkPanel guest={shown} /> : null}
+    </li>
+  );
+}
+
+/** Lien d'invitation + QR d'un invité : à copier, ou à faire scanner. */
+function InviteLinkPanel({ guest }: { guest: GuestItem }) {
+  const t = useTranslations('Guests');
+  const locale = useLocale();
+  const [copied, setCopied] = useState(false);
+  // Pas de lien tant que l'invité n'a pas son vrai jeton (ligne provisoire).
+  const ready = !guest.qrCodeToken.startsWith('tmp-');
+  const url =
+    typeof window === 'undefined'
+      ? ''
+      : `${window.location.origin}/${locale}/i/${guest.qrCodeToken}`;
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Presse-papiers refusé : le lien reste sélectionnable dans le champ.
+    }
+  }
+
+  if (!ready) return <p className="text-xs text-[color:var(--color-muted)]">{t('linkPending')}</p>;
+  return (
+    <div
+      className="flex flex-col gap-3 border-t border-[color:var(--color-border)] pt-3 sm:flex-row sm:items-center"
+      data-testid="guest-link-panel"
+    >
+      <GuestQr
+        value={guest.qrCodeToken}
+        label={t('qrAlt', { name: guest.fullName })}
+        className="h-28 w-28 flex-none rounded-lg border border-[color:var(--color-border)]"
+      />
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <Label htmlFor={`link-${guest._id}`}>{t('linkLabel')}</Label>
+        <div className="flex gap-2">
+          <Input
+            id={`link-${guest._id}`}
+            readOnly
+            value={url}
+            onFocus={(e) => e.currentTarget.select()}
+          />
+          <Button type="button" variant="ghost" size="sm" onClick={() => void copy()}>
+            {copied ? t('linkCopied') : t('copyLink')}
+          </Button>
+        </div>
+        <p className="text-xs text-[color:var(--color-muted)]">{t('linkHint')}</p>
+      </div>
+    </div>
+  );
+}
+
+/** Modification d'un invité en place : corriger un numéro sans perdre son RSVP. */
+function EditGuestForm({
+  guest,
+  eventId,
+  onCancel,
+  onSaved,
+}: {
+  guest: GuestItem;
+  eventId: string;
+  onCancel: () => void;
+  onSaved: (guest: GuestItem) => void;
+}) {
+  const t = useTranslations('Guests');
+  const tCommon = useTranslations('Common');
+  const tRoot = useTranslations();
+  const [pending, startTransition] = useTransition();
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string | undefined>>({});
+  const [error, setError] = useState<string | null>(null);
+
+  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    setError(null);
+    setFieldErrors({});
+    startTransition(async () => {
+      const result = await updateGuestAction(guest._id, eventId, formData);
+      if (result.ok) {
+        const text = (k: string) => ((formData.get(k) as string | null) ?? '').trim();
+        const plusOnes = Number.parseInt(text('plusOnesAllowed'), 10);
+        onSaved({
+          ...guest,
+          fullName: text('fullName') || guest.fullName,
+          phone: text('phone') || undefined,
+          email: text('email').toLowerCase() || undefined,
+          category: text('category') || undefined,
+          plusOnesAllowed: Number.isFinite(plusOnes) ? plusOnes : guest.plusOnesAllowed,
+          notes: text('notes') || undefined,
+        });
+        return;
+      }
+      if (result.fieldErrors) {
+        const flat: Record<string, string | undefined> = {};
+        for (const [k, v] of Object.entries(result.fieldErrors)) {
+          if (v && v.length > 0) flat[k] = translateZodMessage(v[0], tRoot);
+        }
+        setFieldErrors(flat);
+        return;
+      }
+      setError(t('errors.updateFailed'));
+    });
+  }
+
+  return (
+    <form
+      onSubmit={onSubmit}
+      className="flex flex-col gap-4 border-t border-[color:var(--color-border)] pt-4"
+      data-testid="edit-guest-form"
+    >
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Field
+          label={t('fullNameLabel')}
+          id={`edit-fullName-${guest._id}`}
+          name="fullName"
+          required
+          defaultValue={guest.fullName}
+          error={fieldErrors.fullName}
+        />
+        <div className="flex flex-col gap-2">
+          <Label htmlFor={`edit-phone-${guest._id}`}>{t('phoneLabel')}</Label>
+          <PhoneInput
+            id={`edit-phone-${guest._id}`}
+            name="phone"
+            defaultValue={guest.phone}
+            error={fieldErrors.phone}
+          />
+        </div>
+        <Field
+          label={t('emailLabel')}
+          id={`edit-email-${guest._id}`}
+          name="email"
+          type="email"
+          defaultValue={guest.email}
+          error={fieldErrors.email}
+        />
+        <Field
+          label={t('categoryLabel')}
+          id={`edit-category-${guest._id}`}
+          name="category"
+          defaultValue={guest.category}
+          error={fieldErrors.category}
+        />
+        <div className="flex flex-col gap-2">
+          <Label htmlFor={`edit-plus-${guest._id}`}>{t('plusOnesLabel')}</Label>
+          <Input
+            id={`edit-plus-${guest._id}`}
+            name="plusOnesAllowed"
+            type="number"
+            min={0}
+            max={10}
+            defaultValue={guest.plusOnesAllowed}
+            aria-invalid={!!fieldErrors.plusOnesAllowed}
+          />
+          {fieldErrors.plusOnesAllowed ? (
+            <p className="text-xs text-[color:var(--color-destructive)]">
+              {fieldErrors.plusOnesAllowed}
+            </p>
           ) : null}
         </div>
-        <div className="flex flex-wrap gap-3 text-xs text-[color:var(--color-muted)]">
-          {guest.phone ? <span>{guest.phone}</span> : null}
-          {guest.email ? <span>{guest.email}</span> : null}
-          {guest.category ? <span>• {guest.category}</span> : null}
-        </div>
-        <GuestAnswers
-          guest={guest}
-          questionLabels={questionLabels}
-          dietaryLabel={t('answersDietary')}
+        <Field
+          label={t('notesLabel')}
+          id={`edit-notes-${guest._id}`}
+          name="notes"
+          defaultValue={guest.notes}
+          error={fieldErrors.notes}
         />
       </div>
-      <div className="flex items-center gap-2">
-        {confirmRemove ? (
-          <>
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={handleRemove}
-              disabled={pending}
-              data-testid="confirm-remove"
-            >
-              {pending ? tCommon('loading') : tCommon('delete')}
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setConfirmRemove(false)}
-              disabled={pending}
-            >
-              {tCommon('cancel')}
-            </Button>
-          </>
-        ) : (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setConfirmRemove(true)}
-            data-testid="remove-guest"
-          >
-            {tCommon('delete')}
-          </Button>
-        )}
+      {error ? (
+        <p role="alert" className="text-sm text-[color:var(--color-destructive)]">
+          {error}
+        </p>
+      ) : null}
+      <div className="flex items-center justify-end gap-3">
+        <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={pending}>
+          {tCommon('cancel')}
+        </Button>
+        <Button type="submit" size="sm" disabled={pending} data-testid="save-guest">
+          {pending ? tCommon('loading') : tCommon('save')}
+        </Button>
       </div>
-    </li>
+    </form>
   );
 }
 
@@ -253,11 +478,17 @@ function AddGuestForm({
 }) {
   const t = useTranslations('Guests');
   const tCommon = useTranslations('Common');
+  const tRoot = useTranslations();
   const [pending, startTransition] = useTransition();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string | undefined>>({});
   const [error, setError] = useState<string | null>(null);
 
-  function onSubmit(formData: FormData) {
+  // `onSubmit` + FormData (et non `<form action>`) : React 19 vide le formulaire
+  // après toute action, même en erreur (INT-008). Ici les saisies restent, seul
+  // le champ fautif est signalé.
+  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
     setError(null);
     setFieldErrors({});
     startTransition(async () => {
@@ -273,14 +504,14 @@ function AddGuestForm({
       const result: GuestActionResult = await addGuestAction(eventId, formData);
       if (result.ok) {
         onAdded({
-          _id: `tmp-${Date.now()}`,
+          _id: result.id ?? `tmp-${Date.now()}`,
           fullName: fullName.trim(),
           phone: phone.trim() || undefined,
           email: email.trim().toLowerCase() || undefined,
           category: category.trim() || undefined,
           plusOnesAllowed: Number.isFinite(plusOnes) ? plusOnes : 0,
           rsvpStatus: 'pending',
-          qrCodeToken: `tmp-${Date.now()}`,
+          qrCodeToken: result.qrCodeToken ?? `tmp-${Date.now()}`,
           createdAt: Date.now(),
           updatedAt: Date.now(),
         });
@@ -289,7 +520,7 @@ function AddGuestForm({
       if (result.fieldErrors) {
         const flat: Record<string, string | undefined> = {};
         for (const [k, v] of Object.entries(result.fieldErrors)) {
-          if (v && v.length > 0) flat[k] = v[0];
+          if (v && v.length > 0) flat[k] = translateZodMessage(v[0], tRoot);
         }
         setFieldErrors(flat);
         return;
@@ -304,7 +535,7 @@ function AddGuestForm({
 
   return (
     <form
-      action={onSubmit}
+      onSubmit={onSubmit}
       className="flex flex-col gap-4 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5"
       data-testid="add-guest-form"
     >
@@ -394,6 +625,7 @@ function Field({
   placeholder,
   required,
   error,
+  defaultValue,
 }: {
   label: string;
   id: string;
@@ -402,6 +634,7 @@ function Field({
   placeholder?: string;
   required?: boolean;
   error?: string;
+  defaultValue?: string;
 }) {
   return (
     <div className={cn('flex flex-col gap-2')}>
@@ -412,6 +645,7 @@ function Field({
         type={type}
         placeholder={placeholder}
         required={required}
+        defaultValue={defaultValue}
         aria-invalid={!!error}
       />
       {error ? <p className="text-xs text-[color:var(--color-destructive)]">{error}</p> : null}

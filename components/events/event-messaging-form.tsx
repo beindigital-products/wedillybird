@@ -235,7 +235,6 @@ export function EventMessagingForm({
         <Section
           title={t('messagingPersonalSectionTitle')}
           description={t('messagingPersonalSectionDescription', {
-            placeholder: '{{5}}',
             max: PERSONAL_MESSAGE_MAX,
           })}
         >

@@ -30,12 +30,18 @@ describe('convex/organizations.ts — updateSubscription (F-01)', () => {
   });
 
   it('le bridge webhook valide un secret partagé `CONVEX_WEBHOOK_SECRET`', () => {
-    expect(orgSrc).toMatch(/process\.env\.CONVEX_WEBHOOK_SECRET/);
-    expect(orgSrc).toMatch(/INVALID_WEBHOOK_SECRET/);
+    // Garde partagée `assertWebhookSecret` (convex/lib/webhookSecret.ts).
+    expect(orgSrc).toMatch(/assertWebhookSecret\(webhookSecret\)/);
+    expect(readFileSync('convex/lib/webhookSecret.ts', 'utf8')).toMatch(
+      /process\.env\.CONVEX_WEBHOOK_SECRET/,
+    );
+    expect(readFileSync('convex/lib/webhookSecret.ts', 'utf8')).toMatch(/INVALID_WEBHOOK_SECRET/);
   });
 
   it("le bridge throw `WEBHOOK_SECRET_NOT_CONFIGURED` quand l'env n'est pas posée", () => {
-    expect(orgSrc).toMatch(/WEBHOOK_SECRET_NOT_CONFIGURED/);
+    expect(readFileSync('convex/lib/webhookSecret.ts', 'utf8')).toMatch(
+      /WEBHOOK_SECRET_NOT_CONFIGURED/,
+    );
   });
 
   it('le bridge accepte un argument `webhookSecret: v.string()`', () => {

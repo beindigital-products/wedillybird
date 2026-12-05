@@ -14,7 +14,7 @@ export function TemplatesCta({ label }: { label: string }) {
     <Link
       href="/sign-up"
       onClick={() => analytics.ctaClicked({ source: 'templates', destination: '/sign-up' })}
-      className="inline-flex h-12 items-center justify-center rounded-full bg-[color:var(--color-ink-900)] px-8 text-sm font-semibold text-white transition-transform hover:scale-105"
+      className="inline-flex h-12 items-center justify-center rounded-full bg-[color:var(--color-primary)] px-8 text-sm font-semibold text-[color:var(--color-primary-foreground)] transition-colors hover:bg-[color:var(--color-primary-hover)]"
     >
       {label}
     </Link>

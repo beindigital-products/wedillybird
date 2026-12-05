@@ -139,7 +139,9 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(
           return;
         }
       }
-      setLocal(value);
+      // Seuls les chiffres et les séparateurs usuels sont acceptés : le champ
+      // laissait passer des lettres (INT-022).
+      setLocal(value.replace(/[^\d\s().-]/g, ''));
     }
 
     return (

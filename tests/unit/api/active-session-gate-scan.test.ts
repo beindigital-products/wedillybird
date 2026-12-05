@@ -50,9 +50,14 @@ describe('back-office Convex — refus des comptes suspendus', () => {
   });
 
   it("l'onboarding refuse un compte suspendu", () => {
-    expect(read('convex/users.ts')).toContain(
-      "if (isSuspended(user)) throw new Error('ACCOUNT_SUSPENDED');",
+    // `requireUser` rejette un compte suspendu (ACCOUNT_SUSPENDED) : le
+    // comportement est exercé dans tests/integration/auth-accounts.test.ts.
+    const users = read('convex/users.ts');
+    const onboarding = users.slice(
+      users.indexOf('export const completeOnboarding'),
+      users.indexOf('export const getById'),
     );
+    expect(onboarding).toContain('await requireUser(ctx)');
   });
 
   it("suspendre n'écrit plus le rôle", () => {

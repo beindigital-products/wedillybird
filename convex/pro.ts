@@ -1,4 +1,5 @@
 import { v } from 'convex/values';
+import { requireUserId } from './lib/identity';
 import { query } from './_generated/server';
 
 /**
@@ -27,8 +28,9 @@ function startOfMonthUtc(now: number): number {
 }
 
 export const cockpit = query({
-  args: { userId: v.id('users') },
-  handler: async (ctx, { userId }) => {
+  args: { userId: v.optional(v.id('users')) }, // ignoré : identité = ctx.auth
+  handler: async (ctx) => {
+    const userId = await requireUserId(ctx);
     const membership = await ctx.db
       .query('organizationMemberships')
       .withIndex('by_user', (q) => q.eq('userId', userId))

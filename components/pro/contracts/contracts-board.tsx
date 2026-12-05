@@ -585,6 +585,7 @@ export function ContractsBoard({
 
 function ListView({ contracts, onOpen }: { contracts: Contract[]; onOpen: (id: string) => void }) {
   const t = useTranslations('Pro.contractsBoard');
+  const tc = useTranslations('Common');
   const format = useFormatter();
   const [q, setQ] = useState('');
   const smart =
@@ -629,7 +630,9 @@ function ListView({ contracts, onOpen }: { contracts: Contract[]; onOpen: (id: s
                 <th className="px-4 py-3 font-medium">{t('cols.status')}</th>
                 <th className="px-4 py-3 font-medium">{t('cols.sent')}</th>
                 <th className="px-4 py-3 font-medium">{t('cols.signed')}</th>
-                <th className="px-4 py-3" />
+                <th scope="col" className="px-4 py-3">
+                  <span className="sr-only">{tc('rowActions')}</span>
+                </th>
               </tr>
             </thead>
             <tbody>

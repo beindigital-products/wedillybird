@@ -171,7 +171,7 @@ function Sparkline({
       viewBox={`0 0 ${width} ${height}`}
       preserveAspectRatio="none"
       aria-hidden
-      className="flex-shrink-0"
+      className="max-w-full flex-shrink-0"
     >
       <polygon points={area} fill={color} opacity={0.12} />
       <polyline
@@ -299,11 +299,14 @@ export async function Cockpit(data: CockpitData) {
               </h1>
               <p className="text-sm text-[color:var(--color-muted-foreground)]">{greeting}</p>
             </div>
-            <div className="flex flex-shrink-0 items-center gap-2.5">
+            <div className="flex flex-shrink-0 flex-wrap items-center gap-2.5">
               {tierHasFeature(tier, 'crmPipeline') ? (
                 <Link
                   href={'/pro/clients?new=1' as never}
-                  className={cn(buttonVariants({ variant: 'outline', size: 'md' }))}
+                  className={cn(
+                    buttonVariants({ variant: 'outline', size: 'md' }),
+                    'whitespace-nowrap',
+                  )}
                 >
                   <UserPlus className="h-4 w-4" strokeWidth={2} aria-hidden />
                   {t('cockpit.newClient')}
@@ -311,7 +314,10 @@ export async function Cockpit(data: CockpitData) {
               ) : null}
               <Link
                 href={'/pro/weddings?new=1' as never}
-                className={cn(buttonVariants({ variant: 'primary', size: 'md' }))}
+                className={cn(
+                  buttonVariants({ variant: 'primary', size: 'md' }),
+                  'whitespace-nowrap',
+                )}
               >
                 <Plus className="h-4 w-4" strokeWidth={2.2} aria-hidden />
                 {t('cockpit.newWedding')}
@@ -342,14 +348,14 @@ export async function Cockpit(data: CockpitData) {
           return (
             <article
               key={k.key}
-              className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 sm:p-5"
+              className="flex min-w-0 flex-col gap-3 overflow-hidden rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 sm:p-5"
             >
               <span className="flex items-center gap-1.5 font-mono text-[9px] tracking-[0.2em] text-[color:var(--color-muted-foreground)] uppercase">
                 <k.Icon className="h-3 w-3 flex-shrink-0" strokeWidth={1.9} aria-hidden />
                 {k.label}
               </span>
-              <div className="flex items-end justify-between gap-2">
-                <span className="font-mono text-[1.7rem] leading-none font-medium tracking-tight text-[color:var(--color-foreground)] tabular-nums">
+              <div className="flex flex-wrap items-end justify-between gap-2">
+                <span className="font-mono text-[1.7rem] leading-none font-medium tracking-tight whitespace-nowrap text-[color:var(--color-foreground)] tabular-nums">
                   {k.value}
                 </span>
                 <Sparkline values={k.spark} color={TONE_COLOR[k.tone]} />
@@ -461,7 +467,7 @@ function DeadlinesCard({
           className={cn(
             'font-mono text-[10px] tracking-[0.16em] uppercase',
             overdueTasks > 0
-              ? 'text-[color:var(--color-danger)]'
+              ? 'text-[color:var(--color-danger-text,var(--color-danger))]'
               : 'text-[color:var(--color-muted-foreground)]',
           )}
         >
@@ -877,7 +883,7 @@ function Gauge({
         <span className="font-mono text-[11px] text-[color:var(--color-muted-foreground)] tabular-nums">
           {status.unlimited ? (
             <>
-              {format(status.used)} <span className="opacity-60">· {t('cockpit.unlimited')}</span>
+              {format(status.used)} <span className="opacity-80">· {t('cockpit.unlimited')}</span>
             </>
           ) : (
             <>
@@ -907,7 +913,7 @@ function Gauge({
         />
       )}
       {status.overage > 0 ? (
-        <span className="font-mono text-[10px] text-[color:var(--color-danger)]">
+        <span className="font-mono text-[10px] text-[color:var(--color-danger-text,var(--color-danger))]">
           {t('cockpit.overageLabel', { value: format(status.overage), note: overageNote })}
         </span>
       ) : (

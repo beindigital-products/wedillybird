@@ -66,7 +66,7 @@ async function appOrigin(): Promise<string> {
 
 export async function subscribeAction(formData: FormData): Promise<void> {
   const session = await getSession();
-  if (!session) redirectUnsafe('/login?next=/pro/billing');
+  if (!session) redirectUnsafe('/sign-in?next=%2Fpro%2Fbilling');
 
   const tierRaw = formData.get('tier');
   if (typeof tierRaw !== 'string' || !isSubscriptionTier(tierRaw)) {
@@ -107,7 +107,7 @@ export async function subscribeAction(formData: FormData): Promise<void> {
  */
 export async function payAsYouGoAction(): Promise<void> {
   const session = await getSession();
-  if (!session) redirectUnsafe('/login?next=/pro/billing');
+  if (!session) redirectUnsafe('/sign-in?next=%2Fpro%2Fbilling');
 
   const convex = getAuthedConvexClient();
   const org = await convex.query(convexApi.myOrganization, { userId: session.userId });
@@ -136,7 +136,7 @@ export async function payAsYouGoAction(): Promise<void> {
 
 export async function openBillingPortalAction(): Promise<void> {
   const session = await getSession();
-  if (!session) redirectUnsafe('/login?next=/pro/billing');
+  if (!session) redirectUnsafe('/sign-in?next=%2Fpro%2Fbilling');
 
   const convex = getAuthedConvexClient();
   const org = await convex.query(convexApi.myOrganization, { userId: session.userId });

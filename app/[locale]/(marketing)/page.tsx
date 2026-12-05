@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import { useTranslations } from 'next-intl';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
-import { OG_DEFAULT_IMAGES, TWITTER_DEFAULT_IMAGES } from '@/lib/seo/og';
-import { toOgLocale } from '@/lib/i18n/locale-tags';
+import { pageMetadata } from '@/lib/seo/alternates';
 import { Link } from '@/i18n/navigation';
 import { LenisProvider } from '@/components/landing/lenis-provider';
 import { HeaderCta } from '@/components/landing/header-cta';
@@ -35,8 +34,6 @@ const FAQ_KEYS = [
   'data',
 ] as const;
 
-const BASE_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://wedillybird.com';
-
 export async function generateMetadata({
   params,
 }: {
@@ -44,26 +41,14 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'Metadata.landing' });
-  return {
+  const base = pageMetadata({
+    locale,
+    path: '/',
     title: t('title'),
     description: t('description'),
-    alternates: { canonical: '/' },
-    openGraph: {
-      type: 'website',
-      url: BASE_URL,
-      siteName: 'Wedillybird',
-      title: t('title'),
-      description: t('description'),
-      locale: toOgLocale(locale),
-      images: [...OG_DEFAULT_IMAGES],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: t('title'),
-      description: t('description'),
-      images: [...TWITTER_DEFAULT_IMAGES],
-    },
-  };
+  });
+  // L'accueil porte déjà la marque dans son titre : pas de gabarit « · Wedillybird ».
+  return { ...base, title: { absolute: t('title') } };
 }
 
 /**

@@ -38,6 +38,11 @@ export default async function UpsellSuccessPage({
     try {
       const webhookSecret = process.env.CONVEX_WEBHOOK_SECRET;
       const upsell = await retrievePostEventUpsellSessionStatus(sp.session_id);
+      // Le `session_id` d'URL n'est pas cru sur parole : la session doit être
+      // celle de CET utilisateur pour CET event (cf. `upgrade/success`).
+      if (upsell && (upsell.requesterId !== session!.userId || upsell.eventId !== eventId)) {
+        throw new Error('SESSION_NOT_OWNED');
+      }
       if (upsell && webhookSecret) {
         await convex.mutation(convexApi.applyPostEventUpsell, {
           webhookSecret,

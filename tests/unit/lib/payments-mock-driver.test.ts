@@ -1,5 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockDriver } from '@/lib/payments/drivers/mock';
+
+// SEC-002 : le driver mock n'est utilisable qu'en mode test.
+beforeEach(() => vi.stubEnv('E2E_MODE', '1'));
+afterEach(() => vi.unstubAllEnvs());
 
 const checkoutInput = {
   provider: 'mock' as const,

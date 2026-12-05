@@ -37,6 +37,8 @@ interface InvitationContentProps {
     rsvpConfig?: RsvpConfig | null;
     /** Photo du couple (URL CDN déjà résolue par `photoForClient`) — `null`/absente : monogramme. */
     invitationPhoto?: { url: string; width?: number; height?: number } | null;
+    /** `false` : forfait Essentiel, sans galerie partagée — pas de lien galerie. */
+    sharedGallery?: boolean;
   };
 }
 
@@ -244,7 +246,7 @@ export async function InvitationContent({
         ) : null}
 
         {/* Lien galerie — absent en démo (pas de galerie fictive) */}
-        {demo ? null : (
+        {demo || event.sharedGallery === false ? null : (
           <Reveal>
             <Link
               href={`/i/${token}/gallery`}

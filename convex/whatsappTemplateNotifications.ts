@@ -28,7 +28,7 @@
 'use node';
 
 import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2';
-import { action } from './_generated/server';
+import { internalAction } from './_generated/server';
 import { internal } from './_generated/api';
 import { renderWhatsappTemplateStatusEmail } from '../lib/email/templates';
 import type { TemplateStatusKind } from '../lib/email/templates';
@@ -203,14 +203,14 @@ async function sendWhatsappNotification(
 }
 
 /**
- * Action publique appelée par le webhook après une mise à jour de status,
+ * Action INTERNE (SEC-011) planifiée par le webhook après une mise à jour de status,
  * ou par le cron toutes les 5 minutes en rattrapage. Idempotente.
  *
  * La query interne `_listToNotify` vit dans `whatsappTemplates.ts` (runtime
  * Convex standard) parce que les fichiers `'use node'` ne peuvent contenir
  * que des actions.
  */
-export const dispatchPendingNotifications = action({
+export const dispatchPendingNotifications = internalAction({
   args: {},
   handler: async (ctx): Promise<{ dispatched: number; skipped: number }> => {
     const rows: NotifyRow[] = await ctx.runQuery(internal.whatsappTemplates._listToNotify, {});
