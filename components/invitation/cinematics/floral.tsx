@@ -19,9 +19,9 @@ const CONFIG: PhotoSceneConfig = {
   foleyCues: [0.8],
   waits: [16, 1800, 2200, 1800, 2400],
   phaseTime: [0, 0.1, 1.8, 4, 5.8, 7],
-  tap: { x: 50, y: 30, size: 30 },
+  tap: { x: 43, y: 22, size: 24 },
   guest: { x: 50, y: 9 },
-  text: { x: 50, y: 70, width: 44 },
+  text: { x: 48, y: 66, width: 40 },
   tone: 'ink',
 };
 
