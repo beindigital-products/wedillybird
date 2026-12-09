@@ -8,11 +8,11 @@ import { join, resolve } from 'node:path';
  * Une clé référencée mais absente du catalogue throw `MISSING_MESSAGE` au runtime
  * (tsc ne le détecte pas). Ce test ferme cette boucle :
  *   1. toute clé `Admin.*` statique du code existe dans fr.json (source de vérité)
- *   2. les 7 locales ont exactement les mêmes clés `Admin` (parité)
+ *   2. les locales ont exactement les mêmes clés `Admin` (parité)
  */
 
 const ROOT = resolve(__dirname, '..', '..', '..');
-const LOCALES = ['fr', 'en', 'es', 'de', 'it', 'pt', 'ar'];
+const LOCALES = ['fr', 'en'];
 
 function walk(dir: string): string[] {
   const out: string[] = [];
@@ -70,7 +70,7 @@ describe('i18n — namespace Admin', () => {
     ).toEqual([]);
   });
 
-  it('les 7 locales ont exactement les mêmes clés Admin (parité)', () => {
+  it('les locales ont exactement les mêmes clés Admin (parité)', () => {
     for (const locale of LOCALES) {
       if (locale === 'fr') continue;
       const keys = new Set(flatten(loadAdmin(locale)));

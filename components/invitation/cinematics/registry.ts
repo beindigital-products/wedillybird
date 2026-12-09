@@ -42,7 +42,7 @@ export const DEFAULT_CINEMATIC: CinematicId = 'seal';
  * décrit bien la version en plaque vidéo (rose qui éclot → arche fleurie).
  *
  * ⚠️ Avant d'en rouvrir d'autres : `theatre` et `voyage` appellent des clés
- * i18n absentes des 7 locales (`actOne`, `passDate`, `passGate`, `passSeat`)
+ * i18n absentes des locales (`actOne`, `passDate`, `passGate`, `passSeat`)
  * et planteront au runtime. Contrôler avec l'audit de complétude i18n du skill
  * `invitation-cinematic` — la validation de parité ne les détecte pas.
  */

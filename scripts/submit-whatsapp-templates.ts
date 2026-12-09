@@ -17,13 +17,13 @@
  * Flags :
  *   - --dry-run        : simule sans appeler Meta (affiche les payloads JSON)
  *   - --template X     : ne soumet QUE le template nommé X (utile pour test ciblé)
- *   - --language CODE  : ne soumet QUE pour la locale CODE (fr, en, es, it, pt, de, ar)
+ *   - --language CODE  : ne soumet QUE pour la locale CODE (fr, en)
  *
  * Le script est idempotent : avant chaque soumission il interroge l'API
  * Meta pour vérifier si un template avec le même couple (name, language)
  * existe déjà. Si oui : skip silencieux. Sinon : POST /message_templates.
  *
- * Templates soumis (× 7 langues = 70 soumissions au total) :
+ * Templates soumis (× 2 langues = 20 soumissions au total) :
  *   - 5x wedding_invitation_<style> (catégorie MARKETING)
  *   - template_status_update (UTILITY) — notif au couple sur validation/refus
  *   - team_invitation (UTILITY) — pro invite collaborateur

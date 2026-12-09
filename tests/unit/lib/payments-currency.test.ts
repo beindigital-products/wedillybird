@@ -39,8 +39,8 @@ describe('convertFromEur', () => {
 });
 
 describe('defaultCurrencyForLocale — la langue ne détermine JAMAIS la devise (FON-008/012)', () => {
-  it('anglais comme les autres langues : repli neutre EUR, jamais USD', () => {
-    for (const locale of ['en', 'fr', 'es', 'it', 'pt', 'de', 'ar'] as const) {
+  it('anglais comme le français : repli neutre EUR, jamais USD', () => {
+    for (const locale of ['en', 'fr'] as const) {
       expect(defaultCurrencyForLocale(locale)).toBe('EUR');
     }
   });

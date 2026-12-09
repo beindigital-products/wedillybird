@@ -39,13 +39,13 @@ describe('detectPreferredLocale', () => {
   it('returns the exact match (en → en)', () => {
     expect(detectPreferredLocale('en')).toBe('en');
     expect(detectPreferredLocale('fr')).toBe('fr');
-    expect(detectPreferredLocale('ar')).toBe('ar');
+    expect(detectPreferredLocale('ar')).toBeNull();
   });
 
   it('falls back to language prefix when region is given (en-US → en, fr-CA → fr)', () => {
     expect(detectPreferredLocale('en-US')).toBe('en');
     expect(detectPreferredLocale('fr-CA')).toBe('fr');
-    expect(detectPreferredLocale('pt-BR')).toBe('pt');
+    expect(detectPreferredLocale('pt-BR')).toBeNull();
   });
 
   it('respects q-value priority order', () => {

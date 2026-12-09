@@ -29,7 +29,7 @@ import { HeaderCta } from '@/components/landing/header-cta';
  * marketing. Aucun cookie ni consentement requis pour la voir.
  */
 
-/** Couple fictif — prénoms volontairement courts et lisibles dans 7 langues. */
+/** Couple fictif — prénoms volontairement courts et lisibles en français et en anglais. */
 const DEMO = {
   token: 'demo',
   partnerA: 'Léa',
@@ -97,7 +97,7 @@ export default async function DemoInvitationPage({
             href="/"
             className="focus-ring inline-flex shrink-0 items-center gap-1.5 font-mono text-[10px] tracking-[0.24em] text-white/80 uppercase transition-colors hover:text-white"
           >
-            <ArrowLeft className="rtl-flip h-3 w-3" strokeWidth={2} aria-hidden />
+            <ArrowLeft className="h-3 w-3" strokeWidth={2} aria-hidden />
             <span className="hidden sm:inline">{t('back')}</span>
           </Link>
           <span className="inline-flex min-w-0 items-center gap-2 font-mono text-[10px] tracking-[0.24em] uppercase">

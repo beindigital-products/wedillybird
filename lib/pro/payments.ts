@@ -94,7 +94,7 @@ interface PaymentMsgStrings {
 }
 
 // Message prêt-à-envoyer, dans la langue choisie par l'agence (locale next-intl).
-// Self-contained (pas de clés next-intl) → les 7 locales sont fournies ici.
+// Self-contained (pas de clés next-intl) → les deux locales (fr, en) sont fournies ici.
 const PAYMENT_MSG = {
   fr: {
     hi: (n) => (n ? `Bonjour ${n},` : 'Bonjour,'),
@@ -105,31 +105,6 @@ const PAYMENT_MSG = {
     hi: (n) => (n ? `Hello ${n},` : 'Hello,'),
     body: (d, a) => `Here is your secure payment link for "${d}" (${a}):`,
     thanks: 'Thank you!',
-  },
-  es: {
-    hi: (n) => (n ? `Hola ${n},` : 'Hola,'),
-    body: (d, a) => `Aquí tienes tu enlace de pago seguro para «${d}» (${a}):`,
-    thanks: '¡Gracias!',
-  },
-  it: {
-    hi: (n) => (n ? `Ciao ${n},` : 'Ciao,'),
-    body: (d, a) => `Ecco il tuo link di pagamento sicuro per "${d}" (${a}):`,
-    thanks: 'Grazie!',
-  },
-  pt: {
-    hi: (n) => (n ? `Olá ${n},` : 'Olá,'),
-    body: (d, a) => `Aqui está o seu link de pagamento seguro para "${d}" (${a}):`,
-    thanks: 'Obrigado!',
-  },
-  de: {
-    hi: (n) => (n ? `Hallo ${n},` : 'Hallo,'),
-    body: (d, a) => `Hier ist Ihr sicherer Zahlungslink für „${d}“ (${a}):`,
-    thanks: 'Vielen Dank!',
-  },
-  ar: {
-    hi: (n) => (n ? `مرحبًا ${n}،` : 'مرحبًا،'),
-    body: (d, a) => `إليك رابط الدفع الآمن الخاص بـ «${d}» (${a}):`,
-    thanks: 'شكرًا لك!',
   },
 } satisfies Record<string, PaymentMsgStrings>;
 

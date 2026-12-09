@@ -443,8 +443,3 @@ h3,
   opacity: 0;
   pointer-events: none;
 }
-
-/* Flèches et pictos directionnels : miroir en RTL (VIS-015). */
-[dir='rtl'] .rtl-flip {
-  transform: scaleX(-1);
-}

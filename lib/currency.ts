@@ -50,11 +50,6 @@ export function currencyForLocale(locale: string): BudgetCurrency {
   const map: Record<string, BudgetCurrency> = {
     en: 'USD',
     fr: 'EUR',
-    es: 'EUR',
-    it: 'EUR',
-    pt: 'EUR',
-    de: 'EUR',
-    ar: 'MAD',
   };
   return map[locale.split('-')[0]!] ?? DEFAULT_BUDGET_CURRENCY;
 }

@@ -7,8 +7,8 @@ import manifest from '@/app/manifest';
 
 describe('sitemap (SEO-006)', () => {
   const entries = sitemap();
-  it('contient /legal/mentions dans les 7 langues', () => {
-    expect(entries.filter((e) => e.url.endsWith('/legal/mentions'))).toHaveLength(7);
+  it('contient /legal/mentions en fr et en', () => {
+    expect(entries.filter((e) => e.url.endsWith('/legal/mentions'))).toHaveLength(2);
   });
   it('déclare x-default vers la version française pour chaque entrée', () => {
     for (const e of entries) {

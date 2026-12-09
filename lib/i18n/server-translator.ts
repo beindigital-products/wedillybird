@@ -7,7 +7,7 @@
  * S'appuie sur `createTranslator` de next-intl/use-intl, qui ne nécessite
  * pas de contexte React. Les JSON de messages sont chargés une fois au boot.
  *
- * NB : importe les 7 fichiers messages, donc ne convient PAS aux Convex
+ * NB : importe les fichiers messages (fr, en), donc ne convient PAS aux Convex
  * mutations/queries (V8 isolate). Pour ces dernières, importer
  * `lib/i18n/locale-tags.ts` (sans dépendance JSON).
  */
@@ -17,22 +17,12 @@ import { resolveLocale } from './locale-tags';
 
 import frMessages from '../../messages/fr.json';
 import enMessages from '../../messages/en.json';
-import esMessages from '../../messages/es.json';
-import itMessages from '../../messages/it.json';
-import ptMessages from '../../messages/pt.json';
-import deMessages from '../../messages/de.json';
-import arMessages from '../../messages/ar.json';
 
 type Messages = typeof frMessages;
 
 const MESSAGES: Record<Locale, Messages> = {
   fr: frMessages,
   en: enMessages as Messages,
-  es: esMessages as Messages,
-  it: itMessages as Messages,
-  pt: ptMessages as Messages,
-  de: deMessages as Messages,
-  ar: arMessages as Messages,
 };
 
 export { resolveLocale, toIntlTag } from './locale-tags';

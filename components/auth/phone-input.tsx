@@ -72,11 +72,6 @@ export const COUNTRIES: ReadonlyArray<Country> = [
 const LOCALE_TO_COUNTRY: Record<Locale, string> = {
   fr: 'FR',
   en: 'GB',
-  es: 'ES',
-  it: 'IT',
-  pt: 'PT',
-  de: 'DE',
-  ar: 'SA',
 };
 
 const DIAL_CODES = COUNTRIES.map((c) => c.dial);

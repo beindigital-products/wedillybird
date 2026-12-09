@@ -17,7 +17,7 @@ const LOCALE_SUGGESTION_DISMISS_COOKIE = 'wbb_locale_suggestion_dismissed';
  * de locale rendait TOUTES les pages dynamiques (`Cache-Control: no-store`,
  * aucun cache CDN, PERF-005). La langue préférée et le cookie de refus sont
  * donc lus côté client, après l'hydratation. Le serveur ne fait que préparer
- * les textes dans les 7 langues (quelques lignes) : le texte est affiché dans
+ * les textes dans les deux langues (quelques lignes) : le texte est affiché dans
  * la locale **suggérée**, pas dans la locale courante.
  *
  * Cachée si :

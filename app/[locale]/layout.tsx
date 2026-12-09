@@ -3,7 +3,7 @@ import { Bodoni_Moda, Geist, Geist_Mono } from 'next/font/google';
 import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { isRtlLocale, routing, type Locale } from '@/i18n/routing';
+import { routing, type Locale } from '@/i18n/routing';
 import { toOgLocale } from '@/lib/i18n/locale-tags';
 import { ConvexClientProvider } from '@/components/providers/convex-client-provider';
 import { SkipLink } from '@/components/layout/skip-link';
@@ -121,15 +121,12 @@ export default async function LocaleLayout({
 
   setRequestLocale(locale);
 
-  const dir = isRtlLocale(locale as Locale) ? 'rtl' : 'ltr';
-
   const tMeta = await getTranslations({ locale, namespace: 'Common.meta' });
   const organizationLd = organizationJsonLd(tMeta('organizationDescription'));
 
   return (
     <html
       lang={locale}
-      dir={dir}
       className={`${geistSans.variable} ${geistMono.variable} ${bodoniModa.variable} h-full antialiased`}
     >
       <body className="bg-background text-foreground flex min-h-full flex-col font-sans">

@@ -1,7 +1,7 @@
 import { defineRouting } from 'next-intl/routing';
 
 export const routing = defineRouting({
-  locales: ['fr', 'en', 'es', 'it', 'pt', 'de', 'ar'],
+  locales: ['fr', 'en'],
   defaultLocale: 'fr',
   localePrefix: 'as-needed',
   // Pas de redirection forcée en fonction de Accept-Language. À la place, une
@@ -12,20 +12,9 @@ export const routing = defineRouting({
 
 export type Locale = (typeof routing.locales)[number];
 
-const RTL_LOCALES = ['ar'] as const satisfies ReadonlyArray<Locale>;
-
-export function isRtlLocale(locale: Locale): boolean {
-  return (RTL_LOCALES as ReadonlyArray<string>).includes(locale);
-}
-
 export const LOCALE_NATIVE_NAMES: Record<Locale, string> = {
   fr: 'Français',
   en: 'English',
-  es: 'Español',
-  it: 'Italiano',
-  pt: 'Português',
-  de: 'Deutsch',
-  ar: 'العربية',
 };
 
 /**
@@ -38,9 +27,4 @@ export const LOCALE_NATIVE_NAMES: Record<Locale, string> = {
 export const LOCALE_FLAGS: Record<Locale, string> = {
   fr: '🇫🇷',
   en: '🇺🇸',
-  es: '🇪🇸',
-  it: '🇮🇹',
-  pt: '🇵🇹',
-  de: '🇩🇪',
-  ar: '🇸🇦',
 };

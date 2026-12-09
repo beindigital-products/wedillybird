@@ -14,7 +14,7 @@ describe('localizedPath', () => {
   });
   it('préfixe les autres locales', () => {
     expect(localizedPath('en', '/pros')).toBe('/en/pros');
-    expect(localizedPath('ar', '/')).toBe('/ar');
+    expect(localizedPath('en', '/')).toBe('/en');
   });
 });
 
@@ -23,13 +23,11 @@ describe('pageAlternates (SEO-001 / SEO-002)', () => {
     expect(pageAlternates('en', '/pros').canonical).toBe('/en/pros');
     expect(pageAlternates('fr', '/pros').canonical).toBe('/pros');
   });
-  it('hreflang pour les 7 langues + x-default vers le français', () => {
-    const { languages } = pageAlternates('de', '/faq');
-    expect(Object.keys(languages).sort()).toEqual(
-      ['ar', 'de', 'en', 'es', 'fr', 'it', 'pt', 'x-default'].sort(),
-    );
+  it('hreflang pour fr et en + x-default vers le français', () => {
+    const { languages } = pageAlternates('en', '/faq');
+    expect(Object.keys(languages).sort()).toEqual(['en', 'fr', 'x-default'].sort());
     expect(languages['x-default']).toBe('/faq');
-    expect(languages.ar).toBe('/ar/faq');
+    expect(languages.en).toBe('/en/faq');
     expect(languages.fr).toBe('/faq');
   });
   it('accueil : fr = « / », autres = /<locale>', () => {

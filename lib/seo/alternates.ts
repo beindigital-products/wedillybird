@@ -8,7 +8,7 @@ import { OG_DEFAULT_IMAGES, TWITTER_DEFAULT_IMAGES } from '@/lib/seo/og';
  * SEO-005).
  *
  * Règle : chaque page déclare SA canonical (URL de la langue courante) et la
- * liste complète des hreflang (7 langues + `x-default` vers le français).
+ * liste complète des hreflang (fr, en + `x-default` vers le français).
  * Le layout ne pose plus aucun `alternates` : une page qui oublie ce helper
  * n'a ni canonical ni hreflang, plutôt qu'un hreflang faux pointant vers
  * l'accueil.
