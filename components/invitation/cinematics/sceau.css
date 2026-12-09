@@ -9,14 +9,14 @@
 
 .cineSc-stage {
   /* Positions mesurées sur la plaque (en % du cadre). */
-  --sc-seal-x: 50%;
-  --sc-seal-y: 41%;
-  --sc-seal-size: 22%;
+  --sc-seal-x: 50.8%;
+  --sc-seal-y: 50.2%;
+  --sc-seal-size: 23%;
   --sc-guest-x: 50%;
-  --sc-guest-y: 63%;
-  --sc-card-top: 18%;
-  --sc-card-height: 38%;
-  --sc-card-width: 62%;
+  --sc-guest-y: 61%;
+  --sc-card-top: 20%;
+  --sc-card-height: 21%;
+  --sc-card-width: 61%;
 
   --sc-accent: oklch(72% 0.09 20);
   --sc-ink: oklch(30% 0.03 30);
