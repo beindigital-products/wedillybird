@@ -132,8 +132,9 @@ export function photoForClient(photo: StoredInvitationPhoto | undefined | null):
 
 /**
  * Valide une demande de personnalisation et applique le gating Premium/Pro :
- * le sceau (défaut) reste ouvert à tous ; choisir un AUTRE thème, une
- * musique ou une photo du couple requiert la feature `cinematicInvitation`
+ * le sceau (défaut) et les morceaux de la bibliothèque restent ouverts à
+ * tous ; choisir un AUTRE thème, importer sa musique ou une photo du couple
+ * requiert la feature `cinematicInvitation`
  * (Premium particuliers, incluse sur tous les events Pro). Lève des erreurs
  * codées (mapError côté server actions).
  */
@@ -172,7 +173,8 @@ export function assertInvitationDesignAllowed(
   }
   const wantsPremium =
     (args.cinematic !== undefined && args.cinematic !== 'seal') ||
-    args.music !== undefined ||
+    // La bibliothèque musicale est ouverte à tous ; importer sa musique reste Premium.
+    args.music?.source === 'custom' ||
     args.photo !== undefined;
   if (wantsPremium && !eventHasFeature(event, 'cinematicInvitation')) {
     throw new Error('FEATURE_LOCKED');
