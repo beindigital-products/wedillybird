@@ -48,15 +48,21 @@ const POSTER_SRC = '/cinematics/sceau/poster.jpg';
 /** Carte sortie — dernière image, fond fixe en mouvement réduit. */
 const STILL_SRC = '/cinematics/sceau/still.jpg';
 
-// ms avant chaque phase, à partir du geste : la 1ʳᵉ est quasi immédiate.
-const WAITS = [16, 1400, 1700, 900, 2600] as const;
+// ms avant chaque phase, à partir du geste (calées sur la plaque, voir PLATE_START) :
+// cire brisée · rabat levé 1,70 s · carte qui sort 3,35 s · carte posée 4,75 s · plongée.
+const WAITS = [16, 1430, 1650, 1450, 2500] as const;
 const FINAL = WAITS.length;
 const PHASE_CLASSES = ['broken', 'open', 'emerged', 'named', 'settled'] as const;
 /** Position (s) de chaque phase dans la plaque — utilisée quand on fige. */
-const PHASE_TIME = [0, 0, 1.4, 3.1, 4.6, 5] as const;
-/** Bruitages calés sur la plaque (s après le geste). */
-const FLAP_AT = 0.45;
-const SLIDE_AT = 2.1;
+const PHASE_TIME = [0, 0.3, 1.7, 3.35, 4.8, 5.85] as const;
+/**
+ * La cire se fend à 0,30 s dans la plaque : au geste, la lecture démarre juste
+ * avant, pour que la fracture réponde au doigt sans latence perçue.
+ */
+const PLATE_START = 0.25;
+/** Bruitages calés sur la plaque (s après le geste) : rabat 1,70 s, carte 3,35 s. */
+const FLAP_AT = 1.7 - PLATE_START;
+const SLIDE_AT = 3.35 - PLATE_START;
 
 const script = Pinyon_Script({ weight: '400', subsets: ['latin'], display: 'swap' });
 
@@ -168,7 +174,7 @@ export function CinematicSceau({
     }
     const v = videoRef.current;
     if (v) {
-      v.currentTime = 0;
+      v.currentTime = PLATE_START;
       // Lecture refusée (économie d'énergie iOS) : la timeline avance quand
       // même, le texte se pose sur le poster.
       void v.play().catch(() => {});
