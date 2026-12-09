@@ -1,6 +1,6 @@
 import { PLANS, type Currency, type PlanTier } from './plans';
 
-export interface CheckoutAmount {
+interface CheckoutAmount {
   /** Montant à payer maintenant, en unités mineures de la devise. */
   amountMinor: number;
   /** Prix plein du forfait visé (le total payé une fois l'upgrade terminé). */

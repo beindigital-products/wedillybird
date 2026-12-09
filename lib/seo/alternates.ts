@@ -86,15 +86,6 @@ export function pageMetadata({
   };
 }
 
-/** Métadonnées d'une page technique : jamais indexée, sans hreflang. */
-export function noindexMetadata(title: string, description?: string): Metadata {
-  return {
-    title: stripBrandSuffix(title),
-    ...(description ? { description } : {}),
-    robots: { index: false, follow: false },
-  };
-}
-
 /**
  * Aperçu de lien (WhatsApp, iMessage) d'une invitation : titre avec les
  * prénoms du couple, image Open Graph, et toujours `noindex` (l'URL est un

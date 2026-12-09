@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/u
 import { splitE164 } from '@/lib/phone';
 import type { Locale } from '@/i18n/routing';
 
-export interface Country {
+interface Country {
   code: string;
   dial: string;
   name: string;

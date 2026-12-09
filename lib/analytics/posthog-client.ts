@@ -199,17 +199,6 @@ export function identifyUser(distinctId: string, props?: AnalyticsPersonProps): 
   withPostHog((ph) => ph.identify(distinctId, props));
 }
 
-/** Réinitialise l'identité (à appeler à la déconnexion). */
-export function resetAnalytics(): void {
-  withPostHog((ph) => ph.reset());
-}
-
-/** Capture une exception applicative (error tracking). */
-export function captureException(error: unknown, props?: Record<string, unknown>): void {
-  const payload = withCommonProps(props);
-  withPostHog((ph) => ph.captureException(error, payload));
-}
-
 /**
  * Applique le consentement RGPD. Appelée par `CookieConsent`.
  * - accepté → opt-in (cookies + profil), (ré)active le replay, et re-capture

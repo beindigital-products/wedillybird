@@ -19,7 +19,6 @@ import { SectionNav } from '@/components/landing/section-nav';
 import { WedillybirdLogo } from '@/components/brand/wedillybird-logo';
 import { LocaleSwitcher } from '@/components/layout/locale-switcher';
 import type { Currency } from '@/lib/payments/plans';
-import type { Locale } from '@/i18n/routing';
 
 // Mêmes clés que l'accordion client (faq-accordion.tsx). `africa3g` retiré du
 // parcours couple US (hors-sujet marché de lancement) — clé i18n conservée pour

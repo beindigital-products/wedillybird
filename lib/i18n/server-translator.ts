@@ -35,7 +35,7 @@ const MESSAGES: Record<Locale, Messages> = {
   ar: arMessages as Messages,
 };
 
-export { resolveLocale, toIntlTag, toOgLocale } from './locale-tags';
+export { resolveLocale, toIntlTag } from './locale-tags';
 
 export function getServerTranslator(locale: Locale | string | undefined) {
   const resolved = resolveLocale(locale);

@@ -57,7 +57,7 @@ export function asCinematicId(value: unknown): CinematicId {
   return isCinematicId(value) ? value : DEFAULT_CINEMATIC;
 }
 
-export interface CinematicMeta {
+interface CinematicMeta {
   id: CinematicId;
   /** Piste suggérée quand le couple active la musique depuis ce thème. */
   suggestedTrackId: MusicTrackId;

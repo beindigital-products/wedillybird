@@ -5,7 +5,7 @@ import { getSession } from '@/lib/auth/session';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import type { ContractSection, ContractStatus } from '@/lib/pro/contracts';
 
-export type ContractActionResult =
+type ContractActionResult =
   | { ok: true; id?: string; number?: string; status?: ContractStatus }
   | { ok: false; error: string };
 
@@ -92,19 +92,6 @@ export async function cancelContractAction(contractId: string): Promise<Contract
     });
     revalidatePath('/pro/contracts');
     return { ok: true, id: contractId, status: 'cancelled' };
-  } catch (e) {
-    return { ok: false, error: msg(e) };
-  }
-}
-
-export async function removeContractAction(contractId: string): Promise<ContractActionResult> {
-  const session = await getSession();
-  if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
-  const convex = getAuthedConvexClient();
-  try {
-    await convex.mutation(convexApi.contractsRemove, { contractId });
-    revalidatePath('/pro/contracts');
-    return { ok: true, id: contractId };
   } catch (e) {
     return { ok: false, error: msg(e) };
   }

@@ -4,7 +4,7 @@ import { getSession } from '@/lib/auth/session';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import type { SeatingPlan } from '@/lib/seating/board';
 
-export type SeatingActionResult = { ok: true } | { ok: false; error: string };
+type SeatingActionResult = { ok: true } | { ok: false; error: string };
 
 const KNOWN_ERRORS = [
   'FEATURE_NOT_IN_PLAN',
@@ -72,7 +72,7 @@ export async function updateTableAction(
  * nécessaires côté serveur, puis renvoie le plan rafraîchi pour que le board
  * remplace son état local (opération en masse → vérité serveur).
  */
-export interface AutoPlaceSettings {
+interface AutoPlaceSettings {
   groupByCategory?: boolean;
   keepGroupsTogether?: boolean;
   balanceTables?: boolean;

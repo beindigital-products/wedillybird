@@ -28,7 +28,7 @@ import { toIntlTag } from '../i18n/locale-tags';
 export type PlanTier = 'essential' | 'premium';
 export type Currency = 'EUR' | 'USD' | 'XOF' | 'MAD' | 'TND';
 
-export interface PlanDefinition {
+interface PlanDefinition {
   tier: PlanTier;
   /** i18n keys (under `Plans.features.*`) listing what's included. */
   featureKeys: ReadonlyArray<string>;
@@ -49,7 +49,7 @@ export interface PlanDefinition {
   prices: Record<Currency, number>;
 }
 
-export interface PostEventUpsellDefinition {
+interface PostEventUpsellDefinition {
   /** i18n keys for what the upsell unlocks. */
   featureKeys: ReadonlyArray<string>;
   /** New retention days post-mariage upsell (replaces the plan's default). */
@@ -125,8 +125,6 @@ export const POST_EVENT_UPSELL: PostEventUpsellDefinition = {
   prices: { ...pricesFromEur(UPSELL_EUR), USD: UPSELL_USD },
 };
 
-export const PAID_PLANS: PlanTier[] = ['essential', 'premium'];
-
 export function isPaidPlan(value: string): value is PlanTier {
   return value === 'essential' || value === 'premium';
 }
@@ -199,15 +197,6 @@ export function formatAmount(minor: number, currency: Currency, locale?: string)
     FORMATTER_BY_LOCALE.set(key, fmt);
   }
   return fmt.format(value);
-}
-
-/**
- * Convenience : prend un montant **en centimes d'euro**, le convertit dans la
- * devise cible et renvoie une chaîne formatée. Utilisé partout dans l'UI où
- * l'on part d'un prix canonique EUR.
- */
-export function formatEurAs(eurMinor: number, currency: Currency, locale?: string): string {
-  return formatAmount(convertFromEur(eurMinor, currency), currency, locale);
 }
 
 /**

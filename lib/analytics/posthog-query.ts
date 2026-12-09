@@ -19,7 +19,7 @@ import 'server-only';
 const POSTHOG_API_HOST = process.env.POSTHOG_API_HOST ?? 'https://us.posthog.com';
 const PROJECT_ID = process.env.POSTHOG_PROJECT_ID ?? '469980';
 
-export type NamedValue = { label: string; value: number };
+type NamedValue = { label: string; value: number };
 
 /**
  * Comportement sur la landing — ce qu'il faut regarder pour décider quoi
@@ -27,7 +27,7 @@ export type NamedValue = { label: string; value: number };
  * objections ils ouvrent (`faq_opened`), quelles pages ils voient, et s'ils
  * essaient la démo (`demo_rsvp_submitted`).
  */
-export type LandingBehavior = {
+type LandingBehavior = {
   /** Visiteurs uniques ayant atteint chaque section (ordre du scroll). */
   sectionsReached: NamedValue[];
   /** Questions FAQ ouvertes (signal d'objection). */
@@ -40,7 +40,7 @@ export type LandingBehavior = {
   cookielessShare: number | null;
 };
 
-export type AcquisitionAnalytics =
+type AcquisitionAnalytics =
   | { state: 'not_configured' }
   | { state: 'error'; message: string }
   | {

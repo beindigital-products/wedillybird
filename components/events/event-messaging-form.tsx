@@ -14,7 +14,7 @@ import { TemplateStatusCard } from '@/components/events/template-status-card';
 import { CustomTemplateForm } from '@/components/events/custom-template-form';
 import { updateMessagingConfigAction } from '@/app/[locale]/(app)/events/actions';
 
-export interface CustomTemplateSummary {
+interface CustomTemplateSummary {
   _id: string;
   name: string;
   bodyText: string;

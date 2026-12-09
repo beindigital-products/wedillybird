@@ -5,7 +5,7 @@ import { getSession } from '@/lib/auth/session';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { validatePhotoBookAddress, type PhotoBookAddressInput } from '@/lib/photos/photo-book';
 
-export type RequestPhotoBookResult =
+type RequestPhotoBookResult =
   | { ok: true; status: 'requested' }
   | {
       ok: false;

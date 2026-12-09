@@ -1,4 +1,4 @@
-export interface TestUserFixture {
+interface TestUserFixture {
   phone: string;
   email: string;
   fullName: string;

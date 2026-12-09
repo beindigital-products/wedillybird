@@ -10,7 +10,7 @@
 export const BUDGET_CURRENCIES = ['EUR', 'USD', 'GBP', 'CAD', 'CHF', 'XOF', 'MAD', 'TND'] as const;
 export type BudgetCurrency = (typeof BUDGET_CURRENCIES)[number];
 
-export const DEFAULT_BUDGET_CURRENCY: BudgetCurrency = 'EUR';
+const DEFAULT_BUDGET_CURRENCY: BudgetCurrency = 'EUR';
 
 const SYMBOLS: Record<BudgetCurrency, string> = {
   EUR: '€',
@@ -27,7 +27,7 @@ export function currencySymbol(c: BudgetCurrency): string {
   return SYMBOLS[c] ?? c;
 }
 
-export function isBudgetCurrency(x: unknown): x is BudgetCurrency {
+function isBudgetCurrency(x: unknown): x is BudgetCurrency {
   return typeof x === 'string' && (BUDGET_CURRENCIES as readonly string[]).includes(x);
 }
 
@@ -36,31 +36,8 @@ export function asBudgetCurrency(x: unknown): BudgetCurrency {
   return isBudgetCurrency(x) ? x : DEFAULT_BUDGET_CURRENCY;
 }
 
-/** Montant en unité majeure (ex. 22000) → « 22 000 $ » selon la locale. */
-export function formatMoneyMajor(
-  amount: number,
-  currency: BudgetCurrency = DEFAULT_BUDGET_CURRENCY,
-  locale = 'fr-FR',
-): string {
-  return new Intl.NumberFormat(locale, {
-    style: 'currency',
-    currency,
-    maximumFractionDigits: Number.isInteger(amount) ? 0 : 2,
-  }).format(amount);
-}
-
-/** Montant en centimes (minor units) → chaîne formatée, ou « — » si null. */
-export function formatMoneyMinor(
-  minor: number | null | undefined,
-  currency: BudgetCurrency = DEFAULT_BUDGET_CURRENCY,
-  locale = 'fr-FR',
-): string {
-  if (minor == null) return '—';
-  return formatMoneyMajor(minor / 100, currency, locale);
-}
-
 /** Nom localisé de la devise (ex. « US Dollar », « Euro »). */
-export function currencyName(c: BudgetCurrency, locale = 'en'): string {
+function currencyName(c: BudgetCurrency, locale = 'en'): string {
   try {
     return new Intl.DisplayNames([locale], { type: 'currency' }).of(c) ?? c;
   } catch {

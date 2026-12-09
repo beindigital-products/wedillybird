@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { getSession } from '@/lib/auth/session';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 
-export type UploadUrlResult =
+type UploadUrlResult =
   | { ok: true; uploadUrl: string; s3Key: string }
   | { ok: false; error: 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'INVALID_TYPE' | 'UNKNOWN' };
 
@@ -32,7 +32,7 @@ export async function createOwnerUploadUrlAction(
   }
 }
 
-export type ConfirmUploadResult = { ok: true; id: string } | { ok: false; error: string };
+type ConfirmUploadResult = { ok: true; id: string } | { ok: false; error: string };
 
 export async function confirmOwnerUploadAction(input: {
   eventId: string;
@@ -103,7 +103,7 @@ export async function removePhotoAction(
   }
 }
 
-export type FaceSearchResult =
+type FaceSearchResult =
   | { ok: true; photoIds: string[]; matchCount: number }
   | { ok: false; error: string };
 

@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { getSession } from '@/lib/auth/session';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 
-export type VendorActionResult = { ok: true; id?: string } | { ok: false; error: string };
+type VendorActionResult = { ok: true; id?: string } | { ok: false; error: string };
 
 function str(fd: FormData, key: string): string | undefined {
   const v = fd.get(key);

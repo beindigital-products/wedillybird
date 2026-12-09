@@ -66,7 +66,7 @@ export async function addGuestAction(
   return { ok: true, id: created.id, qrCodeToken: created.qrCodeToken };
 }
 
-export type ImportGuestsResult = { ok: true; created: number } | { ok: false; error: string };
+type ImportGuestsResult = { ok: true; created: number } | { ok: false; error: string };
 
 const importGuestsSchema = z.array(addGuestSchema).min(1).max(GUEST_IMPORT_MAX);
 

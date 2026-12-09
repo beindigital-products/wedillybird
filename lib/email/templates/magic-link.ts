@@ -3,7 +3,7 @@ import { getServerTranslator } from '../../i18n/server-translator';
 import type { EmailRendered } from '../types';
 import { button, htmlLayout, paragraph } from './_layout';
 
-export interface MagicLinkInput {
+interface MagicLinkInput {
   /** URL absolue qui contient le token de vérification. */
   verifyUrl: string;
   /** Durée de validité (en minutes). 15 par défaut. */

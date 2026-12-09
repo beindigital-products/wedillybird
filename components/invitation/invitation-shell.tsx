@@ -33,7 +33,7 @@ import './invitation-themes.css';
  * cinématique ni musique auto : le bouton flottant permet de lancer la
  * musique à la demande.
  */
-export interface InvitationShellProps {
+interface InvitationShellProps {
   partnerA: string;
   partnerB: string;
   formattedDate: string;

@@ -63,7 +63,7 @@ export interface RsvpConfig {
 }
 
 /** Config avec valeurs par défaut résolues (built-in affichés par défaut). */
-export interface NormalizedRsvpConfig {
+interface NormalizedRsvpConfig {
   askDietary: boolean;
   dietaryLabel?: string;
   askNotes: boolean;
@@ -83,10 +83,10 @@ export interface CustomAnswer {
 /* -------------------------------------------------------------------------- */
 
 export const MAX_CUSTOM_QUESTIONS = 10;
-export const MAX_QUESTION_LABEL = 120;
-export const MAX_OPTION_LABEL = 80;
+const MAX_QUESTION_LABEL = 120;
+const MAX_OPTION_LABEL = 80;
 export const MAX_OPTIONS = 12;
-export const MAX_SHORT_ANSWER = 200;
+const MAX_SHORT_ANSWER = 200;
 export const MAX_LONG_ANSWER = 500;
 
 const BOOLEAN_VALUES: ReadonlySet<string> = new Set(['yes', 'no']);
@@ -203,7 +203,7 @@ function dedupeOptions(raw: unknown): string[] {
 /*  Sanitisation réponses (invité → stockage)                                  */
 /* -------------------------------------------------------------------------- */
 
-export interface SanitizeAnswersResult {
+interface SanitizeAnswersResult {
   answers: CustomAnswer[];
   /** questionId → clé d'erreur i18n (`Invitation.errors.*`). */
   errors: Record<string, string>;

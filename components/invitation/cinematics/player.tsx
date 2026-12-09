@@ -30,7 +30,7 @@ const THEMES: Record<Exclude<CinematicId, 'seal'>, ComponentType<CinematicSceneP
   ),
 };
 
-export type CinematicPlayerProps = CinematicSceneProps & {
+type CinematicPlayerProps = CinematicSceneProps & {
   /** Id de cinématique (`invitationCinematic` de l'event) — défaut sceau. */
   cinematic?: string | null;
   /** Skin du thème sceau uniquement (compat v3). */

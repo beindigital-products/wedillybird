@@ -6,7 +6,7 @@ import {
 } from './locale-suggestion-banner-client';
 
 /** Cookie défini quand l'utilisateur ferme la bannière ou accepte la suggestion. */
-export const LOCALE_SUGGESTION_DISMISS_COOKIE = 'wbb_locale_suggestion_dismissed';
+const LOCALE_SUGGESTION_DISMISS_COOKIE = 'wbb_locale_suggestion_dismissed';
 
 /**
  * Bannière soft de suggestion de langue, montrée au premier visit si la

@@ -12,7 +12,7 @@ const HEX_COLOR_RE = /^#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})$/;
 const ALLOWED_LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;
 const LOGO_MAX_BYTES = 2 * 1024 * 1024;
 
-export type CreateOrgResult =
+type CreateOrgResult =
   | { ok: true; id: string; slug: string }
   | { ok: false; error: 'UNAUTHORIZED' | 'NOT_PRO' | 'INVALID_NAME' | 'UNKNOWN' };
 
@@ -49,9 +49,7 @@ export async function createOrganizationAction(formData: FormData): Promise<Crea
   }
 }
 
-export type CreateWeddingResult =
-  | { ok: true; id: string; slug: string }
-  | { ok: false; error: string };
+type CreateWeddingResult = { ok: true; id: string; slug: string } | { ok: false; error: string };
 
 /**
  * Crée un mariage **rattaché à l'organisation** de l'agent connecté (back-office
@@ -95,7 +93,7 @@ export async function createOrgWeddingAction(input: {
   }
 }
 
-export type InviteMemberResult =
+type InviteMemberResult =
   | { ok: true; inviteToken: string }
   | {
       ok: false;
@@ -250,7 +248,7 @@ export async function acceptInviteAction(
   }
 }
 
-export type RedeemPartnerInviteResult =
+type RedeemPartnerInviteResult =
   | {
       ok: true;
       /** `couple` n'ouvre ni agence ni abonnement — d'où les champs nullables. */
@@ -297,7 +295,7 @@ export async function redeemPartnerInviteAction(
   }
 }
 
-export type UpdateBrandingResult =
+type UpdateBrandingResult =
   | { ok: true }
   | {
       ok: false;
@@ -432,7 +430,7 @@ export async function updateOrgBrandingAction(formData: FormData): Promise<Updat
   return { ok: true };
 }
 
-export type DangerResult = { ok: true } | { ok: false; error: string };
+type DangerResult = { ok: true } | { ok: false; error: string };
 
 /** Zone de danger — transfère la propriété de l'organisation à un membre. */
 export async function transferOwnershipAction(newOwnerUserId: string): Promise<DangerResult> {
@@ -474,7 +472,7 @@ export async function deleteOrganizationAction(confirmName: string): Promise<Dan
 }
 
 type NotifChannel = { email: boolean; app: boolean };
-export type NotifPrefsResult = { ok: true } | { ok: false; error: string };
+type NotifPrefsResult = { ok: true } | { ok: false; error: string };
 
 /** Met à jour les préférences de notification de l'organisation. */
 export async function updateNotificationPrefsAction(
@@ -497,7 +495,7 @@ export async function updateNotificationPrefsAction(
   }
 }
 
-export type MessagingDefaultsResult = { ok: true } | { ok: false; error: string };
+type MessagingDefaultsResult = { ok: true } | { ok: false; error: string };
 
 /** Met à jour les réglages messagerie par défaut de l'organisation. */
 export async function updateMessagingDefaultsAction(defaults: {
@@ -524,7 +522,7 @@ export async function updateMessagingDefaultsAction(defaults: {
   }
 }
 
-export type PaymentsSettingsResult = { ok: true } | { ok: false; error: string };
+type PaymentsSettingsResult = { ok: true } | { ok: false; error: string };
 
 /** Met à jour les réglages d'encaissement (mode + fréquence de versement). */
 export async function setPaymentsSettingsAction(input: {
@@ -547,7 +545,7 @@ export async function setPaymentsSettingsAction(input: {
   }
 }
 
-export type WhiteLabelResult = { ok: true } | { ok: false; error: string };
+type WhiteLabelResult = { ok: true } | { ok: false; error: string };
 
 /** Met à jour la marque blanche (domaine sur mesure / e-mail / badge) — Agency. */
 export async function updateWhiteLabelAction(input: {
@@ -576,8 +574,8 @@ export async function updateWhiteLabelAction(input: {
 
 /* ------------------------------ Stripe Connect — onboarding hébergé (compte de l'agence) ------------------------------ */
 
-export type ConnectStartResult = { ok: true; url: string } | { ok: false; error: string };
-export type ConnectDisconnectResult = { ok: true } | { ok: false; error: string };
+type ConnectStartResult = { ok: true; url: string } | { ok: false; error: string };
+type ConnectDisconnectResult = { ok: true } | { ok: false; error: string };
 
 /**
  * Normalise les erreurs Connect en codes lisibles côté UI. Les messages bruts
@@ -661,7 +659,7 @@ export async function disconnectStripeConnectAction(): Promise<ConnectDisconnect
 
 /* ------------------------------ Espace couple (rattachement) ------------------------------ */
 
-export type LinkCoupleResult = { ok: true; alreadyLinked: boolean } | { ok: false; error: string };
+type LinkCoupleResult = { ok: true; alreadyLinked: boolean } | { ok: false; error: string };
 
 const LINK_COUPLE_ERR: Record<string, string> = {
   INVALID_PHONE: 'Numéro invalide (format international, ex. +33 6 12 34 56 78).',

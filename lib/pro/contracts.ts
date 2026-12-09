@@ -114,15 +114,15 @@ const SERVICE_SCOPE: Record<ServiceType, string> = {
 };
 
 /** Cadre de signature électronique (UE / US / Canada). */
-export type EsignKey = 'eidas' | 'esign_ueta' | 'pipeda';
-export interface EsignFramework {
+type EsignKey = 'eidas' | 'esign_ueta' | 'pipeda';
+interface EsignFramework {
   key: EsignKey;
   /** Standard cité dans l'audit (ex. « eIDAS »). */
   label: string;
   /** Description courte pour la bannière d'audit. */
   note: string;
 }
-export const ESIGN_FRAMEWORKS: Record<EsignKey, EsignFramework> = {
+const ESIGN_FRAMEWORKS: Record<EsignKey, EsignFramework> = {
   eidas: {
     key: 'eidas',
     label: 'eIDAS',
@@ -140,7 +140,7 @@ export const ESIGN_FRAMEWORKS: Record<EsignKey, EsignFramework> = {
   },
 };
 
-export interface Jurisdiction {
+interface Jurisdiction {
   code: string;
   label: string;
   /** Nom de la loi applicable cité dans la clause « loi applicable ». */
@@ -222,8 +222,6 @@ export const JURISDICTIONS: Jurisdiction[] = [
   },
 ];
 
-export const DEFAULT_JURISDICTION = 'FR';
-
 export function getJurisdiction(code: string | undefined | null): Jurisdiction {
   return JURISDICTIONS.find((j) => j.code === code) ?? JURISDICTIONS[0]!;
 }
@@ -298,15 +296,6 @@ export function bookingCurrentStep(status: ContractStatus): number {
 export function mergeFields(body: string, ctx: Record<string, string | undefined>): string {
   return body.replace(/\{\{(\w+)\}\}/g, (_, k: string) => (ctx[k] != null ? String(ctx[k]) : '…'));
 }
-
-/** Étapes du dossier de réservation (smart-file) reliant devis → contrat → acompte. */
-export const BOOKING_STEPS = [
-  { k: 'quote_sent', label: 'Devis envoyé' },
-  { k: 'quote_accepted', label: 'Devis accepté' },
-  { k: 'contract_signed', label: 'Contrat signé' },
-  { k: 'deposit_paid', label: 'Acompte payé' },
-  { k: 'booked', label: 'Réservé' },
-] as const;
 
 /** Prochaine transition « avancer » selon le statut courant (null si terminal). */
 export function nextStatus(status: ContractStatus): ContractStatus | null {

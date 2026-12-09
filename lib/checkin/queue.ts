@@ -15,7 +15,7 @@ import Dexie, { type Table } from 'dexie';
  *   timestamp de sync. Utilisé tel quel par le serveur pour patcher
  *   `guests.checkedInAt`.
  */
-export interface PendingCheckIn {
+interface PendingCheckIn {
   id?: number;
   eventId: string;
   token: string;
@@ -35,7 +35,7 @@ class CheckInQueueDB extends Dexie {
 
 let db: CheckInQueueDB | null = null;
 
-export function getQueueDb(): CheckInQueueDB {
+function getQueueDb(): CheckInQueueDB {
   if (typeof window === 'undefined') {
     throw new Error('IndexedDB is only available in the browser');
   }
@@ -70,16 +70,10 @@ export async function countPendingCheckIns(eventId: string): Promise<number> {
 }
 
 /** Supprime des entrées par id (post-sync réussi). */
-export async function removePendingCheckIns(ids: number[]): Promise<void> {
+async function removePendingCheckIns(ids: number[]): Promise<void> {
   if (ids.length === 0) return;
   const d = getQueueDb();
   await d.pendingCheckIns.bulkDelete(ids);
-}
-
-/** Reset complet (tests / outil de debug). */
-export async function clearPendingCheckIns(eventId: string): Promise<void> {
-  const d = getQueueDb();
-  await d.pendingCheckIns.where('eventId').equals(eventId).delete();
 }
 
 interface DrainResultItem {
@@ -90,7 +84,7 @@ interface DrainResultItem {
   error?: string;
 }
 
-export interface DrainResult {
+interface DrainResult {
   total: number;
   synced: number;
   failed: number;

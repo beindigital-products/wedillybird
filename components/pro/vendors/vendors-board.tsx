@@ -50,7 +50,7 @@ import {
   removeVendorAction,
 } from '@/app/[locale]/(app)/pro/vendors/actions';
 
-export interface VendorRow {
+interface VendorRow {
   _id: string;
   name: string;
   category: string;

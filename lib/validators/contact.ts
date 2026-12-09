@@ -38,9 +38,6 @@ export const newsletterSchema = z.object({
   website: z.string().optional().default(''),
 });
 
-export type ContactFormInput = z.infer<typeof contactFormSchema>;
-export type NewsletterInput = z.infer<typeof newsletterSchema>;
-
 /** Détecte si le champ honeypot est rempli (= bot probable). */
 export function isHoneypotTriggered(input: { website?: string }): boolean {
   return !!input.website && input.website.trim().length > 0;

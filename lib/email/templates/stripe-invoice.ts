@@ -3,7 +3,7 @@ import { getServerTranslator } from '../../i18n/server-translator';
 import type { EmailRendered } from '../types';
 import { button, htmlLayout, paragraph } from './_layout';
 
-export type StripeInvoiceInput = {
+type StripeInvoiceInput = {
   recipientName: string;
   organizationName: string;
   invoiceNumber: string;

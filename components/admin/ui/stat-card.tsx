@@ -16,7 +16,7 @@ import { cn } from '@/lib/cn';
  * et le libellé reste explicite.
  */
 
-export type StatTone = 'default' | 'positive' | 'critical';
+type StatTone = 'default' | 'positive' | 'critical';
 
 const TONE_VALUE: Record<StatTone, string> = {
   default: 'text-[color:var(--color-foreground)]',

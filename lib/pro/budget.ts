@@ -15,8 +15,6 @@ export const BUDGET_CATEGORIES = [
   'Divers',
 ] as const;
 
-export type BudgetCategory = (typeof BUDGET_CATEGORIES)[number];
-
 export interface BudgetLineLike {
   category: string;
   plannedMinor: number;
@@ -50,18 +48,9 @@ export const PAYMENT_METHODS: readonly PaymentMethod[] = [
   'other',
 ] as const;
 
-export const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {
-  transfer: 'Virement',
-  card: 'Carte',
-  cash: 'Espèces',
-  check: 'Chèque',
-  online: 'Paiement en ligne',
-  other: 'Autre',
-};
-
 export type PaymentStatus = 'succeeded' | 'pending' | 'failed';
 
-export interface BudgetPaymentLike {
+interface BudgetPaymentLike {
   amountMinor: number;
   status: PaymentStatus;
 }
@@ -75,7 +64,7 @@ export function sumPaidMinor(payments: readonly BudgetPaymentLike[]): number {
   return total;
 }
 
-export interface BudgetSummary {
+interface BudgetSummary {
   plannedMinor: number;
   paidMinor: number;
   remainingMinor: number;
@@ -160,7 +149,7 @@ export function categoryHue(category: string): number {
 
 /* ----------------------------- enveloppe ----------------------------- */
 
-export type EnvelopeState = 'under' | 'near' | 'over';
+type EnvelopeState = 'under' | 'near' | 'over';
 
 /**
  * Position du prévu par rapport à l'enveloppe (cible fixée avec le couple) :
@@ -174,15 +163,9 @@ export function envelopeState(plannedMinor: number, envelopeMinor: number): Enve
   return 'under';
 }
 
-export const ENVELOPE_STATE_LABEL: Record<EnvelopeState, string> = {
-  under: 'Sous l’enveloppe',
-  near: 'Proche de l’enveloppe',
-  over: 'Dépassement de l’enveloppe',
-};
-
 /* ------------------------------- donut ------------------------------- */
 
-export interface DonutSegment {
+interface DonutSegment {
   category: string;
   plannedMinor: number;
   /** Part du total prévu (0..1). */
@@ -207,7 +190,7 @@ export function donutSegments(
 
 /* ------------------------------ alertes ------------------------------ */
 
-export interface BudgetAlert {
+interface BudgetAlert {
   kind: 'envelope' | 'overrun' | 'overdue';
   tone: 'danger' | 'warning';
   title: string;

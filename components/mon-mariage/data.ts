@@ -92,9 +92,7 @@ export const MC_ACTIVE: McActive = {
   storageCap: 25,
 };
 
-export const MC_HD = { price: 29 };
-
-export interface McInvoice {
+interface McInvoice {
   id: string;
   /** clé i18n du libellé de la facture */
   label: string;
@@ -139,13 +137,6 @@ export interface McRsvp {
   noreply: number;
   expected: number;
 }
-export const MC_RSVP: McRsvp = {
-  confirmed: 96,
-  pending: 41,
-  declined: 11,
-  noreply: 18,
-  expected: 184,
-};
 
 /* ============================ QUOTAS consommés ============================ */
 export interface McUsage {
@@ -261,43 +252,6 @@ export interface McStep {
   /** clé i18n de la note */
   note: string;
 }
-export const MC_STEPS: McStep[] = [
-  {
-    id: 's1',
-    label: 'MonMariage.data.steps.s1.label',
-    when: 'MonMariage.data.steps.s1.when',
-    done: true,
-    note: 'MonMariage.data.steps.s1.note',
-  },
-  {
-    id: 's2',
-    label: 'MonMariage.data.steps.s2.label',
-    when: 'MonMariage.data.steps.s2.when',
-    done: true,
-    note: 'MonMariage.data.steps.s2.note',
-  },
-  {
-    id: 's3',
-    label: 'MonMariage.data.steps.s3.label',
-    when: 'MonMariage.data.steps.s3.when',
-    current: true,
-    note: 'MonMariage.data.steps.s3.note',
-  },
-  {
-    id: 's4',
-    label: 'MonMariage.data.steps.s4.label',
-    when: 'MonMariage.data.steps.s4.when',
-    done: false,
-    note: 'MonMariage.data.steps.s4.note',
-  },
-  {
-    id: 's5',
-    label: 'MonMariage.data.steps.s5.label',
-    when: 'MonMariage.data.steps.s5.when',
-    done: false,
-    note: 'MonMariage.data.steps.s5.note',
-  },
-];
 
 /* ============================ HELPERS (locale-aware) ============================
    Les formateurs reçoivent la `locale` active (next-intl `useLocale()`). La devise
@@ -311,7 +265,7 @@ const MC_DASH = '—';
  * câblage Convex sera fait, remplacer par `event.currency`. Une seule constante
  * à changer pour passer toute la démo dans une autre devise.
  */
-export const MC_CURRENCY: BudgetCurrency = 'USD';
+const MC_CURRENCY: BudgetCurrency = 'USD';
 
 /** Montant entier, formaté selon la locale et la devise (défaut: MC_CURRENCY). */
 export function mcEUR(
@@ -324,16 +278,6 @@ export function mcEUR(
     style: 'currency',
     currency,
     maximumFractionDigits: 0,
-  }).format(n);
-}
-
-/** Montant avec centimes si nécessaire, formaté selon la locale et la devise. */
-export function mcEURc(n: number, locale: string, currency: BudgetCurrency = MC_CURRENCY): string {
-  return new Intl.NumberFormat(locale, {
-    style: 'currency',
-    currency,
-    minimumFractionDigits: n % 1 ? 2 : 0,
-    maximumFractionDigits: 2,
   }).format(n);
 }
 
@@ -388,7 +332,7 @@ export function mcDateNum(iso: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(d);
 }
 
-export type McJKind = 'before' | 'day' | 'after';
+type McJKind = 'before' | 'day' | 'after';
 /** Compte à rebours « J− » : `now` = horloge serveur passée en prop (hydration-safe) ;
     défaut MC_TODAY pour la démo/capture. Libellé traduit côté composant via
     `MonMariage.common.jBefore/jDay/jAfter`. */
@@ -540,7 +484,7 @@ export type McVendorCat =
   | 'patisserie'
   | 'tenues'
   | 'papeterie';
-export interface McCat {
+interface McCat {
   /** clé i18n du libellé de catégorie */
   label: string;
   icon: string;
@@ -691,10 +635,7 @@ export const MC_VENDORS: McVendor[] = [
   },
 ];
 
-/* ============================ BUDGET PERSO ============================ */
-export const MC_BUDGET_TOTAL = 22000;
-
-export interface McPoste {
+interface McPoste {
   cat: McVendorCat;
   planned: number;
   paid: number;

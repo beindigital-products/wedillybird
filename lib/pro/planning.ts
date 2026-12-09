@@ -24,7 +24,7 @@ export interface TaskLike {
   done: boolean;
 }
 
-export interface PhaseColumn<T extends TaskLike> {
+interface PhaseColumn<T extends TaskLike> {
   phase: PlanningPhase;
   label: string;
   items: T[];
@@ -49,7 +49,7 @@ export function groupByPhase<T extends TaskLike>(
   }).filter((c) => includeEmpty || c.total > 0);
 }
 
-export interface PlanningProgress {
+interface PlanningProgress {
   done: number;
   total: number;
   pct: number;
@@ -61,13 +61,13 @@ export function planningProgress(tasks: readonly TaskLike[]): PlanningProgress {
   return { done, total, pct: total === 0 ? 0 : Math.round((done / total) * 100) };
 }
 
-export interface TemplateTask {
+interface TemplateTask {
   phase: PlanningPhase;
   title: string;
 }
 
 /** Modèle « mariage classique » (~16 tâches). */
-export const TEMPLATE_CLASSIC: ReadonlyArray<TemplateTask> = [
+const TEMPLATE_CLASSIC: ReadonlyArray<TemplateTask> = [
   { phase: 'm12', title: 'Définir le budget global' },
   { phase: 'm12', title: 'Choisir et réserver le lieu' },
   { phase: 'm12', title: 'Établir la liste des invités' },
@@ -87,7 +87,7 @@ export const TEMPLATE_CLASSIC: ReadonlyArray<TemplateTask> = [
 ];
 
 /** Modèle « mariage intime » (~9 tâches). */
-export const TEMPLATE_INTIMATE: ReadonlyArray<TemplateTask> = [
+const TEMPLATE_INTIMATE: ReadonlyArray<TemplateTask> = [
   { phase: 'm6', title: 'Réserver le lieu intimiste' },
   { phase: 'm6', title: 'Définir le budget global' },
   { phase: 'm3', title: 'Réserver le traiteur ou le restaurant' },
@@ -104,7 +104,7 @@ export const PLANNING_TEMPLATES = {
   intimate: { label: 'Mariage intime', tasks: TEMPLATE_INTIMATE },
 } as const;
 
-export type TemplateKey = keyof typeof PLANNING_TEMPLATES;
+type TemplateKey = keyof typeof PLANNING_TEMPLATES;
 
 export function isTemplateKey(value: unknown): value is TemplateKey {
   return value === 'classic' || value === 'intimate';
@@ -143,11 +143,11 @@ export function isTaskStatus(value: unknown): value is TaskStatus {
   return value === 'todo' || value === 'doing' || value === 'done';
 }
 
-export interface StatusLike {
+interface StatusLike {
   status: TaskStatus;
 }
 
-export interface StatusColumn<T extends StatusLike> {
+interface StatusColumn<T extends StatusLike> {
   status: TaskStatus;
   label: string;
   items: T[];
@@ -166,9 +166,9 @@ export function groupByStatus<T extends StatusLike>(tasks: readonly T[]): Status
 /*  Échéances relatives (overdue / soon)                                      */
 /* -------------------------------------------------------------------------- */
 
-export type DueKind = 'overdue' | 'today' | 'soon' | 'ok';
+type DueKind = 'overdue' | 'today' | 'soon' | 'ok';
 
-export interface DueInfo {
+interface DueInfo {
   kind: DueKind;
   days: number;
   /** Libellé long (« En retard de 3 j », « Dans 12 j », « Aujourd'hui »). */

@@ -9,7 +9,7 @@ type SearchResult =
   | { ok: true; photoIds: string[]; matchCount: number }
   | { ok: false; error: string };
 
-export interface FaceSearchModalProps {
+interface FaceSearchModalProps {
   open: boolean;
   onClose: () => void;
   /** Appelé avec la liste des photoIds matchés une fois la recherche réussie. */

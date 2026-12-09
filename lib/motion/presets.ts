@@ -22,8 +22,7 @@ import type { Variants, Transition } from 'motion/react';
 // Motion v12 attend des Easing (string | function), donc on instancie une
 // cubic-bezier function. Les valeurs miroitent les CSS `--ease-*` de globals.
 export const EASE_OUT_QUINT = cubicBezier(0.22, 1, 0.36, 1);
-export const EASE_OUT_EXPO = cubicBezier(0.16, 1, 0.3, 1);
-export const EASE_SPRING = cubicBezier(0.34, 1.56, 0.64, 1);
+const EASE_OUT_EXPO = cubicBezier(0.16, 1, 0.3, 1);
 
 // Tuples bruts conservés pour les tests qui assertent les valeurs canoniques.
 export const EASE_OUT_QUINT_VALUES = [0.22, 1, 0.36, 1] as const;

@@ -53,7 +53,7 @@ interface GuestProps extends BaseProps {
   }) => Promise<{ ok: true; id: string } | { ok: false; error: string }>;
 }
 
-export type PhotoUploaderProps = OwnerProps | GuestProps;
+type PhotoUploaderProps = OwnerProps | GuestProps;
 
 export function PhotoUploader(props: PhotoUploaderProps) {
   const t = useTranslations('Gallery');

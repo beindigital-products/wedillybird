@@ -16,8 +16,6 @@ export const VENDOR_CATEGORIES = [
   'Autre',
 ] as const;
 
-export type VendorCategory = (typeof VENDOR_CATEGORIES)[number];
-
 export interface VendorLike {
   name: string;
   category: string;
@@ -141,7 +139,7 @@ export interface EngagementLike {
   plannedMinor?: number;
 }
 
-export interface EngagementKpis {
+interface EngagementKpis {
   total: number;
   confirmed: number;
   budgetMinor: number;

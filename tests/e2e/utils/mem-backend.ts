@@ -10,10 +10,10 @@ import { expect, test, type Page } from '@playwright/test';
  * (les tables ne stockent que des hashs), et toute page authentifiée était
  * donc hors de portée des tests navigateur.
  */
-export const MEM_BACKEND_URL = process.env.CONVEX_MEM_URL ?? 'http://127.0.0.1:3210';
+const MEM_BACKEND_URL = process.env.CONVEX_MEM_URL ?? 'http://127.0.0.1:3210';
 
 /** `true` quand la pile en mémoire n'est pas là — à passer à `test.skip`. */
-export async function memBackendUnavailable(): Promise<boolean> {
+async function memBackendUnavailable(): Promise<boolean> {
   try {
     const res = await fetch(`${MEM_BACKEND_URL}/__test__/health`);
     return !res.ok;
@@ -22,11 +22,11 @@ export async function memBackendUnavailable(): Promise<boolean> {
   }
 }
 
-export const MEM_BACKEND_REQUIRED =
+const MEM_BACKEND_REQUIRED =
   'Requiert le backend Convex en mémoire — cf. tests/e2e/support/README.md';
 
 /** Base + boîte d'envoi vierges. Chaque spec part d'un état connu. */
-export async function resetBackend(): Promise<void> {
+async function resetBackend(): Promise<void> {
   const res = await fetch(`${MEM_BACKEND_URL}/__test__/reset`, { method: 'POST' });
   if (!res.ok) throw new Error(`reset failed: ${res.status}`);
 }
@@ -76,7 +76,7 @@ interface CapturedEmail {
   sentAt: number;
 }
 
-export async function sentEmails(): Promise<CapturedEmail[]> {
+async function sentEmails(): Promise<CapturedEmail[]> {
   const res = await fetch(`${MEM_BACKEND_URL}/__test__/emails`);
   const body: unknown = await res.json();
   return (

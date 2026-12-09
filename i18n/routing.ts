@@ -12,7 +12,7 @@ export const routing = defineRouting({
 
 export type Locale = (typeof routing.locales)[number];
 
-export const RTL_LOCALES = ['ar'] as const satisfies ReadonlyArray<Locale>;
+const RTL_LOCALES = ['ar'] as const satisfies ReadonlyArray<Locale>;
 
 export function isRtlLocale(locale: Locale): boolean {
   return (RTL_LOCALES as ReadonlyArray<string>).includes(locale);

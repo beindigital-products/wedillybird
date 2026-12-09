@@ -5,7 +5,7 @@
  * Bodoni. Rien si aucune étape. Partagé par les 3 pages d'invitation.
  */
 
-export type ScheduleStep = { time: string; title: string; note?: string };
+type ScheduleStep = { time: string; title: string; note?: string };
 
 export function InvitationSchedule({
   schedule,

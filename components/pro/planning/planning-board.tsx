@@ -82,7 +82,7 @@ import {
   deleteTemplateAction,
 } from '@/app/[locale]/(app)/pro/planning/actions';
 
-export interface PlanningTaskRow {
+interface PlanningTaskRow {
   _id: string;
   phase: PlanningPhase;
   title: string;
@@ -97,7 +97,7 @@ export interface PlanningTaskRow {
 }
 
 /** Modèle personnalisé (org-level), enregistré depuis un rétroplanning existant. */
-export interface CustomTemplate {
+interface CustomTemplate {
   _id: string;
   name: string;
   tasks: Array<{ phase: PlanningPhase; title: string }>;

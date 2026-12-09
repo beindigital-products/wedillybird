@@ -5,7 +5,7 @@ import { button, escapeHtml, htmlLayout, paragraph } from './_layout';
 
 export type TemplateStatusKind = 'approved' | 'rejected' | 'disabled' | 'paused';
 
-export interface WhatsappTemplateStatusInput {
+interface WhatsappTemplateStatusInput {
   recipientName: string;
   templateName: string;
   eventTitle: string;

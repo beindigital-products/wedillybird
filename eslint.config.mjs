@@ -21,6 +21,8 @@ const eslintConfig = defineConfig([
     'convex/_generated/**',
     // Espace de travail local (gitignored) : prototypes design, scripts jetables.
     '.context/**',
+    // Bibliothèque tierce minifiée servie telle quelle (compression photo).
+    'public/scripts/**',
   ]),
   // Verrouille l'invariant « 0 any » sur le code de production (métier
   // intégralement typé). Les tests conservent `any` pour les doublures de type.

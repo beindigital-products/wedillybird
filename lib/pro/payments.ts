@@ -31,7 +31,7 @@ export interface Milestone {
   status: MilestoneStatus;
 }
 
-export interface PaymentsKpis {
+interface PaymentsKpis {
   /** Total encaissé (échéances payées). */
   collectedMinor: number;
   /** À venir (échéances non payées, échéance future ou sans date). */
@@ -164,9 +164,9 @@ export const PAYOUT_STATUS_LABEL: Record<string, string> = {
 /* ------------------------------ mode d'encaissement ------------------------------ */
 
 export type PaymentMode = 'byop' | 'manual';
-export type PayoutSchedule = 'daily' | 'weekly' | 'manual';
+type PayoutSchedule = 'daily' | 'weekly' | 'manual';
 
-export interface PaymentModeMeta {
+interface PaymentModeMeta {
   label: string;
   consequence: string;
   desc: string;
@@ -228,7 +228,7 @@ export const TERM_DISCLAIMER =
 
 /* ------------------------------ type d'échéance (par position) ------------------------------ */
 
-export type MilestoneType = 'acompte' | 'echeance' | 'solde';
+type MilestoneType = 'acompte' | 'echeance' | 'solde';
 
 export const TX_TYPE_LABEL: Record<MilestoneType, string> = {
   acompte: 'Acompte',
@@ -351,9 +351,9 @@ export function buildLedger(
 
 /* ------------------------------ frais ------------------------------ */
 
-export type PayoutCountry = 'FR' | 'US' | 'CA';
+type PayoutCountry = 'FR' | 'US' | 'CA';
 
-export interface FeeBreakdown {
+interface FeeBreakdown {
   clientPaysMinor: number;
   stripeFeeMinor: number;
   netReceivedMinor: number;

@@ -57,7 +57,7 @@ import {
 } from '@/app/[locale]/(app)/pro/quotes/actions';
 import { toast } from '@/components/ui/toast';
 
-export interface QuoteDoc {
+interface QuoteDoc {
   _id: string;
   type: QuoteDocType;
   number: string;
@@ -76,11 +76,11 @@ export interface QuoteDoc {
   createdAt: number;
   updatedAt: number;
 }
-export interface ClientOpt {
+interface ClientOpt {
   _id: string;
   name: string;
 }
-export interface WeddingOpt {
+interface WeddingOpt {
   _id: string;
   coupleNames: string;
   date: number;

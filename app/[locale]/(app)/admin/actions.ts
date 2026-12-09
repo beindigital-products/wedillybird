@@ -216,7 +216,7 @@ export async function adminModeratePhotoAction(
 /*  Remboursements (paiements one-shot plateforme)                             */
 /* -------------------------------------------------------------------------- */
 
-export type RefundResult =
+type RefundResult =
   | { ok: true; status: string; refundedAmountMinor: number }
   | { ok: false; error: string };
 
@@ -357,7 +357,7 @@ export async function adminListOrgInvoicesAction(
 /*  Promotions — coupons, codes promo & remises (gestes commerciaux)           */
 /* -------------------------------------------------------------------------- */
 
-export type PromotionsResult =
+type PromotionsResult =
   | { ok: true; coupons: AdminCoupon[]; promoCodes: AdminPromotionCode[] }
   | { ok: false; error: string };
 
@@ -478,30 +478,6 @@ export async function adminDeleteCouponAction(couponId: string): Promise<ActionR
       action: 'delete_coupon',
       targetType: 'coupon',
       targetId: couponId,
-    });
-    revalidatePath('/admin/promotions');
-    return { ok: true };
-  } catch (e: unknown) {
-    return { ok: false, error: msg(e) };
-  }
-}
-
-export async function adminCreatePromotionCodeAction(input: {
-  couponId: string;
-  code?: string;
-  maxRedemptions?: number;
-  expiresAt?: number;
-  restrictToFirstTime?: boolean;
-}): Promise<ActionResult> {
-  try {
-    await requireAdmin();
-    const convex = getAuthedConvexClient();
-    const pc = await createPromotionCode(input);
-    await convex.mutation(convexApi.adminLogAction, {
-      action: 'create_promo_code',
-      targetType: 'coupon',
-      targetId: input.couponId,
-      details: JSON.stringify({ code: pc.code }),
     });
     revalidatePath('/admin/promotions');
     return { ok: true };
