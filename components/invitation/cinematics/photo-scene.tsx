@@ -67,8 +67,9 @@ export interface PhotoSceneConfig {
   tap: Zone & { size: number };
   /** Prénom de l'invité (centre, % du cadre). */
   guest: Zone;
-  /** Centre de la zone de texte (% du cadre) — la caméra y plonge. */
-  text: Zone;
+  /** Centre de la zone de texte (% du cadre) — la caméra y plonge — et sa
+   *  largeur (% du cadre, 70 par défaut). */
+  text: Zone & { width?: number };
   /** Texte clair sur fond sombre (Royal, Lanternes) ou encre sur papier. */
   tone: 'light' | 'ink';
 }
@@ -162,6 +163,7 @@ export function PhotoScene({
     '--ps-guest-y': `${config.guest.y}%`,
     '--ps-text-x': `${config.text.x}%`,
     '--ps-text-y': `${config.text.y}%`,
+    '--ps-text-w': `${config.text.width ?? 70}%`,
     ...(accentColor ? { '--ps-accent': accentColor } : {}),
   } as CSSProperties;
 

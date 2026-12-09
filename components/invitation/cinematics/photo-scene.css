@@ -143,7 +143,7 @@
   left: var(--ps-text-x);
   top: var(--ps-text-y);
   translate: -50% -50%;
-  width: 70%;
+  width: var(--ps-text-w);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -327,4 +327,17 @@
 }
 .ps-reduced .ps-cam {
   transform: none;
+}
+
+/* Royal : le prénom se pose sur le bois sombre des portes, le faire-part
+   s'inscrit à l'encre dans la lumière de la salle de bal. */
+.ps-royal .ps-guest {
+  color: oklch(97% 0.02 85);
+  mix-blend-mode: normal;
+  text-shadow: 0 2px 16px oklch(15% 0.03 40 / 0.7);
+}
+
+/* Lanternes : la lanterne est en bas du cadre, la consigne passe au-dessus. */
+.ps-lanternes .ps-hint {
+  bottom: 30dvh;
 }

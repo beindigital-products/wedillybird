@@ -11,8 +11,15 @@ import type { CinematicId } from './cinematics/registry';
  * n'est alors jamais chargé).
  */
 export function InvitationThemeDecor({ theme }: { theme: CinematicId }) {
-  // `fairepart` = page éditoriale light, sans décor ambiant dédié.
-  if (theme === 'fairepart') return null;
+  // Le faire-part : la carte sortie de la boîte repose sur la nappe de lin
+  // de la cinématique (sa dernière image, floutée sous un voile ivoire).
+  if (theme === 'fairepart') {
+    return (
+      <div className="invd invd-fairepart" aria-hidden>
+        <span className="invd-bg" />
+      </div>
+    );
+  }
 
   // Le sceau : la carte sortie de l'enveloppe repose sur la nappe de lin
   // de la cinématique (tissage + lumière rasante, sans image).

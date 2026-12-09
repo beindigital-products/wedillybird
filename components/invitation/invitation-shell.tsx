@@ -67,7 +67,7 @@ interface InvitationShellProps {
 const TARGET_VOLUME = 0.45;
 
 /** Univers dont la page est une « suite papeterie » (invitation-themes.css). */
-const SUITE_THEMES: ReadonlySet<string> = new Set(['seal', 'floral']);
+const SUITE_THEMES: ReadonlySet<string> = new Set(['seal', 'floral', 'fairepart']);
 
 function SpeakerIcon({ off }: { off: boolean }) {
   return (
