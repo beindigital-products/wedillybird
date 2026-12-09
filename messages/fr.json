@@ -600,26 +600,26 @@
   },
   "Landing": {
     "hero": {
-      "chapter": "CHAPITRE 01 — L'INVITATION",
       "title": "Vos invitations de mariage,",
       "titleAccent": "envoyées sur WhatsApp.",
-      "subtitle": "Un lien par invité, RSVP en 30 secondes, check-in le jour J et galerie partagée. Rien à installer pour vos invités, aucun abonnement pour vous.",
+      "subtitle": "Un lien par invité, une invitation qui s'ouvre du doigt comme une vraie enveloppe, toutes les réponses au même endroit et l'entrée par QR code le jour J. Rien à installer pour vos invités.",
       "ctaPrimary": "Préparer mon mariage",
       "ctaSecondary": "Voir une invitation",
       "trust": {
-        "noSubscription": "Paiement unique, sans abonnement",
+        "freeToCreate": "Création gratuite, payez à l'envoi",
         "refund": "Remboursé sous 7 jours",
         "dataEu": "Données hébergées en Europe"
       },
-      "card": {
-        "label": "INVITATION · 12 JUIN 2027",
+      "phone": {
+        "label": "Aperçu : l'invité ouvre son invitation Le Sceau",
+        "kicker": "NOUS NOUS MARIONS",
         "couple": "Camille & Hugo",
-        "venue": "Domaine des Lilas",
-        "rsvpHint": "RSVP ouvert sur WhatsApp"
+        "date": "12 JUIN 2027",
+        "tapHint": "Touchez le sceau"
       }
     },
     "channels": {
-      "chapter": "CHAPITRE 03B — CHAQUE CANAL",
+      "chapter": "CHAPITRE 05 — CHAQUE CANAL",
       "title": "Vos invités, où qu'ils soient.",
       "subtitle": "Un seul lien pour ajouter vos invités. Wedillybird envoie l'invitation sur le canal que chacun utilise déjà — automatiquement.",
       "sms": {
@@ -636,7 +636,7 @@
       }
     },
     "manifesto": {
-      "chapter": "CHAPITRE 02 — LE MANIFESTE",
+      "chapter": "CHAPITRE 03 — LE MANIFESTE",
       "eyebrow": "Notre conviction",
       "title": "Un mariage ne se prépare plus dans un PDF.",
       "lede": "Vous avez sûrement reçu une invitation par mail. Vous l'avez ouverte une fois, peut-être. Imprimée ? Jamais. Pendant ce temps, vos invités se textent sur WhatsApp pour confirmer leur venue, demander l'adresse, partager leurs photos. C'est là, dans la conversation, que se vit aujourd'hui un mariage. C'est là qu'il doit s'organiser.",
@@ -651,7 +651,7 @@
       "pullquote": "Six mois après le mariage, vos invités regardent encore les photos. C'est ça que Wedillybird vous donne — pas une appli, un moment qui dure."
     },
     "features": {
-      "chapter": "CHAPITRE 03 — LES PILIERS",
+      "chapter": "CHAPITRE 04 — LES PILIERS",
       "eyebrow": "Tout en un",
       "title": "Quatre piliers, conçus pour un mariage qui se vit.",
       "subtitle": "Pas de modules à activer, pas de plug-ins. Tout fonctionne dès la première invitation envoyée.",
@@ -703,18 +703,6 @@
         "galleryCaption3": "Les confettis",
         "galleryCounter": "+ 247 SOUVENIRS"
       }
-    },
-    "cinematic": {
-      "chapter": "CHAPITRE 04 — LA CINÉMATIQUE",
-      "eyebrow": "Vos invitations",
-      "title": "Une enveloppe qui s'ouvre, une carte qui s'anime.",
-      "subtitle": "Quand votre invité ouvre son lien, l'enveloppe se déplie, le sceau de cire se brise, la carte sort, vos prénoms s'écrivent en calligraphie. Trois secondes, et l'émotion est plantée.",
-      "stepEnvelope": "Enveloppe scellée",
-      "stepCard": "Le sceau se brise",
-      "stepFlourish": "Vos prénoms apparaissent",
-      "srLabel": "Animation d'une enveloppe de mariage qui s'ouvre pour révéler une carte d'invitation",
-      "cardKicker": "NOUS NOUS MARIONS",
-      "cardDate": "12 JUIN 2027"
     },
     "pricing": {
       "chapter": "CHAPITRE 06 — LES FORMULES",
@@ -801,7 +789,7 @@
     "ctaFinal": {
       "eyebrow": "ÉPILOGUE",
       "title": "Le grand jour mérite mieux qu'un PDF.",
-      "subtitle": "Créez votre première invitation en trois minutes. Sans carte bancaire pour explorer, remboursé sous 7 jours si vous changez d'avis.",
+      "subtitle": "Créez votre invitation gratuitement : vous ne payez qu'au moment de l'envoyer. Remboursé sous 7 jours si vous changez d'avis.",
       "cta": "Préparer mon mariage",
       "trust": "Paiement unique · Remboursé sous 7 jours · Report gratuit en cas d'annulation"
     },
@@ -902,7 +890,8 @@
       "features": "Fonctionnalités",
       "pricing": "Tarifs",
       "pricingPros": "Pour les pros",
-      "faq": "Questions"
+      "faq": "Questions",
+      "universes": "Les univers"
     },
     "mobileMenu": {
       "pros": "Pour les pros",
@@ -916,29 +905,40 @@
       "languageAriaLabel": "Choisir la langue"
     },
     "universes": {
-      "chapter": "CHAPITRE 04B — LES UNIVERS",
-      "title": "Douze ouvertures. Douze mondes.",
-      "subtitle": "Le sceau n'est qu'un début. Choisissez la cinématique — un lever de rideau, un feu d'artifice — et toute la page d'invitation s'habille du même thème : couleurs, décor, compte à rebours, jusqu'au pied de page.",
-      "galleryNote": "La même carte, douze thèmes",
-      "signatureBadge": "Signature",
-      "custom": {
-        "heading": "Et tout se règle",
-        "cinematic": {
-          "title": "La cinématique",
-          "desc": "Douze ouvertures au choix, rejouables à volonté."
+      "chapter": "CHAPITRE 02 — LES UNIVERS",
+      "eyebrow": "Ce que voit votre invité",
+      "title": "Une invitation qu'on ouvre du doigt.",
+      "subtitle": "Cinq ouvertures filmées, en vraie matière : cire, papier coton, ruban, lumière. L'invité brise le sceau, dénoue le ruban ou pousse les portes, et la carte devient la page de votre mariage, sans coupure.",
+      "filmstripLabel": "Choisir un univers à regarder",
+      "count": "{n} / {total}",
+      "try": "Ouvrir cet univers",
+      "tryHint": "La vraie invitation, sur votre téléphone ou ici.",
+      "included": "Inclus dans tous les forfaits",
+      "premium": "Avec Premium et les offres Pro",
+      "suite": {
+        "heading": "Et la page qui suit",
+        "paper": {
+          "title": "Une suite de papeterie",
+          "desc": "Papier, encre, typographie et vos initiales : la page d'invitation se règle comme un faire-part."
         },
         "music": {
-          "title": "La musique",
-          "desc": "Cinq pistes signées maison, ou votre propre fichier."
+          "title": "En musique",
+          "desc": "Satie, Debussy, Pachelbel ou Bach, joués dès que l'invité ouvre l'enveloppe."
         },
-        "musicYours": "+ la vôtre",
         "photo": {
           "title": "Votre photo",
-          "desc": "La vôtre, au cœur de la carte."
-        },
-        "included": "Inclus avec Premium et toutes les offres Pro."
-      },
-      "liveTag": "Animé"
+          "desc": "Glissée dans la suite comme un tirage, au cœur de l'invitation."
+        }
+      }
+    },
+    "prosBand": {
+      "eyebrow": "Wedding planners · coordinateurs jour J",
+      "title": "Vous organisez les mariages des autres ?",
+      "body": "Wedillybird gère les invités de vos mariages, de l'invitation jusqu'à l'entrée de la salle. Vos couples envoient leurs invitations sur WhatsApp, vous voyez toutes les réponses au même endroit, et le jour J les invités entrent avec leur QR code, même sans réseau.",
+      "priceLabel": "par mariage",
+      "priceNote": "Sans abonnement · 150 invités inclus",
+      "ctaPrimary": "Découvrir l'offre pro",
+      "ctaSecondary": "Voir les forfaits agences"
     }
   },
   "Auth": {
@@ -4048,7 +4048,7 @@
       "multiCurrency": "Prix justes selon votre région",
       "aiModeration": "Modération automatique des photos par IA (rejet auto + révision manuelle)",
       "faceSearch": "Recherche par visage : chaque invité retrouve ses photos avec un selfie",
-      "cinematicInvitation": "Cinématique d'invitation : enveloppe qui s'ouvre, sceau qui se brise",
+      "cinematicInvitation": "Les univers d'ouverture filmés : l'Éclosion, le Faire-part, l'Invitation royale, les Lanternes",
       "photoVariants": "Photos optimisées en 3 résolutions WebP pour un affichage fluide même en 3G",
       "galleryZipDownload": "Téléchargement de toute la galerie en ZIP en un clic",
       "seatingPlan": "Plan de table en glisser-déposer : placez vos invités confirmés sur les tables",

@@ -41,18 +41,43 @@ test.describe('Landing page', () => {
     await expect(page.locator('#testimonials')).toHaveCount(0);
   });
 
-  test('rend les chapitres narratifs V4 (manifesto, cinematic, FAQ)', async ({ page }) => {
+  test('rend les chapitres narratifs (univers, manifesto, FAQ)', async ({ page }) => {
     await page.goto('/');
-    // Chapitre 02 — Manifesto (absorbe Stats + Comparison via diptyque + pull-quote)
+    // Chapitre 02 — Les univers : vitrine des ouvertures filmées
+    const universes = page.locator('#universes');
+    await expect(
+      universes.getByRole('heading', { name: /une invitation qu'on ouvre du doigt/i }),
+    ).toBeVisible();
+    // Chapitre 03 — Manifesto (absorbe Stats + Comparison via diptyque + pull-quote)
     await expect(
       page.getByRole('heading', { name: /un mariage ne se prépare plus/i }),
     ).toBeVisible();
-    // Chapitre 04 — Cinématique invitation
-    await expect(page.getByRole('heading', { name: /une enveloppe qui s'ouvre/i })).toBeVisible();
     // Chapitre 07 — FAQ
     await expect(
       page.getByRole('heading', { name: /tout ce que vous voulez savoir/i }),
     ).toBeVisible();
+  });
+
+  test("la vitrine des univers change d'univers et pointe vers la démo", async ({ page }) => {
+    await page.goto('/');
+    const universes = page.locator('#universes');
+    await expect(universes.getByRole('heading', { name: 'Le Sceau' })).toBeVisible();
+    await universes.getByRole('button', { name: 'Les Lanternes' }).click();
+    await expect(universes.getByRole('heading', { name: 'Les Lanternes' })).toBeVisible();
+    await expect(universes.getByRole('link', { name: /ouvrir cet univers/i })).toHaveAttribute(
+      'href',
+      /\/demo\?cinematic=lanternes/,
+    );
+  });
+
+  test('les wedding planners trouvent leur porte vers /pros', async ({ page }) => {
+    await page.goto('/');
+    const band = page.locator('#pros');
+    await expect(band.getByRole('heading', { name: /mariages des autres/i })).toBeVisible();
+    await expect(band.getByRole('link', { name: /découvrir l'offre pro/i })).toHaveAttribute(
+      'href',
+      '/pros',
+    );
   });
 
   test('la section features affiche les quatre piliers', async ({ page }) => {
@@ -122,10 +147,11 @@ test.describe('Landing page', () => {
     const nav = page.getByRole('navigation', { name: /navigation principale/i });
     const navLinks = nav.getByRole('link');
 
-    // Landing mono-audience couple : le lien "Pour les pros" a été retiré (offre
-    // agence déplacée sur /forfaits-pros et /pros) et la section Témoignages
-    // (voix fictives) a été supprimée à l'audit de sept. 2026.
-    await expect(navLinks).toHaveText(['Fonctionnalités', 'Tarifs', 'Questions']);
+    // Landing adressée aux couples : pas de lien "Pour les pros" dans la nav
+    // (les planners ont leur bandeau dans le scroll, offre complète sur /pros)
+    // et la section Témoignages (voix fictives) a été supprimée à l'audit de
+    // sept. 2026.
+    await expect(navLinks).toHaveText(['Les univers', 'Fonctionnalités', 'Tarifs', 'Questions']);
     await expect(nav.getByRole('link', { name: 'Tarifs' })).toHaveAttribute('href', '/#pricing');
     await expect(nav.getByRole('link', { name: 'Questions' })).toHaveAttribute('href', '/#faq');
 

@@ -1,25 +1,26 @@
 import Image from 'next/image';
 import heroBg from './hero-bg.jpg';
 import { useTranslations } from 'next-intl';
-import { InvitationCard3D } from './invitation-card-3d';
+import { HeroPhone } from './hero-phone';
 import { HeroCtas } from './hero-ctas';
 
 /**
  * Landing — Hero V5.
  *
  * Composition éditoriale asymétrique inspirée Adovasio (SOTD wedding éditorial)
- * et Mercury (rigueur compositionnelle). Pas de téléphone — la figure héroïque
- * est une carte d'invitation 3D scannée qui slow-rotate au mouse-move.
+ * et Mercury (rigueur compositionnelle). La figure héroïque est un téléphone
+ * qui rejoue la vraie plaque filmée du Sceau (refonte déc. 2026) : on montre
+ * ce que voit l'invité, pas une illustration.
  *
  * Layout :
  * - Photo hero plein cadre derrière, floutée + overlay ivoire 65 % pour
  *   garantir la lisibilité tout en posant l'émotion mariage
  * - Copy gauche : promesse concrète (« Vos invitations de mariage, envoyées
  *   sur WhatsApp. ») + sous-titre qui liste ce que fait le produit
- * - Carte d'invitation 3D droite, ratio 5:7, rotation suit le curseur
- * - Trust strip : garanties vraies (paiement unique, remboursement 7 j,
- *   données en Europe) — aucun chiffre de preuve sociale tant qu'il n'est pas
- *   mesuré sur de vrais mariages
+ * - Téléphone droite, ratio 9:16 : ouverture filmée du Sceau, prénoms posés
+ * - Trust strip : garanties vraies (création gratuite et paiement à l'envoi
+ *   — cf. `decidePublishGate`, remboursement 7 j, données en Europe) — aucun
+ *   chiffre de preuve sociale tant qu'il n'est pas mesuré sur de vrais mariages
  * - Magnetic CTA primary + canvas-confetti au hover ; CTA secondaire vers la
  *   démo publique `/demo`
  *
@@ -108,7 +109,7 @@ export function LandingHero() {
 
           {/* Trust strip — garanties vérifiables, mono caps */}
           <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-[color:var(--color-border)] pt-5 font-mono text-[10px] font-semibold tracking-[0.24em] text-[color:var(--color-ink-700)] uppercase sm:mt-10 sm:gap-x-8 sm:pt-6">
-            {(['noSubscription', 'refund', 'dataEu'] as const).map((key) => (
+            {(['freeToCreate', 'refund', 'dataEu'] as const).map((key) => (
               <li key={key} className="inline-flex items-center gap-2">
                 <span
                   aria-hidden
@@ -120,10 +121,10 @@ export function LandingHero() {
           </ul>
         </div>
 
-        {/* Carte invitation 3D column — sous la copy sur mobile, donc jamais
-            entre le titre et le CTA. */}
-        <div className="flex items-center justify-center lg:justify-end">
-          <InvitationCard3D />
+        {/* Téléphone — sous la copy sur mobile, donc jamais entre le titre et
+            le CTA. */}
+        <div className="flex items-center justify-center lg:justify-end lg:pr-8">
+          <HeroPhone />
         </div>
       </div>
 

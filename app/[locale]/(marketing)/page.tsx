@@ -9,7 +9,8 @@ import { LandingHero } from '@/components/landing/hero';
 import { LandingManifesto } from '@/components/landing/manifesto';
 import { LandingFeaturesGrid } from '@/components/landing/features-grid';
 import { LandingChannels } from '@/components/landing/channels';
-import { LandingCinematicInvitation } from '@/components/landing/cinematic-invitation';
+import { LandingUniversesShowcase } from '@/components/landing/universes-showcase';
+import { LandingProsBand } from '@/components/landing/pros-band';
 import { LandingPricingCards } from '@/components/landing/pricing-cards';
 import { MobileMenu } from '@/components/landing/mobile-menu';
 import { LandingFaqAccordion } from '@/components/landing/faq-accordion';
@@ -59,19 +60,22 @@ export async function generateMetadata({
  * preuve sociale non mesurée (stats du manifeste, section Témoignages avec
  * trois voix fictives, « 1 240 mariages » / « 4,9 / 5 »).
  *
- * Structure narrative :
- *  01. Hero (promesse + carte d'invitation 3D + photo couple Provence)
- *  02. Manifesto (lede + diptyque + pull-quote)
- *  03. 4 piliers (asymétrie : Invitations large + 3 cards)
- *  03b. Canaux (SMS US/CA, WhatsApp ailleurs)
- *  04. Cinématique invitation (texture papier + sceau fendu + cursor cire)
+ * Structure narrative (refonte déc. 2026 : les univers filmés de la PR #125
+ * deviennent le point fort, la cible planners a sa porte d'entrée) :
+ *  01. Hero (promesse + téléphone qui rejoue la plaque filmée du Sceau)
+ *  02. Les univers (vitrine des 5 ouvertures filmées + suite papeterie)
+ *  03. Manifesto (lede + diptyque + pull-quote)
+ *  04. 4 piliers (asymétrie : Invitations large + 3 cards)
+ *  05. Canaux (SMS US/CA, WhatsApp ailleurs)
+ *  —   Bandeau wedding planners (79 € par mariage → /pros)
  *  06. Pricing (geoIP auto, sparkle gold Premium hover)
  *  07. FAQ (7 questions accordion)
  *  Épilogue. CTA final + Footer riche
  *
- * Note : la landing est mono-audience "couple". L'offre Pro (features +
- * pricing agence) vit sur /pros, retirée du scroll couple pour ne pas diluer
- * le message ni brouiller le signal d'audience côté acquisition.
+ * Note : la landing reste adressée aux couples. L'offre Pro complète (features
+ * + pricing agence) vit sur /pros et /forfaits-pros ; la landing n'en garde
+ * qu'un bandeau, pour qu'un planner trouve sa porte sans diluer le message
+ * couple (`.context/strategie-marketing-2026-12.md`, §4.1).
  *
  * Smooth scroll Lenis sur toute la landing.
  *
@@ -177,10 +181,11 @@ function LandingShell({ defaultCurrency }: { defaultCurrency: Currency }) {
 
       <main id="main-content" className="flex-1" tabIndex={-1}>
         <LandingHero />
+        <LandingUniversesShowcase />
         <LandingManifesto />
         <LandingFeaturesGrid />
         <LandingChannels />
-        <LandingCinematicInvitation />
+        <LandingProsBand defaultCurrency={defaultCurrency} />
         <LandingPricingCards defaultCurrency={defaultCurrency} />
         <LandingFaqAccordion />
         <LandingCtaFinal />

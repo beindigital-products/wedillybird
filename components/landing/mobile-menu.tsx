@@ -11,9 +11,13 @@ import { cn } from '@/lib/cn';
 import { analytics } from '@/lib/analytics/posthog-client';
 import { useSignedIn } from '@/lib/auth/use-signed-in';
 
-type NavItem = { href: string; labelKey: 'features' | 'pricing' | 'faq' | 'pros' | 'couples' };
+type NavItem = {
+  href: string;
+  labelKey: 'universes' | 'features' | 'pricing' | 'faq' | 'pros' | 'couples';
+};
 
 const LANDING_ITEMS: ReadonlyArray<NavItem> = [
+  { href: '/#universes', labelKey: 'universes' },
   { href: '/#features', labelKey: 'features' },
   { href: '/#pricing', labelKey: 'pricing' },
   { href: '/#faq', labelKey: 'faq' },
