@@ -92,10 +92,16 @@ export async function InvitationContent({
         <Reveal>
           <header className="inv-suite-card inv-suite-main flex flex-col items-center gap-5 text-center">
             {event.invitationPhoto ? (
-              <InvitationPortrait
-                photo={event.invitationPhoto}
-                alt={`${event.coupleNames.partnerA} & ${event.coupleNames.partnerB}`}
-              />
+              <div className="inv-suite-photo">
+                <InvitationPortrait
+                  photo={event.invitationPhoto}
+                  alt={`${event.coupleNames.partnerA} & ${event.coupleNames.partnerB}`}
+                />
+                {/* Cachet scellé sur le tirage — visible dans la suite du sceau seulement. */}
+                <span aria-hidden className="inv-monogram inv-monogram-onphoto font-display italic">
+                  {initials}
+                </span>
+              </div>
             ) : (
               <span
                 aria-hidden

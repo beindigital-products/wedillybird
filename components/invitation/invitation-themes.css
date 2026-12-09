@@ -186,6 +186,48 @@
     inset 0 2px 3px oklch(75% 0.1 40 / 0.35);
 }
 
+/* Photo du couple : tirage argentique glissé dans la suite, bord blanc,
+   légèrement de biais, scellé par le cachet en bas à droite. */
+.inv-monogram-onphoto {
+  display: none;
+}
+.inv-suite-photo {
+  position: relative;
+}
+[data-inv-theme='seal'] .inv-suite-photo {
+  rotate: -2deg;
+  margin-bottom: 0.5rem;
+}
+[data-inv-theme='seal'] .inv-suite-photo .inv-portrait {
+  width: min(62vw, 13.5rem);
+  border-radius: 1px;
+  overflow: visible;
+  background: oklch(99% 0.004 90);
+  padding: 0.55rem 0.55rem 1.9rem;
+  box-shadow:
+    0 1px 1px oklch(30% 0.03 50 / 0.16),
+    0 10px 18px -8px oklch(30% 0.03 50 / 0.4);
+}
+[data-inv-theme='seal'] .inv-suite-photo .inv-portrait::after {
+  /* Léger voile satiné du papier photo. */
+  inset: 0.55rem 0.55rem 1.9rem;
+  background: linear-gradient(160deg, oklch(100% 0 0 / 0.14), transparent 40%);
+}
+[data-inv-theme='seal'] .inv-monogram-onphoto {
+  display: flex;
+  position: absolute;
+  right: -0.9rem;
+  bottom: -0.6rem;
+  align-items: center;
+  justify-content: center;
+  rotate: 8deg;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-inv-theme='seal'] .inv-suite-photo {
+    rotate: none;
+  }
+}
+
 /* Le nom de l'invité, calligraphié comme sur l'enveloppe. */
 [data-inv-theme='seal'] .inv-suite-addr {
   font-family: var(--font-display);
