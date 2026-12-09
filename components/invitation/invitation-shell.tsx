@@ -66,6 +66,9 @@ interface InvitationShellProps {
 
 const TARGET_VOLUME = 0.45;
 
+/** Univers dont la page est une « suite papeterie » (invitation-themes.css). */
+const SUITE_THEMES: ReadonlySet<string> = new Set(['seal', 'floral']);
+
 function SpeakerIcon({ off }: { off: boolean }) {
   return (
     <svg
@@ -215,8 +218,9 @@ export function InvitationShell({
   const opensOnTap = CINEMATIC_META[themeId].opensOnTap === true;
   const gateVisible = hasMusic && !entered && !cinematicDone && !opensOnTap;
   const cinematicVisible = !cinematicDone && (!hasMusic || entered || opensOnTap);
-  // Le sceau déroule une suite papeterie : papier, encre et typo du couple.
-  const suite = themeId === 'seal' ? resolveStationery(stationery) : null;
+  // Les univers photoréalistes déroulent une suite papeterie : la carte posée
+  // dans leur décor, au papier, à l'encre et à la typo du couple.
+  const suite = SUITE_THEMES.has(themeId) ? resolveStationery(stationery) : null;
   const suiteStyle: CSSProperties = suite
     ? ({
         '--st-paper': PAPER_COLOR[suite.paper],
@@ -296,6 +300,7 @@ export function InvitationShell({
       <div
         aria-hidden={!cinematicDone}
         data-inv-theme={themeId}
+        data-suite={suite ? '' : undefined}
         data-type={suite?.type}
         className={suite ? stationeryFontClass(suite.type) || undefined : undefined}
         style={{

@@ -61,9 +61,9 @@
   }
 }
 
-/* ------------------------- SCEAU · suite papeterie ---------------------- */
+/* ---------------- SUITE PAPETERIE (sceau, floral) : la carte posée --------- */
 
-[data-inv-theme='seal'] {
+[data-suite] {
   --st-paper: oklch(97.6% 0.013 82);
   --st-ink: oklch(30% 0.03 35);
   --st-wax: oklch(38% 0.11 32);
@@ -76,10 +76,10 @@
   --color-border-strong: color-mix(in oklch, var(--st-ink) 26%, var(--st-paper));
   --st-deckle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600' preserveAspectRatio='none'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.35' numOctaves='2' seed='7'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='4'/%3E%3C/filter%3E%3Crect x='2' y='2' width='596' height='596' fill='%23000' filter='url(%23d)'/%3E%3C/svg%3E");
 }
-[data-inv-theme='seal'][data-type='cormorant'] {
+[data-suite][data-type='cormorant'] {
   --font-display: var(--font-st-cormorant), Georgia, serif;
 }
-[data-inv-theme='seal'][data-type='playfair'] {
+[data-suite][data-type='playfair'] {
   --font-display: var(--font-st-playfair), Georgia, serif;
 }
 
@@ -108,8 +108,8 @@
 }
 
 /* Cartes de la suite : papier coton, bords frangés, ombre portée sur le lin. */
-[data-inv-theme='seal'] .inv-suite-card,
-[data-inv-theme='seal'] .inv-card {
+[data-suite] .inv-suite-card,
+[data-suite] .inv-card {
   position: relative;
   border: 0;
   border-radius: 3px;
@@ -123,13 +123,13 @@
   mask: var(--st-deckle) center / 100% 100% no-repeat;
 }
 /* Le masque rogne la box-shadow : l'ombre portée passe au parent. */
-[data-inv-theme='seal'] :has(> .inv-suite-card),
-[data-inv-theme='seal'] :has(> .inv-card) {
+[data-suite] :has(> .inv-suite-card),
+[data-suite] :has(> .inv-card) {
   filter: drop-shadow(0 1px 1px oklch(30% 0.03 50 / 0.14))
     drop-shadow(0 14px 18px oklch(30% 0.03 50 / 0.24));
 }
-[data-inv-theme='seal'] .inv-suite-card::before,
-[data-inv-theme='seal'] .inv-card::before {
+[data-suite] .inv-suite-card::before,
+[data-suite] .inv-card::before {
   /* Filet gaufré : double cadre imprimé à sec, à 10 px du bord. */
   content: '';
   position: absolute;
@@ -143,24 +143,24 @@
 }
 
 /* Carte principale : grand format, centrée, posée bien à plat. */
-[data-inv-theme='seal'] .inv-suite-main {
+[data-suite] .inv-suite-main {
   padding: clamp(2.75rem, 8vw, 4.5rem) clamp(1.5rem, 6vw, 3.5rem);
 }
 /* Cartes-encarts : glissées en cascade, légèrement de biais. */
-[data-inv-theme='seal'] .inv-suite-insert {
+[data-suite] .inv-suite-insert {
   rotate: -0.8deg;
 }
-[data-inv-theme='seal'] .inv-suite-insert.alt {
+[data-suite] .inv-suite-insert.alt {
   rotate: 0.7deg;
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-inv-theme='seal'] .inv-suite-insert {
+  [data-suite] .inv-suite-insert {
     rotate: none;
   }
 }
 
 /* Cachet de cire aux initiales (remplace le monogramme cerclé). */
-[data-inv-theme='seal'] .inv-monogram {
+[data-suite] .inv-monogram {
   width: 4.75rem;
   height: 4.75rem;
   border: 0;
@@ -194,11 +194,11 @@
 .inv-suite-photo {
   position: relative;
 }
-[data-inv-theme='seal'] .inv-suite-photo {
+[data-suite] .inv-suite-photo {
   rotate: -2deg;
   margin-bottom: 0.5rem;
 }
-[data-inv-theme='seal'] .inv-suite-photo .inv-portrait {
+[data-suite] .inv-suite-photo .inv-portrait {
   width: min(62vw, 13.5rem);
   border-radius: 1px;
   overflow: visible;
@@ -208,12 +208,12 @@
     0 1px 1px oklch(30% 0.03 50 / 0.16),
     0 10px 18px -8px oklch(30% 0.03 50 / 0.4);
 }
-[data-inv-theme='seal'] .inv-suite-photo .inv-portrait::after {
+[data-suite] .inv-suite-photo .inv-portrait::after {
   /* Léger voile satiné du papier photo. */
   inset: 0.55rem 0.55rem 1.9rem;
   background: linear-gradient(160deg, oklch(100% 0 0 / 0.14), transparent 40%);
 }
-[data-inv-theme='seal'] .inv-monogram-onphoto {
+[data-suite] .inv-monogram-onphoto {
   display: flex;
   position: absolute;
   right: -0.9rem;
@@ -223,25 +223,25 @@
   rotate: 8deg;
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-inv-theme='seal'] .inv-suite-photo {
+  [data-suite] .inv-suite-photo {
     rotate: none;
   }
 }
 
 /* Le nom de l'invité, calligraphié comme sur l'enveloppe. */
-[data-inv-theme='seal'] .inv-suite-addr {
+[data-suite] .inv-suite-addr {
   font-family: var(--font-display);
   font-style: italic;
   font-size: 1.2rem;
 }
 
 /* Filets : encre du couple au lieu du champagne. */
-[data-inv-theme='seal'] .ornament-divider {
+[data-suite] .ornament-divider {
   color: color-mix(in oklch, var(--st-ink) 45%, transparent);
 }
 
 /* Compte à rebours en typographie (letterpress) sur petits cartons. */
-[data-inv-theme='seal'] .inv-wcd-cell {
+[data-suite] .inv-wcd-cell {
   border: 0;
   border-radius: 2px;
   background: var(--st-paper);
@@ -250,7 +250,7 @@
     0 1px 1px oklch(30% 0.03 50 / 0.12),
     0 8px 16px -8px oklch(30% 0.03 50 / 0.35);
 }
-[data-inv-theme='seal'] .inv-wcd-num {
+[data-suite] .inv-wcd-num {
   color: var(--st-ink) !important;
   text-shadow:
     0 1px 0 oklch(100% 0 0 / 0.7),
@@ -264,12 +264,6 @@
   --color-surface: oklch(99.2% 0.006 110);
   --color-border: oklch(88.5% 0.026 132);
   --color-border-strong: oklch(80% 0.035 135);
-}
-.invd-floral .invd-bg {
-  background:
-    radial-gradient(70% 45% at 50% -6%, oklch(96.5% 0.025 90 / 0.9), transparent 70%),
-    radial-gradient(90% 50% at 50% 112%, oklch(92% 0.038 140 / 0.5), transparent 62%),
-    oklch(97.8% 0.012 115);
 }
 .invd-f-meadow {
   left: -4%;
@@ -376,12 +370,17 @@
     transform: translate3d(18px, 96vh, 0) rotate(320deg);
   }
 }
-[data-inv-theme='floral'] .inv-wcd-cell {
-  border-radius: 22px 22px 26px 26px;
-  background: oklch(99.4% 0.005 110 / 0.72);
+/* La suite repose au jardin : l'arche de la cinématique, adoucie. */
+[data-inv-theme='floral'] {
+  --st-wax: oklch(60% 0.1 12);
+  --st-wax-hi: oklch(72% 0.09 15);
 }
-[data-inv-theme='floral'] .inv-card {
-  border-radius: 26px;
+.invd-floral .invd-bg {
+  background:
+    linear-gradient(oklch(97% 0.012 110 / 0.55), oklch(97% 0.012 110 / 0.75)),
+    url('/cinematics/floral/still.jpg') center 30% / cover no-repeat;
+  filter: blur(6px) saturate(0.9);
+  inset: -12px;
 }
 
 /* -------------------------------- CAKE ---------------------------------- */

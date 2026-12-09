@@ -2,7 +2,9 @@
 
 import { useTranslations } from 'next-intl';
 import { useReducedMotion } from 'motion/react';
-import { useEffect, useRef, useSyncExternalStore, type CSSProperties } from 'react';
+import { Pinyon_Script } from 'next/font/google';
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import { createBloomFoley, type BloomFoley } from './foley';
 import {
   CinematicCountdown,
   CinematicSkip,
@@ -20,6 +22,10 @@ import './floral.css';
  * s'inscrit en texte DOM : un bouton de rose couvert de rosée s'ouvre à
  * l'aube (le geste signature), puis le jardin se découvre et la caméra
  * remonte l'allée jusque sous l'arche fleurie — où le mariage s'annonce.
+ *
+ * Le bouton attend le doigt de l'invité (prénom calligraphié, « Touchez la
+ * rose ») : ce geste fait éclore la rose, déclenche la harpe (foley Web
+ * Audio) et la musique du couple (`onUserGesture`).
  *
  * Phases : 0 éclosion · 1 garden (le jardin se découvre) · 2 invited
  *          (« Mariage ») · 3 named (les prénoms) · 4 dated (la date)
@@ -44,6 +50,16 @@ const FINAL = WAITS.length;
 const PHASE_CLASSES = ['garden', 'invited', 'named', 'dated', 'settled'] as const;
 /** Position (s) de chaque phase dans la plaque — utilisée quand on fige. */
 const PHASE_TIME = [0, 4.4, 5.6, 6.7, 7.9, 9] as const;
+/** La rose commence à s'ouvrir ~1,2 s après le geste : la harpe s'y cale. */
+const BLOOM_AT = 1.2;
+
+const script = Pinyon_Script({ weight: '400', subsets: ['latin'], display: 'swap' });
+
+/** Prénom d'adressage : le premier mot du nom complet. */
+function addressName(fullName?: string): string | null {
+  const first = fullName?.trim().split(/\s+/)[0];
+  return first ? first : null;
+}
 
 /**
  * Pétales étagés en profondeur. Chaque couche vit à un Z FIXE : sous
@@ -136,11 +152,13 @@ export function CinematicFloral({
   venueName,
   accentColor,
   eventDate,
+  guestName,
   reduced,
   parallax = true,
   holdPhase = null,
   playKey,
   onDone,
+  onUserGesture,
   live = false,
 }: CinematicSceneProps) {
   const t = useTranslations('Invitation');
@@ -157,11 +175,16 @@ export function CinematicFloral({
   // immobile — et la profondeur ne se lirait que d'un côté du faire-part.
   const stageRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const foleyRef = useRef<BloomFoley | null>(null);
+  /** Le geste de l'invité — clé du rejeu, remise à zéro par `playKey`. */
+  const [touchedKey, setTouchedKey] = useState<number | null>(null);
+  const touched = touchedKey != null && touchedKey === (playKey ?? 0);
 
+  // Tant que l'invité n'a pas touché la rose, la scène reste au bouton fermé.
   const { effectivePhase, skipToEnd } = useCinematicTimeline({
     waits: WAITS,
     playKey,
-    holdPhase,
+    holdPhase: holdPhase ?? (touched ? null : 0),
     isReduced,
     onDone,
   });
@@ -173,20 +196,38 @@ export function CinematicFloral({
     intensity: 1.1,
   });
 
-  // Pilotage de la plaque : rejeu depuis le début (playKey), ou calage sur le
-  // temps de la phase quand la scène est figée (vignettes, storyboard).
+  // Vignettes / storyboard : cale la plaque sur le temps de la phase figée.
+  // Sinon (rejeu), la plaque revient au bouton fermé et attend le geste.
   useEffect(() => {
     const v = videoRef.current;
     if (!v || isReduced) return;
-    if (holdPhase != null) {
-      v.pause();
-      v.currentTime = PHASE_TIME[Math.min(holdPhase, FINAL)] ?? 0;
-      return;
-    }
-    v.currentTime = 0;
-    // Safari rejette parfois la reprise : l'échec laisse simplement le poster.
-    void v.play().catch(() => {});
+    v.pause();
+    v.currentTime = holdPhase != null ? (PHASE_TIME[Math.min(holdPhase, FINAL)] ?? 0) : 0;
   }, [playKey, holdPhase, isReduced]);
+
+  useEffect(() => () => foleyRef.current?.close(), []);
+
+  function bloom() {
+    if (touched || holdPhase != null || isReduced) return;
+    setTouchedKey(playKey ?? 0);
+    onUserGesture?.();
+    // Tout ce qui suit DOIT rester dans le handler du geste (iOS).
+    foleyRef.current?.close();
+    foleyRef.current = createBloomFoley();
+    foleyRef.current?.bloom(BLOOM_AT);
+    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      try {
+        navigator.vibrate(12);
+      } catch {
+        // Vibration refusée : sans conséquence.
+      }
+    }
+    // Safari rejette parfois la lecture : la timeline avance sur le poster.
+    void videoRef.current?.play().catch(() => {});
+  }
+
+  const name = addressName(guestName);
+  const waiting = effectivePhase === 0 && holdPhase == null && !isReduced && !touched;
 
   const stageCls = [
     'cineFl-stage',
@@ -206,16 +247,8 @@ export function CinematicFloral({
       role="presentation"
       onPointerMove={isReduced ? undefined : onPointerMove}
       onPointerLeave={isReduced ? undefined : onPointerLeave}
+      onClick={waiting ? bloom : undefined}
     >
-      {live && holdPhase == null && !isReduced && effectivePhase < FINAL && (
-        <CinematicSkip
-          onSkip={() => {
-            skipToEnd();
-            onDone?.();
-          }}
-        />
-      )}
-
       {/* ---- LE JARDIN (plaque vidéo, en profondeur + parallaxe) ---- */}
       <div className="cineFl-dolly">
         <div className="cineFl-parallax">
@@ -229,7 +262,6 @@ export function CinematicFloral({
             <video
               ref={videoRef}
               className="cineFl-plate"
-              autoPlay
               muted
               playsInline
               preload="auto"
@@ -264,13 +296,14 @@ export function CinematicFloral({
         <span className="cineFl-fleuron" aria-hidden>
           ✦
         </span>
-        <h1 className="cineFl-names">
+        {/* Pas de h1 : la scène reste montée au-dessus de la page, qui porte le titre. */}
+        <p className="cineFl-names">
           <span className="cineFl-name">{partnerA}</span>
           <span className="cineFl-amp" aria-hidden>
             &amp;
           </span>
           <span className="cineFl-name">{partnerB}</span>
-        </h1>
+        </p>
         <span className="cineFl-rule" aria-hidden />
         <span className="cineFl-date">{formattedDate}</span>
         {venueName && <span className="cineFl-venue">{venueName}</span>}
@@ -286,6 +319,41 @@ export function CinematicFloral({
       )}
 
       {eventDate != null && <CinematicCountdown cd={cd} className="cineFl-after" />}
+
+      {/* L'invité est attendu : son prénom à la plume, et la rose à toucher. */}
+      {waiting && (
+        <>
+          {name && (
+            <span className={`cineFl-guest ${script.className}`} aria-hidden>
+              {name}
+            </span>
+          )}
+          <button
+            type="button"
+            className="cineFl-bud focus-ring"
+            onClick={(e) => {
+              e.stopPropagation();
+              bloom();
+            }}
+            aria-label={t('tapRose')}
+          >
+            <span className="cineFl-bud-ring" aria-hidden />
+          </button>
+          <span className="cineFl-hint" aria-hidden>
+            {t('tapRose')}
+          </span>
+        </>
+      )}
+
+      {/* En dernier : au-dessus des calques plein cadre de la scène. */}
+      {live && holdPhase == null && !isReduced && effectivePhase < FINAL && (
+        <CinematicSkip
+          onSkip={() => {
+            skipToEnd();
+            onDone?.();
+          }}
+        />
+      )}
     </div>
   );
 }

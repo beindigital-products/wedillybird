@@ -1,5 +1,5 @@
 /**
- * Bruitages de l'ouverture « Le Sceau » — synthétisés à la volée (Web Audio).
+ * Bruitages des ouvertures (« Le Sceau », « L'Éclosion ») — synthétisés à la volée (Web Audio).
  *
  * Aucun fichier à télécharger : la cire qui craque et le papier qui glisse
  * sont du bruit filtré mis en forme. ~0 octet sur le chemin invité, aucune
@@ -82,7 +82,8 @@ export interface SealFoley {
   close: () => void;
 }
 
-export function createSealFoley(): SealFoley | null {
+/** AudioContext + bus maître, à créer DANS le geste de l'invité (iOS). */
+function openContext(volume: number): { ctx: AudioContext; master: GainNode } | null {
   if (typeof window === 'undefined') return null;
   const Ctor: AudioContextCtor | undefined =
     window.AudioContext ??
@@ -96,8 +97,15 @@ export function createSealFoley(): SealFoley | null {
   }
   void ctx.resume().catch(() => {});
   const master = ctx.createGain();
-  master.gain.value = 0.32;
+  master.gain.value = volume;
   master.connect(ctx.destination);
+  return { ctx, master };
+}
+
+export function createSealFoley(): SealFoley | null {
+  const opened = openContext(0.32);
+  if (!opened) return null;
+  const { ctx, master } = opened;
 
   return {
     crack() {
@@ -149,6 +157,62 @@ export function createSealFoley(): SealFoley | null {
         gain: 0.42,
         curve: rustleCurve(18, 13).map((v, i, a) => v * (0.6 + (0.4 * i) / a.length)),
       });
+    },
+    close() {
+      void ctx.close().catch(() => {});
+    },
+  };
+}
+
+export interface BloomFoley {
+  /** Souffle de rosée puis pétales qui s'ouvrent, calés sur la plaque (s après le geste). */
+  bloom: (openAtSec: number) => void;
+  close: () => void;
+}
+
+/**
+ * « L'Éclosion » : un souffle d'air doux, puis une harpe effleurée
+ * (pentatonique, notes qui s'égrènent) pendant que la rose s'ouvre.
+ * Volume bas, accordé en ré majeur pour ne pas heurter la musique du couple.
+ */
+export function createBloomFoley(): BloomFoley | null {
+  const opened = openContext(0.28);
+  if (!opened) return null;
+  const { ctx, master } = opened;
+
+  function pluck(at: number, freq: number, gain: number) {
+    // Harpe : fondamentale + octave légère, attaque nette, longue extinction.
+    [1, 2].forEach((mult, i) => {
+      const osc = ctx.createOscillator();
+      osc.type = i === 0 ? 'triangle' : 'sine';
+      osc.frequency.value = freq * mult;
+      const g = ctx.createGain();
+      const peak = gain * (i === 0 ? 1 : 0.28);
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(peak, at + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + 2.4);
+      osc.connect(g).connect(master);
+      osc.start(at);
+      osc.stop(at + 2.5);
+    });
+  }
+
+  return {
+    bloom(openAtSec) {
+      const t = ctx.currentTime + 0.01;
+      // La rosée frémit : souffle d'air filtré, qui monte et retombe.
+      burst(ctx, master, {
+        at: t,
+        duration: 2.2,
+        type: 'bandpass',
+        frequency: 900,
+        q: 0.4,
+        gain: 0.35,
+        curve: [0, 0.4, 0.8, 1, 0.85, 0.5, 0.2, 0],
+      });
+      // Les pétales s'ouvrent : arpège ascendant de harpe (ré majeur pentatonique).
+      const notes = [293.66, 369.99, 440, 587.33, 739.99, 880];
+      notes.forEach((f, i) => pluck(t + openAtSec + i * 0.16, f, 0.22 - i * 0.02));
     },
     close() {
       void ctx.close().catch(() => {});

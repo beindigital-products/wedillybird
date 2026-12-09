@@ -74,7 +74,7 @@ export const CINEMATIC_META: Record<CinematicId, CinematicMeta> = {
   seal: { id: 'seal', suggestedTrackId: 'aurore', dark: false, opensOnTap: true },
   fairepart: { id: 'fairepart', suggestedTrackId: 'aurore', dark: false },
   royal: { id: 'royal', suggestedTrackId: 'celebration', dark: true },
-  floral: { id: 'floral', suggestedTrackId: 'jardin', dark: false },
+  floral: { id: 'floral', suggestedTrackId: 'jardin', dark: false, opensOnTap: true },
   cake: { id: 'cake', suggestedTrackId: 'celebration', dark: true },
   voyage: { id: 'voyage', suggestedTrackId: 'envol', dark: true },
   theatre: { id: 'theatre', suggestedTrackId: 'harmonie', dark: true },
