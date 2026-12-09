@@ -164,64 +164,8 @@ export function createSealFoley(): SealFoley | null {
   };
 }
 
-export interface BloomFoley {
-  /** Souffle de rosée puis pétales qui s'ouvrent, calés sur la plaque (s après le geste). */
-  bloom: (openAtSec: number) => void;
-  close: () => void;
-}
-
-/**
- * « L'Éclosion » : un souffle d'air doux, puis une harpe effleurée
- * (pentatonique, notes qui s'égrènent) pendant que la rose s'ouvre.
- * Volume bas, accordé en ré majeur pour ne pas heurter la musique du couple.
- */
-export function createBloomFoley(): BloomFoley | null {
-  const opened = openContext(0.28);
-  if (!opened) return null;
-  const { ctx, master } = opened;
-
-  function pluck(at: number, freq: number, gain: number) {
-    // Harpe : fondamentale + octave légère, attaque nette, longue extinction.
-    [1, 2].forEach((mult, i) => {
-      const osc = ctx.createOscillator();
-      osc.type = i === 0 ? 'triangle' : 'sine';
-      osc.frequency.value = freq * mult;
-      const g = ctx.createGain();
-      const peak = gain * (i === 0 ? 1 : 0.28);
-      g.gain.setValueAtTime(0.0001, at);
-      g.gain.exponentialRampToValueAtTime(peak, at + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, at + 2.4);
-      osc.connect(g).connect(master);
-      osc.start(at);
-      osc.stop(at + 2.5);
-    });
-  }
-
-  return {
-    bloom(openAtSec) {
-      const t = ctx.currentTime + 0.01;
-      // La rosée frémit : souffle d'air filtré, qui monte et retombe.
-      burst(ctx, master, {
-        at: t,
-        duration: 2.2,
-        type: 'bandpass',
-        frequency: 900,
-        q: 0.4,
-        gain: 0.35,
-        curve: [0, 0.4, 0.8, 1, 0.85, 0.5, 0.2, 0],
-      });
-      // Les pétales s'ouvrent : arpège ascendant de harpe (ré majeur pentatonique).
-      const notes = [293.66, 369.99, 440, 587.33, 739.99, 880];
-      notes.forEach((f, i) => pluck(t + openAtSec + i * 0.16, f, 0.22 - i * 0.02));
-    },
-    close() {
-      void ctx.close().catch(() => {});
-    },
-  };
-}
-
 /** Bruitages des scènes photoréalistes génériques (`photo-scene.tsx`). */
-export type SceneFoleyKind = 'box' | 'doors' | 'lantern';
+export type SceneFoleyKind = 'bloom' | 'box' | 'doors' | 'lantern';
 
 export interface SceneFoley {
   /** Joue la séquence complète, calée sur la plaque (s après le geste). */
@@ -231,6 +175,7 @@ export interface SceneFoley {
 
 /**
  * Une séquence de bruitages par univers, déclenchée par le geste :
+ *  - bloom : souffle d'air doux, puis harpe effleurée pendant que la fleur s'ouvre ;
  *  - box : le ruban de soie glisse, le couvercle se soulève, le papier de soie s'ouvre ;
  *  - doors : poignée, grincement grave du bois, la salle qui respire ;
  *  - lantern : allumette frottée, flamme qui prend, souffle chaud qui s'élève.
@@ -266,6 +211,26 @@ export function createSceneFoley(kind: SceneFoleyKind): SceneFoley | null {
     play(cues) {
       const t = ctx.currentTime + 0.01;
       const [c1 = 1.5, c2 = 3] = cues;
+      if (kind === 'bloom') {
+        // La rosée frémit : souffle d'air filtré, qui monte et retombe.
+        burst(ctx, master, {
+          at: t,
+          duration: 2.2,
+          type: 'bandpass',
+          frequency: 900,
+          q: 0.4,
+          gain: 0.3,
+          curve: [0, 0.4, 0.8, 1, 0.85, 0.5, 0.2, 0],
+        });
+        // Les pétales s'ouvrent : arpège de harpe (ré majeur pentatonique),
+        // accordé pour ne pas heurter la musique du couple.
+        const notes = [293.66, 369.99, 440, 587.33, 739.99, 880];
+        notes.forEach((f, i) => {
+          tone(t + c1 + i * 0.22, f, f, 2.4, 0.16 - i * 0.015, 'triangle');
+          tone(t + c1 + i * 0.22, f * 2, f * 2, 1.6, 0.04, 'sine');
+        });
+        return;
+      }
       if (kind === 'box') {
         // Soie qui glisse : frottement aigu et doux.
         burst(ctx, master, {
