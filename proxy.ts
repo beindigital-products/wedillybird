@@ -11,7 +11,7 @@ import { currencyForCountry, detectCountryFromHeaders } from './lib/payments/cou
  *  1. Rewrite multi-tenant : `<slug>.wedillybird.com/<path>` →
  *     `/orgs/<slug>/<path>` (transparent pour l'utilisateur, l'URL
  *     affichée reste le sous-domaine).
- *  2. Routing next-intl (locales fr/en/es/it/pt/de/ar, prefix `as-needed` —
+ *  2. Routing next-intl (locales fr/en, prefix `as-needed` —
  *     `fr` est servi sans préfixe, les autres sous `/<locale>/...`).
  *
  * En dev local (où on n'a pas de DNS wildcard), le param de querystring

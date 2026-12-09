@@ -18,7 +18,7 @@ export interface JsonWebKeySet {
   keys: Array<JsonWebKey & { kid?: string; alg?: string; use?: string }>;
 }
 
-export interface ConvexJwtClaims {
+interface ConvexJwtClaims {
   sub: string;
   iss: string;
   aud: string;
@@ -117,7 +117,7 @@ async function keyIdOf(pem: string): Promise<string> {
 
 const kidCache = new Map<string, Promise<string>>();
 
-export interface SignConvexJwtOptions {
+interface SignConvexJwtOptions {
   privateKeyPem: string;
   /** `_id` du document `users`. */
   subject: string;

@@ -66,7 +66,7 @@ import {
   createBudgetPaymentLinkAction,
 } from '@/app/[locale]/(app)/pro/budget/actions';
 
-export interface BudgetPaymentRow {
+interface BudgetPaymentRow {
   _id: string;
   amountMinor: number;
   method: PaymentMethod;
@@ -80,7 +80,7 @@ export interface BudgetPaymentRow {
   createdAt: number;
 }
 
-export interface BudgetLineRow {
+interface BudgetLineRow {
   _id: string;
   category: string;
   label: string;

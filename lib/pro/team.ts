@@ -42,7 +42,7 @@ export const STATUS_LABEL: Record<MemberStatus, string> = {
   revoked: 'Révoqué',
 };
 
-export interface Capability {
+interface Capability {
   key: string;
   label: string;
   /** Ligne critique (suppression de l'organisation). */
@@ -102,7 +102,7 @@ export function capabilityCount(role: Role): number {
 }
 
 /** Limite de sièges par forfait (grille v3 ; null = illimité). */
-export const SEAT_LIMIT: Record<'starter' | 'business' | 'agency', number | null> = {
+const SEAT_LIMIT: Record<'starter' | 'business' | 'agency', number | null> = {
   starter: 2,
   business: 8,
   agency: null,
@@ -115,7 +115,7 @@ export function seatLimitForTier(
   return SEAT_LIMIT[tier];
 }
 
-export interface SeatUsage {
+interface SeatUsage {
   used: number;
   limit: number | null;
   free: number | null;

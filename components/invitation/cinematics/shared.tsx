@@ -1,13 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import {
-  useEffect,
-  useState,
-  useSyncExternalStore,
-  type CSSProperties,
-  type RefObject,
-} from 'react';
+import { useEffect, useState, useSyncExternalStore, type RefObject } from 'react';
 
 /**
  * Socle commun des cinématiques d'ouverture (extrait de la v3 « sceau ») :
@@ -236,22 +230,4 @@ export function CinematicCountdown({
       </div>
     </div>
   );
-}
-
-/** Style inline pour positionner une particule étagée en profondeur. */
-export function dustStyle(p: {
-  x: number;
-  y: number;
-  z: number;
-  s: number;
-  d: number;
-}): CSSProperties {
-  return {
-    left: `${p.x}%`,
-    top: `${p.y}%`,
-    width: p.s,
-    height: p.s,
-    '--dz': `${p.z}px`,
-    '--dd': `${p.d}s`,
-  } as CSSProperties;
 }

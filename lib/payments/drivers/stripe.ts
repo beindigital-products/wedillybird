@@ -225,7 +225,7 @@ function appendSessionIdParam(url: string): string {
 /*  Subscriptions (Pro plans: Starter / Business / Agency)                    */
 /* -------------------------------------------------------------------------- */
 
-export type SubscriptionCheckoutInput = {
+type SubscriptionCheckoutInput = {
   organizationId: string;
   requesterId: string;
   tier: SubscriptionTier;
@@ -329,7 +329,7 @@ export async function listSubscriptionInvoices(
 /*  Pay-as-you-go pro (one-shot, 1 event)                                     */
 /* -------------------------------------------------------------------------- */
 
-export type PaygCheckoutInput = {
+type PaygCheckoutInput = {
   organizationId: string;
   requesterId: string;
   /** Devise de l'achat. Défaut EUR. XOF non supporté côté Stripe. */
@@ -384,7 +384,7 @@ export async function createPaygCheckout(input: PaygCheckoutInput): Promise<Chec
 /*  `kind: 'post-event-upsell'` route le webhook vers `applyPostEventUpsell`.   */
 /* -------------------------------------------------------------------------- */
 
-export type PostEventUpsellCheckoutInput = {
+type PostEventUpsellCheckoutInput = {
   eventId: string;
   /** Owner de l'event (= `requesterId` côté Convex). */
   userId: string;
@@ -509,7 +509,7 @@ export async function retrievePostEventUpsellSessionStatus(
   return classifyPostEventUpsellSession(session, 'checkout.session.completed');
 }
 
-export type SubscriptionWebhookEvent =
+type SubscriptionWebhookEvent =
   | {
       kind: 'subscription.upserted';
       organizationId: string;
@@ -673,7 +673,7 @@ export async function verifyAndParseSubscriptionWebhook(
 /*  Budget — paiement en ligne d'un montant arbitraire (Wedillybird Pay)      */
 /* -------------------------------------------------------------------------- */
 
-export type BudgetCheckoutInput = {
+type BudgetCheckoutInput = {
   amountMinor: number;
   /** Libellé affiché sur la page Stripe (ex. « Acompte — Domaine de Bellevue »). */
   description: string;
@@ -753,7 +753,7 @@ async function createConnectedCheckout(input: {
   return { providerSessionId: session.id, redirectUrl: session.url };
 }
 
-export type PaymentLinkCheckoutInput = {
+type PaymentLinkCheckoutInput = {
   amountMinor: number;
   /** Libellé affiché au couple sur Stripe (ex. « FAC-2026-031 · Acompte »). */
   description: string;
@@ -782,7 +782,7 @@ export async function createPaymentLinkCheckout(
   });
 }
 
-export interface BudgetPaymentWebhookEvent {
+interface BudgetPaymentWebhookEvent {
   kind: 'budget_payment';
   budgetPaymentId: string;
   providerSessionId: string;
@@ -905,7 +905,7 @@ async function retrieveCheckoutReceiptUrl(
 /*  Liens de paiement génériques (facture / libre) — compte connecté agence    */
 /* -------------------------------------------------------------------------- */
 
-export interface PaymentLinkWebhookEvent {
+interface PaymentLinkWebhookEvent {
   kind: 'payment_link';
   paymentLinkId: string;
   providerSessionId: string;
@@ -975,7 +975,7 @@ export async function parsePaymentLinkWebhook(
 /*  `Stripe-Account`). Remplace l'ancien OAuth (déprécié pour les Standard).     */
 /* -------------------------------------------------------------------------- */
 
-export interface ConnectAccountStatus {
+interface ConnectAccountStatus {
   /** Le compte peut encaisser (onboarding terminé) → débloque la création de liens. */
   chargesEnabled: boolean;
   /** L'agence a soumis ses informations d'onboarding. */

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": ["scripts/**/*.{ts,mjs}", "tests/e2e/support/serve.mjs"],
+  "project": ["**/*.{ts,tsx,mjs}"],
+  "ignore": ["infra/**", ".claude/**"],
+  "ignoreDependencies": ["server-only", "postcss", "tailwindcss", "vite", "sharp"],
+  "ignoreBinaries": ["unset"],
+  "ignoreIssues": {
+    "components/ui/**": ["exports", "types"],
+    "lib/auth/onboarding-role.ts": ["types"]
+  }
+}

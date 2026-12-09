@@ -29,7 +29,7 @@
  *
  * Fonction pure : la lecture du cookie reste à l'appelant.
  */
-export interface SignedInVisitorParams {
+interface SignedInVisitorParams {
   /** Un cookie de session valide accompagne-t-il la requête ? */
   hasSession: boolean;
   /** `?next=` déjà passé par `safeNextPath` (chemin relatif, ou `null`). */

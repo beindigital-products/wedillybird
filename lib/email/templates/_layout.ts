@@ -1,5 +1,4 @@
 import type { Locale } from '../../../i18n/routing';
-import { isRtlLocale } from '../../../i18n/routing';
 import { resolveLocale } from '../../i18n/server-translator';
 
 export function escapeHtml(value: string): string {
@@ -30,9 +29,8 @@ export function htmlLayout({
 }): string {
   const escapedPreheader = escapeHtml(preheader);
   const resolvedLocale = resolveLocale(locale);
-  const dir = isRtlLocale(resolvedLocale) ? 'rtl' : 'ltr';
   return `<!DOCTYPE html>
-<html lang="${resolvedLocale}" dir="${dir}"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Wedillybird</title></head>
+<html lang="${resolvedLocale}"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Wedillybird</title></head>
 <body style="margin:0;padding:0;background:${BRAND_IVORY};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:${BRAND_INK};">
 <span style="display:none;color:transparent;height:0;width:0;overflow:hidden;">${escapedPreheader}</span>
 <table width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND_IVORY};padding:32px 0;">

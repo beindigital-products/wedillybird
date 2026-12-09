@@ -14,11 +14,11 @@ import { isCinematicId } from '@/components/invitation/cinematics/registry';
 import { isMusicTrackId } from '@/lib/invitation/music';
 import { sanitizeRsvpConfig, type RsvpConfig } from '@/lib/rsvp/questions';
 
-export type CreateEventResult =
+type CreateEventResult =
   | { ok: true; slug: string }
   | { ok: false; error: string; fieldErrors?: Record<string, string[] | undefined> };
 
-export type EventStatusToggleResult =
+type EventStatusToggleResult =
   | { ok: true; status: 'draft' | 'active' | 'archived' | 'cancelled' }
   | {
       ok: false;
@@ -35,13 +35,13 @@ export type EventStatusToggleResult =
       error: string;
     };
 
-export type UpdateEventResult =
+type UpdateEventResult =
   | { ok: true }
   | { ok: false; error: string; fieldErrors?: Record<string, string[] | undefined> };
 
-export type UpdateMessagingConfigResult = { ok: true } | { ok: false; error: string };
+type UpdateMessagingConfigResult = { ok: true } | { ok: false; error: string };
 
-export type BroadcastInvitationsResult =
+type BroadcastInvitationsResult =
   | { ok: true; sent: number; failed: number; total: number; mock: boolean }
   | { ok: false; error: string };
 
@@ -395,9 +395,7 @@ export async function createEventInvitationPhotoUploadUrlAction(
   }
 }
 
-export async function togglePublishActionWithResult(
-  formData: FormData,
-): Promise<EventStatusToggleResult> {
+async function togglePublishActionWithResult(formData: FormData): Promise<EventStatusToggleResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
 
@@ -442,7 +440,7 @@ export async function togglePublishActionWithResult(
   }
 }
 
-export type SubmitCustomTemplateResult =
+type SubmitCustomTemplateResult =
   | { ok: true; templateId: string; metaTemplateId?: string; mock: boolean }
   | { ok: false; error: string };
 
@@ -524,7 +522,7 @@ export async function submitCustomTemplateAction(
   return { ok: true, templateId, metaTemplateId, mock };
 }
 
-export type UpdateRsvpConfigResult =
+type UpdateRsvpConfigResult =
   | { ok: true }
   | { ok: false; error: 'UNAUTHENTICATED' | 'FEATURE_LOCKED' | 'FORBIDDEN' | 'UNKNOWN' };
 
@@ -559,7 +557,7 @@ export async function updateRsvpConfigAction(
   }
 }
 
-export type SetFaceSearchEnabledResult =
+type SetFaceSearchEnabledResult =
   | { ok: true; enabled: boolean; weddingState?: string }
   | {
       ok: false;

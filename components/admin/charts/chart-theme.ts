@@ -25,9 +25,6 @@ export const SERIES = {
   gold: '#be8700',
 } as const;
 
-/** Ordre fixe des séries catégorielles. Jamais cyclé : au-delà de 3, on facette. */
-export const SERIES_ORDER = [SERIES.brand, SERIES.blue, SERIES.gold] as const;
-
 /** Surface du graphe — sert de liseré de 2 px entre aplats empilés. */
 export const CHART_SURFACE = 'var(--color-surface)';
 

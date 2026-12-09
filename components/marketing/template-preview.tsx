@@ -8,7 +8,7 @@ import type { CSSProperties } from 'react';
  * l'ambiance du modèle. Rendu pur CSS, aucune image : léger, net à toutes les
  * tailles, et fidèle aux thèmes d'invitation existants.
  */
-export type TemplateTheme = {
+type TemplateTheme = {
   /** Fond de la carte. */
   background: string;
   /** Couleur du texte principal (prénoms). */
@@ -25,7 +25,7 @@ export type TemplateTheme = {
   pattern: 'none' | 'dots' | 'diamonds' | 'rays';
 };
 
-export const TEMPLATE_THEMES: Record<string, TemplateTheme> = {
+const TEMPLATE_THEMES: Record<string, TemplateTheme> = {
   tpl1: {
     background: 'oklch(98.5% 0.006 85)',
     ink: 'oklch(22% 0.02 28)',

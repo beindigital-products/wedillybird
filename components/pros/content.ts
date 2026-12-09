@@ -35,13 +35,13 @@ import {
 export type Tier = 'all' | 'business' | 'agency' | 'addon';
 
 /** Une fonctionnalité d'un pilier : identité structurelle uniquement. */
-export interface Feature {
+interface Feature {
   /** Clé stable → `Pros.pillars.<pillarId>.features.<key>.{name,detail}`. */
   key: string;
   tier: Tier;
 }
 
-export interface Pillar {
+interface Pillar {
   id: string;
   number: string;
   icon: LucideIcon;
@@ -207,7 +207,7 @@ export const JOURNEY_STEPS = ['01', '02', '03', '04', '05', '06'] as const;
 /*  Le différenciateur (wedge jour J)                                         */
 /* -------------------------------------------------------------------------- */
 
-export interface WedgeItem {
+interface WedgeItem {
   /** Clé stable → `Pros.wedge.items.<key>.{title,detail}`. */
   key: string;
   icon: LucideIcon;
@@ -224,7 +224,7 @@ export const WEDGE: readonly WedgeItem[] = [
 /*  Marque blanche graduée                                                    */
 /* -------------------------------------------------------------------------- */
 
-export interface WhiteLabelLevel {
+interface WhiteLabelLevel {
   /** Clé stable → `Pros.whiteLabel.levels.<key>.*`. */
   key: string;
   /** Numéro de niveau utilisé pour la clé d'intitulé `Pros.whiteLabel.levelLabel`. */
@@ -245,7 +245,7 @@ export const WHITE_LABEL: readonly WhiteLabelLevel[] = [
 /* -------------------------------------------------------------------------- */
 
 /** Une ligne de prix : seul l'identifiant est structurel (libellés via i18n). */
-export interface PriceLine {
+interface PriceLine {
   /** Clé stable → `Pros.pricing.addons.<key>.*` ou `Pros.pricing.overages.<key>.*`. */
   key: string;
 }
@@ -267,7 +267,7 @@ export const OVERAGES: readonly PriceLine[] = [
 /*  Capacités par forfait (garde-fou marge — pas le récit de vente)           */
 /* -------------------------------------------------------------------------- */
 
-export interface CapacityRow {
+interface CapacityRow {
   /** Clé stable → `Pros.pricing.capacities.<key>` (libellé de ligne). */
   key: string;
   starter: string;

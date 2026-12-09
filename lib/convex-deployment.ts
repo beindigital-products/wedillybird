@@ -12,7 +12,7 @@
  * synchronisées** : le jour où le déploiement prod change, mettre à jour
  * CETTE valeur ET celle d'`infra/` dans la même PR.
  */
-export const PROD_CONVEX_DEPLOYMENT_SLUG = 'fearless-poodle-133';
+const PROD_CONVEX_DEPLOYMENT_SLUG = 'fearless-poodle-133';
 
 /**
  * Vrai si `url` (typiquement `NEXT_PUBLIC_CONVEX_URL`) pointe vers le

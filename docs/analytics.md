@@ -11,10 +11,9 @@ Système de suivi des visiteurs pour **décider quoi optimiser dans le marketing
 | Pièce | Fichier | Rôle |
 |---|---|---|
 | Init client | `instrumentation-client.ts` | Init PostHog avant hydratation (Next 15.3+). **Pas de `PostHogProvider`** (incompatible). |
-| Config + API client | `lib/analytics/posthog-client.ts` | `initPostHogClient`, `track`, `analytics.*`, `identifyUser`, `setAnalyticsConsent`, `captureException`. |
+| Config + API client | `lib/analytics/posthog-client.ts` | `initPostHogClient`, `track`, `analytics.*`, `identifyUser`, `setAnalyticsConsent`. |
 | Taxonomie | `lib/analytics/events.ts` | Constantes d'events + types (pur, importable client & serveur). |
 | API serveur | `lib/analytics/posthog-server.ts` | `captureServer({distinctId,event,properties})` (Node SDK, flush immédiat). |
-| Index client | `lib/analytics/index.ts` | `import { analytics } from '@/lib/analytics'`. |
 | Identité | `components/analytics/posthog-identify.tsx` | Monté dans `(app)/layout.tsx` → `identify(userId, {role, plan_tier, locale, account_age_days})`. |
 | Vue-au-montage | `components/analytics/track-on-mount.tsx` | Event « vue » sur une page server (ex. `invitation_viewed`). |
 | Consentement | `components/layout/cookie-consent.tsx` | Pilote l'opt-in/opt-out PostHog. |
@@ -72,7 +71,7 @@ Tout est dans **`/admin/acquisition`** (clé `POSTHOG_PERSONAL_API_KEY` requise)
 ## Ajouter un event
 
 1. Ajouter la constante dans `lib/analytics/events.ts` + une méthode typée dans `analytics` (`posthog-client.ts`).
-2. Client : `import { analytics } from '@/lib/analytics'; analytics.monEvent({...})`. Serveur : `captureServer({ distinctId: userId, event: EVENTS.x, properties })`.
+2. Client : `import { analytics } from '@/lib/analytics/posthog-client'; analytics.monEvent({...})`. Serveur : `captureServer({ distinctId: userId, event: EVENTS.x, properties })`.
 3. Les events anonymes se rattachent à l'utilisateur via `identify` (déjà câblé dans `(app)/layout.tsx`).
 
 ## Mise en production (à faire)

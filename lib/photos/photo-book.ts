@@ -23,9 +23,9 @@ export const PHOTO_BOOK_REQUIRED_FIELDS = [
   'country',
 ] as const;
 
-export type PhotoBookRequiredField = (typeof PHOTO_BOOK_REQUIRED_FIELDS)[number];
+type PhotoBookRequiredField = (typeof PHOTO_BOOK_REQUIRED_FIELDS)[number];
 
-export type PhotoBookValidation =
+type PhotoBookValidation =
   | { ok: true; value: PhotoBookAddressInput }
   | { ok: false; errors: Partial<Record<PhotoBookRequiredField, 'required'>> };
 

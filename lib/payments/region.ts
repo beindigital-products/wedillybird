@@ -18,7 +18,7 @@ import {
   type SubscriptionTier,
 } from './subscriptions';
 
-export type PricingRegion = 'africa' | 'europe' | 'americas';
+type PricingRegion = 'africa' | 'europe' | 'americas';
 
 const AFRICAN_COUNTRIES = new Set([
   // XOF zone (UEMOA + EMCCA)

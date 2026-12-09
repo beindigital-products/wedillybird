@@ -11,7 +11,7 @@ export type ProNotificationKind =
   | 'payg-credit-activated'
   | 'photo-book-ordered';
 
-export type ProNotificationInput = {
+type ProNotificationInput = {
   recipientName: string;
   organizationName: string;
   kind: ProNotificationKind;

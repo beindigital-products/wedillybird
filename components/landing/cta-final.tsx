@@ -75,7 +75,7 @@ export function LandingCtaFinal() {
         >
           {t('cta')}
           <ArrowRight
-            className="rtl-flip ml-1 h-4 w-4 transition-transform [@media(hover:hover)]:group-hover:translate-x-0.5"
+            className="ml-1 h-4 w-4 transition-transform [@media(hover:hover)]:group-hover:translate-x-0.5"
             aria-hidden
           />
         </Link>

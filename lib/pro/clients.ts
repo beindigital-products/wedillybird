@@ -22,16 +22,6 @@ export const CLIENT_STAGE_LABEL: Record<ClientStage, string> = {
   delivered: 'Livré',
 };
 
-/** Libellé pluriel pour les en-têtes de colonnes kanban. */
-export const CLIENT_STAGE_PLURAL: Record<ClientStage, string> = {
-  lead: 'Leads',
-  contacted: 'Contactés',
-  quote: 'Devis envoyés',
-  booked: 'Réservés',
-  in_progress: 'En cours',
-  delivered: 'Livrés',
-};
-
 /** Sources de lead prédéfinies. */
 export const CLIENT_SOURCES = [
   'Recommandation',
@@ -50,7 +40,7 @@ export interface ClientLike {
   budgetMinor?: number;
 }
 
-export interface StageColumn<T extends ClientLike> {
+interface StageColumn<T extends ClientLike> {
   stage: ClientStage;
   label: string;
   items: T[];
@@ -67,7 +57,7 @@ export function groupByStage<T extends ClientLike>(clients: readonly T[]): Stage
   });
 }
 
-export interface PipelineTotals {
+interface PipelineTotals {
   count: number;
   budgetMinor: number;
   /** Réservés ou au-delà (booked / in_progress / delivered). */

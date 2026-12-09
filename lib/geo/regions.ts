@@ -16,7 +16,7 @@
  * (le bundler Convex ne suit pas les imports app-side) — garder synchronisé.
  */
 
-export interface RegionOption {
+interface RegionOption {
   id: string;
   label: string;
 }

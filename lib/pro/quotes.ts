@@ -7,11 +7,11 @@
 export type QuoteDocType = 'quote' | 'invoice';
 
 /** Statuts d'un devis. */
-export const QUOTE_STATUSES = ['draft', 'sent', 'accepted', 'refused', 'expired'] as const;
+const QUOTE_STATUSES = ['draft', 'sent', 'accepted', 'refused', 'expired'] as const;
 export type QuoteStatus = (typeof QUOTE_STATUSES)[number];
 
 /** Statuts d'une facture. */
-export const INVOICE_STATUSES = ['draft', 'sent', 'partial', 'paid', 'overdue'] as const;
+const INVOICE_STATUSES = ['draft', 'sent', 'partial', 'paid', 'overdue'] as const;
 export type InvoiceStatus = (typeof INVOICE_STATUSES)[number];
 
 export type DocStatus = QuoteStatus | InvoiceStatus;
@@ -44,7 +44,7 @@ export interface DocLike {
 
 /* ------------------------------ libellés ------------------------------ */
 
-export const QUOTE_STATUS_LABEL: Record<QuoteStatus, string> = {
+const QUOTE_STATUS_LABEL: Record<QuoteStatus, string> = {
   draft: 'Brouillon',
   sent: 'Envoyé',
   accepted: 'Accepté',
@@ -52,7 +52,7 @@ export const QUOTE_STATUS_LABEL: Record<QuoteStatus, string> = {
   expired: 'Expiré',
 };
 
-export const INVOICE_STATUS_LABEL: Record<InvoiceStatus, string> = {
+const INVOICE_STATUS_LABEL: Record<InvoiceStatus, string> = {
   draft: 'Brouillon',
   sent: 'Envoyée',
   partial: 'Partiellement payée',
@@ -165,7 +165,7 @@ export function formatDocNumber(type: QuoteDocType, year: number, seq: number): 
 
 /* ------------------------------ agrégats ------------------------------ */
 
-export interface QuoteKpis {
+interface QuoteKpis {
   /** Encaissé ce mois (factures, montants payés). */
   collectedMinor: number;
   /** En attente (factures envoyées/partielles, restant dû). */

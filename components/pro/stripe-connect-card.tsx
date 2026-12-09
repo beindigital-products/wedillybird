@@ -11,7 +11,7 @@ import {
   disconnectStripeConnectAction,
 } from '@/app/[locale]/(app)/pro/actions';
 
-export interface ConnectStatus {
+interface ConnectStatus {
   accountId: string | null;
   chargesEnabled: boolean;
   payoutsEnabled: boolean;

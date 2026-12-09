@@ -241,7 +241,7 @@ const styles = StyleSheet.create({
   },
 });
 
-export interface InvoicePDFProps {
+interface InvoicePDFProps {
   payment: InvoicePayment;
 }
 

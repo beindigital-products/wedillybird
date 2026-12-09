@@ -64,7 +64,7 @@ import {
   cancelContractAction,
 } from '@/app/[locale]/(app)/pro/contracts/actions';
 
-export interface Contract {
+interface Contract {
   _id: string;
   number: string;
   clientId?: string;
@@ -81,11 +81,11 @@ export interface Contract {
   createdAt: number;
   updatedAt: number;
 }
-export interface ClientOpt {
+interface ClientOpt {
   _id: string;
   name: string;
 }
-export interface WeddingOpt {
+interface WeddingOpt {
   _id: string;
   coupleNames: string;
   eventDate?: number;

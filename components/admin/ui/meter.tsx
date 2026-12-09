@@ -10,7 +10,7 @@ import { cn } from '@/lib/cn';
  * portaient des `oklch(...)` en dur qui ne suivaient pas le thème.
  */
 
-export type MeterTone = 'brand' | 'success' | 'warning' | 'danger' | 'neutral';
+type MeterTone = 'brand' | 'success' | 'warning' | 'danger' | 'neutral';
 
 const TONE_BAR: Record<MeterTone, string> = {
   brand: 'bg-[color:var(--color-primary)]',

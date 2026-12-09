@@ -7,7 +7,7 @@ import { getTranslations } from 'next-intl/server';
  * suffixe « · Wedillybird ». Les pages privées restent `noindex` via leurs
  * layouts / en-têtes, ce helper ne pose que le titre.
  */
-export type PageTitleKey =
+type PageTitleKey =
   | 'adminHome'
   | 'adminAffiliates'
   | 'adminNewsletter'

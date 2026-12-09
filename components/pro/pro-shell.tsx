@@ -19,7 +19,7 @@ import { ThemeProvider } from '@/components/ui/theme-provider';
  * Server component pour préserver le SSR partout. Pas d'animations ici — les
  * pages enfants animent leur propre contenu (animations niveau B sobre).
  */
-export interface ProShellProps {
+interface ProShellProps {
   children: ReactNode;
   /** Nav éditoriale au centre (tabs entre dashboard/team/billing). */
   nav?: ReactNode;
@@ -99,48 +99,5 @@ export function ProShell({ children, nav, orgName, orgPrimaryColor, userName }: 
         </main>
       </div>
     </ThemeProvider>
-  );
-}
-
-/**
- * ProNav — tabs éditoriales pour la nav du header pro. À passer en `nav` prop
- * de ProShell. Active state via comparaison du pathname côté serveur.
- */
-export interface ProNavProps {
-  current: 'dashboard' | 'team' | 'billing' | 'settings';
-}
-
-export function ProNav({ current }: ProNavProps) {
-  const t = useTranslations('Pro');
-  const tMain = useTranslations('Pro.main');
-  const tabs: Array<{
-    key: ProNavProps['current'];
-    href: '/pro/dashboard' | '/pro/team' | '/pro/billing' | '/pro/settings';
-    label: string;
-  }> = [
-    { key: 'dashboard', href: '/pro/dashboard', label: t('nav.dashboard') },
-    { key: 'team', href: '/pro/team', label: t('nav.team') },
-    { key: 'billing', href: '/pro/billing', label: t('nav.billing') },
-    { key: 'settings', href: '/pro/settings', label: t('nav.settings') },
-  ];
-  return (
-    <nav aria-label={tMain('proShell.navAria')} className="hidden items-center gap-7 md:flex">
-      {tabs.map((tab) => {
-        const active = tab.key === current;
-        return (
-          <Link
-            key={tab.key}
-            href={tab.href}
-            className={
-              active
-                ? 'font-mono text-[10px] tracking-[0.24em] text-[color:var(--color-foreground)] uppercase'
-                : 'font-mono text-[10px] tracking-[0.24em] text-[color:var(--color-muted-foreground)] uppercase transition-colors hover:text-[color:var(--color-foreground)]'
-            }
-          >
-            {tab.label}
-          </Link>
-        );
-      })}
-    </nav>
   );
 }

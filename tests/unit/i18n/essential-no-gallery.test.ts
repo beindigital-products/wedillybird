@@ -6,7 +6,7 @@ import { createTranslator } from 'next-intl';
  * FON-011 : l'Essentiel est SANS galerie partagée (grille canonique). Plus aucun
  * texte client ne promet « galerie 30 jours » ; les messages à pluriel gèrent 0.
  */
-const LOCALES = ['fr', 'en', 'es', 'it', 'pt', 'de', 'ar'] as const;
+const LOCALES = ['fr', 'en'] as const;
 const THIRTY_DAYS = /30[\s-]?(jours|days?|Tage|días|giorni|dias)|30 يومًا/i;
 
 describe.each(LOCALES)('messages/%s.json — Essentiel sans galerie', (locale) => {

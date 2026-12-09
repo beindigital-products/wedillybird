@@ -35,7 +35,7 @@ import {
 const px = (m: number): number => Math.round(m * BASE_PPM);
 const tRootKey = (k: string): string => k.replace(/^MonMariage\./, '');
 
-export function elAccent(a: string): string {
+function elAccent(a: string): string {
   return a === 'gold'
     ? 'var(--color-gold-500)'
     : a === 'blush'
@@ -46,7 +46,7 @@ export function elAccent(a: string): string {
 }
 
 /* ============================ PRIMITIVES ============================ */
-export function OccRing({
+function OccRing({
   occ,
   cap,
   size = 22,
@@ -95,7 +95,7 @@ export function OccRing({
   );
 }
 
-export function GuestChip({
+function GuestChip({
   guest,
   dragging,
   onPointerDown,
@@ -146,7 +146,7 @@ export function GuestChip({
 }
 
 /* ============================ TABLE (objet 3D) ============================ */
-export function TableObject({
+function TableObject({
   table,
   guests,
   selected,
@@ -258,7 +258,7 @@ export function TableObject({
 }
 
 /* ============================ ÉLÉMENT DE SALLE (objet 3D) ============================ */
-export function RoomElementObject({
+function RoomElementObject({
   el,
   selected,
   onSelect,
@@ -1006,50 +1006,6 @@ export function AddPalette({
               </button>
             ))}
       </div>
-    </div>
-  );
-}
-
-/* ============================ MENU CONTEXTUEL OBJET ============================ */
-export function ObjectMenu({
-  pos,
-  onClose,
-  onInspect,
-  onDuplicate,
-  onDelete,
-}: {
-  pos: { x: number; y: number };
-  onClose: () => void;
-  onInspect: () => void;
-  onDuplicate: () => void;
-  onDelete: () => void;
-}): ReactElement {
-  const t = useTranslations('MonMariage.seating');
-  const ref = useRef<HTMLDivElement>(null);
-  usePopoverDismiss(ref, onClose);
-  return (
-    <div
-      className="seat-menu"
-      ref={ref}
-      style={{
-        left: Math.min(pos.x, (typeof window !== 'undefined' ? window.innerWidth : 1200) - 220),
-        top: pos.y,
-      }}
-      role="menu"
-    >
-      <button className="seat-menu-item" role="menuitem" onClick={onInspect}>
-        <Icon name="Pencil" size={14} stroke={1.8} />
-        {t('renameEdit')}
-      </button>
-      <button className="seat-menu-item" role="menuitem" onClick={onDuplicate}>
-        <Icon name="Copy" size={14} stroke={1.8} />
-        {t('duplicate')}
-      </button>
-      <div className="seat-menu-sep" />
-      <button className="seat-menu-item danger" role="menuitem" onClick={onDelete}>
-        <Icon name="Trash2" size={14} stroke={1.8} />
-        {t('delete')}
-      </button>
     </div>
   );
 }

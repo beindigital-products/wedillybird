@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { getSession } from '@/lib/auth/session';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 
-export type WeddingActionResult =
+type WeddingActionResult =
   | { ok: true; status: 'draft' | 'active' | 'archived' | 'cancelled' }
   | { ok: false; error: string };
 

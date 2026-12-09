@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/u
 import { splitE164 } from '@/lib/phone';
 import type { Locale } from '@/i18n/routing';
 
-export interface Country {
+interface Country {
   code: string;
   dial: string;
   name: string;
@@ -72,11 +72,6 @@ export const COUNTRIES: ReadonlyArray<Country> = [
 const LOCALE_TO_COUNTRY: Record<Locale, string> = {
   fr: 'FR',
   en: 'GB',
-  es: 'ES',
-  it: 'IT',
-  pt: 'PT',
-  de: 'DE',
-  ar: 'SA',
 };
 
 const DIAL_CODES = COUNTRIES.map((c) => c.dial);

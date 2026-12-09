@@ -50,7 +50,7 @@ export const INCLUSIVE_VAT_RATES: Record<Currency, number> = {
   TND: 0,
 };
 
-export interface VatBreakdown {
+interface VatBreakdown {
   /** Montant hors taxes, en centimes. */
   htMinor: number;
   /** Taux appliqué (0 si le prix est déjà HT). */

@@ -6,10 +6,8 @@
 // Modèle UNIT-PERSONS : un invité « +2 » occupe 3 places.
 
 /* ============================ ÉCHELLE ============================ */
-export const BASE_PPM = 40; // pixels par mètre à zoom = 1
-export const GRID_M = 1; // pas de grille en mètres
-export const TILT_3D = 55; // inclinaison du sol en vue 3D (degrés)
-export const mPx = (m: number): number => m * BASE_PPM;
+export const BASE_PPM = 40; // pas de grille en mètres
+export const TILT_3D = 55;
 const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
 const r2 = (v: number): number => Math.round(v * 100) / 100;
 
@@ -32,7 +30,6 @@ export type ElementKind =
 export type FloorKind = 'parquet' | 'marble' | 'carpet' | 'grass' | 'concrete';
 export type RsvpStatus = 'confirmed' | 'pending' | 'declined' | 'noreply';
 export type ViewMode = '3d' | 'plan';
-export type SeatObjectKind = 'table' | 'element';
 
 export interface SeatGuest {
   id: string;
@@ -130,7 +127,7 @@ export const SEAT_CATS: Record<
 export const SEAT_CAT_KEYS: SeatCatKey[] = ['family', 'friends', 'colleagues', 'pro'];
 
 /* ============================ CATALOGUE DE FORMES ============================ */
-export interface ShapeSpec {
+interface ShapeSpec {
   labelKey: string;
   shortKey: string;
   icon: string;
@@ -305,8 +302,8 @@ export function tableChairsM(
 }
 
 /* ============================ CATALOGUE D'ÉLÉMENTS DE SALLE ============================ */
-export type ElementVariant = 'floor' | 'raised' | 'round' | 'soft' | 'line';
-export interface ElementSpec {
+type ElementVariant = 'floor' | 'raised' | 'round' | 'soft' | 'line';
+interface ElementSpec {
   labelKey: string;
   icon: string;
   w: number;
@@ -378,20 +375,6 @@ export const ELEMENT_KINDS: Record<ElementKind, ElementSpec> = {
     accent: 'sage',
   },
 };
-export const ELEMENT_KEYS: ElementKind[] = [
-  'dancefloor',
-  'stage',
-  'dj',
-  'bar',
-  'buffet',
-  'cake',
-  'photobooth',
-  'gifts',
-  'guestbook',
-  'arch',
-  'plant',
-  'entrance',
-];
 
 /* ============================ GABARITS DE SALLE ============================ */
 export interface RoomTemplate {

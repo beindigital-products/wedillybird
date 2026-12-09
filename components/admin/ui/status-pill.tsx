@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from 'react';
-import { AlertTriangle, Ban, CheckCircle2, Circle, Clock, RotateCcw, XCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Circle, Clock, RotateCcw, XCircle } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
 /**
@@ -59,5 +59,3 @@ export function StatusPill({
     </span>
   );
 }
-
-export { Ban as StatusBanIcon };

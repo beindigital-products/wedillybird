@@ -91,9 +91,9 @@ export function autoMapGuestColumns(headers: string[]): GuestField[] {
   return mapping;
 }
 
-export type GuestRowStatus = 'ok' | 'duplicate' | 'error';
+type GuestRowStatus = 'ok' | 'duplicate' | 'error';
 
-export interface GuestImportRow {
+interface GuestImportRow {
   /** Numéro de ligne dans le fichier (l'en-tête est la ligne 1). */
   line: number;
   fullName: string;
@@ -200,7 +200,7 @@ export function buildGuestRows(
   });
 }
 
-export interface ExistingGuestKeys {
+interface ExistingGuestKeys {
   phones: Set<string>;
   emails: Set<string>;
   /** Noms des invités SANS téléphone ni email (sinon le nom seul ne prouve rien : homonymes). */

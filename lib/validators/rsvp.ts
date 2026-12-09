@@ -5,7 +5,7 @@ const nameInList = z
   .transform((v) => v.trim())
   .pipe(z.string().min(1).max(120));
 
-export const rsvpStatusSchema = z.union([
+const rsvpStatusSchema = z.union([
   z.literal('attending'),
   z.literal('declined'),
   z.literal('maybe'),
@@ -50,5 +50,3 @@ export const rsvpSubmitSchema = z
       });
     }
   });
-
-export type RsvpSubmitInput = z.infer<typeof rsvpSubmitSchema>;

@@ -388,8 +388,6 @@ export function startConvexMemServer(): Promise<{ port: number; close: () => Pro
   });
 }
 
-export { readEmails, clearEmails };
-
 // Auto-démarrage quand le module est l'entrée du process (`vite-node
 // tests/e2e/support/convex-mem-server.ts`). Via `serve.mjs`, c'est le lanceur
 // qui appelle `startConvexMemServer()`.

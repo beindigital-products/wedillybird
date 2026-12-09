@@ -22,7 +22,7 @@
 
 export type InvitationStyleId = 'classic' | 'warm' | 'african' | 'minimal' | 'festive';
 
-export interface InvitationStyle {
+interface InvitationStyle {
   id: InvitationStyleId;
   /** Nom de template Meta validé. Configurable via env var pour override. */
   metaTemplateName: string;

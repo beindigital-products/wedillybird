@@ -15,9 +15,9 @@ import { cn } from '@/lib/cn';
  * champs de recherche qui se mettent à diverger.
  */
 
-export type SortState = { id: string; dir: 'asc' | 'desc' } | null;
+type SortState = { id: string; dir: 'asc' | 'desc' } | null;
 
-export type SortableColumn<T> = {
+type SortableColumn<T> = {
   id: string;
   sortValue?: (row: T) => string | number | null | undefined;
 };

@@ -627,8 +627,8 @@
         "description": "Your guests in the US and Canada get an SMS. No app, no WhatsApp — it lands right in the messages they already check every day."
       },
       "whatsapp": {
-        "title": "Worldwide — on WhatsApp",
-        "description": "Everywhere else, the invitation arrives on WhatsApp, where 2 billion people already are. 98% open rate, nothing to install."
+        "title": "Everywhere else — on WhatsApp",
+        "description": "Everywhere else, the invitation arrives on WhatsApp, which your guests already open every day. Nothing to install."
       },
       "oneLink": {
         "title": "One link, every guest",
@@ -762,7 +762,7 @@
       "items": {
         "whyWhatsapp": {
           "q": "Why text instead of an email or a dedicated app?",
-          "a": "Because your guests are already there. Text gets a 98% open rate vs 22% for email, with no app and no account to create. In the US and Canada your guests receive an SMS; on WhatsApp worldwide. It's the most universal channel there is."
+          "a": "Because your guests are already there. They open their messages every day, with no app to install and no account to create. Guests in the US and Canada receive an SMS; everyone else gets it on WhatsApp."
         },
         "olderGuests": {
           "q": "Will my older or less tech-savvy guests manage?",
@@ -802,7 +802,7 @@
       "trust": "One-time payment · Full refund within 7 days · Free postponement if the wedding is cancelled"
     },
     "footer": {
-      "tagline": "The wedding concierge that lives in your guests' texts. Designed for weddings around the world.",
+      "tagline": "The wedding concierge that lives in your guests' messages.",
       "invitationNote": "Invitation made with Wedillybird.",
       "newsletterTitle": "Get our free invitation templates",
       "newsletterSubtitle": "Once a month, templates signed by renowned wedding designers, and zero spam.",

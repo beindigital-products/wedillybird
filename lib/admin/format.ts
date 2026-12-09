@@ -72,22 +72,6 @@ export function formatDateTime(ts: number, locale = 'fr-FR'): string {
   );
 }
 
-/**
- * Date relative courte (« il y a 3 j »). Utilisée dans les colonnes « dernière
- * activité » où la date absolue n'apporte rien et coûte de la largeur.
- */
-export function formatRelative(ts: number, locale = 'fr-FR', now = Date.now()): string {
-  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: 'short' });
-  const diffSec = Math.round((ts - now) / 1000);
-  const abs = Math.abs(diffSec);
-  if (abs < 60) return rtf.format(diffSec, 'second');
-  if (abs < 3600) return rtf.format(Math.round(diffSec / 60), 'minute');
-  if (abs < 86_400) return rtf.format(Math.round(diffSec / 3600), 'hour');
-  if (abs < 2_592_000) return rtf.format(Math.round(diffSec / 86_400), 'day');
-  if (abs < 31_536_000) return rtf.format(Math.round(diffSec / 2_592_000), 'month');
-  return rtf.format(Math.round(diffSec / 31_536_000), 'year');
-}
-
 /** Initiales pour un avatar (« Marie Dupont » → « MD »), repli sur « ? ». */
 export function initialsOf(name?: string | null, fallback?: string | null): string {
   const source = (name ?? fallback ?? '').trim();

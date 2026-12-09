@@ -75,8 +75,6 @@ import {
   convertClientAction,
 } from '@/app/[locale]/(app)/pro/clients/actions';
 
-export type { ClientRow } from '@/components/pro/clients/types';
-
 /** Codes d'erreur serveur connus → clé i18n `Pro.clientsBoard.errors.*`. */
 const ERROR_KEY: Record<string, string> = {
   INVALID_PARTNER_A: 'invalidPartnerA',

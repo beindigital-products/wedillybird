@@ -2,7 +2,7 @@ import type { Locale } from '../../../i18n/routing';
 import type { EmailRendered } from '../types';
 import { escapeHtml, htmlLayout, paragraphRaw } from './_layout';
 
-export interface NewsletterCampaignInput {
+interface NewsletterCampaignInput {
   subject: string;
   /** Corps en texte simple (saisi par l'admin). Lignes vides = nouveaux paragraphes. */
   bodyText: string;
