@@ -600,6 +600,7 @@
   },
   "Landing": {
     "hero": {
+      "kicker": "Invitations · Réponses · Jour J",
       "title": "Vos invitations de mariage,",
       "titleAccent": "envoyées sur WhatsApp.",
       "subtitle": "Un lien par invité, une invitation qui s'ouvre du doigt comme une vraie enveloppe, toutes les réponses au même endroit et l'entrée par QR code le jour J. Rien à installer pour vos invités.",
@@ -616,96 +617,27 @@
         "couple": "Camille & Hugo",
         "date": "12 JUIN 2027",
         "tapHint": "Touchez le sceau"
-      }
-    },
-    "channels": {
-      "chapter": "CHAPITRE 05 — CHAQUE CANAL",
-      "title": "Vos invités, où qu'ils soient.",
-      "subtitle": "Un seul lien pour ajouter vos invités. Wedillybird envoie l'invitation sur le canal que chacun utilise déjà — automatiquement.",
-      "sms": {
-        "title": "Aux États-Unis et au Canada — par SMS",
-        "description": "Vos invités aux États-Unis et au Canada reçoivent un SMS. Pas d'appli, pas de WhatsApp — l'invitation arrive directement dans leurs messages."
       },
-      "whatsapp": {
-        "title": "Partout ailleurs — sur WhatsApp",
-        "description": "Partout ailleurs, l'invitation arrive sur WhatsApp, que vos invités ouvrent déjà chaque jour. Rien à installer."
-      },
-      "oneLink": {
-        "title": "Un lien, chaque invité",
-        "description": "Vous ajoutez votre liste une fois. Wedillybird choisit SMS ou WhatsApp pour chaque numéro automatiquement — vous n'y pensez jamais."
+      "chips": {
+        "messageApp": "WhatsApp · maintenant",
+        "message": "Camille & Hugo vous invitent",
+        "rsvpLabel": "Réponse reçue",
+        "rsvp": "Léa sera là, avec Tom"
       }
     },
     "manifesto": {
-      "chapter": "CHAPITRE 03 — LE MANIFESTE",
-      "eyebrow": "Notre conviction",
-      "title": "Un mariage ne se prépare plus dans un PDF.",
-      "lede": "Vous avez sûrement reçu une invitation par mail. Vous l'avez ouverte une fois, peut-être. Imprimée ? Jamais. Pendant ce temps, vos invités se textent sur WhatsApp pour confirmer leur venue, demander l'adresse, partager leurs photos. C'est là, dans la conversation, que se vit aujourd'hui un mariage. C'est là qu'il doit s'organiser.",
+      "kicker": "Notre conviction",
+      "quote": "Une invitation n'est pas un fichier joint. C'est le premier moment de votre mariage.",
       "before": {
         "label": "Hier",
-        "body": "Une boîte mail surchargée, un Excel partagé qui se désynchronise, des relances WhatsApp à 47 personnes qui prennent une après-midi entière. Le doute permanent : « est-ce que mamie a bien reçu ? »."
+        "body": "Un PDF envoyé par mail, ouvert une fois. Un tableur partagé qui se désynchronise. Des relances à quarante-sept personnes qui prennent un après-midi. Et le doute : est-ce que mamie a bien reçu ?"
       },
       "after": {
-        "label": "Désormais",
-        "body": "Un seul lien personnalisé par invité, ouvert dès réception, RSVP confirmé en 30 secondes. Vous voyez les réponses arriver, sans rien relancer. Le jour J, le check-in offline tient même quand le WiFi du château lâche."
-      },
-      "pullquote": "Six mois après le mariage, vos invités regardent encore les photos. C'est ça que Wedillybird vous donne — pas une appli, un moment qui dure."
-    },
-    "features": {
-      "chapter": "CHAPITRE 04 — LES PILIERS",
-      "eyebrow": "Tout en un",
-      "title": "Quatre piliers, conçus pour un mariage qui se vit.",
-      "subtitle": "Pas de modules à activer, pas de plug-ins. Tout fonctionne dès la première invitation envoyée.",
-      "invites": {
-        "title": "Invitations WhatsApp",
-        "description": "Un lien personnalisé par invité, partagé là où il sera vraiment lu. Page d'invitation aux couleurs de votre mariage, ouverte en deux secondes — sans appli à installer.",
-        "highlights": [
-          "Liens uniques par invité",
-          "Page personnalisable (couleurs, photo, texte)",
-          "Aucune appli à installer côté invités"
-        ]
-      },
-      "rsvp": {
-        "title": "RSVP en temps réel",
-        "description": "Vos invités confirment en 30 secondes : présence, accompagnants, régime alimentaire, message aux mariés. Vous voyez les réponses arriver depuis votre tableau de bord, sans relance manuelle.",
-        "highlights": [
-          "Compteur live confirmés / déclinés / en attente",
-          "Régimes alimentaires agrégés par catégorie",
-          "Export CSV pour le traiteur"
-        ]
-      },
-      "checkin": {
-        "title": "Check-in QR offline",
-        "description": "Scannez les QR codes à l'entrée, même sans réseau. La liste de vos invités est cachée localement sur le téléphone du témoin — tout se synchronise au retour de la connexion.",
-        "highlights": [
-          "Marche sans 4G ni WiFi",
-          "Cache local IndexedDB chiffré",
-          "Toast de bienvenue personnalisé"
-        ]
-      },
-      "gallery": {
-        "title": "Galerie partagée modérée",
-        "description": "Invités et témoins déposent leurs photos depuis leur lien. Modération automatique avant publication, album PDF final et livre photo HD livré chez vous en option.",
-        "highlights": [
-          "Modération IA + manuelle",
-          "Album PDF imprimable",
-          "Conservation jusqu'à 5 ans"
-        ]
-      },
-      "visuals": {
-        "invitationSent": "Invitation envoyée ·",
-        "invitationKicker": "INVITATION",
-        "invitationDate": "12 JUIN 2027",
-        "rsvpConfirmed": "% CONFIRMÉS",
-        "checkinGuestId": "INVITÉ-AB42",
-        "checkinOffline": "HORS LIGNE OK",
-        "galleryCaption1": "Premier baiser",
-        "galleryCaption2": "La danse",
-        "galleryCaption3": "Les confettis",
-        "galleryCounter": "+ 247 SOUVENIRS"
+        "label": "Avec Wedillybird",
+        "body": "Une enveloppe que chacun ouvre du doigt, sur l'application qu'il utilise déjà. Des réponses qui arrivent toutes seules. Et le jour J, une entrée qui tient même quand le WiFi du château lâche."
       }
     },
     "pricing": {
-      "chapter": "CHAPITRE 06 — LES FORMULES",
       "eyebrow": "Tarifs justes",
       "title": "Un prix juste pour le plus beau jour.",
       "subtitle": "Pas d'abonnement, pas de frais cachés. Le prix s'ajuste automatiquement selon votre région.",
@@ -732,7 +664,8 @@
       "prosRecommended": "Le plus choisi",
       "prosCheckCta": "Choisir ce plan",
       "prosChapter": "CHAPITRE 06B — POUR LES PROS",
-      "prosSeeDetail": "Voir le détail"
+      "prosSeeDetail": "Voir le détail",
+      "kicker": "Les formules"
     },
     "forfaitsPros": {
       "eyebrow": "FORFAITS PROFESSIONNELS",
@@ -748,7 +681,6 @@
       }
     },
     "faq": {
-      "chapter": "CHAPITRE 07 — VOS QUESTIONS",
       "eyebrow": "Réponses honnêtes",
       "title": "Tout ce que vous voulez savoir.",
       "items": {
@@ -784,13 +716,16 @@
           "q": "Que faites-vous des données de mes invités ?",
           "a": "Stockées en Europe (Convex Frankfurt, Vercel Paris), chiffrées au repos. Aucun partage avec des tiers, aucune publicité. Suppression complète sur demande, conformément au RGPD. Détails dans notre politique de confidentialité."
         }
-      }
+      },
+      "kicker": "Vos questions",
+      "contact": "Une autre question ? Écrivez-nous"
     },
     "ctaFinal": {
-      "eyebrow": "ÉPILOGUE",
-      "title": "Le grand jour mérite mieux qu'un PDF.",
+      "eyebrow": "Épilogue",
+      "title": "Le grand jour commence par une enveloppe.",
       "subtitle": "Créez votre invitation gratuitement : vous ne payez qu'au moment de l'envoyer. Remboursé sous 7 jours si vous changez d'avis.",
       "cta": "Préparer mon mariage",
+      "ctaSecondary": "Voir une invitation",
       "trust": "Paiement unique · Remboursé sous 7 jours · Report gratuit en cas d'annulation"
     },
     "footer": {
@@ -887,11 +822,12 @@
       }
     },
     "sectionNav": {
+      "universes": "Les univers",
+      "journey": "Le parcours",
       "features": "Fonctionnalités",
       "pricing": "Tarifs",
       "pricingPros": "Pour les pros",
-      "faq": "Questions",
-      "universes": "Les univers"
+      "faq": "Questions"
     },
     "mobileMenu": {
       "pros": "Pour les pros",
@@ -905,16 +841,14 @@
       "languageAriaLabel": "Choisir la langue"
     },
     "universes": {
-      "chapter": "CHAPITRE 02 — LES UNIVERS",
-      "eyebrow": "Ce que voit votre invité",
-      "title": "Une invitation qu'on ouvre du doigt.",
-      "subtitle": "Cinq ouvertures filmées, en vraie matière : cire, papier coton, ruban, lumière. L'invité brise le sceau, dénoue le ruban ou pousse les portes, et la carte devient la page de votre mariage, sans coupure.",
-      "filmstripLabel": "Choisir un univers à regarder",
-      "count": "{n} / {total}",
-      "try": "Ouvrir cet univers",
-      "tryHint": "La vraie invitation, sur votre téléphone ou ici.",
+      "kicker": "Les univers",
+      "title": "Cinq ouvertures, filmées en vraie matière.",
+      "subtitle": "Cire, papier coton, ruban, lumière. Chaque univers s'ouvre d'un geste de l'invité, puis habille toute la page de votre mariage.",
+      "hint": "Survolez une carte pour la voir s'ouvrir",
+      "hintTouch": "Touchez une carte pour l'essayer",
+      "try": "Ouvrir",
       "included": "Inclus dans tous les forfaits",
-      "premium": "Avec Premium et les offres Pro",
+      "premium": "Premium",
       "suite": {
         "heading": "Et la page qui suit",
         "paper": {
@@ -938,7 +872,109 @@
       "priceLabel": "par mariage",
       "priceNote": "Sans abonnement · 150 invités inclus",
       "ctaPrimary": "Découvrir l'offre pro",
-      "ctaSecondary": "Voir les forfaits agences"
+      "ctaSecondary": "Voir les forfaits agences",
+      "kicker": "Pour les pros"
+    },
+    "ribbon": {
+      "label": "Ce que comprend Wedillybird",
+      "rsvp": "Réponses en 30 secondes",
+      "qr": "Entrée par QR code",
+      "gallery": "Galerie partagée",
+      "music": "En musique",
+      "table": "Plan de table"
+    },
+    "journey": {
+      "kicker": "Le parcours de l'invité",
+      "title": "De la notification à la piste de danse.",
+      "subtitle": "Pas d'appli à installer, pas de compte à créer. Un message, un lien, et tout se passe sur son téléphone.",
+      "steps": {
+        "message": {
+          "label": "Le message",
+          "title": "Il reçoit votre invitation sur WhatsApp.",
+          "body": "Un message à son prénom, avec un lien qui n'appartient qu'à lui. Vos invités aux États-Unis et au Canada la reçoivent par SMS."
+        },
+        "open": {
+          "label": "L'ouverture",
+          "title": "Il brise le sceau du doigt.",
+          "body": "L'enveloppe s'ouvre en vraie matière, la musique démarre, vos prénoms apparaissent. La carte devient la page de votre mariage : programme, lieux, compte à rebours."
+        },
+        "rsvp": {
+          "label": "La réponse",
+          "title": "Il répond en trente secondes.",
+          "body": "Présence, accompagnants, régime alimentaire, un mot pour vous. Ceux qui n'ont pas répondu reçoivent un rappel sept jours avant, puis la veille."
+        },
+        "day": {
+          "label": "Le jour J",
+          "title": "Il entre avec son QR code.",
+          "body": "Un témoin scanne les invités à l'entrée avec son téléphone, même sans réseau dans la salle. Vous savez qui est arrivé, en direct."
+        }
+      },
+      "screen": {
+        "chatName": "Camille & Hugo",
+        "chatStatus": "en ligne",
+        "chatMessage": "Bonjour Léa ! Nous avons une grande nouvelle à vous annoncer. Votre invitation vous attend ici :",
+        "chatLinkTitle": "Invitation · Camille & Hugo",
+        "chatLinkHost": "wedillybird.com",
+        "chatTime": "18:42",
+        "rsvpTitle": "Serez-vous des nôtres ?",
+        "rsvpYes": "Avec joie",
+        "rsvpNo": "Hélas non",
+        "rsvpGuests": "Accompagnant",
+        "rsvpGuestName": "Tom",
+        "rsvpDiet": "Régime",
+        "rsvpDietValue": "Végétarien",
+        "rsvpNote": "Un mot pour les mariés",
+        "rsvpNoteValue": "On a hâte !",
+        "rsvpSend": "Envoyer ma réponse",
+        "qrCouple": "Camille & Hugo",
+        "qrGuest": "Léa Martin",
+        "qrTable": "Table 4 · Les Pivoines",
+        "qrHint": "Présentez ce code à l'entrée",
+        "qrScanned": "Bienvenue Léa !",
+        "qrOffline": "Hors ligne"
+      }
+    },
+    "couple": {
+      "kicker": "De votre côté",
+      "title": "Et vous, vous voyez tout arriver.",
+      "subtitle": "Les réponses tombent en direct, le plan de table se remplit, le traiteur reçoit ses chiffres. Sans tableur et sans relance à la main.",
+      "rsvp": {
+        "title": "Les réponses, en direct",
+        "desc": "Confirmés, en attente, déclinés : le compte se tient seul. Régimes alimentaires regroupés et export pour le traiteur."
+      },
+      "table": {
+        "title": "Le plan de table",
+        "desc": "Glissez les invités confirmés à leur table. Chacun retrouve la sienne sur son invitation."
+      },
+      "checkin": {
+        "title": "L'entrée, même hors ligne",
+        "desc": "La liste vit sur le téléphone du témoin. Elle se synchronise dès que le réseau revient."
+      },
+      "gallery": {
+        "title": "La galerie partagée",
+        "desc": "Vos invités y déposent leurs photos et chacun retrouve les siennes avec un selfie."
+      },
+      "premiumTag": "Premium",
+      "mock": {
+        "confirmed": "Confirmés",
+        "pending": "En attente",
+        "declined": "Déclinés",
+        "of": "sur {total} invités",
+        "diets": "Régimes",
+        "dietVeg": "Végétarien",
+        "dietNoGluten": "Sans gluten",
+        "dietKids": "Menu enfant",
+        "export": "Export traiteur",
+        "table1": "Table 1",
+        "table2": "Les Pivoines",
+        "table3": "Les Roses",
+        "unseated": "À placer",
+        "offline": "Hors ligne",
+        "arrived": "arrivés",
+        "lastArrival": "Léa Martin vient d'arriver",
+        "photos": "photos",
+        "faceSearch": "Retrouver mes photos"
+      }
     }
   },
   "Auth": {

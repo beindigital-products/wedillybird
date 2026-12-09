@@ -41,16 +41,19 @@ test.describe('Landing page', () => {
     await expect(page.locator('#testimonials')).toHaveCount(0);
   });
 
-  test('rend les chapitres narratifs (univers, manifesto, FAQ)', async ({ page }) => {
+  test('rend les chapitres narratifs (parcours, univers, côté couple, FAQ)', async ({ page }) => {
     await page.goto('/');
-    // Chapitre 02 — Les univers : vitrine des ouvertures filmées
-    const universes = page.locator('#universes');
+    // N° 02 — Le parcours de l'invité
     await expect(
-      universes.getByRole('heading', { name: /une invitation qu'on ouvre du doigt/i }),
+      page.locator('#journey').getByRole('heading', { name: /de la notification à la piste/i }),
     ).toBeVisible();
-    // Chapitre 03 — Manifesto (absorbe Stats + Comparison via diptyque + pull-quote)
+    // N° 03 — Les univers filmés
     await expect(
-      page.getByRole('heading', { name: /un mariage ne se prépare plus/i }),
+      page.locator('#universes').getByRole('heading', { name: /cinq ouvertures/i }),
+    ).toBeVisible();
+    // N° 04 — De votre côté
+    await expect(
+      page.locator('#features').getByRole('heading', { name: /vous voyez tout arriver/i }),
     ).toBeVisible();
     // Chapitre 07 — FAQ
     await expect(
@@ -58,13 +61,11 @@ test.describe('Landing page', () => {
     ).toBeVisible();
   });
 
-  test("la vitrine des univers change d'univers et pointe vers la démo", async ({ page }) => {
+  test('chaque univers filmé mène à sa démo', async ({ page }) => {
     await page.goto('/');
     const universes = page.locator('#universes');
-    await expect(universes.getByRole('heading', { name: 'Le Sceau' })).toBeVisible();
-    await universes.getByRole('button', { name: 'Les Lanternes' }).click();
-    await expect(universes.getByRole('heading', { name: 'Les Lanternes' })).toBeVisible();
-    await expect(universes.getByRole('link', { name: /ouvrir cet univers/i })).toHaveAttribute(
+    await expect(universes.getByRole('link')).toHaveCount(5);
+    await expect(universes.getByRole('link', { name: /les lanternes/i })).toHaveAttribute(
       'href',
       /\/demo\?cinematic=lanternes/,
     );
@@ -80,16 +81,13 @@ test.describe('Landing page', () => {
     );
   });
 
-  test('la section features affiche les quatre piliers', async ({ page }) => {
+  test('la section côté couple affiche les quatre outils', async ({ page }) => {
     await page.goto('/');
     const features = page.locator('#features');
     await expect(features).toBeVisible();
-
-    await expect(features.getByRole('heading', { name: /invitations whatsapp/i })).toBeVisible();
-    // Le titre V4 est "RSVP en temps réel" — pattern flexible avec .* pour
-    // tolérer l'évolution du wording (en|live|...) sans casser le test.
-    await expect(features.getByRole('heading', { name: /rsvp.*temps.*réel/i })).toBeVisible();
-    await expect(features.getByRole('heading', { name: /check-in/i })).toBeVisible();
+    await expect(features.getByRole('heading', { name: /réponses, en direct/i })).toBeVisible();
+    await expect(features.getByRole('heading', { name: /plan de table/i })).toBeVisible();
+    await expect(features.getByRole('heading', { name: /hors ligne/i })).toBeVisible();
     await expect(features.getByRole('heading', { name: /galerie partagée/i })).toBeVisible();
   });
 
@@ -151,7 +149,7 @@ test.describe('Landing page', () => {
     // (les planners ont leur bandeau dans le scroll, offre complète sur /pros)
     // et la section Témoignages (voix fictives) a été supprimée à l'audit de
     // sept. 2026.
-    await expect(navLinks).toHaveText(['Les univers', 'Fonctionnalités', 'Tarifs', 'Questions']);
+    await expect(navLinks).toHaveText(['Le parcours', 'Les univers', 'Tarifs', 'Questions']);
     await expect(nav.getByRole('link', { name: 'Tarifs' })).toHaveAttribute('href', '/#pricing');
     await expect(nav.getByRole('link', { name: 'Questions' })).toHaveAttribute('href', '/#faq');
 

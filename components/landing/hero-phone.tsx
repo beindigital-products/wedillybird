@@ -72,7 +72,7 @@ export function HeroPhone() {
   return (
     <figure
       ref={frameRef}
-      className="relative w-[min(78vw,300px)] lg:w-[min(30vw,340px)]"
+      className="relative w-[min(62vw,280px)] lg:w-[min(25vw,320px)]"
       aria-label={t('label')}
     >
       {/* Halo doré derrière l'appareil */}

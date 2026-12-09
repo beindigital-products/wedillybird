@@ -13,12 +13,12 @@ import { useSignedIn } from '@/lib/auth/use-signed-in';
 
 type NavItem = {
   href: string;
-  labelKey: 'universes' | 'features' | 'pricing' | 'faq' | 'pros' | 'couples';
+  labelKey: 'journey' | 'universes' | 'features' | 'pricing' | 'faq' | 'pros' | 'couples';
 };
 
 const LANDING_ITEMS: ReadonlyArray<NavItem> = [
+  { href: '/#journey', labelKey: 'journey' },
   { href: '/#universes', labelKey: 'universes' },
-  { href: '/#features', labelKey: 'features' },
   { href: '/#pricing', labelKey: 'pricing' },
   { href: '/#faq', labelKey: 'faq' },
   { href: '/pros', labelKey: 'pros' },

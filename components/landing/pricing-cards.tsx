@@ -17,6 +17,7 @@ import {
 import { useEffectiveCurrency } from '@/stores/currency-store';
 import { cn } from '@/lib/cn';
 import { inViewOnce, scrollReveal, scrollRevealParent } from '@/lib/motion/presets';
+import { SectionKicker } from './section-kicker';
 
 const ESSENTIAL_KEY_SET = new Set(PLANS.essential.featureKeys);
 const PREMIUM_ONLY_KEYS = PLANS.premium.featureKeys.filter((k) => !ESSENTIAL_KEY_SET.has(k));
@@ -57,18 +58,11 @@ export function LandingPricingCards({ defaultCurrency }: Props) {
   ];
 
   return (
-    <section id="pricing" className="paper-grain relative bg-[color:var(--color-surface)] py-32">
+    <section
+      id="pricing"
+      className="paper-grain relative bg-[color:var(--color-ivory-100)] py-28 sm:py-36"
+    >
       <div className="container-page">
-        {/* Eyebrow chapitre */}
-        <motion.span
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={inViewOnce}
-          className="mb-12 inline-block font-mono text-[11px] tracking-[0.32em] text-[color:var(--color-ink-500)] uppercase"
-        >
-          {t('pricing.chapter')}
-        </motion.span>
-
         <motion.div
           initial="hidden"
           whileInView="visible"
@@ -76,19 +70,18 @@ export function LandingPricingCards({ defaultCurrency }: Props) {
           variants={scrollRevealParent}
           className="mx-auto mb-14 flex max-w-3xl flex-col items-center gap-3 text-center"
         >
-          <motion.span
-            variants={scrollReveal}
-            className="text-xs font-medium tracking-[0.24em] text-[color:var(--color-gold-700)] uppercase"
-          >
-            {t('pricing.eyebrow')}
-          </motion.span>
+          <motion.div variants={scrollReveal} className="mb-3">
+            <SectionKicker n="07" align="center">
+              {t('pricing.kicker')}
+            </SectionKicker>
+          </motion.div>
           <motion.h2
             variants={scrollReveal}
             className="font-display text-balance italic"
             style={{
-              fontSize: 'clamp(2rem, 5vw, 3.5rem)',
-              lineHeight: 1.05,
-              letterSpacing: '-0.022em',
+              fontSize: 'clamp(2.25rem, 5vw, 4rem)',
+              lineHeight: 0.98,
+              letterSpacing: '-0.03em',
             }}
           >
             {t('pricing.title')}

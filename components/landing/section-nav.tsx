@@ -16,8 +16,8 @@ type SectionItem = {
 // sauter l'underline en arrière quand l'utilisateur scrolle, ce qui casse la
 // perception de progression.
 const ITEMS: readonly SectionItem[] = [
+  { id: 'journey', key: 'journey' },
   { id: 'universes', key: 'universes' },
-  { id: 'features', key: 'features' },
   { id: 'pricing', key: 'pricing' },
   { id: 'faq', key: 'faq' },
 ];

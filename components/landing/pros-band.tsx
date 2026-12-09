@@ -11,6 +11,7 @@ import { formatAmount, type Currency } from '@/lib/payments/plans';
 import { PAYG_PRO_PRICE } from '@/lib/payments/subscriptions';
 import { useEffectiveCurrency } from '@/stores/currency-store';
 import { inViewOnce, scrollReveal, scrollRevealParent } from '@/lib/motion/presets';
+import { SectionKicker } from './section-kicker';
 
 /**
  * Landing — bandeau « wedding planners » (refonte déc. 2026).
@@ -55,20 +56,24 @@ export function LandingProsBand({ defaultCurrency }: { defaultCurrency: Currency
         />
 
         <div className="flex flex-col">
-          <motion.span
-            variants={scrollReveal}
-            className="font-mono text-[10px] tracking-[0.28em] uppercase"
-            style={{ color: 'oklch(80% 0.08 80)' }}
-          >
-            {t('eyebrow')}
-          </motion.span>
+          <motion.div variants={scrollReveal}>
+            <SectionKicker n="06" tone="dark">
+              {t('kicker')}
+            </SectionKicker>
+            <span
+              className="mt-6 block font-mono text-[10px] tracking-[0.28em] uppercase"
+              style={{ color: 'oklch(80% 0.08 80)' }}
+            >
+              {t('eyebrow')}
+            </span>
+          </motion.div>
           <motion.h2
             variants={scrollReveal}
             className="font-display mt-5 max-w-2xl text-balance italic"
             style={{
-              fontSize: 'clamp(2rem, 4.5vw, 3.25rem)',
-              lineHeight: 1.04,
-              letterSpacing: '-0.022em',
+              fontSize: 'clamp(2.25rem, 5vw, 4rem)',
+              lineHeight: 0.98,
+              letterSpacing: '-0.03em',
             }}
           >
             {t('title')}
