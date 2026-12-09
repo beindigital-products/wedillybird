@@ -11,10 +11,14 @@ import { cn } from '@/lib/cn';
 import { analytics } from '@/lib/analytics/posthog-client';
 import { useSignedIn } from '@/lib/auth/use-signed-in';
 
-type NavItem = { href: string; labelKey: 'features' | 'pricing' | 'faq' | 'pros' | 'couples' };
+type NavItem = {
+  href: string;
+  labelKey: 'journey' | 'universes' | 'features' | 'pricing' | 'faq' | 'pros' | 'couples';
+};
 
 const LANDING_ITEMS: ReadonlyArray<NavItem> = [
-  { href: '/#features', labelKey: 'features' },
+  { href: '/#journey', labelKey: 'journey' },
+  { href: '/#universes', labelKey: 'universes' },
   { href: '/#pricing', labelKey: 'pricing' },
   { href: '/#faq', labelKey: 'faq' },
   { href: '/pros', labelKey: 'pros' },

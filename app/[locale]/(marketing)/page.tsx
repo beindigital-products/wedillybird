@@ -7,9 +7,11 @@ import { LenisProvider } from '@/components/landing/lenis-provider';
 import { HeaderCta } from '@/components/landing/header-cta';
 import { LandingHero } from '@/components/landing/hero';
 import { LandingManifesto } from '@/components/landing/manifesto';
-import { LandingFeaturesGrid } from '@/components/landing/features-grid';
-import { LandingChannels } from '@/components/landing/channels';
-import { LandingCinematicInvitation } from '@/components/landing/cinematic-invitation';
+import { LandingRibbon } from '@/components/landing/ribbon';
+import { LandingGuestJourney } from '@/components/landing/guest-journey';
+import { LandingCoupleSide } from '@/components/landing/couple-side';
+import { LandingUniversesShowcase } from '@/components/landing/universes-showcase';
+import { LandingProsBand } from '@/components/landing/pros-band';
 import { LandingPricingCards } from '@/components/landing/pricing-cards';
 import { MobileMenu } from '@/components/landing/mobile-menu';
 import { LandingFaqAccordion } from '@/components/landing/faq-accordion';
@@ -51,27 +53,27 @@ export async function generateMetadata({
 }
 
 /**
- * Landing page V5 — direction "mariage éditorial Awwwards-grade".
+ * Landing page V6 — refonte complète (déc. 2026).
  *
- * V4 = refonte post-audit design (V3 jugée 64/100). V5 = audit trafic &
- * conversion de sept. 2026 (`docs/landing-audit-2026-09.md`) : promesse
- * concrète et CTA au-dessus du pli, démo publique `/demo`, et retrait de toute
- * preuve sociale non mesurée (stats du manifeste, section Témoignages avec
- * trois voix fictives, « 1 240 mariages » / « 4,9 / 5 »).
+ * Direction « mise en scène de papeterie » : fond ivoire et grain papier,
+ * Bodoni italique monumentale, folios « N° 0x » en or, et partout les vraies
+ * plaques filmées des univers (PR #125) au lieu d'illustrations. Chaque
+ * chapitre montre ce que vit l'invité ou ce que voit le couple.
  *
  * Structure narrative :
- *  01. Hero (promesse + carte d'invitation 3D + photo couple Provence)
- *  02. Manifesto (lede + diptyque + pull-quote)
- *  03. 4 piliers (asymétrie : Invitations large + 3 cards)
- *  03b. Canaux (SMS US/CA, WhatsApp ailleurs)
- *  04. Cinématique invitation (texture papier + sceau fendu + cursor cire)
- *  06. Pricing (geoIP auto, sparkle gold Premium hover)
- *  07. FAQ (7 questions accordion)
- *  Épilogue. CTA final + Footer riche
+ *  01. Hero (titre conservé + téléphone qui rejoue le Sceau, tirages, notifs)
+ *  —   Ruban défilant (univers + ce que comprend le produit)
+ *  02. Le parcours de l'invité (téléphone collé, 4 écrans au fil du scroll)
+ *  03. Les univers (galerie de 5 tirages qui s'ouvrent au survol → /demo)
+ *  04. De votre côté (tableau de bord du couple en maquettes)
+ *  05. Manifeste (une phrase + diptyque Hier / Avec Wedillybird)
+ *  06. Bandeau wedding planners (79 € par mariage → /pros)
+ *  07. Tarifs (geoIP auto)
+ *  08. FAQ (deux colonnes)
+ *  Épilogue. CTA final + footer
  *
- * Note : la landing est mono-audience "couple". L'offre Pro (features +
- * pricing agence) vit sur /pros, retirée du scroll couple pour ne pas diluer
- * le message ni brouiller le signal d'audience côté acquisition.
+ * La landing reste adressée aux couples ; l'offre Pro complète vit sur /pros
+ * et /forfaits-pros (`.context/strategie-marketing-2026-12.md`, §4.1).
  *
  * Smooth scroll Lenis sur toute la landing.
  *
@@ -177,10 +179,12 @@ function LandingShell({ defaultCurrency }: { defaultCurrency: Currency }) {
 
       <main id="main-content" className="flex-1" tabIndex={-1}>
         <LandingHero />
+        <LandingRibbon />
+        <LandingGuestJourney />
+        <LandingUniversesShowcase />
+        <LandingCoupleSide />
         <LandingManifesto />
-        <LandingFeaturesGrid />
-        <LandingChannels />
-        <LandingCinematicInvitation />
+        <LandingProsBand defaultCurrency={defaultCurrency} />
         <LandingPricingCards defaultCurrency={defaultCurrency} />
         <LandingFaqAccordion />
         <LandingCtaFinal />
