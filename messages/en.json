@@ -6003,6 +6003,31 @@
     "errorForbidden": "You don't have permission to change this setting."
   },
   "InvitationDesign": {
+    "stationery": {
+      "section": "Page stationery",
+      "paper": "Paper",
+      "ink": "Ink",
+      "type": "Typeface",
+      "initials": "Seal",
+      "initialsHint": "Initials pressed into the wax (3 max). Empty: your initials.",
+      "papers": {
+        "ivoire": "Cotton ivory",
+        "blanc": "Natural white",
+        "blush": "Powder pink",
+        "sauge": "Sage green"
+      },
+      "inks": {
+        "sepia": "Sepia",
+        "noir": "Jet black",
+        "marine": "Navy blue",
+        "bordeaux": "Burgundy"
+      },
+      "types": {
+        "bodoni": "Bodoni",
+        "cormorant": "Cormorant",
+        "playfair": "Playfair"
+      }
+    },
     "photoSection": "Couple photo",
     "photoHint": "JPEG, PNG or WebP · a vertical portrait works best",
     "photoAdd": "Add your photo",

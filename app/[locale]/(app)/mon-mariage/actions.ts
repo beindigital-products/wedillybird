@@ -346,6 +346,7 @@ export async function mmSetInvitationDesignAction(input: {
   clearMusic?: boolean;
   photo?: { s3Key: string; width?: number; height?: number };
   clearPhoto?: boolean;
+  stationery?: { paper?: string; ink?: string; type?: string; initials?: string };
 }): Promise<MmActionResult> {
   return run(async () => {
     const convex = getAuthedConvexClient();
@@ -356,6 +357,7 @@ export async function mmSetInvitationDesignAction(input: {
       clearMusic: input.clearMusic,
       photo: input.photo,
       clearPhoto: input.clearPhoto,
+      stationery: input.stationery,
     });
     return { ok: true as const };
   });

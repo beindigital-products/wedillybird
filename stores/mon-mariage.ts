@@ -40,6 +40,7 @@ import type { McUsage } from '@/components/mon-mariage/data';
 import type { RoomConfig, RoomElement, SeatTable } from '@/components/mon-mariage/seating-model';
 import type { CoupleTaskStatus, CoupleVendorStatus } from '@/convex/lib/coupleModel';
 import { useUIStore } from '@/stores/ui-store';
+import { cleanInitials, type StoredStationery } from '@/lib/invitation/stationery';
 import {
   mmAddGuestAction,
   mmAddPaymentAction,
@@ -133,6 +134,8 @@ interface MonMariageState {
       | null;
     /** `url` = aperçu local (object URL) affiché immédiatement ; `s3Key` persisté. */
     photo?: { s3Key: string; url: string; width?: number; height?: number } | null;
+    /** Papeterie complète (remplace l'existante). */
+    stationery?: StoredStationery;
   }) => Promise<void>;
 
   /** Déroulé de la journée affiché sur l'invitation (optimiste sur `event`). */
@@ -451,6 +454,10 @@ export const useMonMariage = create<MonMariageState>()((set, get) => {
               ? { url: input.photo.url, width: input.photo.width, height: input.photo.height }
               : null
             : event.invitationPhoto,
+        invitationStationery:
+          input.stationery !== undefined
+            ? { ...input.stationery, initials: cleanInitials(input.stationery.initials) }
+            : event.invitationStationery,
       };
       set({ event: next });
       const res = get().demo
@@ -464,6 +471,7 @@ export const useMonMariage = create<MonMariageState>()((set, get) => {
               ? { s3Key: input.photo.s3Key, width: input.photo.width, height: input.photo.height }
               : undefined,
             clearPhoto: input.photo === null ? true : undefined,
+            stationery: input.stationery,
           });
       if (!res.ok) {
         set({ event });

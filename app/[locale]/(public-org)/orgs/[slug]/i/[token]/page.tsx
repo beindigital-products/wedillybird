@@ -92,6 +92,7 @@ export default async function PublicOrgInvitationPage({
         guestName={guest.fullName}
         cinematic={event.invitationCinematic ?? null}
         music={resolveInvitationMusic(event.invitationMusic)}
+        stationery={event.invitationStationery}
       >
         <InvitationContent
           token={token}

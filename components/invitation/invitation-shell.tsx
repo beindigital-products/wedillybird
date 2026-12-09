@@ -2,10 +2,17 @@
 
 import { AnimatePresence, motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import {
+  INK_COLOR,
+  PAPER_COLOR,
+  resolveStationery,
+  type StoredStationery,
+} from '@/lib/invitation/stationery';
 import { CinematicPlayer } from './cinematics/player';
 import { asCinematicId, CINEMATIC_META } from './cinematics/registry';
 import { InvitationThemeDecor } from './invitation-theme-decor';
+import { stationeryFontClass } from './stationery-fonts';
 import './invitation-shell.css';
 import './invitation-themes.css';
 
@@ -52,6 +59,8 @@ interface InvitationShellProps {
   cinematic?: string | null;
   /** Musique de l'invitation (résolue en URL jouable) — null : silence. */
   music?: { url: string; title?: string } | null;
+  /** Papeterie choisie (papier, encre, typo) — appliquée à la page du sceau. */
+  stationery?: StoredStationery | null;
   children: ReactNode;
 }
 
@@ -95,6 +104,7 @@ export function InvitationShell({
   token,
   cinematic,
   music,
+  stationery,
   children,
 }: InvitationShellProps) {
   const t = useTranslations('Invitation');
@@ -205,6 +215,14 @@ export function InvitationShell({
   const opensOnTap = CINEMATIC_META[themeId].opensOnTap === true;
   const gateVisible = hasMusic && !entered && !cinematicDone && !opensOnTap;
   const cinematicVisible = !cinematicDone && (!hasMusic || entered || opensOnTap);
+  // Le sceau déroule une suite papeterie : papier, encre et typo du couple.
+  const suite = themeId === 'seal' ? resolveStationery(stationery) : null;
+  const suiteStyle: CSSProperties = suite
+    ? ({
+        '--st-paper': PAPER_COLOR[suite.paper],
+        '--st-ink': INK_COLOR[suite.ink],
+      } as CSSProperties)
+    : {};
   const initials = `${(partnerA.trim()[0] ?? '').toUpperCase()} & ${(partnerB.trim()[0] ?? '').toUpperCase()}`;
 
   return (
@@ -278,7 +296,10 @@ export function InvitationShell({
       <div
         aria-hidden={!cinematicDone}
         data-inv-theme={themeId}
+        data-type={suite?.type}
+        className={suite ? stationeryFontClass(suite.type) || undefined : undefined}
         style={{
+          ...suiteStyle,
           position: 'relative',
           zIndex: 1,
           opacity: cinematicDone ? 1 : 0,

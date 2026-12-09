@@ -109,6 +109,7 @@ export default async function InvitationPage({
         guestName={guest.fullName}
         cinematic={event.invitationCinematic ?? null}
         music={resolveInvitationMusic(event.invitationMusic)}
+        stationery={event.invitationStationery}
       >
         <InvitationContent
           token={token}

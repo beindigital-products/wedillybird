@@ -320,6 +320,19 @@ export default defineSchema({
      */
     invitationCinematic: v.optional(v.string()),
     /**
+     * Papeterie de la page invité (papier, encre, typo, initiales du cachet).
+     * Ids validés par `normalizeStationery` (convex/lib/invitationDesign.ts) ;
+     * absent = ivoire, sépia, Bodoni, initiales du couple. Ouvert à tous.
+     */
+    invitationStationery: v.optional(
+      v.object({
+        paper: v.optional(v.string()),
+        ink: v.optional(v.string()),
+        type: v.optional(v.string()),
+        initials: v.optional(v.string()),
+      }),
+    ),
+    /**
      * Musique de l'invitation publique. Absent = silence (défaut).
      * `library` → `trackId` d'une piste maison (`lib/invitation/music.ts`) ;
      * `custom` → `s3Key` sous `audio/{eventId}/…` (upload du couple, servi

@@ -59,12 +59,20 @@ export default async function DemoInvitationPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ cinematic?: string }>;
+  searchParams: Promise<{
+    cinematic?: string;
+    paper?: string;
+    ink?: string;
+    type?: string;
+    initials?: string;
+  }>;
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const { cinematic: requested } = await searchParams;
+  // `?paper=&ink=&type=&initials=` : essayer une papeterie (valeurs inconnues
+  // ignorées par `resolveStationery`).
+  const { cinematic: requested, ...stationery } = await searchParams;
   const cinematic = isCinematicId(requested) ? requested : DEFAULT_CINEMATIC;
 
   const t = await getTranslations('Demo');
@@ -135,6 +143,7 @@ export default async function DemoInvitationPage({
           guestName={t('guestName')}
           cinematic={cinematic}
           music={null}
+          stationery={stationery}
         >
           <InvitationContent
             token={DEMO.token}
@@ -153,6 +162,7 @@ export default async function DemoInvitationPage({
               timezone: DEMO.timezone,
               venue: { name: t('venueName'), address: t('venueAddress') },
               rsvpConfig: null,
+              invitationStationery: stationery,
             }}
           />
         </InvitationShell>

@@ -26,6 +26,47 @@ export type CinematicId = (typeof CINEMATIC_IDS)[number];
 
 export const MUSIC_TRACK_IDS = ['aurore', 'jardin', 'celebration', 'envol', 'harmonie'] as const;
 
+/** Papeterie de la page invité — miroir de `lib/invitation/stationery.ts`. */
+export const STATIONERY_PAPERS = ['ivoire', 'blanc', 'blush', 'sauge'] as const;
+export const STATIONERY_INKS = ['sepia', 'noir', 'marine', 'bordeaux'] as const;
+export const STATIONERY_TYPES = ['bodoni', 'cormorant', 'playfair'] as const;
+export const STATIONERY_INITIALS_MAX = 3;
+
+export interface StoredStationery {
+  paper?: string;
+  ink?: string;
+  type?: string;
+  initials?: string;
+}
+
+/**
+ * Valide la papeterie demandée et la normalise pour le stockage : ids connus
+ * uniquement (sinon `INVALID_STATIONERY`), initiales réduites aux lettres et à
+ * l'esperluette, en majuscules, 3 caractères au plus. Ouverte à tous les
+ * forfaits, comme le sceau.
+ */
+export function normalizeStationery(input: StoredStationery): StoredStationery {
+  const check = (list: readonly string[], value: string | undefined) => {
+    if (value !== undefined && !list.includes(value)) throw new Error('INVALID_STATIONERY');
+    return value;
+  };
+  const out: StoredStationery = {};
+  const paper = check(STATIONERY_PAPERS, input.paper);
+  const ink = check(STATIONERY_INKS, input.ink);
+  const type = check(STATIONERY_TYPES, input.type);
+  if (paper) out.paper = paper;
+  if (ink) out.ink = ink;
+  if (type) out.type = type;
+  if (input.initials !== undefined) {
+    const initials = Array.from(input.initials.normalize('NFC').replace(/[^\p{L}&]/gu, ''))
+      .slice(0, STATIONERY_INITIALS_MAX)
+      .join('')
+      .toUpperCase();
+    if (initials) out.initials = initials;
+  }
+  return out;
+}
+
 export function isCinematicId(value: unknown): value is CinematicId {
   return typeof value === 'string' && (CINEMATIC_IDS as readonly string[]).includes(value);
 }

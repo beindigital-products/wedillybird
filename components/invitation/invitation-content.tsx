@@ -8,6 +8,11 @@ import { GuestQr } from './guest-qr';
 import { InvitationPortrait } from './invitation-portrait';
 import { Reveal } from './reveal';
 import { LandingFooterRich } from '@/components/landing/footer-rich';
+import {
+  resolveStationery,
+  sealInitials,
+  type StoredStationery,
+} from '@/lib/invitation/stationery';
 
 interface InvitationContentProps {
   token: string;
@@ -39,6 +44,8 @@ interface InvitationContentProps {
     invitationPhoto?: { url: string; width?: number; height?: number } | null;
     /** `false` : forfait Essentiel, sans galerie partagée — pas de lien galerie. */
     sharedGallery?: boolean;
+    /** Papeterie du couple — ici, les initiales du cachet de cire. */
+    invitationStationery?: StoredStationery | null;
   };
 }
 
@@ -69,14 +76,21 @@ export async function InvitationContent({
     timeZone: event.timezone,
   }).format(new Date(event.eventDate));
 
-  const initials = (event.coupleNames.partnerA[0] ?? '') + (event.coupleNames.partnerB[0] ?? '');
+  // Initiales du monogramme / cachet : réglage du couple, sinon leurs prénoms.
+  const initials = sealInitials(
+    resolveStationery(event.invitationStationery),
+    event.coupleNames.partnerA,
+    event.coupleNames.partnerB,
+  );
 
   return (
     <>
-      <article className="container-page mx-auto flex w-full max-w-2xl flex-col gap-14 py-16 sm:gap-16 sm:py-24">
+      {/* Classes `inv-suite-*` : ancres de la peau « suite papeterie » du sceau
+          (invitation-themes.css) — sans effet sur les autres thèmes. */}
+      <article className="inv-suite container-page mx-auto flex w-full max-w-2xl flex-col gap-14 py-16 sm:gap-16 sm:py-24">
         {/* Header couple */}
         <Reveal>
-          <header className="flex flex-col items-center gap-5 text-center">
+          <header className="inv-suite-card inv-suite-main flex flex-col items-center gap-5 text-center">
             {event.invitationPhoto ? (
               <InvitationPortrait
                 photo={event.invitationPhoto}
@@ -85,14 +99,14 @@ export async function InvitationContent({
             ) : (
               <span
                 aria-hidden
-                className="font-display flex h-14 w-14 items-center justify-center rounded-full border text-lg italic"
+                className="inv-monogram font-display flex h-14 w-14 items-center justify-center rounded-full border text-lg italic"
                 style={{
                   borderColor: 'var(--invitation-accent)',
                   color: 'var(--invitation-accent)',
                   letterSpacing: '0.02em',
                 }}
               >
-                {initials.toUpperCase()}
+                {initials}
               </span>
             )}
             <span className={EYEBROW}>{t('youreInvited')}</span>
@@ -129,7 +143,7 @@ export async function InvitationContent({
               className="my-1 inline-block h-px w-16"
               style={{ background: 'var(--invitation-accent)' }}
             />
-            <p className="text-base leading-relaxed text-[color:var(--color-ink-700)] sm:text-lg">
+            <p className="inv-suite-addr text-base leading-relaxed text-[color:var(--color-ink-700)] sm:text-lg">
               {t('addressing', { name: guest.fullName })}
             </p>
           </header>
@@ -147,7 +161,7 @@ export async function InvitationContent({
 
         {/* Détails — date + lieu */}
         <Reveal>
-          <section className="paper-grain flex flex-col gap-6 rounded-3xl border border-[color:var(--color-border)] bg-white p-8 shadow-[var(--shadow-soft)]">
+          <section className="inv-suite-card inv-suite-insert paper-grain flex flex-col gap-6 rounded-3xl border border-[color:var(--color-border)] bg-white p-8 shadow-[var(--shadow-soft)]">
             <div className="flex items-start gap-4">
               <IconChip>
                 <Calendar className="h-4 w-4" strokeWidth={1.75} />
@@ -181,7 +195,7 @@ export async function InvitationContent({
 
         {/* RSVP — pièce maîtresse */}
         <Reveal>
-          <section className="flex flex-col gap-6">
+          <section className="inv-suite-rsvp flex flex-col gap-6">
             <header className="flex flex-col items-center gap-3 text-center">
               <span className={EYEBROW}>{t('yourReply')}</span>
               <p
@@ -219,7 +233,7 @@ export async function InvitationContent({
         {!demo && guest.rsvpStatus === 'attending' ? (
           <Reveal>
             <section
-              className="paper-grain flex flex-col items-center gap-5 rounded-3xl border border-[color:var(--color-border)] bg-white p-8 text-center shadow-[var(--shadow-soft)]"
+              className="inv-suite-card inv-suite-insert alt paper-grain flex flex-col items-center gap-5 rounded-3xl border border-[color:var(--color-border)] bg-white p-8 text-center shadow-[var(--shadow-soft)]"
               data-testid="guest-qr-section"
             >
               <span className={EYEBROW}>{t('qrEyebrow')}</span>
@@ -250,7 +264,7 @@ export async function InvitationContent({
           <Reveal>
             <Link
               href={`/i/${token}/gallery`}
-              className="focus-ring group flex items-center justify-between gap-4 rounded-2xl border border-[color:var(--color-border)] bg-white px-6 py-5 transition-all hover:border-[color:var(--color-border-strong)] hover:shadow-[var(--shadow-soft)]"
+              className="inv-suite-card focus-ring group flex items-center justify-between gap-4 rounded-2xl border border-[color:var(--color-border)] bg-white px-6 py-5 transition-all hover:border-[color:var(--color-border-strong)] hover:shadow-[var(--shadow-soft)]"
             >
               <span className="flex items-center gap-3">
                 <IconChip>

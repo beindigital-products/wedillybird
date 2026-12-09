@@ -11,8 +11,19 @@ import type { CinematicId } from './cinematics/registry';
  * n'est alors jamais chargé).
  */
 export function InvitationThemeDecor({ theme }: { theme: CinematicId }) {
-  // `seal` et `fairepart` = page éditoriale light, sans décor ambiant dédié.
-  if (theme === 'seal' || theme === 'fairepart') return null;
+  // `fairepart` = page éditoriale light, sans décor ambiant dédié.
+  if (theme === 'fairepart') return null;
+
+  // Le sceau : la carte sortie de l'enveloppe repose sur la nappe de lin
+  // de la cinématique (tissage + lumière rasante, sans image).
+  if (theme === 'seal') {
+    return (
+      <div className="invd invd-seal" aria-hidden>
+        <span className="invd-bg" />
+        <span className="invd-s-light" />
+      </div>
+    );
+  }
 
   if (theme === 'royal') {
     return (

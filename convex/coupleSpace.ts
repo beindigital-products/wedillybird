@@ -13,6 +13,7 @@ import { DEFAULT_PLANNING, isCoupleVendorCat, isCoupleVendorStatus } from './lib
 import {
   assertInvitationDesignAllowed,
   musicForClient,
+  normalizeStationery,
   photoForClient,
 } from './lib/invitationDesign';
 import { collectVestedCredit } from './affiliate';
@@ -171,6 +172,7 @@ export const bundle = query({
         seatingUnlocked: eventHasFeature(event, 'seatingPlan'),
         invitationCinematic: event.invitationCinematic ?? null,
         invitationMusic: musicForClient(event.invitationMusic),
+        invitationStationery: event.invitationStationery ?? null,
         invitationPhoto: photoForClient(event.invitationPhoto),
         ceremonySchedule: event.ceremonySchedule ?? [],
         cinematicUnlocked: eventHasFeature(event, 'cinematicInvitation'),
@@ -485,6 +487,15 @@ export const setInvitationDesign = mutation({
       }),
     ),
     clearPhoto: v.optional(v.boolean()),
+    /** Papeterie (papier, encre, typo, initiales). Remplace l'existante. */
+    stationery: v.optional(
+      v.object({
+        paper: v.optional(v.string()),
+        ink: v.optional(v.string()),
+        type: v.optional(v.string()),
+        initials: v.optional(v.string()),
+      }),
+    ),
   },
   handler: async (ctx, args) => {
     const requesterId = await requireUserId(ctx);
@@ -516,6 +527,10 @@ export const setInvitationDesign = mutation({
         width: args.photo.width,
         height: args.photo.height,
       };
+    }
+    if (args.stationery) {
+      const stationery = normalizeStationery(args.stationery);
+      patch.invitationStationery = Object.keys(stationery).length ? stationery : undefined;
     }
     await ctx.db.patch(args.eventId, patch);
     return null;

@@ -3,7 +3,9 @@
    design tokens (le markup des pages reste inchangé — tout est en
    var(--color-…)) + on skinne les ancres visuelles (compte à rebours,
    cartes) ; le décor ambiant (`InvitationThemeDecor`) pose le fond fixe.
-   `seal` = zéro override (page éditoriale historique). */
+   `seal` = « suite papeterie » : la carte sortie de l'enveloppe (papier
+   coton, encre et typo réglables par le couple via `--st-*` et
+   `data-type`, posés par le shell). */
 
 /* ------------------------------ commun --------------------------------- */
 
@@ -57,6 +59,160 @@
     opacity: 0.7;
     transform: translateY(-8px);
   }
+}
+
+/* ------------------------- SCEAU · suite papeterie ---------------------- */
+
+[data-inv-theme='seal'] {
+  --st-paper: oklch(97.6% 0.013 82);
+  --st-ink: oklch(30% 0.03 35);
+  --st-wax: oklch(38% 0.11 32);
+  --st-wax-hi: oklch(52% 0.13 34);
+  --color-ink-900: var(--st-ink);
+  --color-ink-700: color-mix(in oklch, var(--st-ink) 84%, var(--st-paper));
+  --color-ink-500: color-mix(in oklch, var(--st-ink) 66%, var(--st-paper));
+  --color-surface: var(--st-paper);
+  --color-border: color-mix(in oklch, var(--st-ink) 14%, var(--st-paper));
+  --color-border-strong: color-mix(in oklch, var(--st-ink) 26%, var(--st-paper));
+  --st-deckle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600' preserveAspectRatio='none'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.35' numOctaves='2' seed='7'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='4'/%3E%3C/filter%3E%3Crect x='2' y='2' width='596' height='596' fill='%23000' filter='url(%23d)'/%3E%3C/svg%3E");
+}
+[data-inv-theme='seal'][data-type='cormorant'] {
+  --font-display: var(--font-st-cormorant), Georgia, serif;
+}
+[data-inv-theme='seal'][data-type='playfair'] {
+  --font-display: var(--font-st-playfair), Georgia, serif;
+}
+
+/* Nappe de lin : trame fine + lumière rasante venue d'en haut à gauche. */
+.invd-seal .invd-bg {
+  background:
+    repeating-linear-gradient(
+      0deg,
+      oklch(100% 0 0 / 0.05) 0 1px,
+      transparent 1px 3px,
+      oklch(40% 0.02 70 / 0.05) 3px 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      oklch(100% 0 0 / 0.06) 0 1px,
+      transparent 1px 3px,
+      oklch(40% 0.02 70 / 0.05) 3px 4px
+    ),
+    oklch(87.5% 0.024 78);
+}
+.invd-s-light {
+  inset: 0;
+  background:
+    radial-gradient(85% 60% at 18% 0%, oklch(98% 0.02 85 / 0.55), transparent 70%),
+    radial-gradient(120% 80% at 50% 120%, oklch(45% 0.03 60 / 0.28), transparent 70%);
+}
+
+/* Cartes de la suite : papier coton, bords frangés, ombre portée sur le lin. */
+[data-inv-theme='seal'] .inv-suite-card,
+[data-inv-theme='seal'] .inv-card {
+  position: relative;
+  border: 0;
+  border-radius: 3px;
+  background-color: var(--st-paper);
+  background-image:
+    radial-gradient(120% 90% at 30% 10%, oklch(100% 0 0 / 0.5), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .24 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  box-shadow: none;
+  /* Bords frangés du papier coton : rectangle déformé par un bruit SVG. */
+  -webkit-mask: var(--st-deckle) center / 100% 100% no-repeat;
+  mask: var(--st-deckle) center / 100% 100% no-repeat;
+}
+/* Le masque rogne la box-shadow : l'ombre portée passe au parent. */
+[data-inv-theme='seal'] :has(> .inv-suite-card),
+[data-inv-theme='seal'] :has(> .inv-card) {
+  filter: drop-shadow(0 1px 1px oklch(30% 0.03 50 / 0.14))
+    drop-shadow(0 14px 18px oklch(30% 0.03 50 / 0.24));
+}
+[data-inv-theme='seal'] .inv-suite-card::before,
+[data-inv-theme='seal'] .inv-card::before {
+  /* Filet gaufré : double cadre imprimé à sec, à 10 px du bord. */
+  content: '';
+  position: absolute;
+  inset: 10px;
+  border: 1px solid color-mix(in oklch, var(--st-ink) 12%, transparent);
+  box-shadow:
+    inset 0 0 0 3px var(--st-paper),
+    inset 0 0 0 4px color-mix(in oklch, var(--st-ink) 7%, transparent);
+  border-radius: 1px;
+  pointer-events: none;
+}
+
+/* Carte principale : grand format, centrée, posée bien à plat. */
+[data-inv-theme='seal'] .inv-suite-main {
+  padding: clamp(2.75rem, 8vw, 4.5rem) clamp(1.5rem, 6vw, 3.5rem);
+}
+/* Cartes-encarts : glissées en cascade, légèrement de biais. */
+[data-inv-theme='seal'] .inv-suite-insert {
+  rotate: -0.8deg;
+}
+[data-inv-theme='seal'] .inv-suite-insert.alt {
+  rotate: 0.7deg;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-inv-theme='seal'] .inv-suite-insert {
+    rotate: none;
+  }
+}
+
+/* Cachet de cire aux initiales (remplace le monogramme cerclé). */
+[data-inv-theme='seal'] .inv-monogram {
+  width: 4.75rem;
+  height: 4.75rem;
+  border: 0;
+  border-radius: 47% 53% 50% 50% / 52% 48% 52% 48%;
+  color: oklch(78% 0.07 40) !important;
+  font-size: 1.35rem;
+  letter-spacing: 0.04em;
+  text-shadow:
+    0 -1px 0 oklch(20% 0.06 30 / 0.7),
+    0 1px 0 oklch(70% 0.1 38 / 0.5);
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      transparent 52%,
+      oklch(30% 0.09 30 / 0.55) 54%,
+      transparent 58%
+    ),
+    radial-gradient(circle at 36% 30%, var(--st-wax-hi), var(--st-wax) 55%, oklch(28% 0.08 30) 100%);
+  box-shadow:
+    0 2px 3px oklch(25% 0.05 30 / 0.35),
+    0 6px 12px -4px oklch(25% 0.05 30 / 0.4),
+    inset 0 -2px 4px oklch(20% 0.06 30 / 0.45),
+    inset 0 2px 3px oklch(75% 0.1 40 / 0.35);
+}
+
+/* Le nom de l'invité, calligraphié comme sur l'enveloppe. */
+[data-inv-theme='seal'] .inv-suite-addr {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.2rem;
+}
+
+/* Filets : encre du couple au lieu du champagne. */
+[data-inv-theme='seal'] .ornament-divider {
+  color: color-mix(in oklch, var(--st-ink) 45%, transparent);
+}
+
+/* Compte à rebours en typographie (letterpress) sur petits cartons. */
+[data-inv-theme='seal'] .inv-wcd-cell {
+  border: 0;
+  border-radius: 2px;
+  background: var(--st-paper);
+  backdrop-filter: none;
+  box-shadow:
+    0 1px 1px oklch(30% 0.03 50 / 0.12),
+    0 8px 16px -8px oklch(30% 0.03 50 / 0.35);
+}
+[data-inv-theme='seal'] .inv-wcd-num {
+  color: var(--st-ink) !important;
+  text-shadow:
+    0 1px 0 oklch(100% 0 0 / 0.7),
+    0 -0.5px 0 oklch(20% 0.02 40 / 0.25);
 }
 
 /* ------------------------------- FLORAL -------------------------------- */

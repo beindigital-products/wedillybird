@@ -1,6 +1,7 @@
 'use client';
 
-// Modal « Personnaliser l'invitation » — choix de la cinématique d'ouverture
+// Modal « Personnaliser l'invitation » — choix de la cinématique d'ouverture,
+// de la papeterie de la page (StationeryEditor, ouverte à tous)
 // et de la musique (bibliothèque maison ou fichier du couple). Application
 // OPTIMISTE immédiate via le store (revert+toast si échec) ; chaque thème a
 // un lien Aperçu qui ouvre la vraie page preview avec l'override ?cinematic=.
@@ -27,6 +28,7 @@ import { Icon } from './icons';
 import { McModal } from './modal';
 import { McBtn } from './parts';
 import { CeremonyScheduleEditor } from './ceremony-schedule-editor';
+import { StationeryEditor } from './stationery-editor';
 
 const THEME_ICON: Record<CinematicId, string> = {
   seal: 'Mail',
@@ -312,6 +314,8 @@ export function InvitationDesignModal({
           );
         })}
       </div>
+
+      <StationeryEditor />
 
       <div className="mc-field-label mc-cinelabel">{t('musicSection')}</div>
       <div className={'mc-musiclist' + (!unlocked ? ' locked' : '')}>

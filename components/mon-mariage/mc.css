@@ -3916,6 +3916,163 @@
   border-color: var(--color-destructive, oklch(58% 0.14 25));
 }
 
+/* ---- Papeterie de l'invitation (suite du Sceau) ---------------------- */
+.mc-stat {
+  display: grid;
+  grid-template-columns: 148px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 560px) {
+  .mc-stat {
+    grid-template-columns: 1fr;
+  }
+}
+/* Mini-suite sur nappe de lin : carte principale + encart de biais. */
+.mc-stat-preview {
+  position: relative;
+  height: 178px;
+  border-radius: 12px;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(0deg, oklch(100% 0 0 / 0.06) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, oklch(40% 0.02 70 / 0.06) 0 1px, transparent 1px 3px),
+    oklch(87.5% 0.024 78);
+}
+.mc-stat-card,
+.mc-stat-insert {
+  position: absolute;
+  background: var(--st-paper);
+  border-radius: 2px;
+  box-shadow:
+    0 1px 1px oklch(30% 0.03 50 / 0.15),
+    0 8px 14px -6px oklch(30% 0.03 50 / 0.35);
+  transition: background-color 0.25s ease;
+}
+.mc-stat-insert {
+  left: 30px;
+  right: 14px;
+  bottom: -28px;
+  height: 64px;
+  rotate: -3deg;
+}
+.mc-stat-card {
+  z-index: 1;
+  left: 16px;
+  right: 22px;
+  top: 14px;
+  height: 118px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  outline: 1px solid color-mix(in oklch, var(--st-ink) 12%, transparent);
+  outline-offset: -6px;
+}
+.mc-stat-wax {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-family: var(--st-font);
+  font-style: italic;
+  font-size: 11px;
+  color: oklch(80% 0.07 40);
+  background: radial-gradient(
+    circle at 36% 30%,
+    oklch(52% 0.13 34),
+    oklch(38% 0.11 32) 55%,
+    oklch(28% 0.08 30)
+  );
+  box-shadow: 0 2px 4px oklch(25% 0.05 30 / 0.4);
+}
+.mc-stat-names {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--st-font);
+  font-style: italic;
+  font-size: 17px;
+  line-height: 1.05;
+  color: var(--st-ink);
+  transition: color 0.25s ease;
+}
+.mc-stat-names i {
+  font-size: 10px;
+  opacity: 0.7;
+}
+.mc-stat-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mc-stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.mc-stat-row legend,
+.mc-stat-row .legend {
+  float: left;
+  width: 74px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-ink-700);
+}
+.mc-stat-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid oklch(80% 0.02 70);
+  cursor: pointer;
+  transition: box-shadow 0.15s ease;
+}
+.mc-stat-swatch.sel {
+  box-shadow:
+    0 0 0 2px oklch(100% 0 0),
+    0 0 0 4px var(--brand, oklch(60% 0.09 20));
+}
+.mc-stat-type {
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border, oklch(88% 0.015 60));
+  background: oklch(99% 0.005 85);
+  font-style: italic;
+  font-size: 15px;
+  color: var(--color-ink-900);
+  cursor: pointer;
+}
+.mc-stat-type.sel {
+  border-color: var(--brand, oklch(60% 0.09 20));
+  box-shadow: 0 0 0 1px var(--brand, oklch(60% 0.09 20));
+}
+.mc-stat-input {
+  width: 84px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border, oklch(88% 0.015 60));
+  background: oklch(99% 0.005 85);
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.mc-stat-row.initials .hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-basis: 100%;
+  padding-left: 82px;
+  font-size: 11px;
+  color: var(--color-ink-500);
+}
+
 /* ---- Déroulé de la journée (planning cérémonie) --------------------- */
 .mc-sched {
   margin-top: 18px;

@@ -142,10 +142,11 @@ export default async function EventPreviewPage({
           photoUrl={photo?.url}
           cinematic={cinematic}
           music={music}
+          stationery={event.invitationStationery}
         >
-          <article className="container-page mx-auto flex w-full max-w-2xl flex-col gap-16 py-16 sm:py-24">
+          <article className="inv-suite container-page mx-auto flex w-full max-w-2xl flex-col gap-16 py-16 sm:py-24">
             {/* Header couple */}
-            <header className="flex flex-col items-center gap-5 text-center">
+            <header className="inv-suite-card inv-suite-main flex flex-col items-center gap-5 text-center">
               <InvitationPortrait
                 photo={photo}
                 alt={`${event.coupleNames.partnerA} & ${event.coupleNames.partnerB}`}
@@ -206,7 +207,7 @@ export default async function EventPreviewPage({
             </section>
 
             {/* Détails — date + lieu */}
-            <section className="inv-card flex flex-col gap-6 rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-8 shadow-[var(--shadow-soft)]">
+            <section className="inv-card inv-suite-insert flex flex-col gap-6 rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-8 shadow-[var(--shadow-soft)]">
               <div className="flex items-start gap-4">
                 <span
                   aria-hidden

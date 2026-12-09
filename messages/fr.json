@@ -6007,6 +6007,31 @@
     "errorForbidden": "Vous n'avez pas la permission de modifier ce réglage."
   },
   "InvitationDesign": {
+    "stationery": {
+      "section": "Papeterie de la page",
+      "paper": "Papier",
+      "ink": "Encre",
+      "type": "Typographie",
+      "initials": "Cachet",
+      "initialsHint": "Initiales gravées dans la cire (3 max). Vide : vos initiales.",
+      "papers": {
+        "ivoire": "Ivoire coton",
+        "blanc": "Blanc naturel",
+        "blush": "Rose poudré",
+        "sauge": "Vert sauge"
+      },
+      "inks": {
+        "sepia": "Sépia",
+        "noir": "Noir de jais",
+        "marine": "Bleu marine",
+        "bordeaux": "Bordeaux"
+      },
+      "types": {
+        "bodoni": "Bodoni",
+        "cormorant": "Cormorant",
+        "playfair": "Playfair"
+      }
+    },
     "photoSection": "Photo du couple",
     "photoHint": "JPEG, PNG ou WebP · portrait vertical conseillé",
     "photoAdd": "Ajouter votre photo",
