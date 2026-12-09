@@ -72,14 +72,14 @@ interface CinematicMeta {
 
 export const CINEMATIC_META: Record<CinematicId, CinematicMeta> = {
   seal: { id: 'seal', suggestedTrackId: 'aurore', dark: false, opensOnTap: true },
-  fairepart: { id: 'fairepart', suggestedTrackId: 'aurore', dark: false },
-  royal: { id: 'royal', suggestedTrackId: 'celebration', dark: true },
+  fairepart: { id: 'fairepart', suggestedTrackId: 'aurore', dark: false, opensOnTap: true },
+  royal: { id: 'royal', suggestedTrackId: 'celebration', dark: true, opensOnTap: true },
   floral: { id: 'floral', suggestedTrackId: 'jardin', dark: false, opensOnTap: true },
   cake: { id: 'cake', suggestedTrackId: 'celebration', dark: true },
   voyage: { id: 'voyage', suggestedTrackId: 'envol', dark: true },
   theatre: { id: 'theatre', suggestedTrackId: 'harmonie', dark: true },
   etoiles: { id: 'etoiles', suggestedTrackId: 'harmonie', dark: true },
-  lanternes: { id: 'lanternes', suggestedTrackId: 'aurore', dark: true },
+  lanternes: { id: 'lanternes', suggestedTrackId: 'aurore', dark: true, opensOnTap: true },
   rivage: { id: 'rivage', suggestedTrackId: 'envol', dark: false },
   feux: { id: 'feux', suggestedTrackId: 'celebration', dark: true },
   deco: { id: 'deco', suggestedTrackId: 'harmonie', dark: true },

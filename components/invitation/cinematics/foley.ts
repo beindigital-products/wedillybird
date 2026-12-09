@@ -219,3 +219,155 @@ export function createBloomFoley(): BloomFoley | null {
     },
   };
 }
+
+/** Bruitages des scènes photoréalistes génériques (`photo-scene.tsx`). */
+export type SceneFoleyKind = 'box' | 'doors' | 'lantern';
+
+export interface SceneFoley {
+  /** Joue la séquence complète, calée sur la plaque (s après le geste). */
+  play: (cues: readonly number[]) => void;
+  close: () => void;
+}
+
+/**
+ * Une séquence de bruitages par univers, déclenchée par le geste :
+ *  - box : le ruban de soie glisse, le couvercle se soulève, le papier de soie s'ouvre ;
+ *  - doors : poignée, grincement grave du bois, la salle qui respire ;
+ *  - lantern : allumette frottée, flamme qui prend, souffle chaud qui s'élève.
+ * `cues` = instants (s) des événements secondaires dans la plaque.
+ */
+export function createSceneFoley(kind: SceneFoleyKind): SceneFoley | null {
+  const opened = openContext(0.3);
+  if (!opened) return null;
+  const { ctx, master } = opened;
+
+  function tone(
+    at: number,
+    from: number,
+    to: number,
+    dur: number,
+    gain: number,
+    type: OscillatorType,
+  ) {
+    const osc = ctx.createOscillator();
+    osc.type = type;
+    osc.frequency.setValueAtTime(from, at);
+    osc.frequency.exponentialRampToValueAtTime(to, at + dur);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(gain, at + Math.min(0.05, dur / 4));
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    osc.connect(g).connect(master);
+    osc.start(at);
+    osc.stop(at + dur + 0.05);
+  }
+
+  return {
+    play(cues) {
+      const t = ctx.currentTime + 0.01;
+      const [c1 = 1.5, c2 = 3] = cues;
+      if (kind === 'box') {
+        // Soie qui glisse : frottement aigu et doux.
+        burst(ctx, master, {
+          at: t,
+          duration: 1.1,
+          type: 'highpass',
+          frequency: 4200,
+          q: 0.5,
+          gain: 0.32,
+          curve: rustleCurve(20, 3),
+        });
+        // Couvercle : léger « pop » d'air de carton, puis papier.
+        tone(t + c1, 160, 90, 0.18, 0.25, 'sine');
+        burst(ctx, master, {
+          at: t + c1,
+          duration: 0.5,
+          type: 'bandpass',
+          frequency: 1400,
+          q: 0.7,
+          gain: 0.3,
+          curve: rustleCurve(12, 5),
+        });
+        // Papier de soie qui s'ouvre : froissement clair, long.
+        burst(ctx, master, {
+          at: t + c2,
+          duration: 1.6,
+          type: 'bandpass',
+          frequency: 3600,
+          q: 0.5,
+          gain: 0.45,
+          curve: rustleCurve(30, 11),
+        });
+      } else if (kind === 'doors') {
+        // Poignée en laiton.
+        burst(ctx, master, {
+          at: t,
+          duration: 0.08,
+          type: 'bandpass',
+          frequency: 2600,
+          q: 4,
+          gain: 0.5,
+          curve: [0, 1, 0.3, 0],
+        });
+        tone(t, 880, 820, 0.25, 0.06, 'triangle');
+        // Le bois grince, grave et lent.
+        tone(t + 0.25, 95, 70, 2.4, 0.16, 'sawtooth');
+        burst(ctx, master, {
+          at: t + 0.25,
+          duration: 2.4,
+          type: 'lowpass',
+          frequency: 500,
+          q: 0.8,
+          gain: 0.35,
+          curve: rustleCurve(16, 17),
+        });
+        // La salle s'ouvre : souffle chaud, comme une foule au loin.
+        burst(ctx, master, {
+          at: t + c1,
+          duration: 3.2,
+          type: 'bandpass',
+          frequency: 700,
+          q: 0.3,
+          gain: 0.3,
+          curve: [0, 0.3, 0.7, 1, 0.9, 0.6, 0.3, 0],
+        });
+      } else {
+        // Allumette frottée.
+        burst(ctx, master, {
+          at: t,
+          duration: 0.22,
+          type: 'highpass',
+          frequency: 3000,
+          q: 0.6,
+          gain: 0.7,
+          curve: [0, 1, 0.6, 0.9, 0.3, 0],
+        });
+        // La flamme prend : « fff » grave.
+        burst(ctx, master, {
+          at: t + 0.2,
+          duration: 1.2,
+          type: 'lowpass',
+          frequency: 700,
+          q: 0.6,
+          gain: 0.45,
+          curve: [0, 1, 0.7, 0.5, 0.3, 0],
+        });
+        // Les lanternes s'élèvent : souffle chaud + deux notes de cloche lointaines.
+        burst(ctx, master, {
+          at: t + c1,
+          duration: 3.5,
+          type: 'bandpass',
+          frequency: 500,
+          q: 0.3,
+          gain: 0.25,
+          curve: [0, 0.4, 0.8, 1, 0.8, 0.4, 0],
+        });
+        tone(t + c2, 659.25, 659.25, 2.6, 0.08, 'sine');
+        tone(t + c2 + 0.4, 987.77, 987.77, 2.6, 0.06, 'sine');
+      }
+    },
+    close() {
+      void ctx.close().catch(() => {});
+    },
+  };
+}
