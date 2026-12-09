@@ -53,7 +53,7 @@ test.describe('Landing pricing', () => {
     const section = page.locator('#pricing');
     await expect(section.getByText(/Modération automatique/i)).toBeVisible();
     await expect(section.getByText(/Recherche par visage/i)).toBeVisible();
-    await expect(section.getByText(/Cinématique/i)).toBeVisible();
+    await expect(section.getByText(/univers d'ouverture filmés/i)).toBeVisible();
   });
 
   test('section upsell présente avec mention "5 ans" et un prix €', async ({ page }) => {
