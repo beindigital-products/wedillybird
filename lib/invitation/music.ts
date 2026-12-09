@@ -22,3 +22,30 @@ export function isMusicTrackId(value: unknown): value is MusicTrackId {
 export function musicTrackSrc(id: MusicTrackId): string {
   return `/audio/invitation/${id}.m4a`;
 }
+
+/** Musique résolue telle que la page invité la consomme. */
+interface ResolvedInvitationMusic {
+  url: string;
+  /** Titre à annoncer (nom de fichier du couple). */
+  title?: string;
+}
+
+/**
+ * Résout le champ `invitationMusic` renvoyé par la query invité vers une URL
+ * jouable. `customUrl` est fournie par Convex (CloudFront) pour `custom`.
+ */
+export function resolveInvitationMusic(
+  music:
+    | { source: 'library' | 'custom'; trackId?: string; title?: string; customUrl?: string }
+    | null
+    | undefined,
+): ResolvedInvitationMusic | null {
+  if (!music) return null;
+  if (music.source === 'library' && isMusicTrackId(music.trackId)) {
+    return { url: musicTrackSrc(music.trackId) };
+  }
+  if (music.source === 'custom' && music.customUrl) {
+    return { url: music.customUrl, title: music.title };
+  }
+  return null;
+}

@@ -30,7 +30,7 @@ import './cinematic2.css';
  * Budget perf : transform/opacity uniquement, ~50 nœuds, aucun listener passif
  * pendant les phases d'animation lourdes autres que pointer/orientation.
  */
-export interface Cinematic2Props {
+interface Cinematic2Props {
   partnerA: string;
   partnerB: string;
   formattedDate: string;
