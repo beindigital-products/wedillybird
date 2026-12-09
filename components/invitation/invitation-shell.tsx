@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CinematicPlayer } from './cinematics/player';
-import { asCinematicId } from './cinematics/registry';
+import { asCinematicId, CINEMATIC_META } from './cinematics/registry';
 import { InvitationThemeDecor } from './invitation-theme-decor';
 import './invitation-shell.css';
 import './invitation-themes.css';
@@ -44,6 +44,8 @@ export interface InvitationShellProps {
   eventDate?: number | string;
   /** Photo du couple (URL CloudFront) — affichée par le thème faire-part. */
   photoUrl?: string;
+  /** Nom de l'invité — le sceau le calligraphie sur l'enveloppe. */
+  guestName?: string;
   /** Token de l'invitation, sert de clé sessionStorage pour le replay. */
   token: string;
   /** Thème de cinématique (`invitationCinematic`) — défaut : sceau. */
@@ -89,6 +91,7 @@ export function InvitationShell({
   accentColor,
   eventDate,
   photoUrl,
+  guestName,
   token,
   cinematic,
   music,
@@ -164,6 +167,12 @@ export function InvitationShell({
     setEntered(true);
   }
 
+  /** Geste capté par une scène interactive (tap sur le sceau) = la porte. */
+  function handleSceneGesture() {
+    if (hasMusic && !audioOn) startAudio();
+    setEntered(true);
+  }
+
   function toggleAudio() {
     if (!audioOn) {
       // Cas « déjà vu » : premier tap = démarrer la musique à la demande.
@@ -188,12 +197,15 @@ export function InvitationShell({
     }
   }
 
-  const gateVisible = hasMusic && !entered && !cinematicDone;
-  const cinematicVisible = !cinematicDone && (!hasMusic || entered);
-  const initials = `${(partnerA.trim()[0] ?? '').toUpperCase()} & ${(partnerB.trim()[0] ?? '').toUpperCase()}`;
   // La page porte l'ADN de la cinématique choisie : tokens remappés via
   // data-inv-theme + décor ambiant fixe sous le contenu (invitation-themes.css).
   const themeId = asCinematicId(cinematic);
+  // Une scène qui attend le tap de l'invité (le sceau) EST la porte : le même
+  // geste brise le sceau et lance la musique.
+  const opensOnTap = CINEMATIC_META[themeId].opensOnTap === true;
+  const gateVisible = hasMusic && !entered && !cinematicDone && !opensOnTap;
+  const cinematicVisible = !cinematicDone && (!hasMusic || entered || opensOnTap);
+  const initials = `${(partnerA.trim()[0] ?? '').toUpperCase()} & ${(partnerB.trim()[0] ?? '').toUpperCase()}`;
 
   return (
     <>
@@ -238,6 +250,8 @@ export function InvitationShell({
               accentColor={accentColor}
               eventDate={eventDate}
               photoUrl={photoUrl}
+              guestName={guestName}
+              onUserGesture={handleSceneGesture}
               onDone={handleComplete}
             />
           </motion.div>

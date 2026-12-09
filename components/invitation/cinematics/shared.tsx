@@ -44,6 +44,14 @@ export interface CinematicSceneProps {
   onDone?: () => void;
   /** Mode plein écran (invitation) : affiche le bouton « Passer ». */
   live?: boolean;
+  /** Nom de l'invité (adressage) — calligraphié sur l'enveloppe par le sceau. */
+  guestName?: string;
+  /**
+   * Geste de l'invité capté par la scène (tap sur le sceau). Le shell s'en
+   * sert pour démarrer la musique : pour un thème interactif, ce geste
+   * remplace la porte « Ouvrir l'invitation ».
+   */
+  onUserGesture?: () => void;
 }
 
 /* ------------------------------ timeline ------------------------------ */

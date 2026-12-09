@@ -6,6 +6,7 @@ import { invitationPreviewMetadata } from '@/lib/seo/alternates';
 import { notFound } from 'next/navigation';
 import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
 import { InvitationShell } from '@/components/invitation/invitation-shell';
+import { resolveInvitationMusic } from '@/lib/invitation/music';
 import { InvitationContent } from '@/components/invitation/invitation-content';
 import { TrackOnMount } from '@/components/analytics/track-on-mount';
 
@@ -103,6 +104,11 @@ export default async function InvitationPage({
         formattedDate={eventDateCompact}
         venueName={event.venue?.name}
         accentColor={accentColor}
+        eventDate={event.eventDate}
+        photoUrl={event.invitationPhoto?.url}
+        guestName={guest.fullName}
+        cinematic={event.invitationCinematic ?? null}
+        music={resolveInvitationMusic(event.invitationMusic)}
       >
         <InvitationContent
           token={token}

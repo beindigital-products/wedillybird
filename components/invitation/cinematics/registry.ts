@@ -63,10 +63,15 @@ export interface CinematicMeta {
   suggestedTrackId: MusicTrackId;
   /** Scène sombre (utile aux pickers pour le rendu des vignettes). */
   dark: boolean;
+  /**
+   * La scène attend le geste de l'invité (tap sur le sceau) : ce geste
+   * démarre aussi la musique, le shell n'affiche donc pas sa porte.
+   */
+  opensOnTap?: boolean;
 }
 
 export const CINEMATIC_META: Record<CinematicId, CinematicMeta> = {
-  seal: { id: 'seal', suggestedTrackId: 'aurore', dark: false },
+  seal: { id: 'seal', suggestedTrackId: 'aurore', dark: false, opensOnTap: true },
   fairepart: { id: 'fairepart', suggestedTrackId: 'aurore', dark: false },
   royal: { id: 'royal', suggestedTrackId: 'celebration', dark: true },
   floral: { id: 'floral', suggestedTrackId: 'jardin', dark: false },

@@ -132,6 +132,7 @@ export default async function DemoInvitationPage({
           venueName={t('venueName')}
           accentColor={DEMO.accentColor}
           eventDate={eventDate}
+          guestName={t('guestName')}
           cinematic={cinematic}
           music={null}
         >
