@@ -55,7 +55,7 @@ export interface PhotoSceneConfig {
   /** Dossier dans `public/cinematics/`. */
   dir: string;
   /** Clé i18n de la consigne (`Invitation.<hintKey>`). */
-  hintKey: 'tapBox' | 'tapDoors' | 'tapLantern';
+  hintKey: 'tapRose' | 'tapBox' | 'tapDoors' | 'tapLantern';
   foley: SceneFoleyKind;
   /** Instants (s, après le geste) des bruitages secondaires. */
   foleyCues: readonly number[];
