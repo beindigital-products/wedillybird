@@ -30,6 +30,15 @@ import { McBtn } from './parts';
 import { CeremonyScheduleEditor } from './ceremony-schedule-editor';
 import { StationeryEditor } from './stationery-editor';
 
+/** Vignette photo des univers filmés : la première image de leur plaque. */
+const CINEMATIC_POSTER: Partial<Record<CinematicId, string>> = {
+  seal: '/cinematics/sceau/poster.jpg',
+  floral: '/cinematics/floral/poster.jpg',
+  fairepart: '/cinematics/fairepart/poster.jpg',
+  royal: '/cinematics/royal/poster.jpg',
+  lanternes: '/cinematics/lanternes/poster.jpg',
+};
+
 const THEME_ICON: Record<CinematicId, string> = {
   seal: 'Mail',
   fairepart: 'Image',
@@ -284,13 +293,21 @@ export function InvitationDesignModal({
                 className="mc-cinemain"
                 onClick={() => chooseCinematic(id)}
               >
-                <span
-                  className="mc-cineswatch"
-                  style={{ background: THEME_SWATCH[id] } as CSSProperties}
-                  data-dark={CINEMATIC_META[id].dark ? '' : undefined}
-                >
-                  <Icon name={THEME_ICON[id]} size={17} stroke={1.8} />
-                </span>
+                {CINEMATIC_POSTER[id] ? (
+                  <span
+                    className="mc-cineswatch photo"
+                    style={{ backgroundImage: `url("${CINEMATIC_POSTER[id]}")` }}
+                    aria-hidden
+                  />
+                ) : (
+                  <span
+                    className="mc-cineswatch"
+                    style={{ background: THEME_SWATCH[id] } as CSSProperties}
+                    data-dark={CINEMATIC_META[id].dark ? '' : undefined}
+                  >
+                    <Icon name={THEME_ICON[id]} size={17} stroke={1.8} />
+                  </span>
+                )}
                 <b>{t(`themes.${id}.name`)}</b>
                 <span className="d">{t(`themes.${id}.desc`)}</span>
               </button>

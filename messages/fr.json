@@ -6066,19 +6066,19 @@
     "themes": {
       "seal": {
         "name": "Le Sceau",
-        "desc": "L'enveloppe scellée s'ouvre en profondeur — le classique signature."
+        "desc": "L'invité brise le cachet de cire et ouvre la vraie enveloppe — le classique signature."
       },
       "fairepart": {
         "name": "Le Faire-part",
-        "desc": "Appuyez sur le sceau de cire : il saute en 3D et la carte s'ouvre sur votre photo."
+        "desc": "Une boîte en papier coton nouée d'un ruban : l'invité le dénoue et découvre la carte."
       },
       "royal": {
         "name": "L'Invitation royale",
-        "desc": "Les portes du palais s'ouvrent sur vos prénoms gravés en or — feu d'artifice au final."
+        "desc": "L'invité pousse les portes du château : la salle de bal s'illumine sur vos prénoms."
       },
       "floral": {
         "name": "L'Éclosion",
-        "desc": "Un bouton de rose s'ouvre à l'aube, puis le jardin vous mène sous l'arche fleurie."
+        "desc": "L'invité touche la rose : elle éclot et le jardin s'ouvre sur vos prénoms."
       },
       "cake": {
         "name": "La Pièce montée",
@@ -6098,7 +6098,7 @@
       },
       "lanternes": {
         "name": "Les Lanternes",
-        "desc": "Les lanternes s'allument et s'élèvent — vos prénoms brillent à travers le papier."
+        "desc": "L'invité allume la lanterne du ponton : des dizaines d'autres s'élèvent au-dessus du lac."
       },
       "rivage": {
         "name": "Le Rivage",

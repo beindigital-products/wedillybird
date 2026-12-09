@@ -46,7 +46,13 @@ export const DEFAULT_CINEMATIC: CinematicId = 'seal';
  * et planteront au runtime. Contrôler avec l'audit de complétude i18n du skill
  * `invitation-cinematic` — la validation de parité ne les détecte pas.
  */
-export const AVAILABLE_CINEMATIC_IDS: readonly CinematicId[] = ['seal', 'floral'];
+export const AVAILABLE_CINEMATIC_IDS: readonly CinematicId[] = [
+  'seal',
+  'floral',
+  'fairepart',
+  'royal',
+  'lanternes',
+];
 
 export function isCinematicId(value: unknown): value is CinematicId {
   return typeof value === 'string' && (CINEMATIC_IDS as readonly string[]).includes(value);

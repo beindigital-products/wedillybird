@@ -3738,6 +3738,11 @@
   color: oklch(35% 0.04 30 / 0.75);
   margin-bottom: 6px;
 }
+.mc-cineswatch.photo {
+  height: 96px;
+  background-size: cover;
+  background-position: center 45%;
+}
 .mc-cineswatch[data-dark] {
   color: oklch(96% 0.01 90 / 0.9);
 }

@@ -6062,19 +6062,19 @@
     "themes": {
       "seal": {
         "name": "The Seal",
-        "desc": "The sealed envelope opens in real depth — the signature classic."
+        "desc": "Your guest breaks the wax seal and opens a real envelope — the signature classic."
       },
       "fairepart": {
         "name": "The Invitation",
-        "desc": "Press the wax seal: it pops in 3D and the card opens onto your photo."
+        "desc": "A cotton-paper box tied with silk ribbon: your guest unties it and finds the card."
       },
       "royal": {
         "name": "The Royal Invitation",
-        "desc": "The palace doors swing open on your names engraved in gold — fireworks finale."
+        "desc": "Your guest pushes the château doors: the ballroom lights up on your names."
       },
       "floral": {
         "name": "The Bloom",
-        "desc": "A rosebud opens at dawn, then the garden leads you beneath the flowered arch."
+        "desc": "Your guest touches the rose: it blooms and the garden opens onto your names."
       },
       "cake": {
         "name": "The Wedding Cake",
@@ -6094,7 +6094,7 @@
       },
       "lanternes": {
         "name": "The Lanterns",
-        "desc": "Lanterns light up and rise — your names glow through the paper."
+        "desc": "Your guest lights the lantern on the jetty: dozens more rise over the lake."
       },
       "rivage": {
         "name": "The Shore",
