@@ -6044,6 +6044,11 @@
       "network": "Upload failed — please try again"
     },
     "chooseFile": "Choose a file",
+    "pickerCount": "Universe {n} of {total}",
+    "pickerChosen": "On your invitation",
+    "pickerChoose": "Choose this universe",
+    "pickerPremium": "Included with Premium",
+    "pickerFull": "See the full invitation",
     "cinematicSection": "Opening cinematic",
     "customMusic": "Your music",
     "customMusicLocked": "Upload your own music: included with Premium",

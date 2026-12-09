@@ -6048,6 +6048,11 @@
       "network": "Échec de l'envoi — réessayez"
     },
     "chooseFile": "Choisir un fichier",
+    "pickerCount": "Univers {n} sur {total}",
+    "pickerChosen": "Sur votre invitation",
+    "pickerChoose": "Choisir cet univers",
+    "pickerPremium": "Inclus avec Premium",
+    "pickerFull": "Voir l’invitation complète",
     "cinematicSection": "Cinématique d'ouverture",
     "customMusic": "Votre musique",
     "customMusicLocked": "Importer votre musique : inclus avec Premium",
