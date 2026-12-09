@@ -18,6 +18,8 @@ test.describe('Invitation — with seeded token', () => {
   test('renders invitation card and RSVP form', async ({ page }) => {
     const token = process.env.E2E_INVITATION_TOKEN!;
     await page.goto(`/i/${token}`);
+    // Le Sceau attend le geste de l'invité : on passe l'ouverture.
+    await page.getByRole('button', { name: 'Passer la cinématique' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByTestId('rsvp-form')).toBeVisible();
     await expect(page.getByTestId('rsvp-option-attending')).toBeVisible();

@@ -290,6 +290,7 @@ export const getByToken = query({
         theme: event.theme,
         invitationCinematic: event.invitationCinematic,
         invitationMusic: musicForClient(event.invitationMusic),
+        invitationStationery: event.invitationStationery,
         invitationPhoto: photoForClient(event.invitationPhoto),
         ceremonySchedule: event.ceremonySchedule,
         rsvpConfig: event.rsvpConfig,

@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import './cinematics/shared.css';
 import './cinematic2.css';
 
 /**
@@ -30,7 +31,7 @@ import './cinematic2.css';
  * Budget perf : transform/opacity uniquement, ~50 nœuds, aucun listener passif
  * pendant les phases d'animation lourdes autres que pointer/orientation.
  */
-export interface Cinematic2Props {
+interface Cinematic2Props {
   partnerA: string;
   partnerB: string;
   formattedDate: string;

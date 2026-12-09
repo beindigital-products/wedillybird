@@ -1245,6 +1245,10 @@
     "booleanNo": "No",
     "requiredMark": "Required",
     "openInvitation": "Open the invitation",
+    "tapBox": "Untie the ribbon",
+    "tapDoors": "Push the doors",
+    "tapLantern": "Light the lantern",
+    "tapRose": "Touch the flower",
     "tapSeal": "Tap the seal",
     "scheduleTitle": "The day's schedule",
     "actOne": "Act I",
@@ -6003,6 +6007,31 @@
     "errorForbidden": "You don't have permission to change this setting."
   },
   "InvitationDesign": {
+    "stationery": {
+      "section": "Page stationery",
+      "paper": "Paper",
+      "ink": "Ink",
+      "type": "Typeface",
+      "initials": "Seal",
+      "initialsHint": "Initials pressed into the wax (3 max). Empty: your initials.",
+      "papers": {
+        "ivoire": "Cotton ivory",
+        "blanc": "Natural white",
+        "blush": "Powder pink",
+        "sauge": "Sage green"
+      },
+      "inks": {
+        "sepia": "Sepia",
+        "noir": "Jet black",
+        "marine": "Navy blue",
+        "bordeaux": "Burgundy"
+      },
+      "types": {
+        "bodoni": "Bodoni",
+        "cormorant": "Cormorant",
+        "playfair": "Playfair"
+      }
+    },
     "photoSection": "Couple photo",
     "photoHint": "JPEG, PNG or WebP · a vertical portrait works best",
     "photoAdd": "Add your photo",
@@ -6015,12 +6044,18 @@
       "network": "Upload failed — please try again"
     },
     "chooseFile": "Choose a file",
+    "pickerCount": "Universe {n} of {total}",
+    "pickerChosen": "On your invitation",
+    "pickerChoose": "Choose this universe",
+    "pickerPremium": "Included with Premium",
+    "pickerFull": "See the full invitation",
     "cinematicSection": "Opening cinematic",
     "customMusic": "Your music",
+    "customMusicLocked": "Upload your own music: included with Premium",
     "customMusicHint": "MP3 or M4A, 10 MB max",
     "done": "Done",
     "eyebrow": "Invitation",
-    "lockedBody": "Choosing a cinematic and music is included with Premium.",
+    "lockedBody": "Other cinematics, uploading your own music and the couple photo are included with Premium. Stationery and library tracks are open to everyone.",
     "musicNone": "No music",
     "musicNoneDesc": "The invitation opens in silence",
     "musicSection": "Music",
@@ -6032,19 +6067,19 @@
     "themes": {
       "seal": {
         "name": "The Seal",
-        "desc": "The sealed envelope opens in real depth — the signature classic."
+        "desc": "Your guest breaks the wax seal and opens a real envelope — the signature classic."
       },
       "fairepart": {
         "name": "The Invitation",
-        "desc": "Press the wax seal: it pops in 3D and the card opens onto your photo."
+        "desc": "A cotton-paper box tied with silk ribbon: your guest unties it and finds the card."
       },
       "royal": {
         "name": "The Royal Invitation",
-        "desc": "The palace doors swing open on your names engraved in gold — fireworks finale."
+        "desc": "Your guest pushes the château doors: the ballroom lights up on your names."
       },
       "floral": {
         "name": "The Bloom",
-        "desc": "A rosebud opens at dawn, then the garden leads you beneath the flowered arch."
+        "desc": "Your guest touches the rose: it blooms and the garden opens onto your names."
       },
       "cake": {
         "name": "The Wedding Cake",
@@ -6064,7 +6099,7 @@
       },
       "lanternes": {
         "name": "The Lanterns",
-        "desc": "Lanterns light up and rise — your names glow through the paper."
+        "desc": "Your guest lights the lantern on the jetty: dozens more rise over the lake."
       },
       "rivage": {
         "name": "The Shore",
@@ -6082,23 +6117,23 @@
     "tracks": {
       "aurore": {
         "name": "Aurore",
-        "desc": "Intimate piano, morning warmth"
+        "desc": "Satie · Gymnopédie No. 1, piano"
       },
       "jardin": {
         "name": "Jardin",
-        "desc": "Rippling harp, dewdrop sparkle"
+        "desc": "Debussy · Clair de lune, piano"
       },
       "celebration": {
         "name": "Célébration",
-        "desc": "Bouncing marimba, festive spirit"
+        "desc": "Bach · Jesu, Joy of Man's Desiring, orchestra"
       },
       "envol": {
         "name": "Envol",
-        "desc": "Airy arpeggios, open sky"
+        "desc": "Bach · Air on the G String, strings"
       },
       "harmonie": {
         "name": "Harmonie",
-        "desc": "Sweeping strings, moonlight"
+        "desc": "Chopin · Nocturne Op. 9 No. 2, piano"
       }
     },
     "uploadErrors": {

@@ -1,22 +1,16 @@
 'use client';
 
-// Modal « Personnaliser l'invitation » — choix de la cinématique d'ouverture
+// Modal « Personnaliser l'invitation » — choix de la cinématique d'ouverture,
+// de la papeterie de la page (StationeryEditor, ouverte à tous)
 // et de la musique (bibliothèque maison ou fichier du couple). Application
 // OPTIMISTE immédiate via le store (revert+toast si échec) ; chaque thème a
-// un lien Aperçu qui ouvre la vraie page preview avec l'override ?cinematic=.
-// Choix des univers temporairement masqué : seul le sceau est proposé (cf.
-// `AVAILABLE_CINEMATIC_IDS`). La logique de gating Premium (`chooseCinematic`,
-// badge « Premium ») reste en place pour la réactivation.
+// un lien vers la vraie page preview avec l'override ?cinematic=. Le choix
+// de l'univers passe par la vitrine `CinematicPicker` (plaques filmées).
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMonMariage } from '@/stores/mon-mariage';
-import {
-  AVAILABLE_CINEMATIC_IDS,
-  CINEMATIC_META,
-  type CinematicId,
-} from '@/components/invitation/cinematics/registry';
-import { THEME_SWATCH } from '@/components/invitation/cinematics/theme-visuals';
+import { asCinematicId, type CinematicId } from '@/components/invitation/cinematics/registry';
 import { MUSIC_TRACK_IDS, musicTrackSrc, type MusicTrackId } from '@/lib/invitation/music';
 import { compressForUpload, isAllowedContentType, MAX_UPLOAD_BYTES } from '@/lib/photos/compress';
 import {
@@ -27,22 +21,8 @@ import { Icon } from './icons';
 import { McModal } from './modal';
 import { McBtn } from './parts';
 import { CeremonyScheduleEditor } from './ceremony-schedule-editor';
-
-const THEME_ICON: Record<CinematicId, string> = {
-  seal: 'Mail',
-  fairepart: 'Image',
-  royal: 'Crown',
-  floral: 'Flower',
-  cake: 'CakeSlice',
-  voyage: 'Send',
-  theatre: 'Sparkles',
-  etoiles: 'Star',
-  lanternes: 'Flame',
-  rivage: 'Waves',
-  feux: 'PartyPopper',
-  deco: 'Gem',
-  'jardin-japonais': 'Moon',
-};
+import { StationeryEditor } from './stationery-editor';
+import { CinematicPicker } from './cinematic-picker';
 
 const AUDIO_TYPES = ['audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/x-m4a', 'audio/aac'];
 const MAX_AUDIO_BYTES = 10 * 1024 * 1024;
@@ -81,7 +61,7 @@ export function InvitationDesignModal({
 
   if (!event) return null;
   const unlocked = event.cinematicUnlocked;
-  const selected = (event.invitationCinematic ?? 'seal') as string;
+  const selected = asCinematicId(event.invitationCinematic);
   const music = event.invitationMusic;
   const photo = event.invitationPhoto;
 
@@ -116,13 +96,12 @@ export function InvitationDesignModal({
     void setDesign({ cinematic: id });
   }
 
+  // Bibliothèque musicale ouverte à tous ; l'import de sa musique reste Premium.
   function chooseTrack(id: MusicTrackId) {
-    if (!unlocked) return;
     void setDesign({ music: { source: 'library', trackId: id } });
   }
 
   function chooseNone() {
-    if (!unlocked) return;
     if (music) void setDesign({ music: null });
   }
 
@@ -225,7 +204,7 @@ export function InvitationDesignModal({
   const trackRow = (id: MusicTrackId) => {
     const sel = music?.source === 'library' && music.trackId === id;
     return (
-      <div key={id} className={'mc-musicrow' + (sel ? ' sel' : '') + (!unlocked ? ' locked' : '')}>
+      <div key={id} className={'mc-musicrow' + (sel ? ' sel' : '')}>
         <button
           type="button"
           className="mc-musicplay"
@@ -267,55 +246,18 @@ export function InvitationDesignModal({
       )}
 
       <div className="mc-field-label mc-cinelabel">{t('cinematicSection')}</div>
-      <div className="mc-cinegrid" role="radiogroup" aria-label={t('cinematicSection')}>
-        {AVAILABLE_CINEMATIC_IDS.map((id) => {
-          const sel = selected === id;
-          const locked = !unlocked && id !== 'seal';
-          return (
-            <div
-              key={id}
-              className={'mc-cinecard' + (sel ? ' sel' : '') + (locked ? ' locked' : '')}
-            >
-              <button
-                type="button"
-                role="radio"
-                aria-checked={sel}
-                className="mc-cinemain"
-                onClick={() => chooseCinematic(id)}
-              >
-                <span
-                  className="mc-cineswatch"
-                  style={{ background: THEME_SWATCH[id] } as CSSProperties}
-                  data-dark={CINEMATIC_META[id].dark ? '' : undefined}
-                >
-                  <Icon name={THEME_ICON[id]} size={17} stroke={1.8} />
-                </span>
-                <b>{t(`themes.${id}.name`)}</b>
-                <span className="d">{t(`themes.${id}.desc`)}</span>
-              </button>
-              {locked ? (
-                <span className="mc-cinebadge">
-                  <Icon name="Crown" size={11} stroke={2.2} /> Premium
-                </span>
-              ) : (
-                <a
-                  className="mc-cinepreview"
-                  href={previewHref(id)}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <Icon name="Eye" size={13} stroke={2} />
-                  {t('preview')}
-                </a>
-              )}
-            </div>
-          );
-        })}
-      </div>
+      <CinematicPicker
+        selected={selected}
+        unlocked={unlocked}
+        onChoose={chooseCinematic}
+        previewHref={previewHref}
+      />
+
+      <StationeryEditor />
 
       <div className="mc-field-label mc-cinelabel">{t('musicSection')}</div>
-      <div className={'mc-musiclist' + (!unlocked ? ' locked' : '')}>
-        <div className={'mc-musicrow' + (!music ? ' sel' : '') + (!unlocked ? ' locked' : '')}>
+      <div className="mc-musiclist">
+        <div className={'mc-musicrow' + (!music ? ' sel' : '')}>
           <span className="mc-musicplay ghost" aria-hidden>
             <Icon name="Minus" size={14} stroke={2} />
           </span>
@@ -344,7 +286,13 @@ export function InvitationDesignModal({
           </span>
           <div className="mc-musicpick">
             <b>{music?.source === 'custom' && music.title ? music.title : t('customMusic')}</b>
-            <span>{uploadError ? t(`uploadErrors.${uploadError}`) : t('customMusicHint')}</span>
+            <span>
+              {uploadError
+                ? t(`uploadErrors.${uploadError}`)
+                : unlocked
+                  ? t('customMusicHint')
+                  : t('customMusicLocked')}
+            </span>
           </div>
           <McBtn
             variant="outline"

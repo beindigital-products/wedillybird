@@ -2,10 +2,17 @@
 
 import { AnimatePresence, motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import {
+  INK_COLOR,
+  PAPER_COLOR,
+  resolveStationery,
+  type StoredStationery,
+} from '@/lib/invitation/stationery';
 import { CinematicPlayer } from './cinematics/player';
-import { asCinematicId } from './cinematics/registry';
+import { asCinematicId, CINEMATIC_META } from './cinematics/registry';
 import { InvitationThemeDecor } from './invitation-theme-decor';
+import { stationeryFontClass } from './stationery-fonts';
 import './invitation-shell.css';
 import './invitation-themes.css';
 
@@ -44,16 +51,23 @@ interface InvitationShellProps {
   eventDate?: number | string;
   /** Photo du couple (URL CloudFront) — affichée par le thème faire-part. */
   photoUrl?: string;
+  /** Nom de l'invité — le sceau le calligraphie sur l'enveloppe. */
+  guestName?: string;
   /** Token de l'invitation, sert de clé sessionStorage pour le replay. */
   token: string;
   /** Thème de cinématique (`invitationCinematic`) — défaut : sceau. */
   cinematic?: string | null;
   /** Musique de l'invitation (résolue en URL jouable) — null : silence. */
   music?: { url: string; title?: string } | null;
+  /** Papeterie choisie (papier, encre, typo) — appliquée à la page du sceau. */
+  stationery?: StoredStationery | null;
   children: ReactNode;
 }
 
 const TARGET_VOLUME = 0.45;
+
+/** Univers dont la page est une « suite papeterie » (invitation-themes.css). */
+const SUITE_THEMES: ReadonlySet<string> = new Set(['seal', 'floral', 'fairepart']);
 
 function SpeakerIcon({ off }: { off: boolean }) {
   return (
@@ -89,9 +103,11 @@ export function InvitationShell({
   accentColor,
   eventDate,
   photoUrl,
+  guestName,
   token,
   cinematic,
   music,
+  stationery,
   children,
 }: InvitationShellProps) {
   const t = useTranslations('Invitation');
@@ -164,6 +180,12 @@ export function InvitationShell({
     setEntered(true);
   }
 
+  /** Geste capté par une scène interactive (tap sur le sceau) = la porte. */
+  function handleSceneGesture() {
+    if (hasMusic && !audioOn) startAudio();
+    setEntered(true);
+  }
+
   function toggleAudio() {
     if (!audioOn) {
       // Cas « déjà vu » : premier tap = démarrer la musique à la demande.
@@ -188,12 +210,24 @@ export function InvitationShell({
     }
   }
 
-  const gateVisible = hasMusic && !entered && !cinematicDone;
-  const cinematicVisible = !cinematicDone && (!hasMusic || entered);
-  const initials = `${(partnerA.trim()[0] ?? '').toUpperCase()} & ${(partnerB.trim()[0] ?? '').toUpperCase()}`;
   // La page porte l'ADN de la cinématique choisie : tokens remappés via
   // data-inv-theme + décor ambiant fixe sous le contenu (invitation-themes.css).
   const themeId = asCinematicId(cinematic);
+  // Une scène qui attend le tap de l'invité (le sceau) EST la porte : le même
+  // geste brise le sceau et lance la musique.
+  const opensOnTap = CINEMATIC_META[themeId].opensOnTap === true;
+  const gateVisible = hasMusic && !entered && !cinematicDone && !opensOnTap;
+  const cinematicVisible = !cinematicDone && (!hasMusic || entered || opensOnTap);
+  // Les univers photoréalistes déroulent une suite papeterie : la carte posée
+  // dans leur décor, au papier, à l'encre et à la typo du couple.
+  const suite = SUITE_THEMES.has(themeId) ? resolveStationery(stationery) : null;
+  const suiteStyle: CSSProperties = suite
+    ? ({
+        '--st-paper': PAPER_COLOR[suite.paper],
+        '--st-ink': INK_COLOR[suite.ink],
+      } as CSSProperties)
+    : {};
+  const initials = `${(partnerA.trim()[0] ?? '').toUpperCase()} & ${(partnerB.trim()[0] ?? '').toUpperCase()}`;
 
   return (
     <>
@@ -238,6 +272,8 @@ export function InvitationShell({
               accentColor={accentColor}
               eventDate={eventDate}
               photoUrl={photoUrl}
+              guestName={guestName}
+              onUserGesture={handleSceneGesture}
               onDone={handleComplete}
             />
           </motion.div>
@@ -264,7 +300,11 @@ export function InvitationShell({
       <div
         aria-hidden={!cinematicDone}
         data-inv-theme={themeId}
+        data-suite={suite ? '' : undefined}
+        data-type={suite?.type}
+        className={suite ? stationeryFontClass(suite.type) || undefined : undefined}
         style={{
+          ...suiteStyle,
           position: 'relative',
           zIndex: 1,
           opacity: cinematicDone ? 1 : 0,

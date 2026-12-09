@@ -96,6 +96,8 @@ test.describe('Import CSV → RSVP → QR → check-in', () => {
     const guestContext = await browser.newContext();
     const guestPage = await guestContext.newPage();
     await guestPage.goto(`/i/${aminata.qrCodeToken}`);
+    // Le Sceau attend le geste de l'invité : on passe l'ouverture.
+    await guestPage.getByRole('button', { name: 'Passer la cinématique' }).click();
 
     // Pas de QR tant qu'elle n'a pas répondu.
     await expect(guestPage.getByTestId('rsvp-form')).toBeVisible();

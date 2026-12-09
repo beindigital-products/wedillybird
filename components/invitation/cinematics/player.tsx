@@ -2,16 +2,17 @@
 
 import dynamic from 'next/dynamic';
 import type { ComponentType } from 'react';
-import { Cinematic2, type Cinematic2Props } from '../cinematic2';
 import { asCinematicId, type CinematicId } from './registry';
+import { CinematicSceau } from './sceau';
 import type { CinematicSceneProps } from './shared';
 
 /**
  * Sélectionne et rend la cinématique choisie par le couple/l'agence.
  *
  * Chaque thème est chargé dynamiquement : l'invité ne télécharge que le
- * thème de SON invitation. `seal` (défaut) est le composant v3 historique,
- * importé statiquement — c'est le chemin le plus fréquent.
+ * thème de SON invitation. `seal` (défaut) est « Le Sceau » photoréaliste,
+ * importé statiquement — c'est le chemin le plus fréquent. (L'enveloppe CSS
+ * v3, `Cinematic2`, reste utilisée par la landing.)
  */
 const THEMES: Record<Exclude<CinematicId, 'seal'>, ComponentType<CinematicSceneProps>> = {
   fairepart: dynamic(() => import('./fairepart').then((m) => m.CinematicFairepart)),
@@ -33,13 +34,11 @@ const THEMES: Record<Exclude<CinematicId, 'seal'>, ComponentType<CinematicSceneP
 type CinematicPlayerProps = CinematicSceneProps & {
   /** Id de cinématique (`invitationCinematic` de l'event) — défaut sceau. */
   cinematic?: string | null;
-  /** Skin du thème sceau uniquement (compat v3). */
-  skin?: Cinematic2Props['skin'];
 };
 
-export function CinematicPlayer({ cinematic, skin, ...props }: CinematicPlayerProps) {
+export function CinematicPlayer({ cinematic, ...props }: CinematicPlayerProps) {
   const id = asCinematicId(cinematic);
-  if (id === 'seal') return <Cinematic2 {...props} skin={skin} />;
+  if (id === 'seal') return <CinematicSceau {...props} />;
   const Theme = THEMES[id];
   return <Theme {...props} />;
 }

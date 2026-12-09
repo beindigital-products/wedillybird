@@ -46,7 +46,13 @@ export const DEFAULT_CINEMATIC: CinematicId = 'seal';
  * et planteront au runtime. Contrôler avec l'audit de complétude i18n du skill
  * `invitation-cinematic` — la validation de parité ne les détecte pas.
  */
-export const AVAILABLE_CINEMATIC_IDS: readonly CinematicId[] = ['seal', 'floral'];
+export const AVAILABLE_CINEMATIC_IDS: readonly CinematicId[] = [
+  'seal',
+  'floral',
+  'fairepart',
+  'royal',
+  'lanternes',
+];
 
 export function isCinematicId(value: unknown): value is CinematicId {
   return typeof value === 'string' && (CINEMATIC_IDS as readonly string[]).includes(value);
@@ -63,18 +69,23 @@ interface CinematicMeta {
   suggestedTrackId: MusicTrackId;
   /** Scène sombre (utile aux pickers pour le rendu des vignettes). */
   dark: boolean;
+  /**
+   * La scène attend le geste de l'invité (tap sur le sceau) : ce geste
+   * démarre aussi la musique, le shell n'affiche donc pas sa porte.
+   */
+  opensOnTap?: boolean;
 }
 
 export const CINEMATIC_META: Record<CinematicId, CinematicMeta> = {
-  seal: { id: 'seal', suggestedTrackId: 'aurore', dark: false },
-  fairepart: { id: 'fairepart', suggestedTrackId: 'aurore', dark: false },
-  royal: { id: 'royal', suggestedTrackId: 'celebration', dark: true },
-  floral: { id: 'floral', suggestedTrackId: 'jardin', dark: false },
+  seal: { id: 'seal', suggestedTrackId: 'aurore', dark: false, opensOnTap: true },
+  fairepart: { id: 'fairepart', suggestedTrackId: 'aurore', dark: false, opensOnTap: true },
+  royal: { id: 'royal', suggestedTrackId: 'celebration', dark: true, opensOnTap: true },
+  floral: { id: 'floral', suggestedTrackId: 'jardin', dark: false, opensOnTap: true },
   cake: { id: 'cake', suggestedTrackId: 'celebration', dark: true },
   voyage: { id: 'voyage', suggestedTrackId: 'envol', dark: true },
   theatre: { id: 'theatre', suggestedTrackId: 'harmonie', dark: true },
   etoiles: { id: 'etoiles', suggestedTrackId: 'harmonie', dark: true },
-  lanternes: { id: 'lanternes', suggestedTrackId: 'aurore', dark: true },
+  lanternes: { id: 'lanternes', suggestedTrackId: 'aurore', dark: true, opensOnTap: true },
   rivage: { id: 'rivage', suggestedTrackId: 'envol', dark: false },
   feux: { id: 'feux', suggestedTrackId: 'celebration', dark: true },
   deco: { id: 'deco', suggestedTrackId: 'harmonie', dark: true },

@@ -1249,6 +1249,10 @@
     "booleanNo": "Non",
     "requiredMark": "Obligatoire",
     "openInvitation": "Ouvrir l'invitation",
+    "tapBox": "Dénouez le ruban",
+    "tapDoors": "Poussez les portes",
+    "tapLantern": "Allumez la lanterne",
+    "tapRose": "Touchez la fleur",
     "tapSeal": "Appuyez sur le sceau",
     "scheduleTitle": "Le programme de la journée",
     "actOne": "Acte I",
@@ -6007,6 +6011,31 @@
     "errorForbidden": "Vous n'avez pas la permission de modifier ce réglage."
   },
   "InvitationDesign": {
+    "stationery": {
+      "section": "Papeterie de la page",
+      "paper": "Papier",
+      "ink": "Encre",
+      "type": "Typographie",
+      "initials": "Cachet",
+      "initialsHint": "Initiales gravées dans la cire (3 max). Vide : vos initiales.",
+      "papers": {
+        "ivoire": "Ivoire coton",
+        "blanc": "Blanc naturel",
+        "blush": "Rose poudré",
+        "sauge": "Vert sauge"
+      },
+      "inks": {
+        "sepia": "Sépia",
+        "noir": "Noir de jais",
+        "marine": "Bleu marine",
+        "bordeaux": "Bordeaux"
+      },
+      "types": {
+        "bodoni": "Bodoni",
+        "cormorant": "Cormorant",
+        "playfair": "Playfair"
+      }
+    },
     "photoSection": "Photo du couple",
     "photoHint": "JPEG, PNG ou WebP · portrait vertical conseillé",
     "photoAdd": "Ajouter votre photo",
@@ -6019,12 +6048,18 @@
       "network": "Échec de l'envoi — réessayez"
     },
     "chooseFile": "Choisir un fichier",
+    "pickerCount": "Univers {n} sur {total}",
+    "pickerChosen": "Sur votre invitation",
+    "pickerChoose": "Choisir cet univers",
+    "pickerPremium": "Inclus avec Premium",
+    "pickerFull": "Voir l’invitation complète",
     "cinematicSection": "Cinématique d'ouverture",
     "customMusic": "Votre musique",
+    "customMusicLocked": "Importer votre musique : inclus avec Premium",
     "customMusicHint": "MP3 ou M4A, 10 Mo max",
     "done": "Terminé",
     "eyebrow": "Invitation",
-    "lockedBody": "Le choix de la cinématique et la musique sont inclus avec Premium.",
+    "lockedBody": "Les autres cinématiques, l’import de votre propre musique et la photo du couple sont inclus avec Premium. La papeterie et les morceaux de la bibliothèque sont ouverts à tous.",
     "musicNone": "Sans musique",
     "musicNoneDesc": "L'invitation s'ouvre en silence",
     "musicSection": "Musique",
@@ -6036,19 +6071,19 @@
     "themes": {
       "seal": {
         "name": "Le Sceau",
-        "desc": "L'enveloppe scellée s'ouvre en profondeur — le classique signature."
+        "desc": "L'invité brise le cachet de cire et ouvre la vraie enveloppe — le classique signature."
       },
       "fairepart": {
         "name": "Le Faire-part",
-        "desc": "Appuyez sur le sceau de cire : il saute en 3D et la carte s'ouvre sur votre photo."
+        "desc": "Une boîte en papier coton nouée d'un ruban : l'invité le dénoue et découvre la carte."
       },
       "royal": {
         "name": "L'Invitation royale",
-        "desc": "Les portes du palais s'ouvrent sur vos prénoms gravés en or — feu d'artifice au final."
+        "desc": "L'invité pousse les portes du château : la salle de bal s'illumine sur vos prénoms."
       },
       "floral": {
         "name": "L'Éclosion",
-        "desc": "Un bouton de rose s'ouvre à l'aube, puis le jardin vous mène sous l'arche fleurie."
+        "desc": "L'invité touche la rose : elle éclot et le jardin s'ouvre sur vos prénoms."
       },
       "cake": {
         "name": "La Pièce montée",
@@ -6068,7 +6103,7 @@
       },
       "lanternes": {
         "name": "Les Lanternes",
-        "desc": "Les lanternes s'allument et s'élèvent — vos prénoms brillent à travers le papier."
+        "desc": "L'invité allume la lanterne du ponton : des dizaines d'autres s'élèvent au-dessus du lac."
       },
       "rivage": {
         "name": "Le Rivage",
@@ -6086,23 +6121,23 @@
     "tracks": {
       "aurore": {
         "name": "Aurore",
-        "desc": "Piano intime, chaleur du matin"
+        "desc": "Satie · Gymnopédie n° 1, piano"
       },
       "jardin": {
         "name": "Jardin",
-        "desc": "Harpe qui ruisselle, éclats de rosée"
+        "desc": "Debussy · Clair de lune, piano"
       },
       "celebration": {
         "name": "Célébration",
-        "desc": "Marimba bondissante, esprit de fête"
+        "desc": "Bach · Jésus que ma joie demeure, orchestre"
       },
       "envol": {
         "name": "Envol",
-        "desc": "Arpèges aériens, grand ciel"
+        "desc": "Bach · Air sur la corde de sol, cordes"
       },
       "harmonie": {
         "name": "Harmonie",
-        "desc": "Cordes amples, clair de lune"
+        "desc": "Chopin · Nocturne op. 9 n° 2, piano"
       }
     },
     "uploadErrors": {

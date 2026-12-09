@@ -3,6 +3,7 @@
 // Les montants sont en CENTIMES dans la devise de l'event (`event.currency`).
 
 import type { BudgetCurrency } from '@/lib/currency';
+import type { StoredStationery } from '@/lib/invitation/stationery';
 import type {
   CouplePaymentKind,
   CoupleRoomElementKind,
@@ -39,6 +40,8 @@ export interface MmEvent {
   invitationMusic: MmInvitationMusic | null;
   /** Photo du couple (URL résolue côté serveur) — null = pas de photo. */
   invitationPhoto: MmInvitationPhoto | null;
+  /** Papeterie de la page invité (papier, encre, typo, initiales) — null = défaut. */
+  invitationStationery: StoredStationery | null;
   /** Déroulé de la journée affiché sur l'invitation (vide = non renseigné). */
   ceremonySchedule: CeremonyStep[];
   /** Choix de cinématique + musique + photo débloqués (Premium). */
