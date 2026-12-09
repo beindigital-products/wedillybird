@@ -6108,23 +6108,23 @@
     "tracks": {
       "aurore": {
         "name": "Aurore",
-        "desc": "Intimate piano, morning warmth"
+        "desc": "Satie · Gymnopédie No. 1, piano"
       },
       "jardin": {
         "name": "Jardin",
-        "desc": "Rippling harp, dewdrop sparkle"
+        "desc": "Debussy · Clair de lune, piano"
       },
       "celebration": {
         "name": "Célébration",
-        "desc": "Bouncing marimba, festive spirit"
+        "desc": "Bach · Jesu, Joy of Man's Desiring, orchestra"
       },
       "envol": {
         "name": "Envol",
-        "desc": "Airy arpeggios, open sky"
+        "desc": "Bach · Air on the G String, strings"
       },
       "harmonie": {
         "name": "Harmonie",
-        "desc": "Sweeping strings, moonlight"
+        "desc": "Chopin · Nocturne Op. 9 No. 2, piano"
       }
     },
     "uploadErrors": {

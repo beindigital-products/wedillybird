@@ -1,10 +1,10 @@
 /**
- * Bibliothèque musicale des invitations — pistes ORIGINALES Wedillybird,
- * composées et rendues par `scripts/generate-invitation-music.mjs`
- * (synthèse maison → aucune licence tierce, usage commercial libre).
+ * Bibliothèque musicale des invitations — enregistrements classiques du
+ * domaine public ou CC0 (œuvre ET interprétation), sources et licences dans
+ * `public/audio/invitation/CREDITS.md`. Usage commercial libre.
  *
- * Les fichiers vivent dans `public/audio/invitation/*.m4a` (AAC ~1 Mo,
- * pensés pour boucler avec une respiration). Les libellés utilisateur
+ * Les fichiers vivent dans `public/audio/invitation/*.m4a` (extraits de 90 s,
+ * AAC 128 kb/s, -18 LUFS, fondus d'entrée et de sortie pour boucler). Les libellés utilisateur
  * vivent dans i18n (`InvitationDesign.tracks.*`) — ici, données pures.
  *
  * La musique personnalisée (upload du couple) ne passe pas par ce

@@ -6112,23 +6112,23 @@
     "tracks": {
       "aurore": {
         "name": "Aurore",
-        "desc": "Piano intime, chaleur du matin"
+        "desc": "Satie · Gymnopédie n° 1, piano"
       },
       "jardin": {
         "name": "Jardin",
-        "desc": "Harpe qui ruisselle, éclats de rosée"
+        "desc": "Debussy · Clair de lune, piano"
       },
       "celebration": {
         "name": "Célébration",
-        "desc": "Marimba bondissante, esprit de fête"
+        "desc": "Bach · Jésus que ma joie demeure, orchestre"
       },
       "envol": {
         "name": "Envol",
-        "desc": "Arpèges aériens, grand ciel"
+        "desc": "Bach · Air sur la corde de sol, cordes"
       },
       "harmonie": {
         "name": "Harmonie",
-        "desc": "Cordes amples, clair de lune"
+        "desc": "Chopin · Nocturne op. 9 n° 2, piano"
       }
     },
     "uploadErrors": {
