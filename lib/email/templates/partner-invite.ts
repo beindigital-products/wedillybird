@@ -3,7 +3,7 @@ import { getServerTranslator } from '../../i18n/server-translator';
 import type { EmailRendered } from '../types';
 import { button, escapeHtml, htmlLayout, paragraph } from './_layout';
 
-export interface PartnerInviteInput {
+interface PartnerInviteInput {
   /** URL absolue `/rejoindre/<token>` qui ouvre le compte offert. */
   inviteUrl: string;
   /** Prénom ou nom du partenaire, si connu — sinon salutation neutre. */

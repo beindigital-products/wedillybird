@@ -3,7 +3,7 @@ import imageCompression from 'browser-image-compression';
 export const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
 export const ALLOWED_CONTENT_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 
-export type AllowedContentType = (typeof ALLOWED_CONTENT_TYPES)[number];
+type AllowedContentType = (typeof ALLOWED_CONTENT_TYPES)[number];
 
 export function isAllowedContentType(value: string): value is AllowedContentType {
   return (ALLOWED_CONTENT_TYPES as readonly string[]).includes(value);

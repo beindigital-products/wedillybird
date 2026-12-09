@@ -20,7 +20,7 @@ import { PartnerSpaceLink } from '@/components/partner/partner-space-link';
  * Server component pour préserver le SSR partout. Pas d'animations ici —
  * les pages enfants animent leur propre contenu.
  */
-export interface AppShellProps {
+interface AppShellProps {
   /** Contenu principal de la page. */
   children: ReactNode;
   /**

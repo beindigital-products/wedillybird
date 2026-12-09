@@ -46,7 +46,7 @@ export default async function GuidePage({ params }: { params: Promise<{ locale: 
             href="/"
             className="focus-ring inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.24em] text-[color:var(--color-ink-500)] uppercase transition-colors hover:text-[color:var(--color-ink-900)]"
           >
-            <ArrowLeft className="rtl-flip h-3 w-3" strokeWidth={2.25} aria-hidden />
+            <ArrowLeft className="h-3 w-3" strokeWidth={2.25} aria-hidden />
             {t('guide.back')}
           </Link>
         </div>

@@ -3,7 +3,7 @@
 import { useEffect, useState, useTransition } from 'react';
 import { X } from 'lucide-react';
 import { usePathname, useRouter } from '@/i18n/navigation';
-import { isRtlLocale, type Locale } from '@/i18n/routing';
+import type { Locale } from '@/i18n/routing';
 import { detectPreferredLocale } from '@/lib/i18n/detect-preferred-locale';
 import { cn } from '@/lib/cn';
 
@@ -87,7 +87,6 @@ export function LocaleSuggestionBannerClient({
       role="region"
       aria-label={text.suggestion}
       lang={suggestedLocale}
-      dir={isRtlLocale(suggestedLocale) ? 'rtl' : 'ltr'}
       className="fixed inset-x-3 bottom-[7.25rem] z-[44] rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-ivory-100)] shadow-lg sm:inset-x-auto sm:start-4 sm:bottom-24 sm:max-w-md"
     >
       <div className="flex flex-col items-stretch gap-3 px-4 py-3">

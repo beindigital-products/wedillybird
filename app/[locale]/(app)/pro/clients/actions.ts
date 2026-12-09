@@ -6,7 +6,7 @@ import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { parseEurToMinor } from '@/lib/pro/format';
 import { isClientStage, type ClientStage } from '@/lib/pro/clients';
 
-export type ClientActionResult =
+type ClientActionResult =
   | { ok: true; id?: string; eventId?: string }
   | { ok: false; error: string };
 

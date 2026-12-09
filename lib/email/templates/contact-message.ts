@@ -3,7 +3,7 @@ import { getServerTranslator } from '../../i18n/server-translator';
 import type { EmailRendered } from '../types';
 import { escapeHtml, htmlLayout, paragraph } from './_layout';
 
-export interface ContactMessageInput {
+interface ContactMessageInput {
   fromName: string;
   fromEmail: string;
   subject: string;

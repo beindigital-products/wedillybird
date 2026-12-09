@@ -124,12 +124,6 @@ const e2eIssueLinkPhoneCodeRef = makeFunctionReference<
   { phone: string; code: string }
 >('auth:_e2eIssueLinkPhoneCode');
 
-const e2eIssueLinkEmailCodeRef = makeFunctionReference<
-  'action',
-  { userId: string; email: string },
-  { email: string; code: string }
->('auth:_e2eIssueLinkEmailCode');
-
 /**
  * Crée (ou réutilise) un user "email-only" pour les tests de linking phone.
  */
@@ -151,17 +145,6 @@ export async function issueMockLinkPhoneCode(input: {
   phone: string;
 }): Promise<string> {
   const result = await convex().action(e2eIssueLinkPhoneCodeRef, input);
-  return result.code;
-}
-
-/**
- * Variante email du helper précédent.
- */
-export async function issueMockLinkEmailCode(input: {
-  userId: string;
-  email: string;
-}): Promise<string> {
-  const result = await convex().action(e2eIssueLinkEmailCodeRef, input);
   return result.code;
 }
 

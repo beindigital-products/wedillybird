@@ -15,7 +15,7 @@ import {
 import type { ConnectedFinances } from '@/lib/pro/payments';
 import { appOrigin } from '@/lib/reminders/window';
 
-export type PaymentLinkResult =
+type PaymentLinkResult =
   | { ok: true; url: string; id: string; amountMinor: number; description: string }
   | { ok: false; error: string };
 
@@ -124,7 +124,7 @@ export async function createFreePaymentLinkAction(input: {
   });
 }
 
-export type FinancesResult = { ok: true; data: ConnectedFinances } | { ok: false; error: string };
+type FinancesResult = { ok: true; data: ConnectedFinances } | { ok: false; error: string };
 
 /**
  * Lit le solde, les virements et les encaissements sur le compte Stripe connecté
@@ -152,7 +152,7 @@ export async function getConnectedFinancesAction(): Promise<FinancesResult> {
   }
 }
 
-export type RefundResult = { ok: true; status: string } | { ok: false; error: string };
+type RefundResult = { ok: true; status: string } | { ok: false; error: string };
 
 /**
  * Rembourse intégralement une charge sur le compte Stripe connecté de l'agence.

@@ -63,9 +63,3 @@ export const verifyMagicLinkSchema = z.object({
     .trim()
     .regex(/^[a-f0-9]{64}$/, 'Validation.tokenInvalid'),
 });
-
-export type RequestOtpInput = z.infer<typeof requestOtpSchema>;
-export type VerifyOtpInput = z.infer<typeof verifyOtpSchema>;
-export type OnboardingInput = z.infer<typeof onboardingSchema>;
-export type RequestMagicLinkInput = z.infer<typeof requestMagicLinkSchema>;
-export type VerifyMagicLinkInput = z.infer<typeof verifyMagicLinkSchema>;

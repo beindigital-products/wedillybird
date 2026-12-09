@@ -234,7 +234,7 @@ interface PartnerInvite {
  * font que **pré-remplir les menus**. Un champ laissé au défaut n'est pas
  * transmis, pour qu'il n'existe jamais deux sources de vérité qui dérivent.
  */
-export interface InviteGrantOptions {
+interface InviteGrantOptions {
   grantTier?: 'starter' | 'business' | 'agency';
   grantMonths?: number;
   grantEventTier?: 'essential' | 'premium';

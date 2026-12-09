@@ -43,7 +43,7 @@ export type AdminSection =
   | 'audit-log'
   | 'bug-reports';
 
-export type AdminNavItem = {
+type AdminNavItem = {
   key: AdminSection;
   href: string;
   icon: LucideIcon;
@@ -51,7 +51,7 @@ export type AdminNavItem = {
   labelKey: string;
 };
 
-export type AdminNavGroup = {
+type AdminNavGroup = {
   key: string;
   /** Clé i18n dans le namespace `Admin`. */
   labelKey: string;
@@ -121,7 +121,7 @@ export const ADMIN_NAV: readonly AdminNavGroup[] = [
   },
 ] as const;
 
-export const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = ADMIN_NAV.flatMap((g) => g.items);
+const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = ADMIN_NAV.flatMap((g) => g.items);
 
 export function adminNavItem(section: AdminSection): AdminNavItem | undefined {
   return ADMIN_NAV_ITEMS.find((item) => item.key === section);

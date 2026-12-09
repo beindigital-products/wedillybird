@@ -10,13 +10,13 @@ const MIN_FUTURE_BUFFER_MS = 60 * 60 * 1000;
  * traduire — voir `lib/validators/translate-zod.ts`.
  */
 
-export const partnerNameSchema = z
+const partnerNameSchema = z
   .string()
   .trim()
   .min(1, 'Validation.firstNameRequired')
   .max(60, 'Validation.firstNameTooLong');
 
-export const eventTitleSchema = z
+const eventTitleSchema = z
   .string()
   .trim()
   .min(2, 'Validation.titleTooShort')
@@ -27,7 +27,7 @@ export const eventTitleSchema = z
  * en instant UTC qu'une fois le fuseau de l'événement connu : voir
  * `resolveEventDate` (SEN-001).
  */
-export const eventDateSchema = z
+const eventDateSchema = z
   .string()
   .trim()
   .min(1, 'Validation.dateRequired')
@@ -50,7 +50,7 @@ function resolveEventDate(local: string, timeZone: string, ctx: z.RefinementCtx)
   return ms;
 }
 
-export const timezoneSchema = z
+const timezoneSchema = z
   .string()
   .trim()
   .min(1, 'Validation.timezoneRequired')
@@ -63,34 +63,7 @@ export const timezoneSchema = z
     }
   }, 'Validation.timezoneInvalid');
 
-export const venueSchema = z
-  .object({
-    name: z
-      .string()
-      .trim()
-      .min(2, 'Validation.venueNameRequired')
-      .max(120, 'Validation.venueNameTooLong'),
-    address: z
-      .string()
-      .trim()
-      .min(3, 'Validation.venueAddressRequired')
-      .max(240, 'Validation.venueAddressTooLong'),
-  })
-  .optional();
-
-export const themeSchema = z
-  .object({
-    primaryColor: z.string().regex(HEX_COLOR, 'Validation.colorInvalid'),
-    accentColor: z.string().regex(HEX_COLOR, 'Validation.colorInvalid'),
-    fontFamily: z
-      .string()
-      .trim()
-      .min(1, 'Validation.fontRequired')
-      .max(80, 'Validation.fontTooLong'),
-  })
-  .optional();
-
-export const planTierSchema = z.enum(['essential', 'premium']);
+const planTierSchema = z.enum(['essential', 'premium']);
 
 /**
  * État US (2 lettres) ou province canadienne (`CA-` + 2 lettres) — cf.
@@ -126,7 +99,7 @@ export const createEventSchema = createEventShape.transform((input, ctx) => ({
   eventDate: resolveEventDate(input.eventDate, input.timezone, ctx),
 }));
 
-export type CreateEventInput = z.output<typeof createEventSchema>;
+type CreateEventInput = z.output<typeof createEventSchema>;
 
 /**
  * Édition partielle d'un événement existant. Tous les champs sont optionnels :
@@ -160,9 +133,7 @@ export const updateEventSchema = updateEventShape.transform((input, ctx) => {
   return { ...input, eventDate: resolveEventDate(input.eventDate, input.timezone, ctx) };
 });
 
-export type UpdateEventInput = z.output<typeof updateEventSchema>;
-
-export interface NormalizedEventInput {
+interface NormalizedEventInput {
   title: string;
   partnerA: string;
   partnerB: string;

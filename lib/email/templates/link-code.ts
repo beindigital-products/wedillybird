@@ -3,7 +3,7 @@ import { getServerTranslator } from '../../i18n/server-translator';
 import type { EmailRendered } from '../types';
 import { htmlLayout, paragraph } from './_layout';
 
-export interface LinkCodeInput {
+interface LinkCodeInput {
   /** Code à 6 chiffres à saisir dans le drawer de liaison. */
   code: string;
   /** Durée de validité (en minutes). 10 par défaut. */

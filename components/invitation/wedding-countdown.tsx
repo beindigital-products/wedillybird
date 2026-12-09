@@ -14,7 +14,7 @@ import { useEffect, useState } from 'react';
  *
  * Si l'événement est passé (eventDate < now), affiche un message paisible.
  */
-export interface WeddingCountdownProps {
+interface WeddingCountdownProps {
   /** Timestamp ms du mariage. */
   eventDate: number;
   /** Couleur d'accent — bordure + label. */

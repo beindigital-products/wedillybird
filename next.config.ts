@@ -133,6 +133,15 @@ const nextConfig: NextConfig = {
   // lui, tape directement `us.i.posthog.com` (pas de proxy nécessaire).
   // Ordre important : `static`/`array` (assets) AVANT le catch-all `:path*`.
   skipTrailingSlashRedirect: true,
+  // Langues retirées (décembre 2026 : l'app ne sert plus que fr et en). Les
+  // anciens liens partagés ou indexés `/es/...`, `/it/...` etc. tombent sur la
+  // version française au lieu d'un 404.
+  async redirects() {
+    return [
+      { source: '/:locale(es|it|pt|de|ar)', destination: '/', permanent: true },
+      { source: '/:locale(es|it|pt|de|ar)/:path*', destination: '/:path*', permanent: true },
+    ];
+  },
   async rewrites() {
     return [
       {

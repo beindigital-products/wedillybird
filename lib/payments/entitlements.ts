@@ -23,7 +23,7 @@ import type { SubscriptionTier } from './subscriptions';
 /** Octets par Go (décimal, cohérent avec l'affichage marketing « Go »). */
 export const BYTES_PER_GO = 1_000_000_000;
 
-export interface ProTierLimits {
+interface ProTierLimits {
   /** Events actifs simultanés inclus dans le forfait. */
   activeEvents: number;
   /** Cap invités par event (au-delà : dépassement 0,25 €/invité). */
@@ -105,7 +105,7 @@ export type ProFeature =
 const TIER_RANK: Record<SubscriptionTier, number> = { starter: 0, business: 1, agency: 2 };
 
 /** Palier minimum requis pour chaque fonctionnalité (grille v3). */
-export const FEATURE_MIN_TIER: Record<ProFeature, SubscriptionTier> = {
+const FEATURE_MIN_TIER: Record<ProFeature, SubscriptionTier> = {
   crmPipeline: 'business',
   budgetEditing: 'business',
   documentsEsign: 'business',
@@ -152,10 +152,10 @@ export function eventHasPremiumOnlyFeature(event: {
 /*  Accès back-office : l'agence a-t-elle choisi un forfait ?                   */
 /* -------------------------------------------------------------------------- */
 
-export type SubscriptionStatus = 'trialing' | 'active' | 'past_due' | 'canceled' | 'unpaid';
+type SubscriptionStatus = 'trialing' | 'active' | 'past_due' | 'canceled' | 'unpaid';
 
 /** État d'abonnement minimal d'une organisation (côté UI). */
-export interface OrgAccessState {
+interface OrgAccessState {
   subscriptionStatus?: SubscriptionStatus | null;
   paygCredits?: number | null;
   /** Compte offert (partenariat, démo) — actif tant que `expiresAt` est devant. */
@@ -308,7 +308,7 @@ export function galleryGraceDaysLeft(
 }
 
 /** État d'accès d'une galerie, du point de vue de l'écran comme du serveur. */
-export type GalleryAccess = 'open' | 'grace' | 'locked' | 'expired';
+type GalleryAccess = 'open' | 'grace' | 'locked' | 'expired';
 
 /**
  * La galerie d'un événement est-elle ouverte ?
@@ -390,7 +390,7 @@ export interface QuotaStatus {
 }
 
 /** Seuil d'alerte (warning) — aligné sur le design (marqueur 80 %). */
-export const QUOTA_WARNING_RATIO = 0.8;
+const QUOTA_WARNING_RATIO = 0.8;
 
 /**
  * Calcule le statut d'un quota. `included = null` → illimité (jamais en alerte).

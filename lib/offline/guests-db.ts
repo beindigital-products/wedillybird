@@ -1,6 +1,6 @@
 import Dexie, { type Table } from 'dexie';
 
-export interface CachedGuest {
+interface CachedGuest {
   eventId: string;
   qrCodeToken: string;
   _id: string;
@@ -12,7 +12,7 @@ export interface CachedGuest {
   cachedAt: number;
 }
 
-export interface CacheMeta {
+interface CacheMeta {
   eventId: string;
   lastSyncedAt: number;
   guestCount: number;
@@ -33,7 +33,7 @@ class GuestsOfflineDB extends Dexie {
 
 let db: GuestsOfflineDB | null = null;
 
-export function getGuestsDb(): GuestsOfflineDB {
+function getGuestsDb(): GuestsOfflineDB {
   if (typeof window === 'undefined') {
     throw new Error('IndexedDB is only available in the browser');
   }

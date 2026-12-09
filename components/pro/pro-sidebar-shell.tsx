@@ -49,7 +49,7 @@ import type { SubscriptionTier } from '@/lib/payments/subscriptions';
  * component qui fetch ses données puis passe le contenu en `children`.
  */
 
-export type ProNavKey =
+type ProNavKey =
   | 'dashboard'
   | 'clients'
   | 'weddings'
@@ -179,7 +179,7 @@ const TIER_LABEL: Record<SubscriptionTier, string> = {
   agency: 'Agency',
 };
 
-export interface ProSidebarShellProps {
+interface ProSidebarShellProps {
   current: ProNavKey;
   org: {
     name: string;

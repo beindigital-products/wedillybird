@@ -143,14 +143,14 @@ export function McTextarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
 
 /* ---------- Pièces jointes (mock : on lit juste le nom du fichier) ----------
    Les libellés de type sont des clés i18n (traduites au render via `t(label)`). */
-export const ATTACH_KINDS: ReadonlyArray<[string, string]> = [
+const ATTACH_KINDS: ReadonlyArray<[string, string]> = [
   ['devis', 'MonMariage.data.attachKinds.devis'],
   ['contrat', 'MonMariage.data.attachKinds.contrat'],
   ['photo', 'MonMariage.data.attachKinds.photo'],
   ['facture', 'MonMariage.data.attachKinds.facture'],
   ['autre', 'MonMariage.data.attachKinds.autre'],
 ];
-export function attachIcon(kind: string): string {
+function attachIcon(kind: string): string {
   return kind === 'photo'
     ? 'Image'
     : kind === 'facture'

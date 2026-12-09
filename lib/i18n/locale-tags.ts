@@ -17,21 +17,11 @@ export function resolveLocale(input: string | undefined | null): Locale {
 const REGION_MAP: Record<Locale, string> = {
   fr: 'fr-FR',
   en: 'en-GB',
-  es: 'es-ES',
-  it: 'it-IT',
-  pt: 'pt-PT',
-  de: 'de-DE',
-  ar: 'ar',
 };
 
 const OG_MAP: Record<Locale, string> = {
   fr: 'fr_FR',
   en: 'en_US',
-  es: 'es_ES',
-  it: 'it_IT',
-  pt: 'pt_PT',
-  de: 'de_DE',
-  ar: 'ar_AR',
 };
 
 export function toIntlTag(locale: Locale | string | undefined | null): string {

@@ -13,7 +13,7 @@ import { cn } from '@/lib/cn';
  * blocage et renvoie vers la page Facturation.
  *
  * FR en dur, comme le reste du back-office (décision « 100 % FR back-office »,
- * cf. CLAUDE.md) — pas de clé next-intl à décliner sur 7 locales.
+ * cf. CLAUDE.md) — pas de clé next-intl à décliner par locale.
  */
 export function PlanRequiredBanner({ feature }: { feature?: string }) {
   return (

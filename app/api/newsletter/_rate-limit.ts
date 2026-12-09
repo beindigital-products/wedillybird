@@ -15,7 +15,7 @@ import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
  * formulaire (cf. {@link trustedClientIp}).
  */
 
-export type PublicSendScope = 'contact' | 'newsletter';
+type PublicSendScope = 'contact' | 'newsletter';
 
 const LOCAL_MAX = 8;
 const LOCAL_WINDOW_MS = 10 * 60 * 1000;
@@ -75,7 +75,7 @@ export function resetLocalRateLimit(): void {
   localHits.clear();
 }
 
-export type QuotaDecision = { allowed: true } | { allowed: false; retryAfterSec: number };
+type QuotaDecision = { allowed: true } | { allowed: false; retryAfterSec: number };
 
 export async function checkPublicSendQuota(
   scope: PublicSendScope,

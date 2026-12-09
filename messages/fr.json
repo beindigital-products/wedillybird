@@ -628,7 +628,7 @@
       },
       "whatsapp": {
         "title": "Partout ailleurs — sur WhatsApp",
-        "description": "Dans le reste du monde, l'invitation arrive sur WhatsApp, là où sont déjà 2 milliards de personnes. 98 % d'ouverture, rien à installer."
+        "description": "Partout ailleurs, l'invitation arrive sur WhatsApp, que vos invités ouvrent déjà chaque jour. Rien à installer."
       },
       "oneLink": {
         "title": "Un lien, chaque invité",
@@ -766,7 +766,7 @@
       "items": {
         "whyWhatsapp": {
           "q": "Pourquoi WhatsApp et pas un mail ou une appli dédiée ?",
-          "a": "Parce que vos invités sont déjà là. WhatsApp affiche un taux d'ouverture de 98 % vs 22 % pour un email, et ne demande aucune installation. C'est le canal le plus universel à l'international."
+          "a": "Parce que vos invités sont déjà là. Ils ouvrent WhatsApp chaque jour, et il n'y a rien à installer ni de compte à créer."
         },
         "olderGuests": {
           "q": "Mes invités âgés ou peu à l'aise avec le numérique vont-ils s'en sortir ?",
@@ -806,7 +806,7 @@
       "trust": "Paiement unique · Remboursé sous 7 jours · Report gratuit en cas d'annulation"
     },
     "footer": {
-      "tagline": "Le concierge de mariage qui vit dans WhatsApp. Pensé pour les mariages du monde entier.",
+      "tagline": "Le concierge de mariage qui vit dans WhatsApp.",
       "invitationNote": "Invitation créée avec Wedillybird.",
       "newsletterTitle": "Recevez nos templates d'invitation gratuits",
       "newsletterSubtitle": "Une fois par mois, des modèles signés par des wedding designers reconnus, et zéro spam.",

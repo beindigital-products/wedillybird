@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
  * INT-009 : tout code d'erreur renvoyé par les routes de paiement doit avoir une
  * traduction dans chaque langue, sinon la clé brute s'affiche à l'écran.
  */
-const LOCALES = ['fr', 'en', 'es', 'it', 'pt', 'de', 'ar'];
+const LOCALES = ['fr', 'en'];
 const CHECKOUT_CODES = [
   'invalid_input',
   'invalid_plan_price',

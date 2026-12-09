@@ -41,11 +41,9 @@ import { SeatingBoard } from '@/components/seating/seating-board';
 import type { SeatingPlan } from '@/lib/seating/board';
 import { toast } from '@/components/ui/toast';
 
-export type { HubGuestRow };
-
 type EventStatus = 'draft' | 'active' | 'archived' | 'cancelled';
 
-export interface WeddingHubData {
+interface WeddingHubData {
   eventId: string;
   coupleA: string;
   coupleB: string;

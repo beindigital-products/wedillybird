@@ -2,7 +2,7 @@
 
 > Source de vérité distillée du code (`app/globals.css`, `app/[locale]/layout.tsx`), à jour 2026-06-03. Doc canonique à fournir aux outils de design (Claude, Stitch, v0, Figma). En cas de conflit, le code prime ; mettre ce fichier à jour ensuite.
 >
-> Tous les libellés UI sont en **français**. Le produit supporte 7 locales (fr/en/es/it/pt/de/ar) ; **ar = RTL** (layout en miroir).
+> Tous les libellés UI sont en **français**. Le produit supporte 2 locales : **fr** (par défaut) et **en** (décembre 2026).
 
 ---
 
@@ -252,7 +252,6 @@ camembert** : une part-de-tout se lit en barres triées (`AdminBreakdown`), et u
 ## 10. Accessibilité & responsive
 - **Contraste AA** garanti (luminance branding contrainte 35–65 %).
 - **Focus** toujours visible (focus-ring). Navigation clavier complète. Skip-link présent.
-- **RTL (ar)** : layout miroir ; prévoir au moins invitation + dashboard en RTL.
 - **Responsive** : **mobile-first** pour invité/RSVP/galerie/check-in (usage téléphone) ; **desktop-dense** pour back-office (utilisable tablette).
 - `prefers-reduced-motion` respecté partout.
 

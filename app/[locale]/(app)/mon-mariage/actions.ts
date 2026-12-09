@@ -18,7 +18,7 @@ import type { MmAttachment, MmRoomElement } from '@/lib/mon-mariage/types';
  * l'optimiste (état local mis à jour immédiatement, revert sur `ok: false`).
  */
 
-export type MmActionResult = { ok: true; id?: string } | { ok: false; error: string };
+type MmActionResult = { ok: true; id?: string } | { ok: false; error: string };
 
 const KNOWN_ERRORS = [
   'UNAUTHENTICATED',
@@ -100,7 +100,7 @@ export async function mmAddGuestAction(
 
 /* ============================ Prestataires ============================ */
 
-export interface MmVendorInput {
+interface MmVendorInput {
   name: string;
   category: string;
   status: CoupleVendorStatus;

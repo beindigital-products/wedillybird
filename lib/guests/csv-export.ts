@@ -19,7 +19,7 @@ export function neutralizeFormula(value: string): string {
   return DANGEROUS_START.test(value) ? `'${value}` : value;
 }
 
-export const CSV_SEPARATOR = ';';
+const CSV_SEPARATOR = ';';
 
 function escapeCell(raw: string | number | undefined | null): string {
   if (raw === undefined || raw === null) return '';

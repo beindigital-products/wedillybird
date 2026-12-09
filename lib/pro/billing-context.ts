@@ -6,9 +6,9 @@ import { convexApi, type getAuthedConvexClient } from '@/lib/auth/convex-server'
  * appliquée CÔTÉ SERVEUR par la requête Convex `organizations.billingContext` ;
  * ce helper ne fait que traduire sa réponse pour les actions et routes Stripe.
  */
-export type BillingContext = NonNullable<FunctionReturnType<typeof convexApi.billingContext>>;
+type BillingContext = NonNullable<FunctionReturnType<typeof convexApi.billingContext>>;
 
-export type BillingContextResult =
+type BillingContextResult =
   | { ok: true; ctx: BillingContext }
   | { ok: false; error: 'NO_ORG' | 'FORBIDDEN' | 'UNKNOWN' };
 

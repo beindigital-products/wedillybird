@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
 
-export type UploadUrlResult =
+type UploadUrlResult =
   | { ok: true; uploadUrl: string; s3Key: string }
   | {
       ok: false;
@@ -35,7 +35,7 @@ export async function createGuestUploadUrlAction(
   }
 }
 
-export type ConfirmUploadResult = { ok: true; id: string } | { ok: false; error: string };
+type ConfirmUploadResult = { ok: true; id: string } | { ok: false; error: string };
 
 export async function confirmGuestUploadAction(input: {
   token: string;
@@ -57,7 +57,7 @@ export async function confirmGuestUploadAction(input: {
   }
 }
 
-export type FaceSearchResult =
+type FaceSearchResult =
   | { ok: true; photoIds: string[]; matchCount: number }
   | { ok: false; error: string };
 

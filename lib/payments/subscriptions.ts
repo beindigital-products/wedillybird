@@ -41,7 +41,7 @@ export type SubscriptionBilling = 'monthly' | 'annual';
 
 export type SubscriptionStatus = 'trialing' | 'active' | 'past_due' | 'canceled' | 'unpaid';
 
-export interface SubscriptionTierDefinition {
+interface SubscriptionTierDefinition {
   amountMinor: number;
   currency: 'EUR';
   label: string;

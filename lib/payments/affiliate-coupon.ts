@@ -42,7 +42,7 @@ const SEP = ' · ';
  */
 const MIN_DISPLAY_NAME_CHARS = 6;
 
-export interface PartnerCouponPlan {
+interface PartnerCouponPlan {
   /** Nom lisible du coupon côté Dashboard Stripe (≤ 40 car., limite Stripe). */
   name: string;
   /** Remise en pourcentage (Stripe accepte jusqu'à 2 décimales, > 0 et ≤ 100). */

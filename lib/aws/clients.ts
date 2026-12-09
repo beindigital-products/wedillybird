@@ -1,4 +1,3 @@
-import { S3Client } from '@aws-sdk/client-s3';
 import { SESv2Client } from '@aws-sdk/client-sesv2';
 
 function requireEnv(name: string): string {
@@ -18,19 +17,8 @@ function getRegion(): string {
   return process.env.AWS_REGION ?? 'eu-west-3';
 }
 
-let s3Singleton: S3Client | null = null;
-export function s3Client(): S3Client {
-  s3Singleton ??= new S3Client({ region: getRegion(), credentials: getCredentials() });
-  return s3Singleton;
-}
-
 let sesSingleton: SESv2Client | null = null;
 export function sesClient(): SESv2Client {
   sesSingleton ??= new SESv2Client({ region: getRegion(), credentials: getCredentials() });
   return sesSingleton;
 }
-
-export const awsConfig = {
-  region: getRegion,
-  accountId: () => requireEnv('AWS_ACCOUNT_ID'),
-};

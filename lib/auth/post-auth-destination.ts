@@ -31,7 +31,7 @@ export interface PostAuthUser {
   role?: PostAuthRole | null;
 }
 
-export type PostAuthDestination =
+type PostAuthDestination =
   | '/onboarding'
   | '/pro/onboarding'
   | '/pro/dashboard'

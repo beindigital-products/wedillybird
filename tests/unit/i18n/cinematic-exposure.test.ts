@@ -14,7 +14,7 @@ import { THEME_SWATCH } from '@/components/invitation/cinematics/theme-visuals';
  * Ajouter un id à `AVAILABLE_CINEMATIC_IDS` le rend choisissable par les couples
  * et les agences. Si l'univers n'est pas complet, l'invitation plante au runtime
  * (`MISSING_MESSAGE`) — que `tsc` ne voit pas, et que `i18n:validate` ne voit pas
- * non plus : celui-ci compare les locales entre elles, or une clé absente des 7
+ * non plus : celui-ci compare les locales entre elles, or une clé absente des
  * fichiers les laisse en parité.
  *
  * C'est le cas aujourd'hui de `theatre` (`actOne`) et `voyage` (`passDate`,
@@ -23,7 +23,7 @@ import { THEME_SWATCH } from '@/components/invitation/cinematics/theme-visuals';
  */
 
 const ROOT = resolve(__dirname, '..', '..', '..');
-const LOCALES = ['fr', 'en', 'es', 'de', 'it', 'pt', 'ar'] as const;
+const LOCALES = ['fr', 'en'] as const;
 
 const catalogues = Object.fromEntries(
   LOCALES.map((l) => [l, JSON.parse(readFileSync(resolve(ROOT, 'messages', `${l}.json`), 'utf8'))]),
@@ -64,7 +64,7 @@ describe('exposition des cinématiques', () => {
       expect(THEME_SWATCH[id]).toBeTruthy();
     });
 
-    it('a un nom et une description dans les 7 locales', () => {
+    it('a un nom et une description dans les locales', () => {
       for (const loc of LOCALES) {
         for (const field of ['name', 'desc'] as const) {
           const value = get(catalogues[loc], `InvitationDesign.themes.${id}.${field}`);

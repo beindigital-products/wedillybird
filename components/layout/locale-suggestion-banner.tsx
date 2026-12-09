@@ -6,7 +6,7 @@ import {
 } from './locale-suggestion-banner-client';
 
 /** Cookie défini quand l'utilisateur ferme la bannière ou accepte la suggestion. */
-export const LOCALE_SUGGESTION_DISMISS_COOKIE = 'wbb_locale_suggestion_dismissed';
+const LOCALE_SUGGESTION_DISMISS_COOKIE = 'wbb_locale_suggestion_dismissed';
 
 /**
  * Bannière soft de suggestion de langue, montrée au premier visit si la
@@ -17,7 +17,7 @@ export const LOCALE_SUGGESTION_DISMISS_COOKIE = 'wbb_locale_suggestion_dismissed
  * de locale rendait TOUTES les pages dynamiques (`Cache-Control: no-store`,
  * aucun cache CDN, PERF-005). La langue préférée et le cookie de refus sont
  * donc lus côté client, après l'hydratation. Le serveur ne fait que préparer
- * les textes dans les 7 langues (quelques lignes) : le texte est affiché dans
+ * les textes dans les deux langues (quelques lignes) : le texte est affiché dans
  * la locale **suggérée**, pas dans la locale courante.
  *
  * Cachée si :

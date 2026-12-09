@@ -71,7 +71,7 @@ function failToast() {
 let tempSeq = 0;
 const tempId = () => `mm-tmp-${++tempSeq}`;
 
-export interface MonMariageState {
+interface MonMariageState {
   hydrated: boolean;
   /** Mode démo (/capture-mm) : mutations optimistes locales, aucune server action. */
   demo: boolean;

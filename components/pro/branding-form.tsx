@@ -11,7 +11,7 @@ import { updateOrgBrandingAction } from '@/app/[locale]/(app)/pro/actions';
 
 const HEX_COLOR_RE = /^#([0-9a-fA-F]{6})$/;
 
-export interface BrandingFormProps {
+interface BrandingFormProps {
   /** Logo URL résolue côté serveur (ctx.storage.getUrl). Null si aucun. */
   initialLogoUrl: string | null;
   /** Couleur primaire actuelle au format #RRGGBB. */

@@ -6,7 +6,7 @@
  * test croise les deux implémentations pour qu'elles ne dérivent pas.
  */
 
-export const MS_PER_DAY = 24 * 60 * 60 * 1000;
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 /** Le cadeau court-il encore ? Strictement `expiresAt > now`. */
 export function isCompActive(

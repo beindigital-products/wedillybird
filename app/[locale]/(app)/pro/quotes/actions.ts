@@ -5,9 +5,7 @@ import { getSession } from '@/lib/auth/session';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import type { DocStatus, LineItem, QuoteDocType } from '@/lib/pro/quotes';
 
-export type QuoteActionResult =
-  | { ok: true; id?: string; number?: string }
-  | { ok: false; error: string };
+type QuoteActionResult = { ok: true; id?: string; number?: string } | { ok: false; error: string };
 
 function msg(e: unknown): string {
   return e instanceof Error ? e.message : 'UNKNOWN';

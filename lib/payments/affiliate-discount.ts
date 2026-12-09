@@ -28,7 +28,7 @@ export function buyerDiscountMinor(orderMinor: number, buyerDiscountBps: number)
   return Math.min(orderMinor, Math.round((orderMinor * buyerDiscountBps) / 10000));
 }
 
-export interface OrderDiscountSplit {
+interface OrderDiscountSplit {
   /** Remise affiliée, en centimes. */
   discountMinor: number;
   /** Budget maximal que le crédit de parrainage peut encore consommer. */

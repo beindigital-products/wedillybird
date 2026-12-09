@@ -5,7 +5,7 @@ description: >-
   Wedillybird (components/invitation/cinematics/*). Couvre le pipeline complet :
   choix du type (CSS-3D pur ou plaque vidéo), génération des médias 9:16 via
   OpenArt, montage ffmpeg, écriture du composant + CSS, câblage registry /
-  player / i18n 7 locales / musique, et vérification au rendu réel.
+  player / i18n fr/en / musique, et vérification au rendu réel.
   Déclencheurs : « nouvelle cinématique », « cinématique d'invitation »,
   « univers d'invitation », « thème d'ouverture », « l'Éclosion / le Sceau /
   le Faire-part… », « ajouter une cinématique », « la cinématique ne s'affiche
@@ -87,7 +87,7 @@ palette, sujet perdu) : **l'écarter**, ne pas s'acharner à le rattraper.
 
 1. `registry.ts` → `CINEMATIC_IDS` + `CINEMATIC_META` (`suggestedTrackId`, `dark`).
 2. `player.tsx` → entrée dans `THEMES` (import dynamique).
-3. `messages/*.json` → **les 7 locales** (`ar de en es fr it pt`).
+3. `messages/*.json` → **les 2 locales** (`fr en`).
 4. `registry.ts` → `AVAILABLE_CINEMATIC_IDS` **pour l'exposer aux couples**.
 
 > **Piège** : un thème absent de `AVAILABLE_CINEMATIC_IDS` existe, se rend, mais
@@ -171,7 +171,7 @@ Pièges de test :
 - [ ] 4 infos affichées : mariage · couple · date · lieu
 - [ ] Contraste AA (fond clair → encre sombre + voile ivoire ; fond sombre → l'inverse)
 - [ ] `accentColor` custom testé · `prefers-reduced-motion` → image fixe
-- [ ] 4 points de câblage faits (§4) · 7 locales · `audit-i18n.py` vert
+- [ ] 4 points de câblage faits (§4) · fr + en · `audit-i18n.py` vert
 - [ ] `pnpm typecheck && pnpm lint && pnpm test && pnpm build` verts
 - [ ] Vérification au rendu réel passée (§7) · page de test supprimée
 - [ ] Exposition dans `AVAILABLE_CINEMATIC_IDS` : **décision confirmée** avec le fondateur

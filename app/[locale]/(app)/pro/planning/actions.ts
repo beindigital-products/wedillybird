@@ -10,7 +10,7 @@ import {
   type PlanningPhase,
 } from '@/lib/pro/planning';
 
-export type PlanningActionResult =
+type PlanningActionResult =
   | { ok: true; id?: string; created?: number }
   | { ok: false; error: string };
 
@@ -112,25 +112,6 @@ export async function setSubtasksAction(
   }
 }
 
-export async function toggleTaskAction(
-  taskId: string,
-  done: boolean,
-): Promise<PlanningActionResult> {
-  const session = await getSession();
-  if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
-  const convex = getAuthedConvexClient();
-  try {
-    await convex.mutation(convexApi.togglePlanningTask, {
-      taskId,
-      done,
-    });
-    revalidatePath('/pro/planning');
-    return { ok: true };
-  } catch (e) {
-    return { ok: false, error: msg(e) };
-  }
-}
-
 export async function setTaskStatusAction(
   taskId: string,
   status: 'todo' | 'doing' | 'done',
@@ -187,9 +168,7 @@ export async function applyTemplateAction(
 /*  Modèles personnalisés (org-level)                                         */
 /* -------------------------------------------------------------------------- */
 
-export type SaveTemplateResult =
-  | { ok: true; id: string; count: number }
-  | { ok: false; error: string };
+type SaveTemplateResult = { ok: true; id: string; count: number } | { ok: false; error: string };
 
 /** Enregistre le rétroplanning courant comme modèle réutilisable. */
 export async function saveTemplateAction(

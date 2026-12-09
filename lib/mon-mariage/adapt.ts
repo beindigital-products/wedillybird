@@ -173,7 +173,7 @@ const SEAT_CAT_MAP: Record<string, SeatCatKey> = {
   travail: 'colleagues',
 };
 
-export function seatCatFromCategory(category: string | null): SeatCatKey {
+function seatCatFromCategory(category: string | null): SeatCatKey {
   if (!category) return 'friends';
   return SEAT_CAT_MAP[category.trim().toLowerCase()] ?? 'friends';
 }

@@ -11,7 +11,7 @@ const COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
  */
 const SESSION_MAX_AGE_MS = COOKIE_MAX_AGE * 1000;
 
-export interface SessionPayload {
+interface SessionPayload {
   userId: string;
   /** Téléphone E.164. Présent pour les sessions OTP WhatsApp. */
   phone?: string;
@@ -137,12 +137,6 @@ export async function getSession(): Promise<SessionPayload | null> {
   return decodeSession(token);
 }
 
-export async function requireSession(): Promise<SessionPayload> {
-  const session = await getSession();
-  if (!session) throw new Error('UNAUTHENTICATED');
-  return session;
-}
-
 /**
  * Session **utilisable** : le cookie est valide ET le compte n'est pas
  * suspendu.
@@ -175,5 +169,3 @@ export async function getActiveSession(): Promise<SessionPayload | null> {
 
   return session;
 }
-
-export const AUTH_COOKIE_NAME = COOKIE_NAME;

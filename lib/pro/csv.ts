@@ -4,7 +4,7 @@
  * externe ; testable. Réutilisé par le module Intégrations pour alimenter le CRM.
  */
 
-export type CsvDelimiter = ',' | ';' | '\t';
+type CsvDelimiter = ',' | ';' | '\t';
 
 /**
  * Détecte le délimiteur le plus probable d'une ligne d'en-tête (`,`, `;` ou
@@ -64,14 +64,6 @@ export function parseCsv(text: string, delimiter?: CsvDelimiter): string[][] {
 
 export type ClientField = 'partnerA' | 'partnerB' | 'email' | 'phone' | 'ignore';
 
-export const CLIENT_FIELD_LABEL: Record<ClientField, string> = {
-  partnerA: 'Partenaire A',
-  partnerB: 'Partenaire B',
-  email: 'Email',
-  phone: 'Téléphone',
-  ignore: 'Ignorer',
-};
-
 const HEADER_HINTS: Array<[Exclude<ClientField, 'ignore'>, RegExp]> = [
   ['partnerB', /partenaire ?b|conjoint ?2|[ée]pous|second|partner ?2/i],
   ['email', /e-?mail|courriel/i],
@@ -93,7 +85,7 @@ export function autoMapColumns(headers: string[]): ClientField[] {
   });
 }
 
-export interface CsvClient {
+interface CsvClient {
   partnerA: string;
   partnerB?: string;
   email?: string;

@@ -26,7 +26,7 @@ const STRIPE_COUNTRIES = new Set([
 // même région marché.
 const USD_COUNTRIES = new Set(['US', 'CA']);
 
-export interface PaymentRouting {
+interface PaymentRouting {
   provider: ProviderName;
   currency: Currency;
 }

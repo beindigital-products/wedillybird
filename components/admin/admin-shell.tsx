@@ -44,9 +44,7 @@ import {
 import { ADMIN_NAV, adminNavItem, type AdminSection } from './admin-nav';
 import { AdminCommandPalette } from './admin-command-palette';
 
-export type { AdminSection };
-
-export interface AdminShellProps {
+interface AdminShellProps {
   children: ReactNode;
   current: AdminSection;
   adminName?: string;

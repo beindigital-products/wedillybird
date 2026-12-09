@@ -1,6 +1,6 @@
 import type { EmailDriver, EmailMessage, SendEmailResult } from '../types';
 
-export type MockSentEmail = EmailMessage & { sentAt: number; messageId: string };
+type MockSentEmail = EmailMessage & { sentAt: number; messageId: string };
 
 const sentEmails: MockSentEmail[] = [];
 

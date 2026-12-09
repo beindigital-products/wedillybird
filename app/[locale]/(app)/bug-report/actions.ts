@@ -2,7 +2,7 @@
 
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 
-export type BugReportInput = {
+type BugReportInput = {
   url: string;
   pathname: string;
   description: string;
@@ -14,7 +14,7 @@ export type BugReportInput = {
   consoleErrors?: string[];
 };
 
-export type BugReportResult = { ok: true } | { ok: false; error: string };
+type BugReportResult = { ok: true } | { ok: false; error: string };
 
 /**
  * Enregistre un rapport de bug. L'auteur (session) est attaché quand présent

@@ -22,7 +22,7 @@ const TIER_LABEL: Record<SubscriptionTier, string> = {
   agency: 'Agency',
 };
 
-export interface ModulePlaceholderProps {
+interface ModulePlaceholderProps {
   eyebrow: string;
   title: string;
   Icon: LucideIcon;
