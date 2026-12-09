@@ -82,3 +82,27 @@ describe('assertInvitationDesignAllowed — gating & clé de la photo', () => {
     ).not.toThrow();
   });
 });
+
+describe('assertInvitationDesignAllowed — musique', () => {
+  const essential = { _id: 'evt1', planTier: 'essential' as const };
+
+  it('Essentiel → morceau de la bibliothèque autorisé', () => {
+    expect(() =>
+      assertInvitationDesignAllowed(essential, { music: { source: 'library', trackId: 'aurore' } }),
+    ).not.toThrow();
+  });
+
+  it('Essentiel → import de sa musique refusé (Premium)', () => {
+    expect(() =>
+      assertInvitationDesignAllowed(essential, {
+        music: { source: 'custom', s3Key: 'audio/evt1/a.m4a' },
+      }),
+    ).toThrow('FEATURE_LOCKED');
+  });
+
+  it('morceau inconnu refusé', () => {
+    expect(() =>
+      assertInvitationDesignAllowed(essential, { music: { source: 'library', trackId: 'disco' } }),
+    ).toThrow('INVALID_MUSIC_TRACK');
+  });
+});

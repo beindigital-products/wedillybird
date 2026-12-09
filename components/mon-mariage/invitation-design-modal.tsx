@@ -118,13 +118,12 @@ export function InvitationDesignModal({
     void setDesign({ cinematic: id });
   }
 
+  // Bibliothèque musicale ouverte à tous ; l'import de sa musique reste Premium.
   function chooseTrack(id: MusicTrackId) {
-    if (!unlocked) return;
     void setDesign({ music: { source: 'library', trackId: id } });
   }
 
   function chooseNone() {
-    if (!unlocked) return;
     if (music) void setDesign({ music: null });
   }
 
@@ -227,7 +226,7 @@ export function InvitationDesignModal({
   const trackRow = (id: MusicTrackId) => {
     const sel = music?.source === 'library' && music.trackId === id;
     return (
-      <div key={id} className={'mc-musicrow' + (sel ? ' sel' : '') + (!unlocked ? ' locked' : '')}>
+      <div key={id} className={'mc-musicrow' + (sel ? ' sel' : '')}>
         <button
           type="button"
           className="mc-musicplay"
@@ -318,8 +317,8 @@ export function InvitationDesignModal({
       <StationeryEditor />
 
       <div className="mc-field-label mc-cinelabel">{t('musicSection')}</div>
-      <div className={'mc-musiclist' + (!unlocked ? ' locked' : '')}>
-        <div className={'mc-musicrow' + (!music ? ' sel' : '') + (!unlocked ? ' locked' : '')}>
+      <div className="mc-musiclist">
+        <div className={'mc-musicrow' + (!music ? ' sel' : '')}>
           <span className="mc-musicplay ghost" aria-hidden>
             <Icon name="Minus" size={14} stroke={2} />
           </span>
@@ -348,7 +347,13 @@ export function InvitationDesignModal({
           </span>
           <div className="mc-musicpick">
             <b>{music?.source === 'custom' && music.title ? music.title : t('customMusic')}</b>
-            <span>{uploadError ? t(`uploadErrors.${uploadError}`) : t('customMusicHint')}</span>
+            <span>
+              {uploadError
+                ? t(`uploadErrors.${uploadError}`)
+                : unlocked
+                  ? t('customMusicHint')
+                  : t('customMusicLocked')}
+            </span>
           </div>
           <McBtn
             variant="outline"
