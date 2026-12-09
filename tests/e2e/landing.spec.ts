@@ -175,6 +175,21 @@ test.describe('Démo publique /demo', () => {
     await expect(page.getByRole('link', { name: /galerie partagée/i })).toHaveCount(0);
   });
 
+  test("l'invité brise le sceau et l'enveloppe s'ouvre sur l'invitation", async ({ page }) => {
+    await page.goto('/demo?replay=1');
+    // L'enveloppe attend le geste : le prénom de l'invité y est calligraphié.
+    await expect(page.locator('.cineSc-guest')).toHaveText('Camille');
+    // Le sceau respire (animation) : on force le tap plutôt que d'attendre qu'il se fige.
+    await page.getByRole('button', { name: 'Appuyez sur le sceau' }).click({ force: true });
+    await expect(page.locator('.cineSc-stage')).toHaveAttribute('data-phase', '4', {
+      timeout: 8_000,
+    });
+    // Après la plongée dans la carte, l'invitation reprend la main.
+    await expect(page.locator('.cineSc-stage')).toHaveCount(0, { timeout: 10_000 });
+    await page.getByText('Je confirme', { exact: true }).click();
+    await expect(page.getByTestId('rsvp-option-attending')).toBeChecked();
+  });
+
   test('le RSVP de démo est accepté localement', async ({ page }) => {
     await page.goto('/demo');
     // Passe la cinématique d'ouverture en la marquant comme déjà vue, puis

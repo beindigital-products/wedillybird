@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useState, useSyncExternalStore, type RefObject } from 'react';
+import './shared.css';
 
 /**
  * Socle commun des cinématiques d'ouverture (extrait de la v3 « sceau ») :

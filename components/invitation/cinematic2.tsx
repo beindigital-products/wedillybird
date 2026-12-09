@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import './cinematics/shared.css';
 import './cinematic2.css';
 
 /**

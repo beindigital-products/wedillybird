@@ -205,15 +205,6 @@ export function CinematicSceau({
       onClick={waiting ? breakSeal : undefined}
       role="presentation"
     >
-      {live && holdPhase == null && !isReduced && phase < FINAL && (
-        <CinematicSkip
-          onSkip={() => {
-            skipToEnd();
-            onDone?.();
-          }}
-        />
-      )}
-
       {/* Fond : la plaque floutée remplit les bords quand l'écran est plus
           large que 9:16 (desktop, tablette paysage). */}
       <div
@@ -257,13 +248,15 @@ export function CinematicSceau({
           {/* Le faire-part, imprimé sur la carte sortie de l'enveloppe. */}
           <div className="cineSc-card">
             <span className="cineSc-eyebrow">{t('weddingLabel')}</span>
-            <h1 className="cineSc-names">
+            {/* Pas de h1 : la scène attend le geste et reste montée au-dessus
+                de la page, qui porte le seul titre de niveau 1. */}
+            <p className="cineSc-names">
               <span className="cineSc-name">{partnerA}</span>
               <span className="cineSc-amp" aria-hidden>
                 &amp;
               </span>
               <span className="cineSc-name">{partnerB}</span>
-            </h1>
+            </p>
             <span className="cineSc-rule" aria-hidden />
             <span className="cineSc-date">{formattedDate}</span>
             {venueName && <span className="cineSc-venue">{venueName}</span>}
@@ -303,6 +296,16 @@ export function CinematicSceau({
 
       {/* Le papier de la carte devient le papier de la page. */}
       <div className="cineSc-wash" aria-hidden />
+
+      {/* En dernier : au-dessus des calques plein cadre de la scène. */}
+      {live && holdPhase == null && !isReduced && phase < FINAL && (
+        <CinematicSkip
+          onSkip={() => {
+            skipToEnd();
+            onDone?.();
+          }}
+        />
+      )}
     </div>
   );
 }
