@@ -88,7 +88,7 @@ describe('mentions manquantes', () => {
   it('ce qui est connu l’est vraiment', () => {
     expect(LEGAL_ENTITY.legalName).toBe('Tuum Agency');
     expect(LEGAL_ENTITY.tradeName).toBe('Wedillybird');
-    expect(LEGAL_ENTITY.studio).toBe('Being Digital');
+    expect(LEGAL_ENTITY.studio).toBe('Be in Digital');
     expect(LEGAL_ENTITY.siret).toBe(`${LEGAL_ENTITY.siren}00012`);
     expect(LEGAL_ENTITY.contactEmail).toMatch(/@wedillybird\.com$/);
     expect(LEGAL_ENTITY.billingEmail).toMatch(/@wedillybird\.com$/);

@@ -72,7 +72,7 @@ export interface LegalEntity {
 export const LEGAL_ENTITY: LegalEntity = {
   legalName: 'Tuum Agency',
   tradeName: 'Wedillybird',
-  studio: 'Being Digital',
+  studio: 'Be in Digital',
   siren: '930817697',
   vatNumber: 'FR31930817697',
   siret: '93081769700012',
@@ -146,7 +146,7 @@ export function frenchVatNumber(siren: string): string {
   return `FR${frenchVatKey(siren)}${siren}`;
 }
 
-/** « Being Digital by Tuum Agency » — la signature d'éditeur, telle qu'affichée. */
+/** « Be in Digital by Tuum Agency » — la signature d'éditeur, telle qu'affichée. */
 export function publisherSignature(entity: LegalEntity = LEGAL_ENTITY): string {
   return `${entity.studio} by ${entity.legalName}`;
 }
