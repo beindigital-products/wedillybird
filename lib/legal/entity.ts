@@ -23,6 +23,11 @@ export interface LegalEntity {
   legalName: string;
   /** Nom commercial sous lequel le service est exploité. */
   tradeName: string;
+  /**
+   * Studio produit de la société, qui édite le service. S'affiche sous la forme
+   * « <studio> by <legalName> » dans les mentions et le pied de page.
+   */
+  studio: string;
   /** 9 chiffres, sans espaces. */
   siren: string;
   /**
@@ -55,22 +60,27 @@ export interface LegalEntity {
 }
 
 /**
- * Source : fiche Infogreffe fournie par le fondateur
- * (`infogreffe.fr/entreprise/tuum-agency/930817697`). Le SIREN en est extrait
- * et vérifié par sa clé de Luhn ; le reste de la fiche n'a pas pu être lu
- * depuis cet environnement (egress bloqué), d'où les champs restants à `null`.
+ * Source : Annuaire des Entreprises (INSEE / INPI), fiche de l'unité légale
+ * 930 817 697 consultée le 9 décembre 2026 — SIRET du siège, forme juridique,
+ * capital, adresse du siège et représentant légal en sont recopiés tels quels.
+ *
+ * - `rcsCity` : déduit du siège (Paris 1er → greffe de Paris).
+ * - `publicationDirector` : le représentant légal, qui est directeur de la
+ *   publication de plein droit (art. 93-2 de la loi du 29 juillet 1982).
+ * - `consumerMediator` : n'apparaît dans aucun registre ; il reste à fournir.
  */
 export const LEGAL_ENTITY: LegalEntity = {
   legalName: 'Tuum Agency',
   tradeName: 'Wedillybird',
+  studio: 'Be in Digital',
   siren: '930817697',
   vatNumber: 'FR31930817697',
-  siret: null,
-  legalForm: null,
-  shareCapitalMinor: null,
-  registeredAddress: null,
-  rcsCity: null,
-  publicationDirector: null,
+  siret: '93081769700012',
+  legalForm: 'SAS',
+  shareCapitalMinor: 100_000,
+  registeredAddress: ['229 rue Saint-Honoré', '75001 Paris', 'France'],
+  rcsCity: 'Paris',
+  publicationDirector: 'Fatiha Elkarrouti',
   consumerMediator: null,
   contactEmail: 'contact@wedillybird.com',
   billingEmail: 'billing@wedillybird.com',
@@ -134,6 +144,11 @@ export function frenchVatKey(siren: string): string {
 /** Numéro de TVA intracommunautaire attendu pour un SIREN français. */
 export function frenchVatNumber(siren: string): string {
   return `FR${frenchVatKey(siren)}${siren}`;
+}
+
+/** « Be in Digital by Tuum Agency » — la signature d'éditeur, telle qu'affichée. */
+export function publisherSignature(entity: LegalEntity = LEGAL_ENTITY): string {
+  return `${entity.studio} by ${entity.legalName}`;
 }
 
 /** `930817697` → `930 817 697`, la présentation usuelle sur un document. */

@@ -1,133 +1,77 @@
-'use client';
-
-import { motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
-import { inViewOnce, scrollReveal, scrollRevealParent } from '@/lib/motion/presets';
+import { SectionKicker } from './section-kicker';
 
 /**
- * Landing — Manifesto V5.
+ * Landing — manifeste (refonte V6, déc. 2026).
  *
- * Absorbe les anciennes sections Stats + Comparison en un seul chapitre
- * éditorial qui raconte le « pourquoi » de Wedillybird :
+ * Une phrase, en très grand : la conviction de la marque. Puis le diptyque
+ * « Hier / Avec Wedillybird » en prose, séparé par un filet or. Aucun chiffre
+ * de preuve sociale tant qu'il n'est pas mesuré sur de vrais mariages (audit
+ * sept. 2026).
  *
- * 1. Lede long-format Migra italic (la conviction)
- * 2. Diptyque "Hier / Désormais" en prose éditoriale (pas un tableau)
- * 3. Pull-quote géant climax (promesse B "Six mois après...")
- *
- * Les « trois stats » (98 % d'ouverture, 73 % de RSVP en 24 h…) et leur
- * mention « mesuré sur 1 240 mariages » ont été retirées (audit sept. 2026) :
- * aucune de ces valeurs n'a été mesurée sur de vrais mariages Wedillybird.
- * Elles reviendront le jour où elles sortiront du dashboard produit.
- *
- * Inspiration : Aesop product story + Atelier Isabey "atelier" page +
- * Mercury "Why Mercury" section éditoriale.
- *
- * Pattern : asymétrie volontaire (lede gauche large, diptyque pleine largeur,
- * pull-quote centré). Pas de bento, pas de cards.
+ * Rendu serveur, aucune animation : la typographie porte la section.
  */
 export function LandingManifesto() {
   const t = useTranslations('Landing.manifesto');
 
   return (
-    <section className="paper-grain relative bg-[color:var(--color-ivory-50)] py-32 sm:py-40">
-      <div className="container-page">
-        {/* Eyebrow chapitre */}
-        <motion.span
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={inViewOnce}
-          className="mb-12 inline-block font-mono text-[11px] tracking-[0.32em] text-[color:var(--color-ink-500)] uppercase"
-        >
-          {t('chapter')}
-        </motion.span>
+    <section
+      className="relative overflow-hidden py-32 sm:py-44"
+      style={{
+        background:
+          'radial-gradient(60% 60% at 50% 30%, oklch(95% 0.03 22) 0%, var(--color-ivory-50) 75%)',
+      }}
+    >
+      <div aria-hidden className="paper-grain pointer-events-none absolute inset-0" />
+      <div className="container-page relative">
+        <SectionKicker n="06" align="center">
+          {t('kicker')}
+        </SectionKicker>
 
-        {/* Bloc 1 : Titre + lede */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={inViewOnce}
-          variants={scrollRevealParent}
-          className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20"
-        >
-          <motion.div variants={scrollReveal} className="flex flex-col">
-            <span className="text-xs font-medium tracking-[0.24em] text-[color:var(--color-gold-700)] uppercase">
-              {t('eyebrow')}
-            </span>
-            <h2
-              className="font-display mt-5 text-balance italic"
-              style={{
-                fontSize: 'clamp(2.25rem, 5.5vw, 4rem)',
-                lineHeight: 1.0,
-                letterSpacing: '-0.025em',
-                color: 'var(--color-ink-900)',
-              }}
-            >
-              {t('title')}
-            </h2>
-          </motion.div>
-
-          <motion.div variants={scrollReveal} className="flex flex-col gap-7 lg:pt-3">
-            <p className="text-lg leading-relaxed text-[color:var(--color-ink-700)] sm:text-xl">
-              {t('lede')}
-            </p>
-          </motion.div>
-        </motion.div>
-
-        {/* Diptyque Hier / Désormais — prose éditoriale, pas un tableau */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={inViewOnce}
-          variants={scrollRevealParent}
-          className="mt-28 grid gap-12 border-t border-[color:var(--color-border)] pt-16 lg:grid-cols-2 lg:gap-16"
-        >
-          <motion.div variants={scrollReveal} className="flex flex-col gap-5">
-            <span className="font-mono text-[10px] tracking-[0.32em] text-[color:var(--color-ink-400)] uppercase">
-              {t('before.label')}
-            </span>
-            <p className="text-base leading-relaxed text-[color:var(--color-ink-500)] sm:text-lg">
-              {t('before.body')}
-            </p>
-          </motion.div>
-
-          <motion.div
-            variants={scrollReveal}
-            className="flex flex-col gap-5 border-t border-[color:var(--color-blush-200)] pt-12 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-12"
-          >
-            <span className="font-mono text-[10px] tracking-[0.32em] text-[color:var(--color-blush-700)] uppercase">
-              {t('after.label')}
-            </span>
-            <p className="text-base leading-relaxed text-[color:var(--color-ink-900)] sm:text-lg">
-              {t('after.body')}
-            </p>
-          </motion.div>
-        </motion.div>
-
-        {/* Pull-quote climax — promesse "six mois après" */}
-        <motion.figure
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0, transition: { duration: 0.7, ease: 'easeOut' } }}
-          viewport={inViewOnce}
-          className="mx-auto mt-32 max-w-4xl text-center"
-        >
+        <figure className="mx-auto mt-12 max-w-5xl text-center">
           <span
             aria-hidden
-            className="font-display block text-6xl text-[color:var(--color-gold-500)] italic"
+            className="font-display block italic"
+            style={{
+              fontSize: 'clamp(5rem, 12vw, 9rem)',
+              lineHeight: 0.6,
+              color: 'var(--color-gold-500)',
+            }}
           >
             &ldquo;
           </span>
           <blockquote
-            className="font-display mx-auto mt-2 text-balance italic"
+            className="font-display mt-6 text-balance italic"
             style={{
-              fontSize: 'clamp(1.75rem, 4.5vw, 3rem)',
-              lineHeight: 1.15,
-              letterSpacing: '-0.022em',
+              fontWeight: 400,
+              fontSize: 'clamp(2.1rem, 5.4vw, 4.6rem)',
+              lineHeight: 1.02,
+              letterSpacing: '-0.032em',
               color: 'var(--color-ink-900)',
             }}
           >
-            {t('pullquote')}
+            {t('quote')}
           </blockquote>
-        </motion.figure>
+        </figure>
+
+        <div className="mx-auto mt-24 grid max-w-4xl gap-12 sm:grid-cols-2 sm:gap-0">
+          <div className="flex flex-col gap-4 sm:pr-12">
+            <span className="font-mono text-[10px] tracking-[0.32em] text-[color:var(--color-ink-500)] uppercase">
+              {t('before.label')}
+            </span>
+            <p className="text-base leading-relaxed text-[color:var(--color-ink-500)] sm:text-[17px]">
+              {t('before.body')}
+            </p>
+          </div>
+          <div className="flex flex-col gap-4 border-t border-[color:var(--color-gold-300)] pt-12 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-12">
+            <span className="font-mono text-[10px] tracking-[0.32em] text-[color:var(--color-blush-700)] uppercase">
+              {t('after.label')}
+            </span>
+            <p className="text-base leading-relaxed text-[color:var(--color-ink-900)] sm:text-[17px]">
+              {t('after.body')}
+            </p>
+          </div>
+        </div>
       </div>
     </section>
   );

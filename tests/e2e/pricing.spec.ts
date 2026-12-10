@@ -7,10 +7,11 @@ test.describe('Landing pricing', () => {
     await page.locator('#pricing').scrollIntoViewIfNeeded();
   });
 
-  test('section visible avec eyebrow chapitre 06 et titre', async ({ page }) => {
+  test('section visible avec son folio N° 07 et titre', async ({ page }) => {
     const section = page.locator('#pricing');
     await expect(section).toBeVisible();
-    await expect(section.getByText(/CHAPITRE 06 — LES FORMULES/i)).toBeVisible();
+    await expect(section.getByText(/N° 07/)).toBeVisible();
+    await expect(section.getByText(/les formules/i)).toBeVisible();
     await expect(
       section.getByRole('heading', { name: /un prix juste pour le plus beau jour/i }),
     ).toBeVisible();
@@ -53,7 +54,7 @@ test.describe('Landing pricing', () => {
     const section = page.locator('#pricing');
     await expect(section.getByText(/Modération automatique/i)).toBeVisible();
     await expect(section.getByText(/Recherche par visage/i)).toBeVisible();
-    await expect(section.getByText(/Cinématique/i)).toBeVisible();
+    await expect(section.getByText(/univers d'ouverture filmés/i)).toBeVisible();
   });
 
   test('section upsell présente avec mention "5 ans" et un prix €', async ({ page }) => {

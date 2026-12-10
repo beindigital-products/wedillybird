@@ -33,12 +33,13 @@ describe('messages FR', () => {
   });
 
   it('contient le bloc Landing complet', () => {
-    expect(fr.Landing).toHaveProperty('hero.title');
-    expect(fr.Landing).toHaveProperty('hero.ctaPrimary');
-    expect(fr.Landing.features).toHaveProperty('invites');
-    expect(fr.Landing.features).toHaveProperty('rsvp');
-    expect(fr.Landing.features).toHaveProperty('checkin');
-    expect(fr.Landing.features).toHaveProperty('gallery');
+    expect(fr.Landing).toHaveProperty('hero.couple.title');
+    expect(fr.Landing).toHaveProperty('hero.couple.ctaPrimary');
+    expect(fr.Landing).toHaveProperty('hero.planner.title');
+    expect(fr.Landing.couple).toHaveProperty('rsvp');
+    expect(fr.Landing.couple).toHaveProperty('table');
+    expect(fr.Landing.couple).toHaveProperty('checkin');
+    expect(fr.Landing.couple).toHaveProperty('gallery');
     expect(fr.Landing.pricing).toHaveProperty('essential');
     expect(fr.Landing.pricing).toHaveProperty('premium');
     expect(fr.Landing.pricing).toHaveProperty('upsellNote');

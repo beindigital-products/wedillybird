@@ -5,6 +5,7 @@ import { Link, redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { AppShell } from '@/components/app/app-shell';
+import { coupleNavFor } from '@/lib/couple/nav';
 import { GuestsManager } from '@/components/guests/guests-manager';
 import { loadEventOrNotFound } from '@/lib/events/load-event';
 import { pageTitle } from '@/lib/seo/page-title';
@@ -36,7 +37,7 @@ export default async function GuestsPage({
   const tStats = await getTranslations('EventStats');
 
   return (
-    <AppShell userName={user?.fullName}>
+    <AppShell userName={user?.fullName} coupleNav={await coupleNavFor(event)}>
       <div className="container-page flex flex-col gap-10 py-12 sm:py-16">
         <header className="flex flex-col gap-5">
           <Link

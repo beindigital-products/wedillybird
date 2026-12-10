@@ -192,3 +192,16 @@ describe('priceFontSizeClamp — bornes exactes (mutant survivant de la revue se
     );
   });
 });
+
+describe('formatHeadlineAmount — prix d’affiche', () => {
+  it('retire les décimales d’un montant rond', async () => {
+    const { formatHeadlineAmount } = await import('../../../lib/payments/plans');
+    expect(formatHeadlineAmount(7900, 'EUR', 'fr').replace(/\s/g, ' ')).toBe('79 €');
+    expect(formatHeadlineAmount(7900, 'USD', 'en')).toMatch(/\$79$/);
+  });
+
+  it('garde les centimes quand il y en a', async () => {
+    const { formatHeadlineAmount } = await import('../../../lib/payments/plans');
+    expect(formatHeadlineAmount(7950, 'EUR', 'fr').replace(/\s/g, ' ')).toBe('79,50 €');
+  });
+});

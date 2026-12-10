@@ -317,6 +317,25 @@ h3,
   }
 }
 
+/* Landing — ruban défilant (components/landing/ribbon.tsx). Le contenu est
+   doublé : -50 % ramène exactement au point de départ. */
+@keyframes wbb-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.landing-marquee {
+  animation: wbb-marquee 48s linear infinite;
+}
+
+.landing-marquee:hover {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -200,6 +200,22 @@ export function formatAmount(minor: number, currency: Currency, locale?: string)
 }
 
 /**
+ * Variante « affiche » de `formatAmount` : un montant rond perd ses décimales
+ * (« 79 € » et non « 79,00 € »). Réservée aux gros titres marketing — les
+ * grilles tarifaires et les factures gardent `formatAmount`.
+ */
+export function formatHeadlineAmount(minor: number, currency: Currency, locale: string): string {
+  const value = minor / MINOR_UNIT_DIVISOR[currency];
+  if (!Number.isInteger(value)) return formatAmount(minor, currency, locale);
+  return new Intl.NumberFormat(toIntlTag(locale), {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(value);
+}
+
+/**
  * Renvoie une valeur CSS `font-size` (via `clamp`) adaptée à la longueur de la
  * chaîne de prix formatée. EUR/USD restent grands ; XOF/MAD/TND produisent
  * des nombres beaucoup plus longs (« 228 929 F CFA ») et doivent être réduits

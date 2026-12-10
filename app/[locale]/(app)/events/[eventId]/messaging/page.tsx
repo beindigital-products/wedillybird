@@ -4,6 +4,7 @@ import { Link, redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { AppShell } from '@/components/app/app-shell';
+import { coupleNavFor } from '@/lib/couple/nav';
 import { EventMessagingForm } from '@/components/events/event-messaging-form';
 import { DEFAULT_INVITATION_STYLE } from '@/lib/whatsapp/templates';
 import { loadEventOrNotFound } from '@/lib/events/load-event';
@@ -51,7 +52,7 @@ export default async function MessagingPage({
   const t = await getTranslations('CoupleSpace');
 
   return (
-    <AppShell>
+    <AppShell coupleNav={await coupleNavFor(event)}>
       <div className="container-page flex flex-col gap-12 py-12 sm:py-16">
         <div className="flex flex-col gap-5">
           <Link

@@ -39,11 +39,11 @@ function get(tree: unknown, dotted: string): unknown {
   return cur;
 }
 
-/** Fichier source du thème (`seal` est le composant v3 historique). */
+/** Fichier source du thème (`seal` est rendu par « Le Sceau », `sceau.tsx`). */
 function sourceOf(id: CinematicId): string {
   const path =
     id === 'seal'
-      ? resolve(ROOT, 'components/invitation/cinematic2.tsx')
+      ? resolve(ROOT, 'components/invitation/cinematics/sceau.tsx')
       : resolve(ROOT, 'components/invitation/cinematics', `${id}.tsx`);
   return readFileSync(path, 'utf8');
 }

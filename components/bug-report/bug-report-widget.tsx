@@ -199,7 +199,7 @@ export function BugReportWidget() {
       <button
         type="button"
         onClick={() => onOpenChange(true)}
-        className="focus-ring fixed right-4 bottom-4 z-40 flex h-11 items-center gap-2 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 text-sm font-medium text-[color:var(--color-ink-700)] shadow-[var(--shadow-lifted)] transition-colors hover:border-[color:var(--color-blush-300)] hover:text-[color:var(--color-ink-900)]"
+        className="focus-ring fixed right-4 bottom-4 z-40 flex h-11 items-center gap-2 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 text-sm font-medium text-[color:var(--color-ink-700)] shadow-[var(--shadow-lifted)] transition-colors hover:border-[color:var(--color-blush-300)] hover:text-[color:var(--color-ink-900)] max-lg:[body:has([data-bottom-bar])_&]:bottom-[5.25rem]"
         aria-label={t('open')}
       >
         <Bug className="h-4 w-4" strokeWidth={1.8} />

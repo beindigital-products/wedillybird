@@ -13,6 +13,10 @@ import {
   MapPin,
   FileEdit,
   CheckCircle2,
+  QrCode,
+  Send,
+  Users,
+  Sparkles,
   type LucideIcon,
 } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
@@ -31,6 +35,7 @@ import {
   type QuotaStatus,
 } from '@/lib/payments/entitlements';
 import type { SubscriptionTier, SubscriptionStatus } from '@/lib/payments/subscriptions';
+import { buildFocus, weddingNextStep, type FocusItem, type WeddingStep } from '@/lib/pro/focus';
 
 /**
  * Cockpit agence — tableau de bord du back-office pro (dark Linear-grade).
@@ -336,6 +341,12 @@ export async function Cockpit(data: CockpitData) {
           t={t}
         />
       </header>
+
+      <FocusBand
+        items={buildFocus({ upcoming, overdueTasks, pendingRsvp: kpis.pendingRsvp })}
+        nf={nf}
+        t={t}
+      />
 
       {/* KPIs réels (valeur + mini-série + delta) */}
       <section
@@ -972,65 +983,229 @@ function UpcomingRow({
   const pct =
     wedding.rsvpTotal > 0 ? Math.round((wedding.rsvpAttending / wedding.rsvpTotal) * 100) : 0;
 
+  const step = weddingNextStep(wedding);
+  const e = `/events/${wedding._id}`;
+  const stepHref: Record<WeddingStep, string> = {
+    door: `${e}/check-in`,
+    publish: e,
+    guests: `${e}/guests`,
+    follow: `${e}/guests`,
+  };
+  const quick: { href: string; label: string; Icon: LucideIcon }[] = [
+    { href: `${e}/guests`, label: t('cockpit.quickGuests'), Icon: Users },
+    { href: `${e}/messaging`, label: t('cockpit.quickSend'), Icon: Send },
+    { href: `${e}/check-in`, label: t('cockpit.quickDoor'), Icon: QrCode },
+  ];
+
   return (
-    <li>
-      <Link
-        href={`/events/${wedding._id}` as never}
-        className="focus-ring group flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 transition-colors hover:border-[color:var(--color-border-strong)]"
-      >
-        <div className="flex items-start justify-between gap-3">
-          <h3
-            className="font-display italic"
-            style={{
-              fontSize: '1.05rem',
-              letterSpacing: '-0.015em',
-              color: 'var(--color-foreground)',
-            }}
+    <li className="group relative flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 transition-colors hover:border-[color:var(--color-border-strong)]">
+      <div className="flex items-start justify-between gap-3">
+        <h3
+          className="font-display italic"
+          style={{
+            fontSize: '1.05rem',
+            letterSpacing: '-0.015em',
+            color: 'var(--color-foreground)',
+          }}
+        >
+          {/* Lien étiré : toute la carte ouvre le mariage, les raccourcis restent cliquables. */}
+          <Link
+            href={e as never}
+            className="focus-ring rounded-sm after:absolute after:inset-0 after:rounded-2xl"
           >
             {wedding.partnerA} <span style={{ color: 'var(--color-gold-500)' }}>&amp;</span>{' '}
             {wedding.partnerB}
-          </h3>
-          <span
-            className="inline-flex flex-shrink-0 items-center rounded-full px-2 py-0.5 font-mono text-[9px] tracking-[0.14em] uppercase"
-            style={{ background: pill.bg, color: pill.fg }}
-          >
-            {t(pill.labelKey as Parameters<typeof t>[0])}
+          </Link>
+        </h3>
+        <span
+          className="inline-flex flex-shrink-0 items-center rounded-full px-2 py-0.5 font-mono text-[9px] tracking-[0.14em] uppercase"
+          style={{ background: pill.bg, color: pill.fg }}
+        >
+          {t(pill.labelKey as Parameters<typeof t>[0])}
+        </span>
+      </div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-[color:var(--color-muted-foreground)]">
+        <span>{dateLabel}</span>
+        {wedding.daysUntil >= 0 ? (
+          <span>{t('cockpit.jUntil', { n: wedding.daysUntil })}</span>
+        ) : (
+          <span>{t('cockpit.past')}</span>
+        )}
+        {wedding.venue ? (
+          <span className="inline-flex max-w-[160px] items-center gap-1 truncate">
+            <MapPin className="h-3 w-3 flex-shrink-0" strokeWidth={1.9} aria-hidden />
+            {wedding.venue}
           </span>
-        </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-[color:var(--color-muted-foreground)]">
-          <span>{dateLabel}</span>
-          {wedding.daysUntil >= 0 ? (
-            <span>{t('cockpit.jUntil', { n: wedding.daysUntil })}</span>
-          ) : (
-            <span>{t('cockpit.past')}</span>
-          )}
-          {wedding.venue ? (
-            <span className="inline-flex max-w-[160px] items-center gap-1 truncate">
-              <MapPin className="h-3 w-3 flex-shrink-0" strokeWidth={1.9} aria-hidden />
-              {wedding.venue}
-            </span>
-          ) : null}
-          {wedding.rsvpTotal > 0 ? (
-            <span>
-              {t('cockpit.rsvpCount', {
-                attending: nf.format(wedding.rsvpAttending),
-                total: nf.format(wedding.rsvpTotal),
-              })}
-            </span>
-          ) : (
-            <span className="opacity-70">{t('cockpit.noGuests')}</span>
-          )}
-        </div>
-        {wedding.rsvpTotal > 0 ? (
-          <div className="h-1 w-full overflow-hidden rounded-full bg-[color:var(--color-surface-elevated)]">
-            <span
-              className="block h-full rounded-full"
-              style={{ width: `${pct}%`, background: 'var(--color-sage-500)' }}
-            />
-          </div>
         ) : null}
-      </Link>
+        {wedding.rsvpTotal > 0 ? (
+          <span>
+            {t('cockpit.rsvpCount', {
+              attending: nf.format(wedding.rsvpAttending),
+              total: nf.format(wedding.rsvpTotal),
+            })}
+          </span>
+        ) : (
+          <span className="opacity-70">{t('cockpit.noGuests')}</span>
+        )}
+      </div>
+      {wedding.rsvpTotal > 0 ? (
+        <div className="h-1 w-full overflow-hidden rounded-full bg-[color:var(--color-surface-elevated)]">
+          <span
+            className="block h-full rounded-full"
+            style={{ width: `${pct}%`, background: 'var(--color-sage-500)' }}
+          />
+        </div>
+      ) : null}
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-[color:var(--color-border)] pt-3">
+        <Link
+          href={stepHref[step] as never}
+          className="focus-ring inline-flex items-center gap-1.5 rounded-sm text-[12.5px] font-medium text-[color:var(--color-blush-300)] transition-colors hover:text-[color:var(--color-foreground)]"
+        >
+          <span className="font-mono text-[9px] tracking-[0.18em] text-[color:var(--color-muted-foreground)] uppercase">
+            {t('cockpit.nextStepLabel')}
+          </span>
+          {t(`cockpit.step.${step}`)}
+          <ArrowRight className="h-3 w-3" strokeWidth={2.2} aria-hidden />
+        </Link>
+        <div className="flex items-center gap-1">
+          {quick.map((q) => (
+            <Link
+              key={q.href}
+              href={q.href as never}
+              className="focus-ring inline-flex h-8 items-center gap-1.5 rounded-full border border-[color:var(--color-border)] px-2.5 text-[11.5px] text-[color:var(--color-muted-foreground)] transition-colors hover:border-[color:var(--color-border-strong)] hover:text-[color:var(--color-foreground)]"
+            >
+              <q.Icon className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden />
+              {q.label}
+            </Link>
+          ))}
+        </div>
+      </div>
     </li>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  À traiter aujourd'hui                                                       */
+/* -------------------------------------------------------------------------- */
+
+const FOCUS_ICON: Record<FocusItem['kind'], LucideIcon> = {
+  door: QrCode,
+  overdue: AlertTriangle,
+  publish: Send,
+  guests: UserPlus,
+  replies: Hourglass,
+};
+
+function FocusBand({
+  items,
+  nf,
+  t,
+}: {
+  items: ReadonlyArray<FocusItem>;
+  nf: Intl.NumberFormat;
+  t: T;
+}) {
+  return (
+    <section
+      aria-labelledby="cockpit-focus"
+      data-testid="cockpit-focus"
+      className="relative overflow-hidden rounded-3xl border border-[color:var(--color-border-strong)] bg-[color:var(--color-surface)]"
+    >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(60% 120% at 0% 0%, color-mix(in oklch, var(--color-blush-500) 16%, transparent), transparent 70%)',
+        }}
+      />
+      <div className="relative grid grid-cols-1 gap-x-10 gap-y-5 p-5 sm:p-7 lg:grid-cols-[minmax(0,17rem)_1fr]">
+        <div className="flex flex-col gap-2">
+          <span className="font-mono text-[10px] tracking-[0.3em] text-[color:var(--color-blush-300)] uppercase">
+            {t('cockpit.focus.eyebrow')}
+          </span>
+          <h2
+            id="cockpit-focus"
+            className="font-display text-balance text-[color:var(--color-foreground)] italic"
+            style={{
+              fontSize: 'clamp(1.5rem, 2.6vw, 2rem)',
+              lineHeight: 1.08,
+              letterSpacing: '-0.02em',
+            }}
+          >
+            {items.length > 0
+              ? t('cockpit.focus.title', { count: items.length })
+              : t('cockpit.focus.clearTitle')}
+          </h2>
+          <p className="text-[13px] leading-relaxed text-[color:var(--color-muted-foreground)]">
+            {items.length > 0 ? t('cockpit.focus.body') : t('cockpit.focus.clearBody')}
+          </p>
+        </div>
+        {items.length > 0 ? (
+          <ol className="flex flex-col">
+            {items.map((item, i) => {
+              const Icon = FOCUS_ICON[item.kind];
+              const couple =
+                'wedding' in item ? `${item.wedding.partnerA} & ${item.wedding.partnerB}` : '';
+              const count = 'count' in item ? item.count : 0;
+              const days = 'wedding' in item ? item.wedding.daysUntil : 0;
+              return (
+                <li
+                  key={`${item.kind}-${item.href}`}
+                  className={cn(
+                    'relative flex items-center gap-3.5 py-3',
+                    i > 0 && 'border-t border-[color:var(--color-border)]',
+                  )}
+                >
+                  <span
+                    aria-hidden
+                    className={cn(
+                      'flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full',
+                      item.kind === 'overdue' || item.kind === 'door'
+                        ? 'bg-[color:var(--color-blush-500)]/20 text-[color:var(--color-blush-300)]'
+                        : 'bg-[color:var(--color-surface-elevated)] text-[color:var(--color-foreground)]',
+                    )}
+                  >
+                    <Icon className="h-4 w-4" strokeWidth={1.8} />
+                  </span>
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate text-[14px] font-medium text-[color:var(--color-foreground)]">
+                      {t(`cockpit.focus.${item.kind}.title`, {
+                        couple,
+                        count,
+                        n: nf.format(count),
+                      })}
+                    </span>
+                    <span className="truncate text-[12px] text-[color:var(--color-muted-foreground)]">
+                      {t(`cockpit.focus.${item.kind}.hint`, { days, count })}
+                    </span>
+                  </div>
+                  <Link
+                    href={item.href as never}
+                    className={cn(
+                      buttonVariants({ variant: i === 0 ? 'primary' : 'outline', size: 'sm' }),
+                      'flex-shrink-0 whitespace-nowrap after:absolute after:inset-0',
+                    )}
+                  >
+                    {t(`cockpit.focus.${item.kind}.cta`)}
+                    <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden />
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
+        ) : (
+          <div className="flex items-center gap-3 self-center rounded-2xl border border-dashed border-[color:var(--color-border-strong)] px-4 py-4 text-[13px] text-[color:var(--color-muted-foreground)]">
+            <Sparkles
+              className="h-4 w-4 flex-shrink-0 text-[color:var(--color-gold-500)]"
+              strokeWidth={1.8}
+              aria-hidden
+            />
+            {t('cockpit.focus.clearHint')}
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 

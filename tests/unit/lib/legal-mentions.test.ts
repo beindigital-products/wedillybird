@@ -110,8 +110,7 @@ describe('identité légale — source unique', () => {
     // Elle est donc incomplète — mais jamais fausse, ce qui est la seule
     // propriété qu'on puisse tenir sans les données.
     const pending = pendingLegalFields();
-    expect(pending).toContain('registeredAddress');
-    expect(pending).toContain('publicationDirector');
+    expect(pending).toEqual(['consumerMediator']);
     // Ce qui EST connu doit l'être vraiment.
     expect(LEGAL_ENTITY.siren).toBe('930817697');
     expect(LEGAL_ENTITY.vatNumber).toBe('FR31930817697');
