@@ -64,7 +64,11 @@ test.describe('Auth — verify page', () => {
   test('allows pasting the code into the first cell', async ({ page }) => {
     await page.goto('/verify?phone=%2B33612345678');
     const cells = page.getByRole('textbox');
-    await cells.first().focus();
+    // La première case prend le focus d'elle-même une fois React hydraté
+    // (`autoFocus`). Taper avant revient à écrire dans un champ sans
+    // gestionnaire : la valeur s'affiche mais le focus n'avance jamais —
+    // course qui dépendait du poids du bundle, pas du composant.
+    await expect(cells.first()).toBeFocused({ timeout: 15_000 });
     await page.keyboard.insertText('1');
     // Vérifie d'abord que le caractère est enregistré (cross-browser fiable),
     // puis le focus auto-advance avec timeout étendu (webkit plus lent que
