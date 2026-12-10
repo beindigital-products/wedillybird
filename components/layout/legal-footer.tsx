@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
+import { publisherSignature } from '@/lib/legal/entity';
 
 export function LegalFooter() {
   const t = useTranslations('Footer');
@@ -9,7 +10,8 @@ export function LegalFooter() {
       className="container-page mt-auto flex flex-col gap-4 border-t border-[color:var(--color-border)] py-8 text-sm text-[color:var(--color-muted)] sm:flex-row sm:items-center sm:justify-between"
     >
       <p>
-        © {new Date().getFullYear()} Wedillybird — {t('allRightsReserved')}
+        © {new Date().getFullYear()} Wedillybird — {t('allRightsReserved')} ·{' '}
+        {t('publishedBy', { value: publisherSignature() })}
       </p>
       <nav aria-label={t('navLabel')} className="flex flex-wrap gap-4">
         <Link href="/legal/terms" className="hover:underline">

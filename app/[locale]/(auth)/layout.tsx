@@ -33,7 +33,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
 }
 
 function AuthAside() {
-  const t = useTranslations('Landing.hero');
+  const t = useTranslations('Landing.hero.couple');
   const tAuth = useTranslations('Auth');
   return (
     // Pas d'`aria-hidden` : le lien « accueil » ci-dessous est focalisable, et un

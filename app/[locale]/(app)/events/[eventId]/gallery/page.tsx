@@ -4,6 +4,7 @@ import { Link, redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { AppShell } from '@/components/app/app-shell';
+import { coupleNavFor } from '@/lib/couple/nav';
 import { OwnerGallery } from '@/components/gallery/owner-gallery';
 import { buttonVariants } from '@/components/ui/button';
 import { canDownloadGalleryZip } from '@/lib/gallery/zip-access';
@@ -63,7 +64,7 @@ export default async function GalleryPage({
       : [];
 
   return (
-    <AppShell userName={user?.fullName}>
+    <AppShell userName={user?.fullName} coupleNav={await coupleNavFor(event)}>
       <div className="container-page flex flex-col gap-8 py-12 sm:py-16">
         <header className="flex flex-col gap-3">
           <Link

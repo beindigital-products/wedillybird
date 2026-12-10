@@ -33,8 +33,9 @@ describe('messages FR', () => {
   });
 
   it('contient le bloc Landing complet', () => {
-    expect(fr.Landing).toHaveProperty('hero.title');
-    expect(fr.Landing).toHaveProperty('hero.ctaPrimary');
+    expect(fr.Landing).toHaveProperty('hero.couple.title');
+    expect(fr.Landing).toHaveProperty('hero.couple.ctaPrimary');
+    expect(fr.Landing).toHaveProperty('hero.planner.title');
     expect(fr.Landing.couple).toHaveProperty('rsvp');
     expect(fr.Landing.couple).toHaveProperty('table');
     expect(fr.Landing.couple).toHaveProperty('checkin');

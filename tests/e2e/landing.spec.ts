@@ -71,14 +71,35 @@ test.describe('Landing page', () => {
     );
   });
 
-  test('les wedding planners trouvent leur porte vers /pros', async ({ page }) => {
+  test('les wedding planners trouvent leur chapitre, l’offre à 79 € et la démo', async ({
+    page,
+  }) => {
     await page.goto('/');
     const band = page.locator('#pros');
-    await expect(band.getByRole('heading', { name: /mariages des autres/i })).toBeVisible();
+    await expect(band.getByRole('heading', { name: /la liste d'invités/i })).toBeVisible();
+    // Le montant et la devise sont deux nœuds (typographie du prix).
+    await expect(band).toContainText(/79/);
+    await expect(band.getByRole('link', { name: /réserver une démo/i })).toHaveAttribute(
+      'href',
+      '/contact',
+    );
     await expect(band.getByRole('link', { name: /découvrir l'offre pro/i })).toHaveAttribute(
       'href',
       '/pros',
     );
+  });
+
+  test('le hero parle aux planners d’un clic, sans changer de page', async ({ page }) => {
+    await page.goto('/');
+    const tabs = page.getByRole('tablist', { name: /vous êtes/i });
+    await expect(tabs.getByRole('tab', { name: /je me marie/i })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await tabs.getByRole('tab', { name: /j'organise des mariages/i }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(/invités de vos mariages/i);
+    await expect(page.getByRole('link', { name: /^réserver une démo$/i }).first()).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
   });
 
   test('la section côté couple affiche les quatre outils', async ({ page }) => {
@@ -149,7 +170,13 @@ test.describe('Landing page', () => {
     // (les planners ont leur bandeau dans le scroll, offre complète sur /pros)
     // et la section Témoignages (voix fictives) a été supprimée à l'audit de
     // sept. 2026.
-    await expect(navLinks).toHaveText(['Le parcours', 'Les univers', 'Tarifs', 'Questions']);
+    await expect(navLinks).toHaveText([
+      'Le parcours',
+      'Les univers',
+      'Planners',
+      'Tarifs',
+      'Questions',
+    ]);
     await expect(nav.getByRole('link', { name: 'Tarifs' })).toHaveAttribute('href', '/#pricing');
     await expect(nav.getByRole('link', { name: 'Questions' })).toHaveAttribute('href', '/#faq');
 

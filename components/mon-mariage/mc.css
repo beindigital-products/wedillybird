@@ -176,9 +176,21 @@
   place-items: center;
 }
 
+/* Espace unifié : la barre latérale est celle de tout le mariage (CoupleSidebar). */
+.mc-shell.unified {
+  flex-direction: row;
+}
+.mc-shell.unified > .mc-side[hidden],
+.mc-tabbar[hidden] {
+  display: none;
+}
+.mc-shell.unified > div {
+  flex: 1;
+}
+
 /* ============================ DESKTOP ============================ */
 @media (min-width: 940px) {
-  .mc-shell {
+  .mc-shell:not(.unified) {
     display: grid;
     grid-template-columns: 256px minmax(0, 1fr);
   }

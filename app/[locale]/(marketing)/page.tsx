@@ -53,27 +53,28 @@ export async function generateMetadata({
 }
 
 /**
- * Landing page V6 — refonte complète (déc. 2026).
+ * Landing page V7 — refonte complète (déc. 2026).
  *
  * Direction « mise en scène de papeterie » : fond ivoire et grain papier,
  * Bodoni italique monumentale, folios « N° 0x » en or, et partout les vraies
- * plaques filmées des univers (PR #125) au lieu d'illustrations. Chaque
- * chapitre montre ce que vit l'invité ou ce que voit le couple.
+ * plaques filmées des univers (PR #125) au lieu d'illustrations.
+ *
+ * La page porte la stratégie de lancement
+ * (`.context/strategie-marketing-2026-12.md`, §4) : une catégorie — les invités
+ * du mariage, de l'invitation à l'entrée de la salle — et deux portes, le
+ * couple et le wedding planner indépendant payé au mariage.
  *
  * Structure narrative :
- *  01. Hero (titre conservé + téléphone qui rejoue le Sceau, tirages, notifs)
+ *  01. Hero à deux portes (sélecteur « Je me marie / J'organise des mariages »)
  *  —   Ruban défilant (univers + ce que comprend le produit)
  *  02. Le parcours de l'invité (téléphone collé, 4 écrans au fil du scroll)
  *  03. Les univers (galerie de 5 tirages qui s'ouvrent au survol → /demo)
  *  04. De votre côté (tableau de bord du couple en maquettes)
- *  05. Manifeste (une phrase + diptyque Hier / Avec Wedillybird)
- *  06. Bandeau wedding planners (79 € par mariage → /pros)
+ *  05. Wedding planners (le tableur ligne à ligne, prix au mariage, fondateurs)
+ *  06. Manifeste (une phrase + diptyque Hier / Avec Wedillybird)
  *  07. Tarifs (geoIP auto)
  *  08. FAQ (deux colonnes)
  *  Épilogue. CTA final + footer
- *
- * La landing reste adressée aux couples ; l'offre Pro complète vit sur /pros
- * et /forfaits-pros (`.context/strategie-marketing-2026-12.md`, §4.1).
  *
  * Smooth scroll Lenis sur toute la landing.
  *
@@ -183,8 +184,8 @@ function LandingShell({ defaultCurrency }: { defaultCurrency: Currency }) {
         <LandingGuestJourney />
         <LandingUniversesShowcase />
         <LandingCoupleSide />
-        <LandingManifesto />
         <LandingProsBand defaultCurrency={defaultCurrency} />
+        <LandingManifesto />
         <LandingPricingCards defaultCurrency={defaultCurrency} />
         <LandingFaqAccordion />
         <LandingCtaFinal />

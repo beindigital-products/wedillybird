@@ -5,6 +5,7 @@ import { Link, redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { AppShell } from '@/components/app/app-shell';
+import { coupleNavFor } from '@/lib/couple/nav';
 import { buttonVariants } from '@/components/ui/button';
 import { formatAmount } from '@/lib/payments/plans';
 import { cn } from '@/lib/cn';
@@ -92,7 +93,7 @@ export default async function EventInvoicePage({
   const eventTitle = `${event.coupleNames.partnerA} & ${event.coupleNames.partnerB}`;
 
   return (
-    <AppShell userName={user?.fullName}>
+    <AppShell userName={user?.fullName} coupleNav={await coupleNavFor(event)}>
       <div className="container-page flex flex-col gap-10 py-12 sm:py-16">
         <header className="flex flex-col gap-4">
           <Link

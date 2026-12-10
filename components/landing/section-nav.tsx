@@ -18,6 +18,7 @@ type SectionItem = {
 const ITEMS: readonly SectionItem[] = [
   { id: 'journey', key: 'journey' },
   { id: 'universes', key: 'universes' },
+  { id: 'pros', key: 'pros' },
   { id: 'pricing', key: 'pricing' },
   { id: 'faq', key: 'faq' },
 ];

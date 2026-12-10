@@ -359,7 +359,8 @@
     "cookies": "Cookies",
     "mentions": "Legal notice",
     "faq": "FAQ",
-    "contact": "Contact"
+    "contact": "Contact",
+    "publishedBy": "A product by {value}"
   },
   "Legal": {
     "terms": {
@@ -447,8 +448,9 @@
     },
     "mentions": {
       "title": "Legal notice",
-      "lastUpdated": "Last updated: 7 September 2026",
+      "lastUpdated": "Last updated: December 9, 2026",
       "publisherTitle": "Site publisher",
+      "publishedBy": "Wedillybird is published by {value}.",
       "tradeName": "Operating the service under the trade name {value}",
       "capital": "Share capital: €{value}",
       "siren": "SIREN {value}",
@@ -600,16 +602,45 @@
   },
   "Landing": {
     "hero": {
-      "kicker": "Invitations · Replies · The day",
-      "title": "Your wedding invitations,",
-      "titleAccent": "delivered by text.",
-      "subtitle": "One link per guest, an invitation they open with a tap like a real envelope, every reply in one place and QR-code entry on the day. Nothing for your guests to install.",
-      "ctaPrimary": "Plan my wedding",
-      "ctaSecondary": "See an invitation",
-      "trust": {
-        "freeToCreate": "Free to create, pay when you send",
-        "refund": "Full refund within 7 days",
-        "dataEu": "Data hosted in Europe"
+      "audience": {
+        "label": "You are",
+        "couple": "I'm getting married",
+        "planner": "I plan weddings"
+      },
+      "couple": {
+        "title": "Your wedding invitations,",
+        "titleAccent": "delivered by text.",
+        "subtitle": "One link per guest, an invitation they open with a tap like a real envelope, every reply in one place and QR-code entry on the day. Nothing for your guests to install.",
+        "ctaPrimary": "Plan my wedding",
+        "ctaSecondary": "See an invitation",
+        "trust": {
+          "freeToCreate": "Free to create, pay when you send",
+          "refund": "Full refund within 7 days",
+          "dataEu": "Data hosted in Europe"
+        }
+      },
+      "planner": {
+        "title": "Your weddings' guests,",
+        "titleAccent": "from the invitation to the door.",
+        "subtitle": "Your couples send their invitations on WhatsApp, you see every reply in one place, and on the day guests walk in with their QR code, even with no signal. No spreadsheet, no chasing by hand.",
+        "ctaPrimary": "Book a demo",
+        "ctaSecondary": "See the pro offer",
+        "trust": {
+          "price": "{price} per wedding",
+          "noSub": "No subscription",
+          "founders": "First wedding free for our 5 founding planners"
+        }
+      },
+      "board": {
+        "eyebrow": "Wedding day · Saturday June 12",
+        "couple": "Camille & Hugo",
+        "offline": "Offline",
+        "invited": "Invited",
+        "confirmed": "Confirmed",
+        "arrived": "Arrived",
+        "table": "Table {n}",
+        "scanLabel": "QR code checked",
+        "scan": "{name} · table {table}"
       },
       "phone": {
         "label": "Preview: a guest opens their Seal invitation",
@@ -827,7 +858,8 @@
       "features": "Features",
       "pricing": "Pricing",
       "pricingPros": "For pros",
-      "faq": "FAQ"
+      "faq": "FAQ",
+      "pros": "Planners"
     },
     "mobileMenu": {
       "pros": "For pros",
@@ -866,14 +898,46 @@
       }
     },
     "prosBand": {
-      "eyebrow": "Wedding planners · day-of coordinators",
-      "title": "You plan other people's weddings?",
-      "body": "Wedillybird manages the guests of your weddings, from the invitation to the venue door. Your couples send their invitations on WhatsApp, you see every reply in one place, and on the day guests check in with their QR code, even with no signal.",
+      "kicker": "For wedding planners",
+      "eyebrow": "Per wedding, no subscription",
+      "title": "On the day, everything runs to the quarter hour.",
+      "titleAccent": "And the guest list?",
+      "body": "Wedillybird handles the guests of your weddings, from the invitation to the door. Your couples send their invitations on WhatsApp, you see every reply in one place, and on the day guests walk in with their QR code, even with no signal.",
+      "swaps": {
+        "beforeLabel": "With a spreadsheet",
+        "afterLabel": "With Wedillybird",
+        "list": {
+          "before": "A list that keeps changing until the night before, in three versions.",
+          "title": "One list, always current",
+          "after": "Every reply updates the same board, for you and for the couple."
+        },
+        "reminders": {
+          "before": "Reminders written by hand, guest by guest.",
+          "title": "Reminders send themselves",
+          "after": "Guests who haven't replied get a reminder seven days before, then the day before."
+        },
+        "door": {
+          "before": "A groomsman at the door with a printed list and a pen.",
+          "title": "QR code at the door",
+          "after": "One scan per guest, even with no signal in the venue. You know who has arrived."
+        }
+      },
       "priceLabel": "per wedding",
       "priceNote": "No subscription · 150 guests included",
+      "included": {
+        "guests": "WhatsApp invitations, one link per guest",
+        "whatsapp": "Replies and dietary needs in one place",
+        "seating": "Seating chart linked to replies",
+        "checkin": "QR code check-in, even offline"
+      },
+      "ctaDemo": "Book a 20-minute demo",
       "ctaPrimary": "See the pro offer",
       "ctaSecondary": "See agency plans",
-      "kicker": "For pros"
+      "founders": {
+        "eyebrow": "Founding planners · 5 spots",
+        "title": "Your first wedding is on us.",
+        "body": "For our first five partner planners: one complete real wedding, set up together with you, and a direct line to the founder. In exchange, your feedback."
+      }
     },
     "ribbon": {
       "label": "What Wedillybird includes",
@@ -1309,12 +1373,15 @@
     "homeIntro": "Your invitation is waiting in the personal link the couple sent you."
   },
   "EventStats": {
-    "liveTitle": "Real-time RSVP",
+    "liveTitle": "Your guests' replies",
     "pending": "Pending",
     "attending": "Confirmed",
     "declined": "Declined",
     "maybe": "Maybe",
-    "export": "Export CSV"
+    "export": "Export CSV",
+    "liveEyebrow": "Live",
+    "attendingOf": "{total, plural, =0 {no guests yet} one {confirmed out of # guest} other {confirmed out of # guests}}",
+    "responseRate": "{rate}% replied"
   },
   "Gallery": {
     "biometricNoticeBody": "This wedding uses face recognition to help guests find their photos. By adding photos, faces in them may be analyzed (Amazon Rekognition).",
@@ -1705,7 +1772,50 @@
         "rsvpCount": "RSVP {attending}/{total}",
         "noGuests": "no guest",
         "past": "past",
-        "emptyUpcoming": "No wedding yet. Create the first one to get started."
+        "emptyUpcoming": "No wedding yet. Create the first one to get started.",
+        "nextStepLabel": "Next",
+        "step": {
+          "door": "Prepare the door",
+          "publish": "Publish",
+          "guests": "Add the guests",
+          "follow": "Follow the replies"
+        },
+        "quickGuests": "Guests",
+        "quickSend": "Send",
+        "quickDoor": "Day of",
+        "focus": {
+          "eyebrow": "To handle today",
+          "title": "{count, plural, one {One thing needs your attention.} other {# things need your attention.}}",
+          "body": "Sorted from most urgent to least. One click takes you to the right place.",
+          "clearTitle": "Everything is up to date.",
+          "clearBody": "No overdue deadline, no wedding waiting for an action from you.",
+          "clearHint": "A good moment to create your next wedding or follow up on a quote.",
+          "door": {
+            "title": "{couple}: prepare the door",
+            "hint": "{days, plural, =0 {It is today.} one {The wedding is tomorrow.} other {The wedding is in # days.}} Open the scanner on the welcome phone.",
+            "cta": "Open the scanner"
+          },
+          "overdue": {
+            "title": "{count, plural, one {# overdue task} other {# overdue tasks}}",
+            "hint": "Complete them or move their date in the planning.",
+            "cta": "See the tasks"
+          },
+          "publish": {
+            "title": "{couple}: invitation in draft",
+            "hint": "Publish it to be able to send the links to the guests.",
+            "cta": "Publish"
+          },
+          "guests": {
+            "title": "{couple}: no guests yet",
+            "hint": "Import the couple's list, or paste it from a spreadsheet.",
+            "cta": "Add the guests"
+          },
+          "replies": {
+            "title": "{count, plural, one {# pending reply} other {# pending replies}}",
+            "hint": "Reminders go out on their own seven days before, then the day before.",
+            "cta": "See the weddings"
+          }
+        }
       },
       "team": {
         "errors": {
@@ -6305,5 +6415,106 @@
     "proTeam": "Team",
     "proBilling": "Billing",
     "proInvite": "Team invitation"
+  },
+  "CoupleNav": {
+    "label": "Your wedding navigation",
+    "space": "Couple space",
+    "organise": "Plan",
+    "backOffice": "Back to back office",
+    "signOut": "Sign out",
+    "more": "More",
+    "close": "Close",
+    "items": {
+      "home": "Home",
+      "guests": "Guests",
+      "invitation": "Invitation",
+      "message": "WhatsApp message",
+      "seating": "Seating chart",
+      "checkin": "Wedding day",
+      "gallery": "Gallery",
+      "planning": "Timeline",
+      "vendors": "Vendors",
+      "budget": "Budget",
+      "forfait": "Plan and invoices"
+    },
+    "short": {
+      "home": "Home",
+      "guests": "Guests",
+      "invitation": "Invitation",
+      "seating": "Tables"
+    }
+  },
+  "CoupleHome": {
+    "eyebrow": "Your next step",
+    "seeInvitation": "See my invitation",
+    "addVenue": "Add the venue",
+    "steps": {
+      "guests": "Guests",
+      "publish": "Go live",
+      "send": "Send",
+      "replies": "Replies",
+      "day": "Wedding day"
+    },
+    "countdown": {
+      "before": "days to the wedding",
+      "today": "It is today",
+      "after": "days since the wedding"
+    },
+    "guests": {
+      "title": "Add your first guests.",
+      "body": "One by one, or all at once by importing your file. You can keep adding to the list until the last minute.",
+      "cta": "Add guests"
+    },
+    "publish": {
+      "title": "Put your invitation online.",
+      "body": "Your page becomes available to your guests. You send the invitations right after, when you are ready.",
+      "blockedTitle": "Going live is blocked.",
+      "billingCta": "Open billing"
+    },
+    "plan": {
+      "title": "Choose your plan to publish.",
+      "body": "Creating is free. You pay once, when you put your invitation online, and you are refunded within 7 days if nothing was sent.",
+      "cta": "See plans"
+    },
+    "send": {
+      "title": "Send your invitations.",
+      "body": "{count, plural, one {# guest is} other {# guests are}} waiting for their personal link on WhatsApp. You confirm before sending.",
+      "cta": "Go to sending",
+      "secondary": "Review the message"
+    },
+    "numbers": {
+      "title": "Add your guests' phone numbers.",
+      "body": "Without a number, we cannot send them their invitation on WhatsApp. Complete the list and sending unlocks right away.",
+      "cta": "Complete the list"
+    },
+    "replies": {
+      "title": "Replies are coming in.",
+      "body": "{count, plural, one {# guest has} other {# guests have}} not replied yet. A reminder goes out on its own seven days before, then the day before.",
+      "cta": "See replies",
+      "secondary": "Start the seating chart"
+    },
+    "seating": {
+      "title": "Seat your guests.",
+      "body": "Everyone has replied. Build your tables at your own pace: each guest will find their seat on their invitation and at the door.",
+      "cta": "Open the seating plan",
+      "secondary": "See replies"
+    },
+    "day": {
+      "title": "Get the door ready.",
+      "body": "Open the scanner on the phone of whoever greets your guests. Each guest shows their QR code, and it works even with no signal.",
+      "cta": "Open the scanner",
+      "secondary": "Review the seating chart"
+    },
+    "after": {
+      "title": "Relive your photos.",
+      "body": "Your guests shared their photos in the gallery. Browse them, approve them and download them.",
+      "cta": "Open the gallery"
+    },
+    "quick": {
+      "guests": "Add, edit and follow replies",
+      "seating": "Seat confirmed guests, table by table",
+      "checkin": "Scan QR codes on the day",
+      "gallery": "Your guests' photos"
+    }
   }
 }

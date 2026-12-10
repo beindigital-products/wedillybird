@@ -359,7 +359,8 @@
     "cookies": "Cookies",
     "mentions": "Mentions légales",
     "faq": "FAQ",
-    "contact": "Contact"
+    "contact": "Contact",
+    "publishedBy": "Un produit {value}"
   },
   "Legal": {
     "terms": {
@@ -447,8 +448,9 @@
     },
     "mentions": {
       "title": "Mentions légales",
-      "lastUpdated": "Dernière mise à jour : 7 septembre 2026",
+      "lastUpdated": "Dernière mise à jour : 9 décembre 2026",
       "publisherTitle": "Éditeur du site",
+      "publishedBy": "Wedillybird est édité par {value}.",
       "tradeName": "Exploitant le service sous le nom commercial {value}",
       "capital": "Capital social : {value} €",
       "siren": "SIREN {value}",
@@ -600,16 +602,45 @@
   },
   "Landing": {
     "hero": {
-      "kicker": "Invitations · Réponses · Jour J",
-      "title": "Vos invitations de mariage,",
-      "titleAccent": "envoyées sur WhatsApp.",
-      "subtitle": "Un lien par invité, une invitation qui s'ouvre du doigt comme une vraie enveloppe, toutes les réponses au même endroit et l'entrée par QR code le jour J. Rien à installer pour vos invités.",
-      "ctaPrimary": "Préparer mon mariage",
-      "ctaSecondary": "Voir une invitation",
-      "trust": {
-        "freeToCreate": "Création gratuite, payez à l'envoi",
-        "refund": "Remboursé sous 7 jours",
-        "dataEu": "Données hébergées en Europe"
+      "audience": {
+        "label": "Vous êtes",
+        "couple": "Je me marie",
+        "planner": "J'organise des mariages"
+      },
+      "couple": {
+        "title": "Vos invitations de mariage,",
+        "titleAccent": "envoyées sur WhatsApp.",
+        "subtitle": "Un lien par invité, une invitation qui s'ouvre du doigt comme une vraie enveloppe, toutes les réponses au même endroit et l'entrée par QR code le jour J. Rien à installer pour vos invités.",
+        "ctaPrimary": "Préparer mon mariage",
+        "ctaSecondary": "Voir une invitation",
+        "trust": {
+          "freeToCreate": "Création gratuite, payez à l'envoi",
+          "refund": "Remboursé sous 7 jours",
+          "dataEu": "Données hébergées en Europe"
+        }
+      },
+      "planner": {
+        "title": "Les invités de vos mariages,",
+        "titleAccent": "de l'invitation à l'entrée de la salle.",
+        "subtitle": "Vos couples envoient leurs invitations sur WhatsApp, vous voyez toutes les réponses au même endroit, et le jour J les invités entrent avec leur QR code, même sans réseau. Sans tableur, sans relance à la main.",
+        "ctaPrimary": "Réserver une démo",
+        "ctaSecondary": "Découvrir l'offre pro",
+        "trust": {
+          "price": "{price} par mariage",
+          "noSub": "Sans abonnement",
+          "founders": "Premier mariage offert aux 5 planners fondateurs"
+        }
+      },
+      "board": {
+        "eyebrow": "Jour J · Samedi 12 juin",
+        "couple": "Camille & Hugo",
+        "offline": "Hors ligne",
+        "invited": "Invités",
+        "confirmed": "Confirmés",
+        "arrived": "Arrivés",
+        "table": "Table {n}",
+        "scanLabel": "QR code validé",
+        "scan": "{name} · table {table}"
       },
       "phone": {
         "label": "Aperçu : l'invité ouvre son invitation Le Sceau",
@@ -827,7 +858,8 @@
       "features": "Fonctionnalités",
       "pricing": "Tarifs",
       "pricingPros": "Pour les pros",
-      "faq": "Questions"
+      "faq": "Questions",
+      "pros": "Planners"
     },
     "mobileMenu": {
       "pros": "Pour les pros",
@@ -866,14 +898,46 @@
       }
     },
     "prosBand": {
-      "eyebrow": "Wedding planners · coordinateurs jour J",
-      "title": "Vous organisez les mariages des autres ?",
+      "kicker": "Pour les wedding planners",
+      "eyebrow": "Au mariage, sans abonnement",
+      "title": "Le jour J, tout est calé au quart d'heure.",
+      "titleAccent": "Et la liste d'invités ?",
       "body": "Wedillybird gère les invités de vos mariages, de l'invitation jusqu'à l'entrée de la salle. Vos couples envoient leurs invitations sur WhatsApp, vous voyez toutes les réponses au même endroit, et le jour J les invités entrent avec leur QR code, même sans réseau.",
+      "swaps": {
+        "beforeLabel": "Avec un tableur",
+        "afterLabel": "Avec Wedillybird",
+        "list": {
+          "before": "Une liste qui bouge jusqu'à la veille et qui existe en trois versions.",
+          "title": "Une seule liste, à jour",
+          "after": "Chaque réponse met à jour le même tableau, pour vous comme pour le couple."
+        },
+        "reminders": {
+          "before": "Des relances écrites à la main, invité par invité.",
+          "title": "Les rappels partent seuls",
+          "after": "Ceux qui n'ont pas répondu reçoivent un rappel sept jours avant, puis la veille."
+        },
+        "door": {
+          "before": "Un témoin à l'entrée, une liste imprimée et un stylo.",
+          "title": "L'entrée au QR code",
+          "after": "Un scan par invité, même sans réseau dans la salle. Vous savez qui est arrivé."
+        }
+      },
       "priceLabel": "par mariage",
       "priceNote": "Sans abonnement · 150 invités inclus",
+      "included": {
+        "guests": "Invitations WhatsApp, un lien par invité",
+        "whatsapp": "Réponses et régimes alimentaires au même endroit",
+        "seating": "Plan de table relié aux réponses",
+        "checkin": "Entrée par QR code, même hors ligne"
+      },
+      "ctaDemo": "Réserver une démo de 20 minutes",
       "ctaPrimary": "Découvrir l'offre pro",
       "ctaSecondary": "Voir les forfaits agences",
-      "kicker": "Pour les pros"
+      "founders": {
+        "eyebrow": "Planners fondateurs · 5 places",
+        "title": "Votre premier mariage est offert.",
+        "body": "Pour les cinq premiers planners partenaires : un mariage réel complet, la mise en place faite avec vous et un accès direct au fondateur. En échange, votre retour d'expérience."
+      }
     },
     "ribbon": {
       "label": "Ce que comprend Wedillybird",
@@ -1309,12 +1373,15 @@
     "homeIntro": "Votre invitation vous attend dans le lien personnel envoyé par les mariés."
   },
   "EventStats": {
-    "liveTitle": "RSVP en temps réel",
+    "liveTitle": "Réponses de vos invités",
     "pending": "En attente",
     "attending": "Confirmés",
     "declined": "Déclinés",
     "maybe": "Peut-être",
-    "export": "Exporter CSV"
+    "export": "Exporter CSV",
+    "liveEyebrow": "En direct",
+    "attendingOf": "{total, plural, =0 {aucun invité pour le moment} one {confirmé sur # invité} other {confirmés sur # invités}}",
+    "responseRate": "{rate} % de réponses"
   },
   "Gallery": {
     "biometricNoticeBody": "Ce mariage utilise la reconnaissance faciale pour aider les invités à retrouver leurs photos. En ajoutant des photos, les visages qui y figurent peuvent être analysés (Amazon Rekognition).",
@@ -1705,7 +1772,50 @@
         "rsvpCount": "RSVP {attending}/{total}",
         "noGuests": "aucun invité",
         "past": "passé",
-        "emptyUpcoming": "Aucun mariage pour l’instant. Créez le premier pour démarrer."
+        "emptyUpcoming": "Aucun mariage pour l’instant. Créez le premier pour démarrer.",
+        "nextStepLabel": "À faire",
+        "step": {
+          "door": "Préparer l'entrée",
+          "publish": "Mettre en ligne",
+          "guests": "Ajouter les invités",
+          "follow": "Suivre les réponses"
+        },
+        "quickGuests": "Invités",
+        "quickSend": "Envoi",
+        "quickDoor": "Jour J",
+        "focus": {
+          "eyebrow": "À traiter aujourd'hui",
+          "title": "{count, plural, one {Une chose attend votre attention.} other {# choses attendent votre attention.}}",
+          "body": "Classées de la plus urgente à la plus tranquille. Un clic vous amène au bon endroit.",
+          "clearTitle": "Tout est à jour.",
+          "clearBody": "Aucune échéance en retard, aucun mariage en attente d'une action de votre part.",
+          "clearHint": "Profitez-en pour créer votre prochain mariage ou relancer un devis.",
+          "door": {
+            "title": "{couple} : préparez l'entrée",
+            "hint": "{days, plural, =0 {C'est aujourd'hui.} one {Le mariage est demain.} other {Le mariage est dans # jours.}} Ouvrez le scan sur le téléphone d'accueil.",
+            "cta": "Ouvrir le scan"
+          },
+          "overdue": {
+            "title": "{count, plural, one {# tâche en retard} other {# tâches en retard}}",
+            "hint": "Terminez-les ou décalez leur date dans le rétroplanning.",
+            "cta": "Voir les tâches"
+          },
+          "publish": {
+            "title": "{couple} : invitation en brouillon",
+            "hint": "Mettez-la en ligne pour pouvoir envoyer les liens aux invités.",
+            "cta": "Mettre en ligne"
+          },
+          "guests": {
+            "title": "{couple} : aucun invité",
+            "hint": "Importez la liste du couple, ou collez-la depuis un tableur.",
+            "cta": "Ajouter les invités"
+          },
+          "replies": {
+            "title": "{count, plural, one {# réponse en attente} other {# réponses en attente}}",
+            "hint": "Les rappels partent seuls sept jours avant, puis la veille.",
+            "cta": "Voir les mariages"
+          }
+        }
       },
       "team": {
         "errors": {
@@ -6305,5 +6415,106 @@
     "proTeam": "Équipe",
     "proBilling": "Facturation",
     "proInvite": "Invitation à rejoindre l'équipe"
+  },
+  "CoupleNav": {
+    "label": "Navigation de votre mariage",
+    "space": "Espace couple",
+    "organise": "Organiser",
+    "backOffice": "Retour au back-office",
+    "signOut": "Se déconnecter",
+    "more": "Plus",
+    "close": "Fermer",
+    "items": {
+      "home": "Accueil",
+      "guests": "Invités",
+      "invitation": "Invitation",
+      "message": "Message WhatsApp",
+      "seating": "Plan de table",
+      "checkin": "Jour J",
+      "gallery": "Galerie",
+      "planning": "Rétroplanning",
+      "vendors": "Prestataires",
+      "budget": "Budget",
+      "forfait": "Forfait et factures"
+    },
+    "short": {
+      "home": "Accueil",
+      "guests": "Invités",
+      "invitation": "Invitation",
+      "seating": "Tables"
+    }
+  },
+  "CoupleHome": {
+    "eyebrow": "Votre prochaine étape",
+    "seeInvitation": "Voir mon invitation",
+    "addVenue": "Ajouter le lieu",
+    "steps": {
+      "guests": "Invités",
+      "publish": "Mise en ligne",
+      "send": "Envoi",
+      "replies": "Réponses",
+      "day": "Jour J"
+    },
+    "countdown": {
+      "before": "jours avant le mariage",
+      "today": "C'est aujourd'hui",
+      "after": "jours depuis le mariage"
+    },
+    "guests": {
+      "title": "Ajoutez vos premiers invités.",
+      "body": "Un par un, ou d'un coup en important votre fichier. Vous pourrez compléter la liste jusqu'au dernier moment.",
+      "cta": "Ajouter des invités"
+    },
+    "publish": {
+      "title": "Mettez votre invitation en ligne.",
+      "body": "Votre page devient accessible à vos invités. Vous envoyez les invitations juste après, quand vous êtes prêts.",
+      "blockedTitle": "La mise en ligne est bloquée.",
+      "billingCta": "Ouvrir la facturation"
+    },
+    "plan": {
+      "title": "Choisissez votre forfait pour publier.",
+      "body": "La création est gratuite. Vous payez une seule fois, au moment de mettre votre invitation en ligne, et vous êtes remboursés sous 7 jours si rien n'est parti.",
+      "cta": "Voir les forfaits"
+    },
+    "send": {
+      "title": "Envoyez vos invitations.",
+      "body": "{count, plural, one {# invité attend} other {# invités attendent}} leur lien personnel sur WhatsApp. Vous confirmez avant l'envoi.",
+      "cta": "Passer à l'envoi",
+      "secondary": "Relire le message"
+    },
+    "numbers": {
+      "title": "Ajoutez les numéros de vos invités.",
+      "body": "Sans numéro, impossible de leur envoyer leur invitation sur WhatsApp. Complétez la liste, l'envoi se débloque aussitôt.",
+      "cta": "Compléter la liste"
+    },
+    "replies": {
+      "title": "Les réponses arrivent.",
+      "body": "{count, plural, one {# invité n'a} other {# invités n'ont}} pas encore répondu. Un rappel part tout seul sept jours avant, puis la veille.",
+      "cta": "Voir les réponses",
+      "secondary": "Commencer le plan de table"
+    },
+    "seating": {
+      "title": "Placez vos invités.",
+      "body": "Tout le monde a répondu. Composez vos tables tranquillement : chaque invité retrouvera sa place sur son invitation et à l'entrée.",
+      "cta": "Ouvrir le plan de table",
+      "secondary": "Voir les réponses"
+    },
+    "day": {
+      "title": "Préparez l'entrée.",
+      "body": "Ouvrez le scan sur le téléphone de la personne à l'accueil. Chaque invité présente son QR code, et cela fonctionne même sans réseau.",
+      "cta": "Ouvrir le scan",
+      "secondary": "Revoir le plan de table"
+    },
+    "after": {
+      "title": "Retrouvez vos photos.",
+      "body": "Vos invités ont partagé leurs photos dans la galerie. Parcourez-les, validez-les et téléchargez-les.",
+      "cta": "Ouvrir la galerie"
+    },
+    "quick": {
+      "guests": "Ajouter, modifier, suivre les réponses",
+      "seating": "Placer les confirmés, table par table",
+      "checkin": "Scanner les QR codes le jour J",
+      "gallery": "Les photos de vos invités"
+    }
   }
 }

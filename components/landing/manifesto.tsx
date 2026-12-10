@@ -24,7 +24,7 @@ export function LandingManifesto() {
     >
       <div aria-hidden className="paper-grain pointer-events-none absolute inset-0" />
       <div className="container-page relative">
-        <SectionKicker n="05" align="center">
+        <SectionKicker n="06" align="center">
           {t('kicker')}
         </SectionKicker>
 
