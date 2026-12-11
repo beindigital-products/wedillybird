@@ -601,13 +601,15 @@
   "Landing": {
     "hero": {
       "chapter": "CHAPITRE 01 — L'INVITATION",
-      "title": "Vos invitations de mariage,",
-      "titleAccent": "envoyées sur WhatsApp.",
-      "subtitle": "Un lien par invité, RSVP en 30 secondes, check-in le jour J et galerie partagée. Rien à installer pour vos invités, aucun abonnement pour vous.",
-      "ctaPrimary": "Préparer mon mariage",
-      "ctaSecondary": "Voir une invitation",
+      "kicker": "Pour les wedding planners",
+      "title": "Tout le mariage",
+      "titleAccent": "dans un seul outil.",
+      "subtitle": "Liste d'invités, réponses, rappels WhatsApp, plan de table, rétroplanning, budget, pointage le jour J et photos. Vous saisissez les invités une fois, et tous les outils utilisent la même liste.",
+      "ctaPrimary": "Créer mon premier mariage",
+      "ctaSecondary": "Voir la démo",
+      "coupleLink": "Vous vous mariez ? Voir l'offre pour les futurs mariés",
       "trust": {
-        "noSubscription": "Paiement unique, sans abonnement",
+        "nothingToInstall": "Rien à installer pour les invités",
         "refund": "Remboursé sous 7 jours",
         "dataEu": "Données hébergées en Europe"
       },
@@ -615,80 +617,80 @@
         "label": "INVITATION · 12 JUIN 2027",
         "couple": "Camille & Hugo",
         "venue": "Domaine des Lilas",
-        "rsvpHint": "RSVP ouvert sur WhatsApp"
+        "rsvpHint": "Réponse ouverte sur WhatsApp"
       }
     },
     "channels": {
-      "chapter": "CHAPITRE 03B — CHAQUE CANAL",
-      "title": "Vos invités, où qu'ils soient.",
-      "subtitle": "Un seul lien pour ajouter vos invités. Wedillybird envoie l'invitation sur le canal que chacun utilise déjà — automatiquement.",
+      "chapter": "CHAPITRE 05 — WHATSAPP OU SMS",
+      "title": "Chaque invité reçoit l'invitation là où il lit ses messages.",
+      "subtitle": "Vous saisissez les numéros. Wedillybird envoie par SMS ou sur WhatsApp selon le pays de chaque invité.",
       "sms": {
-        "title": "Aux États-Unis et au Canada — par SMS",
-        "description": "Vos invités aux États-Unis et au Canada reçoivent un SMS. Pas d'appli, pas de WhatsApp — l'invitation arrive directement dans leurs messages."
+        "title": "États-Unis et Canada : par SMS",
+        "description": "Les invités des États-Unis et du Canada reçoivent un SMS avec leur lien. Ils n'ont besoin ni d'une application ni de WhatsApp."
       },
       "whatsapp": {
-        "title": "Partout ailleurs — sur WhatsApp",
-        "description": "Partout ailleurs, l'invitation arrive sur WhatsApp, que vos invités ouvrent déjà chaque jour. Rien à installer."
+        "title": "Partout ailleurs : sur WhatsApp",
+        "description": "Dans les autres pays, l'invitation arrive sur WhatsApp, que les invités ouvrent déjà chaque jour. Rien à installer."
       },
       "oneLink": {
-        "title": "Un lien, chaque invité",
-        "description": "Vous ajoutez votre liste une fois. Wedillybird choisit SMS ou WhatsApp pour chaque numéro automatiquement — vous n'y pensez jamais."
+        "title": "Une seule liste à saisir",
+        "description": "Wedillybird choisit SMS ou WhatsApp pour chaque numéro, sans réglage de votre part."
       }
     },
     "manifesto": {
-      "chapter": "CHAPITRE 02 — LE MANIFESTE",
-      "eyebrow": "Notre conviction",
-      "title": "Un mariage ne se prépare plus dans un PDF.",
-      "lede": "Vous avez sûrement reçu une invitation par mail. Vous l'avez ouverte une fois, peut-être. Imprimée ? Jamais. Pendant ce temps, vos invités se textent sur WhatsApp pour confirmer leur venue, demander l'adresse, partager leurs photos. C'est là, dans la conversation, que se vit aujourd'hui un mariage. C'est là qu'il doit s'organiser.",
+      "chapter": "CHAPITRE 02 — LE PROBLÈME",
+      "eyebrow": "Ce qui prend du temps",
+      "title": "Le plus long, dans un mariage, c'est d'obtenir les réponses.",
+      "lede": "Vous envoyez l'invitation. Une partie des invités répond, les autres non. Alors vous relancez un par un, vous recopiez les réponses dans Excel, et le traiteur attend toujours le nombre de couverts. Wedillybird envoie les invitations, recueille les réponses et fait le compte pour vous.",
       "before": {
-        "label": "Hier",
-        "body": "Une boîte mail surchargée, un Excel partagé qui se désynchronise, des relances WhatsApp à 47 personnes qui prennent une après-midi entière. Le doute permanent : « est-ce que mamie a bien reçu ? »."
+        "label": "Avec Excel et des messages",
+        "body": "Un tableau à tenir à jour à la main. Des relances écrites une par une. Des réponses éparpillées entre les SMS, les mails et les appels. Et la même question jusqu'à la veille : combien serons-nous ?"
       },
       "after": {
-        "label": "Désormais",
-        "body": "Un seul lien personnalisé par invité, ouvert dès réception, RSVP confirmé en 30 secondes. Vous voyez les réponses arriver, sans rien relancer. Le jour J, le check-in offline tient même quand le WiFi du château lâche."
+        "label": "Avec Wedillybird",
+        "body": "Chaque invité reçoit son invitation et répond en 30 secondes. Vous relancez d'un seul clic tous ceux qui n'ont pas répondu. Le nombre de présents et les régimes alimentaires sont à jour à tout moment. Le jour J, vous pointez les arrivées même sans connexion."
       },
-      "pullquote": "Six mois après le mariage, vos invités regardent encore les photos. C'est ça que Wedillybird vous donne — pas une appli, un moment qui dure."
+      "pullquote": "Vous organisez le mariage. Wedillybird tient la liste d'invités à jour."
     },
     "features": {
-      "chapter": "CHAPITRE 03 — LES PILIERS",
-      "eyebrow": "Tout en un",
-      "title": "Quatre piliers, conçus pour un mariage qui se vit.",
-      "subtitle": "Pas de modules à activer, pas de plug-ins. Tout fonctionne dès la première invitation envoyée.",
+      "chapter": "CHAPITRE 03 — LES 4 ÉTAPES",
+      "eyebrow": "Le parcours",
+      "title": "De l'invitation aux photos, 4 étapes et une seule liste.",
+      "subtitle": "Vous saisissez les invités une fois. Chaque étape reprend la même liste, sans rien recopier.",
       "invites": {
-        "title": "Invitations WhatsApp",
-        "description": "Un lien personnalisé par invité, partagé là où il sera vraiment lu. Page d'invitation aux couleurs de votre mariage, ouverte en deux secondes — sans appli à installer.",
+        "title": "L'invitation sur WhatsApp",
+        "description": "Chaque invité reçoit un lien à son prénom, là où il lit déjà ses messages. La page du mariage s'ouvre en quelques secondes, avec les couleurs, la photo et le texte du couple.",
         "highlights": [
-          "Liens uniques par invité",
-          "Page personnalisable (couleurs, photo, texte)",
-          "Aucune appli à installer côté invités"
+          "Un lien par invité",
+          "Couleurs, photo et texte au choix",
+          "Rien à installer pour les invités"
         ]
       },
       "rsvp": {
-        "title": "RSVP en temps réel",
-        "description": "Vos invités confirment en 30 secondes : présence, accompagnants, régime alimentaire, message aux mariés. Vous voyez les réponses arriver depuis votre tableau de bord, sans relance manuelle.",
+        "title": "Les réponses en direct",
+        "description": "L'invité indique sa présence, ses accompagnants et son régime alimentaire en 30 secondes. Vous voyez chaque réponse arriver, sans rien recopier.",
         "highlights": [
-          "Compteur live confirmés / déclinés / en attente",
-          "Régimes alimentaires agrégés par catégorie",
-          "Export CSV pour le traiteur"
+          "Présents, absents et sans réponse, comptés en direct",
+          "Régimes alimentaires regroupés",
+          "Fichier à envoyer au traiteur"
         ]
       },
       "checkin": {
-        "title": "Check-in QR offline",
-        "description": "Scannez les QR codes à l'entrée, même sans réseau. La liste de vos invités est cachée localement sur le téléphone du témoin — tout se synchronise au retour de la connexion.",
+        "title": "Le pointage des arrivées",
+        "description": "À l'entrée, vous scannez le QR code de chaque invité avec un téléphone. La liste est enregistrée dans le téléphone : le pointage continue sans réseau, et tout se met à jour quand la connexion revient.",
         "highlights": [
-          "Marche sans 4G ni WiFi",
-          "Cache local IndexedDB chiffré",
-          "Toast de bienvenue personnalisé"
+          "Fonctionne sans 4G ni Wi-Fi",
+          "La liste est enregistrée dans le téléphone",
+          "Un message de bienvenue avec le nom de l'invité"
         ]
       },
       "gallery": {
-        "title": "Galerie partagée modérée",
-        "description": "Invités et témoins déposent leurs photos depuis leur lien. Modération automatique avant publication, album PDF final et livre photo HD livré chez vous en option.",
+        "title": "Les photos des invités",
+        "description": "Les invités déposent leurs photos depuis leur invitation. Chaque photo est vérifiée avant d'être visible. Le couple reçoit un album PDF et peut commander un livre photo.",
         "highlights": [
-          "Modération IA + manuelle",
-          "Album PDF imprimable",
-          "Conservation jusqu'à 5 ans"
+          "Photos vérifiées avant publication",
+          "Album PDF à imprimer",
+          "Photos conservées jusqu'à 5 ans"
         ]
       },
       "visuals": {
@@ -697,53 +699,246 @@
         "invitationDate": "12 JUIN 2027",
         "rsvpConfirmed": "% CONFIRMÉS",
         "checkinGuestId": "INVITÉ-AB42",
-        "checkinOffline": "HORS LIGNE OK",
+        "checkinOffline": "SANS CONNEXION",
         "galleryCaption1": "Premier baiser",
         "galleryCaption2": "La danse",
         "galleryCaption3": "Les confettis",
-        "galleryCounter": "+ 247 SOUVENIRS"
+        "galleryCounter": "+ 247 PHOTOS"
+      }
+    },
+    "product": {
+      "window": {
+        "wedding": "Mariage · 12 juin 2027",
+        "countdown": "J − 38",
+        "nav": {
+          "overview": "Vue d'ensemble",
+          "guests": "Invités",
+          "messages": "Messages",
+          "seating": "Plan de table",
+          "planning": "Rétroplanning",
+          "budget": "Budget",
+          "vendors": "Prestataires",
+          "dayOf": "Jour J",
+          "photos": "Photos"
+        }
+      },
+      "stats": {
+        "guests": "Invités",
+        "replied": "Ont répondu",
+        "toRemind": "À relancer",
+        "lateTasks": "Tâches en retard"
+      },
+      "replies": {
+        "title": "Réponses",
+        "live": "en direct",
+        "plusOne": "+1",
+        "veg": "végétarien",
+        "status": {
+          "yes": "Présent",
+          "yesPlural": "Présents",
+          "no": "Absente",
+          "pending": "Sans réponse"
+        }
+      },
+      "seating": {
+        "title": "Plan de table",
+        "placed": "{placed} placés sur {total}"
+      },
+      "planning": {
+        "title": "Rétroplanning",
+        "caterer": "Nombre de couverts au traiteur",
+        "florist": "Acompte fleuriste",
+        "dress": "Essayage de la robe",
+        "due": "dans 3 j",
+        "late": "en retard",
+        "done": "fait"
+      },
+      "budget": {
+        "title": "Budget",
+        "spent": "18 400 € sur 24 000 €",
+        "caterer": "Traiteur",
+        "venue": "Lieu",
+        "photographer": "Photographe",
+        "left": "Reste à payer : 5 600 €"
+      },
+      "whatsapp": {
+        "label": "WhatsApp · envoyé",
+        "message": "Bonjour Mamadou, Camille et Hugo attendent votre réponse avant le 20 mai.",
+        "sent": "Rappel envoyé à 24 invités · 09:02"
+      },
+      "dayOf": {
+        "label": "Jour J · sans connexion",
+        "arrived": "arrivés sur {total}"
+      }
+    },
+    "tour": {
+      "chapter": "CHAPITRE 03 — LA VISITE",
+      "eyebrow": "Les 8 outils",
+      "title": "Regardez un mariage se préparer.",
+      "subtitle": "Voici le mariage de Camille et Hugo, 120 invités. Cliquez sur un outil pour voir ce qu'il fait.",
+      "tabs": {
+        "guests": {
+          "name": "La liste d'invités",
+          "desc": "Vous saisissez les invités une fois. Vous et le couple voyez la même liste, toujours à jour."
+        },
+        "replies": {
+          "name": "Les réponses",
+          "desc": "Chaque invité indique sa présence, ses accompagnants et son régime alimentaire en 30 secondes. Le compte se fait seul."
+        },
+        "reminders": {
+          "name": "Les rappels WhatsApp",
+          "desc": "Un clic pour relancer tous ceux qui n'ont pas répondu. Un rappel part aussi 7 jours avant le mariage, puis la veille."
+        },
+        "seating": {
+          "name": "Le plan de table",
+          "desc": "Vous placez les invités confirmés, table par table. Vous voyez tout de suite qui n'a pas encore de place."
+        },
+        "planning": {
+          "name": "Le rétroplanning",
+          "desc": "Toutes les tâches du mariage avec leur date limite. Celles qui sont en retard ressortent."
+        },
+        "budget": {
+          "name": "Le budget et les prestataires",
+          "desc": "Qui fait quoi, pour combien, et ce qu'il reste à payer."
+        },
+        "dayOf": {
+          "name": "Le jour J",
+          "desc": "À l'entrée, vous scannez le QR code de chaque invité avec un téléphone. Le pointage fonctionne même sans connexion."
+        },
+        "photos": {
+          "name": "Les photos",
+          "desc": "Les invités déposent leurs photos depuis leur invitation. Chacun retrouve celles où il apparaît en envoyant un selfie."
+        }
+      },
+      "panels": {
+        "guestList": "Liste d'invités",
+        "shared": "partagée avec le couple",
+        "groups": {
+          "bride": "Côté Camille",
+          "groom": "Côté Hugo"
+        },
+        "more": "… et 115 autres",
+        "vegetarian": "Végétariens",
+        "noReply": "Sans réponse",
+        "remindAll": "Relancer tous les invités sans réponse",
+        "remind7": "Rappel 7 jours avant le mariage",
+        "remind1": "Rappel la veille",
+        "tasksDone": "Tâches faites",
+        "lastScans": "Derniers arrivés",
+        "offline": "sans connexion",
+        "table": "Table {n}",
+        "gallery": "Photos des invités",
+        "photoCount": "247 photos",
+        "selfie": "Un selfie suffit pour retrouver ses photos."
+      }
+    },
+    "offer": {
+      "chapter": "CHAPITRE 04 — TOUT CE QUI EST INCLUS",
+      "eyebrow": "L'offre complète",
+      "title": "Tout ce qui est inclus, pour vous et pour le couple.",
+      "subtitle": "L'invitation, les rappels, le plan de table et le pointage utilisent tous la même liste.",
+      "groups": {
+        "guests": {
+          "label": "Ce que voient les invités",
+          "invitation": {
+            "name": "L'invitation",
+            "desc": "Elle arrive sur WhatsApp, au prénom de chaque invité, et s'ouvre sur une courte vidéo en musique."
+          },
+          "reply": {
+            "name": "La réponse",
+            "desc": "Présence, accompagnants, régime alimentaire : l'invité répond en 30 secondes, sans rien installer."
+          },
+          "door": {
+            "name": "Le QR code d'entrée",
+            "desc": "Chaque invité a le sien. Vous le scannez à l'accueil, même sans connexion."
+          },
+          "photos": {
+            "name": "Les photos",
+            "desc": "Les invités déposent leurs photos. Chacun retrouve celles où il apparaît en envoyant un selfie."
+          }
+        },
+        "wedding": {
+          "label": "Ce que vous préparez avec le couple",
+          "list": {
+            "name": "La liste d'invités",
+            "desc": "Une seule liste, que vous et le couple voyez en même temps."
+          },
+          "reminders": {
+            "name": "Les rappels",
+            "desc": "Un clic pour relancer tous ceux qui n'ont pas répondu. Un rappel part seul 7 jours avant le mariage, puis la veille."
+          },
+          "seating": {
+            "name": "Le plan de table",
+            "desc": "Vous placez les invités confirmés, table par table."
+          },
+          "planning": {
+            "name": "Le rétroplanning",
+            "desc": "Toutes les tâches du mariage, avec leur date limite."
+          }
+        },
+        "agency": {
+          "label": "Ce qui sert à votre activité",
+          "overview": {
+            "name": "Tous vos mariages sur un écran",
+            "desc": "Réponses reçues, échéances et tâches en retard, mariage par mariage."
+          },
+          "clients": {
+            "name": "Clients, devis et contrats",
+            "desc": "Du premier contact au contrat signé."
+          },
+          "budget": {
+            "name": "Budget et prestataires",
+            "desc": "Qui fait quoi, pour combien, et ce qu'il reste à payer."
+          },
+          "brand": {
+            "name": "Votre marque",
+            "desc": "Votre logo, vos couleurs et votre adresse web sur tout ce que voit le couple."
+          }
+        }
       }
     },
     "cinematic": {
-      "chapter": "CHAPITRE 04 — LA CINÉMATIQUE",
-      "eyebrow": "Vos invitations",
-      "title": "Une enveloppe qui s'ouvre, une carte qui s'anime.",
-      "subtitle": "Quand votre invité ouvre son lien, l'enveloppe se déplie, le sceau de cire se brise, la carte sort, vos prénoms s'écrivent en calligraphie. Trois secondes, et l'émotion est plantée.",
-      "stepEnvelope": "Enveloppe scellée",
+      "chapter": "CHAPITRE 06 — UN DÉTAIL QUI COMPTE",
+      "eyebrow": "Ce que voit l'invité",
+      "title": "Et l'invitation s'ouvre sur une courte vidéo.",
+      "subtitle": "L'invité touche l'écran : l'enveloppe s'ouvre et les prénoms des mariés apparaissent, en musique. Le couple choisit sa vidéo parmi 5.",
+      "stepEnvelope": "Enveloppe fermée",
       "stepCard": "Le sceau se brise",
-      "stepFlourish": "Vos prénoms apparaissent",
+      "stepFlourish": "Les prénoms apparaissent",
+      "filmsLabel": "Les 5 vidéos au choix",
+      "filmsNote": "La vidéo « Le Sceau » est incluse dans toutes les formules. Les 4 autres sont incluses avec la formule Premium et les offres pour les pros.",
       "srLabel": "Animation d'une enveloppe de mariage qui s'ouvre pour révéler une carte d'invitation",
       "cardKicker": "NOUS NOUS MARIONS",
       "cardDate": "12 JUIN 2027"
     },
     "pricing": {
-      "chapter": "CHAPITRE 06 — LES FORMULES",
-      "eyebrow": "Tarifs justes",
-      "title": "Un prix juste pour le plus beau jour.",
-      "subtitle": "Pas d'abonnement, pas de frais cachés. Le prix s'ajuste automatiquement selon votre région.",
+      "chapter": "CHAPITRE 08 — POUR LES FUTURS MARIÉS",
+      "eyebrow": "Vous vous mariez ?",
+      "title": "Un seul paiement pour votre mariage.",
+      "subtitle": "Pas d'abonnement, pas de frais cachés. Le prix s'affiche dans la devise de votre pays.",
       "perEvent": "/ mariage",
       "recommended": "Recommandé",
       "essential": {
         "name": "Essentiel",
-        "description": "Le minimum pour digitaliser votre mariage."
+        "description": "L'essentiel pour inviter et suivre les réponses."
       },
       "premium": {
         "name": "Premium",
-        "description": "L'Essentiel + galerie 6 mois et album PDF final."
+        "description": "L'Essentiel, plus la galerie photo pendant 6 mois et l'album PDF."
       },
       "upsellTitle": "Et après le mariage ?",
-      "upsellNote": "Pour {price}, on prolonge votre galerie 5 ans, on imprime un livre photo HD et on vous livre un export ZIP en haute définition.",
+      "upsellNote": "Pour {price}, nous conservons votre galerie 5 ans, nous imprimons un livre photo et nous vous envoyons toutes les photos en haute définition.",
       "trust": {
         "refund": "Remboursé sous 7 jours",
         "noSubscription": "Aucun abonnement",
-        "freePostpone": "Report gratuit en cas d'annulation"
+        "freePostpone": "Mariage annulé ? Report gratuit à une autre date"
       },
-      "prosTitle": "Vous êtes wedding planner ?",
-      "prosSubtitle": "Mensualisez votre stack : un abonnement, plusieurs mariages, votre marque.",
+      "prosTitle": "Payez mariage par mariage, ou prenez un abonnement.",
+      "prosSubtitle": "Un abonnement mensuel si vous suivez plusieurs mariages à la fois. Un paiement à l'unité si vous en organisez peu.",
       "prosCtaSeeAll": "Voir tous les forfaits pros",
       "prosRecommended": "Le plus choisi",
-      "prosCheckCta": "Choisir ce plan",
-      "prosChapter": "CHAPITRE 06B — POUR LES PROS",
+      "prosCheckCta": "Choisir ce forfait",
+      "prosChapter": "CHAPITRE 07 — TARIFS WEDDING PLANNERS",
       "prosSeeDetail": "Voir le détail"
     },
     "forfaitsPros": {
@@ -760,29 +955,29 @@
       }
     },
     "faq": {
-      "chapter": "CHAPITRE 07 — VOS QUESTIONS",
-      "eyebrow": "Réponses honnêtes",
+      "chapter": "CHAPITRE 09 — VOS QUESTIONS",
+      "eyebrow": "Réponses directes",
       "title": "Tout ce que vous voulez savoir.",
       "items": {
         "whyWhatsapp": {
           "q": "Pourquoi WhatsApp et pas un mail ou une appli dédiée ?",
-          "a": "Parce que vos invités sont déjà là. Ils ouvrent WhatsApp chaque jour, et il n'y a rien à installer ni de compte à créer."
+          "a": "Parce que vos invités y sont déjà. Ils ouvrent WhatsApp chaque jour, et il n'y a rien à installer ni de compte à créer."
         },
         "olderGuests": {
           "q": "Mes invités âgés ou peu à l'aise avec le numérique vont-ils s'en sortir ?",
-          "a": "Oui. La page d'invitation s'ouvre dans le navigateur de WhatsApp en un tap — pas d'appli, pas de compte à créer, pas de mot de passe. Le RSVP se fait en 3 boutons, comme répondre à un message."
+          "a": "Oui. L'invitation s'ouvre directement depuis WhatsApp, en un geste : pas d'appli, pas de compte à créer, pas de mot de passe. L'invité répond avec 3 boutons, comme pour répondre à un message."
         },
         "guestLimit": {
           "q": "Combien d'invités maximum ?",
-          "a": "Le forfait Essentiel inclut jusqu'à 100 invitations par mariage, le Premium jusqu'à 250. Au-delà (grands mariages, 300 invités et plus), contactez-nous : on adapte."
+          "a": "La formule Essentiel inclut jusqu'à 100 invitations par mariage, la formule Premium jusqu'à 250. Pour un mariage plus grand (300 invités et plus), contactez-nous : nous adaptons l'offre."
         },
         "cancellation": {
           "q": "Et si on doit annuler ou reporter le mariage ?",
-          "a": "Annulation sans frais sous 7 jours après l'achat. Au-delà, en cas d'annulation, le report de votre événement est gratuit (jusqu'à 24 mois). On a vu 2020 — votre tranquillité passe avant."
+          "a": "Vous êtes remboursés si vous annulez dans les 7 jours après l'achat. Passé ce délai, si le mariage est annulé, vous pouvez le reporter gratuitement (jusqu'à 24 mois)."
         },
         "afterEvent": {
           "q": "Qu'est-ce qu'on garde après le mariage ?",
-          "a": "Avec Premium : galerie modérée pendant 6 mois + album PDF final. Avec l'upsell post-mariage à 29 € : on prolonge la galerie 5 ans, on imprime un livre photo HD et on vous livre un ZIP haute définition de toutes les photos."
+          "a": "Avec Premium : la galerie photo pendant 6 mois et l'album PDF. Avec l'option après le mariage à 29 € : nous conservons la galerie 5 ans, nous imprimons un livre photo et nous vous envoyons toutes les photos en haute définition."
         },
         "africa3g": {
           "q": "Comment ça marche sans 4G stable ?",
@@ -790,20 +985,20 @@
         },
         "branding": {
           "q": "Peut-on personnaliser le design des invitations ?",
-          "a": "Oui. Couleurs principale et accent, photo de couverture, polices de caractères, texte d'introduction. Pour les wedding planners pro, le branding agence (logo, couleurs, sous-domaine) est inclus dans la formule Business."
+          "a": "Oui. Vous choisissez les couleurs, la photo de couverture, les polices d'écriture et le texte d'introduction. Pour les wedding planners, la formule Business inclut leur marque (logo, couleurs, adresse web)."
         },
         "data": {
           "q": "Que faites-vous des données de mes invités ?",
-          "a": "Stockées en Europe (Convex Frankfurt, Vercel Paris), chiffrées au repos. Aucun partage avec des tiers, aucune publicité. Suppression complète sur demande, conformément au RGPD. Détails dans notre politique de confidentialité."
+          "a": "Elles sont stockées en Europe et chiffrées. Aucun partage avec des tiers, aucune publicité. Suppression complète sur demande, conformément au RGPD. Détails dans notre politique de confidentialité."
         }
       }
     },
     "ctaFinal": {
-      "eyebrow": "ÉPILOGUE",
-      "title": "Le grand jour mérite mieux qu'un PDF.",
-      "subtitle": "Créez votre première invitation en trois minutes. Sans carte bancaire pour explorer, remboursé sous 7 jours si vous changez d'avis.",
-      "cta": "Préparer mon mariage",
-      "trust": "Paiement unique · Remboursé sous 7 jours · Report gratuit en cas d'annulation"
+      "eyebrow": "POUR COMMENCER",
+      "title": "Essayez sur votre prochain mariage.",
+      "subtitle": "Créez votre compte et préparez une première invitation sans carte bancaire.",
+      "cta": "Créer mon premier mariage",
+      "trust": "Remboursé sous 7 jours · Mariage annulé ? Report gratuit · Données hébergées en Europe"
     },
     "footer": {
       "tagline": "Le concierge de mariage qui vit dans WhatsApp.",
@@ -899,9 +1094,10 @@
       }
     },
     "sectionNav": {
-      "features": "Fonctionnalités",
-      "pricing": "Tarifs",
-      "pricingPros": "Pour les pros",
+      "features": "Les 8 outils",
+      "offer": "Inclus",
+      "pricing": "Futurs mariés",
+      "pricingPros": "Tarifs pros",
       "faq": "Questions"
     },
     "mobileMenu": {
@@ -4067,15 +4263,15 @@
         "annual": "Annuel",
         "annualSavings": "économisez 20 %",
         "perMonth": "/ mois",
-        "perEvent": "/ événement",
+        "perEvent": "/ mariage",
         "annualBilledAs": "{amount} facturé annuellement",
         "frequencyAriaLabel": "Fréquence de facturation"
       },
       "descriptions": {
-        "starter": "Pour démarrer une activité de wedding planner.",
-        "business": "Pour agences confirmées avec plusieurs mariages en parallèle.",
-        "agency": "Pour grandes agences multi-marques en marque blanche.",
-        "payg": "Un seul mariage à organiser ? Pas d'abonnement, paiement à l'usage."
+        "starter": "Pour lancer votre activité de wedding planner.",
+        "business": "Pour les agences qui suivent plusieurs mariages à la fois.",
+        "agency": "Pour les grandes agences, avec plusieurs marques, tout à leur nom.",
+        "payg": "Un seul mariage à organiser ? Pas d'abonnement : vous payez ce mariage, et rien d'autre."
       },
       "features": {
         "events3": "Jusqu'à 5 événements actifs simultanés",
@@ -4096,45 +4292,45 @@
         "accountManager": "Account manager dédié + SLA 99,9 %",
         "proDashboard": "Pro dashboard complet",
         "noCommitment": "Aucun engagement",
-        "s_events": "5 mariages en parallèle",
+        "s_events": "5 mariages suivis en même temps",
         "s_quota": "50 Go de stockage",
-        "s_execution": "Tout le jour J : RSVP WhatsApp, galerie face-search, check-in, plan de table",
-        "s_crm": "CRM clients en liste",
-        "s_budget": "Budget par mariage en lecture",
-        "s_brand": "White-label : sous-domaine et logo",
+        "s_execution": "Invitations et réponses, plan de table, pointage des arrivées, photos avec recherche par selfie",
+        "s_crm": "Fichier clients en liste",
+        "s_budget": "Budget de chaque mariage, en consultation",
+        "s_brand": "Votre logo et votre adresse web",
         "b_inherit": "Tout le forfait Starter, plus :",
-        "b_quota": "20 mariages en parallèle",
-        "b_crm": "Pipeline CRM : kanban et conversion lead vers mariage",
-        "b_docs": "Devis, factures et contrats signés électroniquement",
-        "b_budget": "Budget éditable, exports PDF et comptable, prestataires illimités",
-        "b_portal": "Portail couple en marque blanche",
+        "b_quota": "20 mariages suivis en même temps",
+        "b_crm": "Suivi des demandes, du premier contact au mariage signé",
+        "b_docs": "Devis, factures et contrats signés en ligne",
+        "b_budget": "Budget modifiable, exports PDF et comptables, prestataires illimités",
+        "b_portal": "Espace du couple à votre marque",
         "a_inherit": "Tout le forfait Business, plus :",
-        "a_quota": "50 mariages en parallèle",
-        "a_integrations": "Intégrations CRM : HoneyBook, Zapier, API",
-        "a_analytics": "Analytics multi-mariages",
-        "a_brand": "Marque blanche totale : domaine et emails à votre nom",
-        "a_am": "Account manager dédié, réponse sous 4 h",
-        "p_exec": "1 mariage en mode exécution",
-        "p_quota": "150 invités, 25 Go, galerie 12 mois",
-        "p_nosub": "Sans abonnement, facturé à l’event",
+        "a_quota": "50 mariages suivis en même temps",
+        "a_integrations": "Connexion à vos outils : HoneyBook, Zapier, API",
+        "a_analytics": "Statistiques sur l'ensemble de vos mariages",
+        "a_brand": "Tout à votre nom : adresse du site et e-mails",
+        "a_am": "Un interlocuteur dédié, réponse sous 4 h",
+        "p_exec": "1 mariage, du premier envoi au jour J",
+        "p_quota": "150 invités, 25 Go, photos conservées 12 mois",
+        "p_nosub": "Sans abonnement, payé mariage par mariage",
         "s_guests": "150 invités par mariage",
         "s_messages": "3 000 messages WhatsApp/SMS par mois",
-        "s_seats": "2 sièges",
+        "s_seats": "2 comptes pour votre équipe",
         "b_storage": "200 Go de stockage",
         "b_messages": "10 000 messages par mois",
-        "b_seats": "8 sièges",
+        "b_seats": "8 comptes pour votre équipe",
         "a_storage": "500 Go de stockage",
         "a_messages": "25 000 messages par mois",
-        "a_seats": "Sièges illimités"
+        "a_seats": "Comptes d'équipe illimités"
       },
       "overflow": {
-        "whatsapp": "Message WhatsApp/SMS au-delà du bundle : {price}/message",
-        "storage": "Stockage au-delà du quota : {price}/Go/mois",
-        "title": "Dépassements",
-        "guests": "Invité au-delà du cap de 150 : {price}/invité",
-        "event": "Event simultané supplémentaire : {price}/mois (prorata)"
+        "whatsapp": "Message WhatsApp ou SMS au-delà du nombre inclus : {price}/message",
+        "storage": "Stockage au-delà du volume inclus : {price}/Go/mois",
+        "title": "Si vous dépassez",
+        "guests": "Invité au-delà de 150 : {price}/invité",
+        "event": "Mariage supplémentaire suivi en même temps : {price}/mois (au prorata)"
       },
-      "addons": "Options : paiements via votre propre compte Stripe, mariage supplémentaire +{amount}/mois."
+      "addons": "Options : encaissement sur votre propre compte Stripe, mariage supplémentaire +{amount}/mois."
     },
     "usTaxNote": "Prix hors taxes. La taxe locale éventuelle s'ajoute au paiement."
   },
@@ -4587,8 +4783,8 @@
   },
   "Metadata": {
     "landing": {
-      "title": "Wedillybird — Invitations mariage par WhatsApp, RSVP, check-in",
-      "description": "Invitations WhatsApp, RSVP en temps réel, check-in QR offline et galerie partagée. Wedillybird simplifie l'organisation de votre mariage, partout dans le monde."
+      "title": "Wedillybird — Invitations de mariage sur WhatsApp, réponses, plan de table, pointage",
+      "description": "Pour les wedding planners et les futurs mariés : invitations sur WhatsApp, réponses en direct, rappels, plan de table, pointage des arrivées sans connexion et galerie photo."
     },
     "forfaitsPros": {
       "title": "Forfaits pros wedding planners — Wedillybird",
