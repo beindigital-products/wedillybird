@@ -1,7 +1,7 @@
 #!/usr/bin/env -S pnpm tsx
 /**
  * Script ops — crée un **code d'affilié créateur** : un coupon Stripe `-10 %`
- * restreint aux forfaits couple (Essentiel / Premium), plus un code promo
+ * restreint aux forfaits couple (Essentiel / Signature / Prestige), plus un code promo
  * lisible rattaché. Pensé pour les partenariats micro-créatrices « future
  * mariée » (ex. @ocekmb) : le code donne une remise à SON audience et son
  * compteur `times_redeemed` sert d'attribution. La commission éventuelle
@@ -13,8 +13,9 @@
  *
  * Variables d'environnement requises (lues depuis `.env.local`) :
  *   - STRIPE_SECRET_KEY        : clé secrète (sk_test_… ou sk_live_…)
- *   - STRIPE_PRICE_ESSENTIAL   : Price EUR Essentiel (pour résoudre le produit)
- *   - STRIPE_PRICE_PREMIUM     : Price EUR Premium   (pour résoudre le produit)
+ *   - STRIPE_PRICE_V3_ESSENTIAL_EUR / _SIGNATURE_EUR / _PREMIUM_EUR : Prices EUR
+ *     des forfaits couple (grille v3, posés par `sync-stripe-prices.ts`), pour
+ *     résoudre leurs produits.
  *
  * Sécurité :
  *  - DRY-RUN par défaut. Rien n'est écrit tant que `--apply` n'est pas passé.
@@ -68,7 +69,7 @@ async function main(): Promise<void> {
   const productIds = await resoudreProduitsCouple();
   if (productIds.length === 0) {
     console.error(
-      '❌ Aucun produit couple résolu (STRIPE_PRICE_ESSENTIAL / STRIPE_PRICE_PREMIUM manquants ?).',
+      '❌ Aucun produit couple résolu (STRIPE_PRICE_V3_*_EUR manquants ? lancer sync-stripe-prices.ts).',
     );
     process.exit(1);
   }
@@ -122,9 +123,9 @@ async function main(): Promise<void> {
   );
 }
 
-/** Retrieve les Prices EUR Essentiel + Premium → déduplique leurs produits. */
+/** Retrieve les Prices EUR Essentiel + Signature + Prestige → déduplique leurs produits. */
 async function resoudreProduitsCouple(): Promise<string[]> {
-  const priceIds = (['essential', 'premium'] as const)
+  const priceIds = (['essential', 'signature', 'premium'] as const)
     .map((plan) => priceIdForPlan(plan, 'EUR'))
     .filter((id): id is string => Boolean(id));
 
