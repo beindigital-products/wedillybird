@@ -12,6 +12,7 @@ import type { Doc, Id } from './_generated/dataModel';
 import { BUDGET_CURRENCY } from './lib/currency';
 import { pickUniqueSlug, slugifyOrgName } from './lib/uniqueSlug';
 import { seatLimitForTier } from './lib/entitlements';
+import { orgHasWhiteLabel } from './lib/creditPacks';
 import { newPurge, purgeOrganization } from './lib/purge';
 import { optionalUserId, requireUser, requireUserId } from './lib/identity';
 import { assertWebhookSecret } from './lib/webhookSecret';
@@ -280,7 +281,8 @@ export const deleteOrganization = mutation({
 
 /**
  * Marque blanche totale (Agency) : domaine sur mesure, e-mail expéditeur,
- * retrait du badge Wedillybird. Réservé aux owners/admins d'une org Agency.
+ * retrait du badge Wedillybird. Réservé aux owners/admins d'une org Studio
+ * (tier `agency`) ou ayant acheté un pack 12 mariages encore actif.
  */
 export const updateWhiteLabel = mutation({
   args: {
@@ -293,7 +295,7 @@ export const updateWhiteLabel = mutation({
     await assertCanManage(ctx, args.organizationId, await requireUserId(ctx));
     const org = await ctx.db.get(args.organizationId);
     if (!org) throw new Error('NOT_FOUND');
-    if (org.subscriptionTier !== 'agency') throw new Error('FEATURE_NOT_IN_PLAN');
+    if (!orgHasWhiteLabel(org, Date.now())) throw new Error('FEATURE_NOT_IN_PLAN');
     const patch: Partial<Doc<'organizations'>> = { updatedAt: Date.now() };
     if (args.customDomain !== undefined) {
       const d = args.customDomain
@@ -422,6 +424,7 @@ export const myOrganization = query({
       customDomain: org.customDomain,
       senderEmail: org.senderEmail,
       whiteLabelFull: org.whiteLabelFull ?? false,
+      whiteLabelUntil: org.whiteLabelUntil ?? null,
       notificationPrefs: org.notificationPrefs ?? null,
       messagingDefaults: org.messagingDefaults ?? null,
       paymentsMode: org.paymentsMode ?? null,

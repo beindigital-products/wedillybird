@@ -29,9 +29,9 @@ async function setPlan(plan: Record<string, unknown>) {
 }
 
 describe('plafonds d’invitations', () => {
-  it('Essentiel : 100 passent, la 101e est refusée même si maxGuests stocké vaut 5000', async () => {
+  it('Essentiel : 120 passent, la 121e est refusée même si maxGuests stocké vaut 5000', async () => {
     await setPlan({ planTier: 'essential', maxGuests: 5000 });
-    await asOwner().mutation(api.guests.addMany, { eventId, guests: batch(100) });
+    await asOwner().mutation(api.guests.addMany, { eventId, guests: batch(120) });
     await expect(
       asOwner().mutation(api.guests.add, { eventId, fullName: 'De trop', plusOnesAllowed: 0 }),
     ).rejects.toThrow('INVITATION_LIMIT_REACHED');
@@ -40,22 +40,22 @@ describe('plafonds d’invitations', () => {
     ).rejects.toThrow('INVITATION_LIMIT_REACHED');
   });
 
-  it('Essentiel : un import de 105 invités est refusé en bloc (rien n’est écrit)', async () => {
+  it('Essentiel : un import de 125 invités est refusé en bloc (rien n’est écrit)', async () => {
     await setPlan({ planTier: 'essential' });
     await expect(
-      asOwner().mutation(api.guests.addMany, { eventId, guests: batch(105) }),
+      asOwner().mutation(api.guests.addMany, { eventId, guests: batch(125) }),
     ).rejects.toThrow('INVITATION_LIMIT_REACHED');
   });
 
-  it('Premium : 250 passent, la 251e est refusée', async () => {
+  it('Prestige : 400 passent, la 401e est refusée', async () => {
     await setPlan({ planTier: 'premium' });
-    await asOwner().mutation(api.guests.addMany, { eventId, guests: batch(250) });
+    await asOwner().mutation(api.guests.addMany, { eventId, guests: batch(400) });
     await expect(
       asOwner().mutation(api.guests.add, { eventId, fullName: 'De trop', plusOnesAllowed: 0 }),
     ).rejects.toThrow('INVITATION_LIMIT_REACHED');
   });
 
-  it('event d’agence : 150 par event', async () => {
+  it('event d’agence : 200 par event', async () => {
     const orgId = await t.run(async (ctx) =>
       ctx.db.insert('organizations', {
         name: 'Agence',
@@ -66,15 +66,15 @@ describe('plafonds d’invitations', () => {
       } as never),
     );
     await setPlan({ organizationId: orgId });
-    await asOwner().mutation(api.guests.addMany, { eventId, guests: batch(150) });
+    await asOwner().mutation(api.guests.addMany, { eventId, guests: batch(200) });
     await expect(
       asOwner().mutation(api.guests.add, { eventId, fullName: 'De trop', plusOnesAllowed: 0 }),
     ).rejects.toThrow('INVITATION_LIMIT_REACHED');
   });
 
-  it('le plafond suit le forfait : Essentiel plein, puis Premium après paiement', async () => {
+  it('le plafond suit le forfait : Essentiel plein, puis Prestige après paiement', async () => {
     await setPlan({ planTier: 'essential' });
-    await asOwner().mutation(api.guests.addMany, { eventId, guests: batch(100) });
+    await asOwner().mutation(api.guests.addMany, { eventId, guests: batch(120) });
     await setPlan({ planTier: 'premium' });
     await asOwner().mutation(api.guests.add, { eventId, fullName: 'Nouveau', plusOnesAllowed: 0 });
   });
@@ -82,10 +82,10 @@ describe('plafonds d’invitations', () => {
   it('events.getById et listByOwner exposent la vraie limite, pas 5000', async () => {
     await setPlan({ planTier: 'essential', maxGuests: 5000 });
     const ev = await asOwner().query(api.events.getById, { eventId });
-    expect(ev?.maxGuests).toBe(100);
+    expect(ev?.maxGuests).toBe(120);
     const list = await asOwner().query(api.events.listByOwner, {});
-    expect(list[0]?.maxGuests).toBe(100);
+    expect(list[0]?.maxGuests).toBe(120);
     await setPlan({ planTier: 'premium' });
-    expect((await asOwner().query(api.events.getById, { eventId }))?.maxGuests).toBe(250);
+    expect((await asOwner().query(api.events.getById, { eventId }))?.maxGuests).toBe(400);
   });
 });

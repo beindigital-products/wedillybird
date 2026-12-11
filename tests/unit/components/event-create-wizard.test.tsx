@@ -91,8 +91,9 @@ describe('EventCreateWizard — couple', () => {
     expect(screen.getByTestId('plan-option-premium')).toHaveAttribute('aria-checked', 'true');
     expect(screen.getByTestId('plan-option-essential')).toHaveAttribute('aria-checked', 'false');
     expect(screen.getByRole('button', { name: 'EventCreate.submit' })).toBeEnabled();
-    expect(screen.getByTestId('plan-option-premium')).toHaveTextContent('80,00');
-    expect(screen.getByTestId('plan-option-essential')).toHaveTextContent('40,00');
+    expect(screen.getByTestId('plan-option-premium')).toHaveTextContent('169,00');
+    expect(screen.getByTestId('plan-option-signature')).toHaveTextContent('99,00');
+    expect(screen.getByTestId('plan-option-essential')).toHaveTextContent('59,00');
     expect(screen.getByTestId('plan-option-essential')).not.toHaveTextContent('€');
   });
 

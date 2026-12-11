@@ -482,7 +482,9 @@ export const create = mutation({
      * forfait" du wizard). Devient le `planTier` officiel après paiement
      * réussi via Stripe Checkout.
      */
-    pendingPlanTier: v.optional(v.union(v.literal('essential'), v.literal('premium'))),
+    pendingPlanTier: v.optional(
+      v.union(v.literal('essential'), v.literal('signature'), v.literal('premium')),
+    ),
     organizationId: v.optional(v.id('organizations')),
     currency: v.optional(BUDGET_CURRENCY),
     /** État/province déclaré à la création (cf. `events.weddingState`). Optionnel. */
@@ -657,7 +659,7 @@ export const getById = query({
  */
 export type PaygPublishGateInput = {
   event: {
-    planTier?: 'essential' | 'premium';
+    planTier?: 'essential' | 'signature' | 'premium';
     organizationId?: Id<'organizations'>;
   };
   organization: {
@@ -1085,8 +1087,8 @@ export type EventListItem = {
   eventDate: number;
   timezone: string;
   status: 'draft' | 'active' | 'archived' | 'cancelled';
-  planTier?: 'essential' | 'premium';
-  pendingPlanTier?: 'essential' | 'premium';
+  planTier?: 'essential' | 'signature' | 'premium';
+  pendingPlanTier?: 'essential' | 'signature' | 'premium';
   paidAt?: number;
   galleryExpiresAt?: number;
   maxGuests: number;

@@ -22,7 +22,7 @@ export function LandingCoupleSide() {
       <div className="container-wide">
         <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
           <div>
-            <SectionKicker n="04">{t('kicker')}</SectionKicker>
+            <SectionKicker n="07">{t('kicker')}</SectionKicker>
             <div className="mt-6">
               <SectionTitle>{t('title')}</SectionTitle>
             </div>

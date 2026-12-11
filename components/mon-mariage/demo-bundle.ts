@@ -7,6 +7,7 @@ import type { MmBundle, MmGuest, MmRsvpStatus } from '@/lib/mon-mariage/types';
 import { fromIsoDate, toMinor } from '@/lib/mon-mariage/adapt';
 import {
   MC_ACTIVE,
+  MC_PLAN_TIER,
   MC_COUPLE,
   MC_GUESTS,
   MC_INVOICES,
@@ -54,7 +55,7 @@ export function buildDemoBundle(): MmBundle {
       budgetEnvelopeMinor: toMinor(22000),
       venue: { name: MC_COUPLE.venue, address: MC_COUPLE.venue },
       status: 'active',
-      planTier: MC_ACTIVE.planId === 'premium' ? 'premium' : 'essential',
+      planTier: MC_PLAN_TIER[MC_ACTIVE.planId],
       pendingPlanTier: null,
       paidAt: fromIsoDate(MC_ACTIVE.purchasedAt),
       maxGuests: MC_ACTIVE.guestCap,

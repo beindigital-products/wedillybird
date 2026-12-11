@@ -84,22 +84,22 @@ describe('tarif upsell HD', () => {
 describe('priceIdForPostEventUpsell', () => {
   const KEYS = [
     'STRIPE_PRICE_POST_EVENT_UPSELL',
-    'STRIPE_PRICE_POST_EVENT_UPSELL_EUR',
-    'STRIPE_PRICE_POST_EVENT_UPSELL_USD',
-    'STRIPE_PRICE_POST_EVENT_UPSELL_MAD',
+    'STRIPE_PRICE_V3_POST_EVENT_UPSELL_EUR',
+    'STRIPE_PRICE_V3_POST_EVENT_UPSELL_USD',
+    'STRIPE_PRICE_V3_POST_EVENT_UPSELL_MAD',
   ];
   afterEach(() => {
     for (const k of KEYS) delete process.env[k];
   });
 
   it('préfère la clé par devise', () => {
-    process.env.STRIPE_PRICE_POST_EVENT_UPSELL_USD = 'price_usd';
+    process.env.STRIPE_PRICE_V3_POST_EVENT_UPSELL_USD = 'price_usd';
     expect(priceIdForPostEventUpsell('USD')).toBe('price_usd');
   });
 
-  it('retombe sur l_alias EUR sans suffixe', () => {
+  it('ignore l_alias v2 sans suffixe (montant USD changé en v3)', () => {
     process.env.STRIPE_PRICE_POST_EVENT_UPSELL = 'price_eur_legacy';
-    expect(priceIdForPostEventUpsell('EUR')).toBe('price_eur_legacy');
+    expect(priceIdForPostEventUpsell('EUR')).toBeUndefined();
   });
 
   it('renvoie undefined pour XOF / TND (pas de processeur)', () => {

@@ -15,7 +15,7 @@ interface Event {
   eventDate: number;
   timezone: string;
   status: EventStatus;
-  planTier: 'essential' | 'premium' | undefined;
+  planTier: 'essential' | 'signature' | 'premium' | undefined;
   maxGuests: number;
   venue?: { name: string; address: string };
   updatedAt: number;
@@ -179,17 +179,17 @@ function StatusBadge({ status, t }: { status: EventStatus; t: (k: string) => str
   );
 }
 
-function PlanBadge({ tier }: { tier: 'essential' | 'premium' }) {
+function PlanBadge({ tier }: { tier: 'essential' | 'signature' | 'premium' }) {
   return (
     <span
       className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-[9px] tracking-[0.18em] uppercase"
       style={{
-        background: tier === 'premium' ? 'oklch(92% 0.035 80)' : 'oklch(95% 0.025 22)',
-        color: tier === 'premium' ? 'oklch(58% 0.075 80)' : 'var(--color-blush-700)',
+        background: tier === 'essential' ? 'oklch(95% 0.025 22)' : 'oklch(92% 0.035 80)',
+        color: tier === 'essential' ? 'var(--color-blush-700)' : 'oklch(58% 0.075 80)',
       }}
     >
       <span aria-hidden>✦</span>
-      {tier === 'premium' ? 'Premium' : 'Essentiel'}
+      {tier === 'premium' ? 'Prestige' : tier === 'signature' ? 'Signature' : 'Essentiel'}
     </span>
   );
 }

@@ -40,19 +40,20 @@ export default defineSchema({
      */
     compedEventPlan: v.optional(
       v.object({
-        tier: v.union(v.literal('essential'), v.literal('premium')),
+        tier: v.union(v.literal('essential'), v.literal('signature'), v.literal('premium')),
         grantedBy: v.id('users'),
         grantedAt: v.number(),
         affiliateId: v.optional(v.id('affiliates')),
         reason: v.optional(v.string()),
       }),
     ),
-    // For couples: 'essential' | 'premium' (per-event, set on payment).
+    // For couples: 'essential' | 'signature' | 'premium' (per-event, set on payment).
     // For pros: 'starter' | 'business' | 'agency' (subscription).
     // Note: 'free' was removed in the pricing alignment v2 (avril 2026).
     planTier: v.optional(
       v.union(
         v.literal('essential'),
+        v.literal('signature'),
         v.literal('premium'),
         v.literal('starter'),
         v.literal('business'),
@@ -81,6 +82,8 @@ export default defineSchema({
     customDomain: v.optional(v.string()),
     senderEmail: v.optional(v.string()),
     whiteLabelFull: v.optional(v.boolean()),
+    /** Marque blanche offerte par un pack 12 mariages : échéance (ms). */
+    whiteLabelUntil: v.optional(v.number()),
     /** Préférences de notification par type (e-mail / in-app). */
     notificationPrefs: v.optional(
       v.object({
@@ -205,6 +208,9 @@ export default defineSchema({
       v.literal('MAD'),
       v.literal('TND'),
     ),
+    /** Pack acheté (grille v3) et crédits posés. Absents = achat unitaire historique. */
+    pack: v.optional(v.union(v.literal('single'), v.literal('pack5'), v.literal('pack12'))),
+    credits: v.optional(v.number()),
     createdAt: v.number(),
   })
     .index('by_session', ['stripeSessionId'])
@@ -384,14 +390,18 @@ export default defineSchema({
       v.literal('cancelled'),
     ),
     // Set when the owner pays for one of the two B2C plans. Absent = unpaid draft.
-    planTier: v.optional(v.union(v.literal('essential'), v.literal('premium'))),
+    planTier: v.optional(
+      v.union(v.literal('essential'), v.literal('signature'), v.literal('premium')),
+    ),
     /**
      * Plan envisagé par le couple, devient `planTier` officiel après paiement
      * Stripe. Persisté dès la création de l'event pour pré-remplir le checkout
      * et permettre de payment-gater la publication. Reset quand le paiement
      * succeeds (`planTier` prend le relais).
      */
-    pendingPlanTier: v.optional(v.union(v.literal('essential'), v.literal('premium'))),
+    pendingPlanTier: v.optional(
+      v.union(v.literal('essential'), v.literal('signature'), v.literal('premium')),
+    ),
     paidAt: v.optional(v.number()),
     /**
      * Forfait OFFERT par l'équipe (partenariat, geste commercial, compte de
@@ -832,7 +842,7 @@ export default defineSchema({
      */
     kind: v.optional(v.union(v.literal('plan'), v.literal('post_event_upsell'))),
     // Forfait acheté. Absent pour un paiement `post_event_upsell`.
-    plan: v.optional(v.union(v.literal('essential'), v.literal('premium'))),
+    plan: v.optional(v.union(v.literal('essential'), v.literal('signature'), v.literal('premium'))),
     currency: v.union(
       v.literal('EUR'),
       v.literal('USD'),
@@ -1687,7 +1697,9 @@ export default defineSchema({
     /** Forfait offert. Starter par défaut : de quoi tester, pas d'exploiter. */
     grantTier: v.union(v.literal('starter'), v.literal('business'), v.literal('agency')),
     /** Forfait particulier offert quand `kind === 'couple'`. */
-    grantEventTier: v.optional(v.union(v.literal('essential'), v.literal('premium'))),
+    grantEventTier: v.optional(
+      v.union(v.literal('essential'), v.literal('signature'), v.literal('premium')),
+    ),
     /** Durée du cadeau, en mois calendaires. */
     grantMonths: v.number(),
     /** Échéance du LIEN — distincte de la durée du compte qu'il ouvre. */

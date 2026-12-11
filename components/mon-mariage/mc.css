@@ -1600,6 +1600,11 @@
     align-items: stretch;
   }
 }
+@media (min-width: 1040px) {
+  .mc-plans {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
 .mc-plan-card {
   position: relative;
   display: flex;

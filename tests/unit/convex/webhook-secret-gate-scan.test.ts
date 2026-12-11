@@ -159,7 +159,6 @@ const ALLOW_LIST = new Set<string>([
   // --- Self-service agence sur SES PROPRES réglages (assertCanManage /
   // ownership), jamais un callback provider ---
   'organizations.ts:setPaymentsSettings',
-  'organizations.ts:updateWhiteLabel', // vérifie subscriptionTier == 'agency'
   'organizations.ts:invite', // vérifie seatLimitForTier(subscriptionTier)
   'organizations.ts:reactivateMember', // idem
   'organizations.ts:setConnectAccount',

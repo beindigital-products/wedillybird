@@ -9,7 +9,7 @@ interface CheckoutAmount {
   credit: number;
 }
 
-const RANK: Record<PlanTier, number> = { essential: 0, premium: 1 };
+const RANK: Record<PlanTier, number> = { essential: 0, signature: 1, premium: 2 };
 
 /**
  * Montant du checkout d'un forfait (FON-009).

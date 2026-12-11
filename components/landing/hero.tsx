@@ -3,21 +3,20 @@ import { HeroStage } from './hero-stage';
 /**
  * Landing — Hero V7 (refonte déc. 2026) : une page, deux portes.
  *
- * La stratégie de lancement vise d'abord les wedding planners indépendants
- * (`.context/strategie-marketing-2026-12.md`, §4.1) sans abandonner les
- * couples. Le hero porte donc un sélecteur d'audience à la place du surtitre :
+ * Cible première : les wedding planners (décision fondateur du 2026-12-10,
+ * doc « Script marketing et tarification 2027 », §4.6). Le hero porte un
+ * sélecteur d'audience à la place du surtitre :
  *
- *  - « Je me marie » (défaut, rendu serveur) : titre historique conservé,
- *    téléphone qui rejoue la plaque filmée du Sceau, tirages inclinés.
- *  - « J'organise des mariages » : la catégorie où Wedillybird est seul — les
- *    invités, de l'invitation à l'entrée de la salle — le prix au mariage, et
- *    un tableau du jour J à la place du téléphone.
+ *  - « J'organise des mariages » (défaut, rendu serveur) : la promesse du
+ *    script, le prix « 79 € HT par mariage, sans abonnement », une démo de
+ *    15 minutes et l'invitation de démonstration, un tableau du jour J.
+ *  - « Je me marie » : titre couple, téléphone qui rejoue la plaque du Sceau.
  *
  * Contrainte d'audit (sept. 2026) : le CTA principal reste visible SANS
  * scroller à 1440×900 et 390×844, bannière cookies comprise. Le sélecteur
  * remplace le surtitre, il n'ajoute pas de hauteur.
  *
- * Le contenu « couple » est celui du premier rendu : le titre est visible sans
+ * Le contenu « planner » est celui du premier rendu : le titre est visible sans
  * attendre l'hydratation (PERF-001).
  */
 export function LandingHero() {

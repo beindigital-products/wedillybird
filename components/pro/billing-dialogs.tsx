@@ -3,7 +3,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Coins, AlertTriangle, X, ShieldCheck, Info, XCircle, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, X, Info, XCircle, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SubmitButton } from '@/components/pro/submit-button';
 
@@ -142,7 +142,7 @@ export function BillingDialog({
 }
 
 /** Bloc récapitulatif (lignes label / valeur + total). */
-export function RecapRow({
+function RecapRow({
   label,
   value,
   total,
@@ -181,76 +181,11 @@ export function RecapRow({
   );
 }
 
-export function RecapCard({ children }: { children: ReactNode }) {
+function RecapCard({ children }: { children: ReactNode }) {
   return (
     <div className="flex flex-col rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface-elevated)] px-4 py-2.5">
       {children}
     </div>
-  );
-}
-
-/* ------------------------------ Acheter un crédit PAYG ------------------------------ */
-
-export function BuyCreditButton({
-  label,
-  priceLabel,
-  action,
-}: {
-  label: string;
-  priceLabel: string;
-  action: () => void | Promise<void>;
-}) {
-  const t = useTranslations('Pro.main');
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <Button
-        type="button"
-        variant="outline"
-        size="md"
-        data-testid="buy-payg"
-        onClick={() => setOpen(true)}
-      >
-        {label}
-      </Button>
-      {open ? (
-        <BillingDialog
-          Icon={Coins}
-          eyebrow="Pay-as-you-go"
-          title={t('billing.buyCreditTitle')}
-          intro={t.rich('billing.buyCreditIntro', {
-            b: (chunks) => <b className="text-[color:var(--color-foreground)]">{chunks}</b>,
-          })}
-          onClose={() => setOpen(false)}
-          footer={
-            <>
-              <Button type="button" variant="ghost" size="md" onClick={() => setOpen(false)}>
-                {t('billing.cancel')}
-              </Button>
-              <form action={action}>
-                <SubmitButton variant="primary" size="md" data-testid="buy-payg-confirm">
-                  <Coins className="h-4 w-4" strokeWidth={1.9} aria-hidden />
-                  {t('billing.pay', { price: priceLabel })}
-                </SubmitButton>
-              </form>
-            </>
-          }
-        >
-          <RecapCard>
-            <RecapRow label={t('billing.oneEventCredit')} value={priceLabel} />
-            <RecapRow label={t('billing.total')} value={priceLabel} total />
-          </RecapCard>
-          <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-[color:var(--color-muted-foreground)]">
-            <ShieldCheck
-              className="mt-0.5 h-3 w-3 flex-shrink-0 text-[color:var(--color-sage-500)]"
-              strokeWidth={1.9}
-              aria-hidden
-            />
-            {t('billing.securePaymentNote')}
-          </p>
-        </BillingDialog>
-      ) : null}
-    </>
   );
 }
 

@@ -32,7 +32,8 @@ export default async function SeatingPrintPage({
   const event = await loadEventOrNotFound(convex, eventId);
 
   // Même gate que la page seating : Premium/Pro uniquement.
-  const canUseSeating = event.planTier === 'premium' || Boolean(event.organizationId);
+  const canUseSeating =
+    event.planTier === 'premium' || event.planTier === 'signature' || Boolean(event.organizationId);
   if (!canUseSeating) notFound();
 
   const plan = await convex.query(convexApi.getSeatingPlan, {

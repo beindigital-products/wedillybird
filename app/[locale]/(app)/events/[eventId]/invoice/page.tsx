@@ -14,7 +14,7 @@ import { pageTitle } from '@/lib/seo/page-title';
 export const generateMetadata = pageTitle('eventInvoice');
 
 type PaymentStatus = 'pending' | 'succeeded' | 'failed' | 'cancelled';
-type PlanTier = 'essential' | 'premium';
+type PlanTier = 'essential' | 'signature' | 'premium';
 
 const STATUS_STYLES: Record<PaymentStatus, { bg: string; fg: string; dot: string }> = {
   succeeded: {
@@ -81,6 +81,7 @@ export default async function EventInvoicePage({
 
   const planLabel: Record<PlanTier, string> = {
     essential: t('planEssential'),
+    signature: t('planSignature'),
     premium: t('planPremium'),
   };
   const statusLabel: Record<PaymentStatus, string> = {

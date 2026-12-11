@@ -10,14 +10,17 @@ import { detectCountryFromHeaders, routePayment } from '@/lib/payments/country';
 import { getPaymentDriver } from '@/lib/payments';
 import { createOneTimeAmountCoupon } from '@/lib/payments/drivers/stripe';
 import { splitOrderDiscounts } from '@/lib/payments/affiliate-discount';
-import { GUEST_CAP_ESSENTIAL } from '@/convex/lib/guestCap';
+import { GUEST_CAP_ESSENTIAL, GUEST_CAP_SIGNATURE } from '@/convex/lib/guestCap';
 import { captureServer, EVENTS } from '@/lib/analytics/posthog-server';
 
-const PLAN_GUEST_CAP = { essential: GUEST_CAP_ESSENTIAL } as const;
+const PLAN_GUEST_CAP: Partial<Record<'essential' | 'signature' | 'premium', number>> = {
+  essential: GUEST_CAP_ESSENTIAL,
+  signature: GUEST_CAP_SIGNATURE,
+};
 
 const bodySchema = z.object({
   eventId: z.string().min(1),
-  plan: z.enum(['essential', 'premium']),
+  plan: z.enum(['essential', 'signature', 'premium']),
   currency: z.enum(['EUR', 'USD', 'MAD']).optional(),
 });
 
@@ -55,11 +58,13 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   // FON2-001 : l'Essentiel ne s'achète pas au-dessus de son plafond d'invités
-  // (un event au Premium choisi accepte 250 invités tant que rien n'est payé).
+  // (un event au Prestige choisi accepte 400 invités tant que rien n'est payé).
+  // Même règle pour Signature (250).
   const guestCount = event.guestCount ?? 0;
-  if (plan === 'essential' && guestCount > PLAN_GUEST_CAP.essential) {
+  const planCap = PLAN_GUEST_CAP[plan];
+  if (planCap !== undefined && guestCount > planCap) {
     return NextResponse.json(
-      { error: 'GUEST_LIMIT_EXCEEDED', guestCount, cap: PLAN_GUEST_CAP.essential },
+      { error: 'GUEST_LIMIT_EXCEEDED', guestCount, cap: planCap },
       { status: 409 },
     );
   }

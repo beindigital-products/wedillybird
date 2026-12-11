@@ -180,18 +180,25 @@ export default async function EventDetailPage({
   const planTier = event.planTier;
   const pendingPlanTier = event.pendingPlanTier;
   const isPaid = !!planTier;
+  const PAID_LABEL_KEY = {
+    essential: 'planEssential',
+    signature: 'planSignature',
+    premium: 'planPremium',
+  } as const;
+  const PENDING_LABEL_KEY = {
+    essential: 'planEssentialPending',
+    signature: 'planSignaturePending',
+    premium: 'planPremiumPending',
+  } as const;
   const planLabel = planTier
-    ? planTier === 'premium'
-      ? t('planPremium')
-      : t('planEssential')
+    ? t(PAID_LABEL_KEY[planTier])
     : pendingPlanTier
-      ? pendingPlanTier === 'premium'
-        ? t('planPremiumPending')
-        : t('planEssentialPending')
+      ? t(PENDING_LABEL_KEY[pendingPlanTier])
       : t('planNone');
-  const STANDARD_RETENTION_MS: Record<'essential' | 'premium', number> = {
+  const STANDARD_RETENTION_MS: Record<'essential' | 'signature' | 'premium', number> = {
     essential: 30 * 24 * 60 * 60 * 1000,
-    premium: 180 * 24 * 60 * 60 * 1000,
+    signature: 30 * 24 * 60 * 60 * 1000,
+    premium: 365 * 24 * 60 * 60 * 1000,
   };
   const hasUpsell =
     !!planTier &&
@@ -691,7 +698,7 @@ function PlanBadge({
   activateLabel,
   coveredByOrganization = false,
 }: {
-  tier: 'essential' | 'premium' | undefined;
+  tier: 'essential' | 'signature' | 'premium' | undefined;
   label: string;
   upsellSuffix: string | null;
   activateLabel: string;

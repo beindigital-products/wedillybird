@@ -20,40 +20,25 @@ import {
   openCustomerPortal,
 } from '@/lib/payments/drivers/stripe';
 import {
+  isProCreditPack,
+  isSubscriptionOffered,
   isSubscriptionTier,
   isSubscriptionBilling,
-  priceIdForTier,
-  type SubscriptionTier,
   type SubscriptionBilling,
 } from '@/lib/payments/subscriptions';
 import { detectCountryFromHeaders, routePayment } from '@/lib/payments/country';
 import type { Currency } from '@/lib/payments/plans';
 
 /**
- * Devise de facturation d'un abonnement pro, dérivée du PAYS de facturation
- * (géoIP), pas de la langue d'UI — cf. `.context/pricing-v2.md` § « Règle
- * devise ». Corrige le mismatch historique où le pro US voyait « $99/mo » mais
- * était débité 99 € (la devise n'était jamais transmise → fallback EUR).
- *
- * Filet de sécurité : on ne facture dans la devise géo que si un Stripe Price
- * est bien configuré pour elle (`STRIPE_PRICE_<TIER>[_ANNUAL]_<CURRENCY>`) ;
- * sinon on retombe sur EUR. Ça évite un crash `MISSING_…` si le code est
- * déployé avant que la sync Stripe (`scripts/sync-stripe-prices.ts`) n'ait créé
- * les Prices USD et posé les env vars.
+ * Devise de facturation pro, dérivée du PAYS de facturation (géoIP), jamais de
+ * la langue d'UI (CLAUDE.md, règle devise). Grille v3 : le Studio et les packs
+ * de crédits ont un montant catalogue en EUR et en USD, facturable via
+ * `price_data` même sans Stripe Price configuré. Toute autre devise retombe
+ * sur EUR.
  */
-async function resolveProBillingCurrency(
-  tier: SubscriptionTier,
-  billing: SubscriptionBilling,
-): Promise<Currency> {
+async function resolveProBillingCurrency(): Promise<Currency> {
   const country = detectCountryFromHeaders(await headers());
-  const preferred = routePayment(country).currency;
-  if (preferred === 'EUR') return 'EUR';
-  try {
-    priceIdForTier(tier, billing, preferred);
-    return preferred;
-  } catch {
-    return 'EUR';
-  }
+  return routePayment(country).currency === 'USD' ? 'USD' : 'EUR';
 }
 
 async function appOrigin(): Promise<string> {
@@ -100,16 +85,19 @@ export async function subscribeAction(formData: FormData): Promise<void> {
   if (typeof tierRaw !== 'string' || !isSubscriptionTier(tierRaw)) {
     billingError('invalid_tier');
   }
-  const tier: SubscriptionTier = tierRaw;
+  const tier = tierRaw;
 
   const billingRaw = formData.get('billing');
-  const billing: SubscriptionBilling = isSubscriptionBilling(billingRaw) ? billingRaw : 'monthly';
+  const billing: SubscriptionBilling = isSubscriptionBilling(billingRaw) ? billingRaw : 'annual';
+  // Grille v3 : seul le Studio annuel est encore vendu. Les anciens abonnés
+  // gèrent leur formule depuis le Customer Portal.
+  if (!isSubscriptionOffered(tier, billing)) billingError('invalid_tier');
 
   let url: string;
   try {
     const user = await convex.query(convexApi.getUserById, {});
     if (!user?.email) return billingError('email_required');
-    const currency = await resolveProBillingCurrency(tier, billing);
+    const currency = await resolveProBillingCurrency();
     const origin = await appOrigin();
     const checkout = await createSubscriptionCheckout({
       organizationId: org.organizationId,
@@ -131,26 +119,25 @@ export async function subscribeAction(formData: FormData): Promise<void> {
 }
 
 /**
- * Achat Pay-as-you-go pro (one-shot 69 €). Crédite l'organisation de +1 event
- * activable sans abonnement. Le webhook Stripe finalise la transaction et
- * appelle `paygPurchases:markPurchase` côté Convex.
+ * Achat d'un pack de crédits mariage (1, 5 ou 12 — grille v3, prix HT). Le
+ * webhook Stripe finalise la transaction et appelle
+ * `paygPurchases:markPurchase`, qui pose les crédits du pack.
  */
-export async function payAsYouGoAction(): Promise<void> {
+export async function payAsYouGoAction(formData?: FormData): Promise<void> {
   const { session, convex, billing: org } = await requireBillingManager();
+  const packRaw = formData?.get('pack');
+  const pack = isProCreditPack(packRaw) ? packRaw : 'single';
 
   let url: string;
   try {
     const user = await convex.query(convexApi.getUserById, {});
     if (!user?.email) return billingError('email_required');
     const origin = await appOrigin();
-    // Devise = pays de facturation (géoIP), avec fallback EUR si le Price PAYG USD
-    // n'est pas configuré (même logique de sécurité que les abonnements).
-    const preferred = routePayment(detectCountryFromHeaders(await headers())).currency;
-    const currency: Currency =
-      preferred === 'USD' && process.env.STRIPE_PRICE_PAYG_EVENT_USD ? 'USD' : 'EUR';
+    const currency = await resolveProBillingCurrency();
     const checkout = await createPaygCheckout({
       organizationId: org.organizationId,
       requesterId: session.userId,
+      pack,
       currency,
       customerEmail: user.email,
       stripeCustomerId: org.stripeCustomerId ?? undefined,

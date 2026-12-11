@@ -3,6 +3,7 @@ import { mutation, query } from './_generated/server';
 import { internal } from './_generated/api';
 import { assertWebhookSecret } from './lib/webhookSecret';
 import { requireUserId } from './lib/identity';
+import { CREDIT_PACK, CREDIT_PACK_GRANTS, nextWhiteLabelUntil } from './lib/creditPacks';
 
 const CURRENCY = v.union(
   v.literal('EUR'),
@@ -27,6 +28,8 @@ export const markPurchase = mutation({
     webhookSecret: v.string(),
     organizationId: v.id('organizations'),
     requesterId: v.id('users'),
+    /** Pack acheté (grille v3). Absent = ancien achat unitaire. */
+    pack: v.optional(CREDIT_PACK),
     stripeSessionId: v.string(),
     amountMinor: v.number(),
     currency: CURRENCY,
@@ -45,18 +48,24 @@ export const markPurchase = mutation({
     if (!org) throw new Error('ORGANIZATION_NOT_FOUND');
 
     const now = Date.now();
+    const pack = args.pack ?? 'single';
+    const grant = CREDIT_PACK_GRANTS[pack];
     await ctx.db.insert('paygPurchases', {
       organizationId: args.organizationId,
       requesterId: args.requesterId,
       stripeSessionId: args.stripeSessionId,
       amountMinor: args.amountMinor,
       currency: args.currency,
+      pack,
+      credits: grant.credits,
       createdAt: now,
     });
 
     const currentCredits = org.paygCredits ?? 0;
+    const whiteLabelUntil = nextWhiteLabelUntil(org.whiteLabelUntil, grant.whiteLabelMonths, now);
     await ctx.db.patch(args.organizationId, {
-      paygCredits: currentCredits + 1,
+      paygCredits: currentCredits + grant.credits,
+      ...(whiteLabelUntil !== org.whiteLabelUntil ? { whiteLabelUntil } : {}),
       updatedAt: now,
     });
 
@@ -72,7 +81,7 @@ export const markPurchase = mutation({
         organizationName: org.name,
         kind: 'payg-credit-activated' as const,
         detailKey: 'paygCreditDetail',
-        detailVars: { credits: currentCredits + 1 },
+        detailVars: { credits: currentCredits + grant.credits },
         ctaLabelKey: 'paygCreditActivated',
         ctaUrl: `${baseUrl.replace(/\/$/, '')}/pro/billing`,
         locale: owner.locale,
@@ -135,6 +144,8 @@ export const listByOrganization = query({
         amountMinor: p.amountMinor,
         currency: p.currency,
         stripeSessionId: p.stripeSessionId,
+        pack: p.pack ?? 'single',
+        credits: p.credits ?? 1,
         createdAt: p.createdAt,
       }));
   },

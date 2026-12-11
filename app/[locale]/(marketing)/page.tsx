@@ -6,7 +6,8 @@ import { Link } from '@/i18n/navigation';
 import { LenisProvider } from '@/components/landing/lenis-provider';
 import { HeaderCta } from '@/components/landing/header-cta';
 import { LandingHero } from '@/components/landing/hero';
-import { LandingManifesto } from '@/components/landing/manifesto';
+import { LandingPricingPros } from '@/components/landing/pricing-pros';
+import { ProsWhiteLabel } from '@/components/pros/pros-whitelabel';
 import { LandingRibbon } from '@/components/landing/ribbon';
 import { LandingGuestJourney } from '@/components/landing/guest-journey';
 import { LandingCoupleSide } from '@/components/landing/couple-side';
@@ -65,15 +66,18 @@ export async function generateMetadata({
  * couple et le wedding planner indépendant payé au mariage.
  *
  * Structure narrative :
- *  01. Hero à deux portes (sélecteur « Je me marie / J'organise des mariages »)
+ * Cible première : les wedding planners (décision du 2026-12-10). Trame du
+ * doc « Script marketing et tarification 2027 », §4.6 :
+ *  01. Hero, onglet « J'organise des mariages » par défaut
  *  —   Ruban défilant (univers + ce que comprend le produit)
- *  02. Le parcours de l'invité (téléphone collé, 4 écrans au fil du scroll)
- *  03. Les univers (galerie de 5 tirages qui s'ouvrent au survol → /demo)
- *  04. De votre côté (tableau de bord du couple en maquettes)
- *  05. Wedding planners (le tableur ligne à ligne, prix au mariage, fondateurs)
- *  06. Manifeste (une phrase + diptyque Hier / Avec Wedillybird)
- *  07. Tarifs (geoIP auto)
- *  08. FAQ (deux colonnes)
+ *  02. Le problème : le tableur ligne à ligne, prix au mariage, packs
+ *  03. Du message à l'entrée (téléphone collé, 4 écrans au fil du scroll)
+ *  04. Les univers (5 tirages qui s'ouvrent → /demo)
+ *  05. Votre marque (marque blanche en 3 niveaux)
+ *  06. Tarifs pros (1 mariage, packs 5 et 12, Studio, HT)
+ *  07. Côté couple (tableau de bord du couple)
+ *  08. Tarifs couples (Essentiel, Signature, Prestige)
+ *  09. FAQ (deux colonnes)
  *  Épilogue. CTA final + footer
  *
  * Smooth scroll Lenis sur toute la landing.
@@ -181,11 +185,12 @@ function LandingShell({ defaultCurrency }: { defaultCurrency: Currency }) {
       <main id="main-content" className="flex-1" tabIndex={-1}>
         <LandingHero />
         <LandingRibbon />
+        <LandingProsBand defaultCurrency={defaultCurrency} />
         <LandingGuestJourney />
         <LandingUniversesShowcase />
+        <ProsWhiteLabel folio="05" id="brand" />
+        <LandingPricingPros defaultCurrency={defaultCurrency} folio="06" />
         <LandingCoupleSide />
-        <LandingProsBand defaultCurrency={defaultCurrency} />
-        <LandingManifesto />
         <LandingPricingCards defaultCurrency={defaultCurrency} />
         <LandingFaqAccordion />
         <LandingCtaFinal />

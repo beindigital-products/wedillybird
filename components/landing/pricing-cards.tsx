@@ -9,18 +9,31 @@ import { analytics } from '@/lib/analytics/posthog-client';
 import {
   PLANS,
   formatAmount,
+  formatHeadlineAmount,
   getPlanPrice,
   getUpsellPrice,
   priceFontSizeClamp,
+  PLAN_ORDER,
   type Currency,
+  type PlanTier,
 } from '@/lib/payments/plans';
 import { useEffectiveCurrency } from '@/stores/currency-store';
 import { cn } from '@/lib/cn';
 import { inViewOnce, scrollReveal, scrollRevealParent } from '@/lib/motion/presets';
 import { SectionKicker } from './section-kicker';
 
-const ESSENTIAL_KEY_SET = new Set(PLANS.essential.featureKeys);
-const PREMIUM_ONLY_KEYS = PLANS.premium.featureKeys.filter((k) => !ESSENTIAL_KEY_SET.has(k));
+/** Features propres à chaque formule (celles de la formule précédente exclues). */
+const EXTRA_KEYS: Record<PlanTier, readonly string[]> = {
+  essential: PLANS.essential.featureKeys,
+  signature: PLANS.signature.featureKeys.filter((k) => !PLANS.essential.featureKeys.includes(k)),
+  premium: PLANS.premium.featureKeys.filter((k) => !PLANS.signature.featureKeys.includes(k)),
+};
+
+/** Libellé « Tout X, plus : » affiché en tête des formules supérieures. */
+const INHERIT_KEY: Partial<Record<PlanTier, 'allEssentialIncluded' | 'allSignatureIncluded'>> = {
+  signature: 'allEssentialIncluded',
+  premium: 'allSignatureIncluded',
+};
 
 interface Props {
   /**
@@ -31,7 +44,7 @@ interface Props {
 }
 
 /**
- * Landing — Pricing 2 cards V3.
+ * Landing — Pricing 3 cartes (grille v3 : Essentiel, Signature, Prestige).
  *
  * EUR est la source de vérité. Le composant affiche les montants convertis
  * dans la devise effective (override utilisateur via le store, sinon devise
@@ -42,20 +55,19 @@ export function LandingPricingCards({ defaultCurrency }: Props) {
   const locale = useLocale();
   // getPlanPrice/getUpsellPrice appliquent l'override USD marché (cf. plans.ts)
   // avant de retomber sur la conversion EUR pour les autres devises.
-  const prices = {
-    essential: formatAmount(getPlanPrice('essential', currency), currency, locale),
-    premium: formatAmount(getPlanPrice('premium', currency), currency, locale),
-  };
+  const priceOf = (tier: PlanTier) =>
+    formatHeadlineAmount(getPlanPrice(tier, currency), currency, locale);
   const upsellPriceLabel = formatAmount(getUpsellPrice(currency), currency, locale);
 
   const t = useTranslations('Landing');
   const tPlans = useTranslations('Plans');
   const tCommon = useTranslations('Common');
 
-  const tiers = [
-    { tier: 'essential' as const, price: prices.essential, recommended: false },
-    { tier: 'premium' as const, price: prices.premium, recommended: true },
-  ];
+  const tiers = PLAN_ORDER.map((tier) => ({
+    tier,
+    price: priceOf(tier),
+    recommended: tier === 'signature',
+  }));
 
   return (
     <section
@@ -71,7 +83,7 @@ export function LandingPricingCards({ defaultCurrency }: Props) {
           className="mx-auto mb-14 flex max-w-3xl flex-col items-center gap-3 text-center"
         >
           <motion.div variants={scrollReveal} className="mb-3">
-            <SectionKicker n="07" align="center">
+            <SectionKicker n="08" align="center">
               {t('pricing.kicker')}
             </SectionKicker>
           </motion.div>
@@ -99,10 +111,9 @@ export function LandingPricingCards({ defaultCurrency }: Props) {
           whileInView="visible"
           viewport={inViewOnce}
           variants={scrollRevealParent}
-          className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2"
+          className="mx-auto grid max-w-6xl gap-6 md:grid-cols-3"
         >
           {tiers.map(({ tier, price, recommended }) => {
-            const plan = PLANS[tier];
             return (
               <motion.article
                 key={tier}
@@ -117,7 +128,7 @@ export function LandingPricingCards({ defaultCurrency }: Props) {
                     : 'border border-[color:var(--color-border)] bg-white shadow-[var(--shadow-soft)] [@media(hover:hover)]:hover:-translate-y-1 [@media(hover:hover)]:hover:border-[color:var(--color-border-strong)]',
                 )}
               >
-                {/* Sparkle gold qui traverse au hover (Premium only).
+                {/* Sparkle gold qui traverse au hover (formule recommandée).
                     Wrapper dédié avec overflow-hidden + rounded-3xl pour
                     contenir le sparkle SANS couper le badge externe. */}
                 {recommended && (
@@ -180,46 +191,31 @@ export function LandingPricingCards({ defaultCurrency }: Props) {
                 </div>
 
                 <ul className="flex flex-col gap-2.5 text-sm">
-                  {tier === 'premium' ? (
-                    <>
-                      <li className="-mx-1 rounded-lg border border-dashed border-[color:var(--color-gold-300)] bg-[color:var(--color-blush-50)] px-3 py-2">
-                        <span
-                          aria-hidden
-                          className="font-display mr-2 text-[color:var(--color-gold-700)] italic"
-                        >
-                          +
-                        </span>
-                        <span className="font-medium text-[color:var(--color-ink-900)]">
-                          {tPlans('allEssentialIncluded')}
-                        </span>
-                      </li>
-                      {PREMIUM_ONLY_KEYS.map((key) => (
-                        <li key={key} className="flex items-start gap-2.5">
-                          <Check
-                            aria-hidden
-                            className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[color:var(--color-gold-700)]"
-                            strokeWidth={2}
-                          />
-                          <span className="leading-relaxed text-[color:var(--color-ink-700)]">
-                            {tPlans(`features.${key}` as const)}
-                          </span>
-                        </li>
-                      ))}
-                    </>
-                  ) : (
-                    plan.featureKeys.map((key) => (
-                      <li key={key} className="flex items-start gap-2.5">
-                        <Check
-                          aria-hidden
-                          className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[color:var(--color-gold-700)]"
-                          strokeWidth={2}
-                        />
-                        <span className="leading-relaxed text-[color:var(--color-ink-700)]">
-                          {tPlans(`features.${key}` as const)}
-                        </span>
-                      </li>
-                    ))
-                  )}
+                  {INHERIT_KEY[tier] ? (
+                    <li className="-mx-1 rounded-lg border border-dashed border-[color:var(--color-gold-300)] bg-[color:var(--color-blush-50)] px-3 py-2">
+                      <span
+                        aria-hidden
+                        className="font-display mr-2 text-[color:var(--color-gold-700)] italic"
+                      >
+                        +
+                      </span>
+                      <span className="font-medium text-[color:var(--color-ink-900)]">
+                        {tPlans(INHERIT_KEY[tier])}
+                      </span>
+                    </li>
+                  ) : null}
+                  {EXTRA_KEYS[tier].map((key) => (
+                    <li key={key} className="flex items-start gap-2.5">
+                      <Check
+                        aria-hidden
+                        className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[color:var(--color-gold-700)]"
+                        strokeWidth={2}
+                      />
+                      <span className="leading-relaxed text-[color:var(--color-ink-700)]">
+                        {tPlans(`features.${key}` as never)}
+                      </span>
+                    </li>
+                  ))}
                 </ul>
 
                 <Link

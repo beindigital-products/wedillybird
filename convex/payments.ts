@@ -36,7 +36,7 @@ const CURRENCY = v.union(
   v.literal('MAD'),
   v.literal('TND'),
 );
-const PLAN = v.union(v.literal('essential'), v.literal('premium'));
+const PLAN = v.union(v.literal('essential'), v.literal('signature'), v.literal('premium'));
 
 /**
  * Ouvre un paiement de forfait `pending` (appelé par `/api/checkout` après la
@@ -792,7 +792,8 @@ export const scanOrphanedEntitlements = query({
   handler: async (ctx, { webhookSecret }) => {
     assertWebhookSecret(webhookSecret);
     const events = await ctx.db.query('events').collect();
-    const offenders: Array<{ eventId: string; planTier: 'essential' | 'premium' }> = [];
+    const offenders: Array<{ eventId: string; planTier: 'essential' | 'signature' | 'premium' }> =
+      [];
     let scanned = 0;
 
     for (const event of events) {

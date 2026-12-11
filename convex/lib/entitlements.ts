@@ -27,14 +27,18 @@ export type GatedFeature =
    */
   | 'sharedGallery';
 
-/** Features Premium-only (absentes d'Essentiel). */
+/** Features dès Signature (absentes d'Essentiel). Grille v3. */
+const SIGNATURE_UP: ReadonlySet<GatedFeature> = new Set<GatedFeature>([
+  'cinematicInvitation',
+  'seatingPlan',
+  'customRsvpQuestions',
+]);
+
+/** Features Prestige-only (`premium`), absentes d'Essentiel et de Signature. */
 const PREMIUM_ONLY: ReadonlySet<GatedFeature> = new Set<GatedFeature>([
   'faceSearch',
   'galleryZipDownload',
   'pdfAlbumFinal',
-  'cinematicInvitation',
-  'seatingPlan',
-  'customRsvpQuestions',
   'sharedGallery',
 ]);
 
@@ -46,11 +50,13 @@ const PREMIUM_ONLY: ReadonlySet<GatedFeature> = new Set<GatedFeature>([
  * a toutes les features Premium. Un event ni payé ni rattaché → aucune.
  */
 export function eventHasFeature(
-  event: { planTier?: 'essential' | 'premium'; organizationId?: unknown },
+  event: { planTier?: 'essential' | 'signature' | 'premium'; organizationId?: unknown },
   feature: GatedFeature,
 ): boolean {
   if (event.planTier === 'premium') return true;
-  if (event.planTier === 'essential') return !PREMIUM_ONLY.has(feature);
+  if (event.planTier === 'signature') return !PREMIUM_ONLY.has(feature);
+  if (event.planTier === 'essential')
+    return !PREMIUM_ONLY.has(feature) && !SIGNATURE_UP.has(feature);
   if (event.organizationId) return true; // event pro → toutes les features Premium
   return false; // event non payé (ni plan ni orga)
 }

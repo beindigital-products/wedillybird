@@ -78,7 +78,7 @@ test.describe('Feature gating par formule', () => {
     const err = page.getByTestId('face-search-result-error');
     await expect(err).toBeVisible({ timeout: 15_000 });
     // Message dédié au gating formule, pas l'erreur fourre-tout.
-    await expect(err).toContainText(/Premium/i);
+    await expect(err).toContainText(/Prestige/i);
     await expect(err).not.toContainText(/Une erreur est survenue/i);
   });
 
@@ -91,7 +91,7 @@ test.describe('Feature gating par formule', () => {
     // Gate passé → NO_COLLECTION_YET (indexation pas finie), et surtout PAS le
     // blocage formule : le message Premium-only ne doit pas apparaître.
     await expect(err).toContainText(/indexation/i);
-    await expect(err).not.toContainText(/Réservé à la formule Premium/i);
+    await expect(err).not.toContainText(/Réservé à la formule Prestige/i);
   });
 
   test('Essentiel : téléchargement ZIP de la galerie masqué (Premium-only)', async ({ page }) => {

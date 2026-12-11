@@ -201,7 +201,7 @@ describe('payments:markSucceeded — réconciliation (FON-002 / SEC-003 / SEN-00
     const ev = await eventDoc();
     expect(ev?.planTier).toBe('premium');
     expect(ev?.paidAt).toBeTypeOf('number');
-    expect(ev?.galleryExpiresAt).toBe(ev!.eventDate + 180 * DAY);
+    expect(ev?.galleryExpiresAt).toBe(ev!.eventDate + 365 * DAY);
     const payment = await t.run(async (ctx) =>
       ctx.db
         .query('payments')
@@ -229,7 +229,7 @@ describe('payments:markSucceeded — réconciliation (FON-002 / SEC-003 / SEN-00
     const after = await eventDoc();
     expect(after?.planTier).toBe('premium');
     expect(after?.galleryExpiresAt).toBe(before?.galleryExpiresAt);
-    expect(after?.galleryExpiresAt).toBe(after!.eventDate + 180 * DAY);
+    expect(after?.galleryExpiresAt).toBe(after!.eventDate + 365 * DAY);
   });
 
   it('rejouer le forfait ne raccourcit pas la galerie 5 ans de l’upsell HD', async () => {
@@ -313,7 +313,7 @@ describe('markSucceeded — mutants survivants de la revue senior (réconciliati
     expect((await eventDoc())?.paidAt).toBe(1_000);
   });
 
-  it('une galerie Premium trop courte est remontée à J+180', async () => {
+  it('une galerie Prestige trop courte est remontée à J+365', async () => {
     await t.run(async (ctx) => {
       const ev = await ctx.db.get(eventId);
       await ctx.db.patch(eventId, {
@@ -331,7 +331,7 @@ describe('markSucceeded — mutants survivants de la revue senior (réconciliati
     });
     await confirm('cs_short');
     const ev = await eventDoc();
-    expect(ev?.galleryExpiresAt).toBe(ev!.eventDate + 180 * DAY);
+    expect(ev?.galleryExpiresAt).toBe(ev!.eventDate + 365 * DAY);
   });
 
   it('un event neuf sans paiement ne reçoit aucun forfait tant que rien n’est confirmé', async () => {
@@ -493,6 +493,41 @@ describe('paygPurchases — lectures de l’agence', () => {
         currency: 'EUR',
       }),
     ).rejects.toThrow('INVALID_WEBHOOK_SECRET');
+  });
+
+  it('pack 12 : pose 12 crédits et ouvre la marque blanche 24 mois, une seule fois', async () => {
+    const { organizationId } = await seedOrg();
+    const args = {
+      webhookSecret: WEBHOOK_SECRET,
+      organizationId,
+      requesterId: owner,
+      pack: 'pack12' as const,
+      stripeSessionId: 'cs_pack12',
+      amountMinor: 89880,
+      currency: 'EUR' as const,
+    };
+    await t.mutation(api.paygPurchases.markPurchase, args);
+    // Webhook redélivré : rien n'est re-crédité.
+    await t.mutation(api.paygPurchases.markPurchase, args);
+    const org = await t.run(async (ctx) => ctx.db.get(organizationId));
+    expect(org?.paygCredits).toBe(12);
+    expect(org?.whiteLabelUntil).toBeGreaterThan(Date.now() + 23 * 30 * DAY);
+  });
+
+  it('pack 5 : pose 5 crédits sans marque blanche', async () => {
+    const { organizationId } = await seedOrg();
+    await t.mutation(api.paygPurchases.markPurchase, {
+      webhookSecret: WEBHOOK_SECRET,
+      organizationId,
+      requesterId: owner,
+      pack: 'pack5',
+      stripeSessionId: 'cs_pack5',
+      amountMinor: 41880,
+      currency: 'EUR',
+    });
+    const org = await t.run(async (ctx) => ctx.db.get(organizationId));
+    expect(org?.paygCredits).toBe(5);
+    expect(org?.whiteLabelUntil).toBeUndefined();
   });
 });
 

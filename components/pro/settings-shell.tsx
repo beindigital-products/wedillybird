@@ -87,6 +87,8 @@ export function SettingsShell({
     name: string;
     slug: string;
     tier: 'starter' | 'business' | 'agency' | null;
+    /** Marque blanche ouverte hors Studio (pack 12 mariages actif). */
+    whiteLabelActive?: boolean;
     role: 'owner' | 'admin' | 'planner' | 'viewer';
   };
   user: { name?: string | null; email?: string | null };
@@ -291,7 +293,7 @@ export function SettingsShell({
               initialCustomDomain={whiteLabel.customDomain}
               initialSenderEmail={whiteLabel.senderEmail}
               initialWhiteLabelFull={whiteLabel.whiteLabelFull}
-              isAgency={org.tier === 'agency'}
+              isAgency={org.tier === 'agency' || org.whiteLabelActive === true}
             />
           </div>
         ) : section === 'integrations' ? (

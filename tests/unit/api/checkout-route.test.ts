@@ -74,43 +74,43 @@ afterEach(() => {
 });
 
 describe('POST /api/checkout', () => {
-  it('visiteur US : $40 en USD (pas 29 €) et un seul montant envoyé', async () => {
+  it('visiteur US : $59 en USD (pas 49 €) et un seul montant envoyé', async () => {
     const res = await post({ eventId: 'evt_1', plan: 'essential' }, 'US');
     expect(res.status).toBe(200);
     expect(createCheckoutMock).toHaveBeenCalledWith(
-      expect.objectContaining({ currency: 'USD', amountMinor: 4000 }),
+      expect.objectContaining({ currency: 'USD', amountMinor: 5900 }),
     );
-    expect(await res.json()).toMatchObject({ currency: 'USD', amountMinor: 4000 });
+    expect(await res.json()).toMatchObject({ currency: 'USD', amountMinor: 5900 });
   });
 
-  it('visiteur FR : 29 € en EUR', async () => {
+  it('visiteur FR : 49 € en EUR', async () => {
     const res = await post({ eventId: 'evt_1', plan: 'essential' }, 'FR');
-    expect(await res.json()).toMatchObject({ currency: 'EUR', amountMinor: 2900 });
+    expect(await res.json()).toMatchObject({ currency: 'EUR', amountMinor: 4900 });
   });
 
   it('le cookie wbb_ccy fait foi quand l’en-tête pays est absent', async () => {
     cookieGet.mockReturnValue({ value: 'USD' });
     const res = await post({ eventId: 'evt_1', plan: 'premium' });
-    expect(await res.json()).toMatchObject({ currency: 'USD', amountMinor: 8000 });
+    expect(await res.json()).toMatchObject({ currency: 'USD', amountMinor: 16900 });
   });
 
-  it('FON-009 : Essentiel → Premium coûte la différence (30 €)', async () => {
+  it('FON-009 : Essentiel → Prestige coûte la différence (100 €)', async () => {
     queryMock.mockResolvedValue({ _id: 'evt_1', ownerId: 'user_1', planTier: 'essential' });
     const res = await post({ eventId: 'evt_1', plan: 'premium' }, 'FR');
     expect(res.status).toBe(200);
     expect(createCheckoutMock).toHaveBeenCalledWith(
-      expect.objectContaining({ amountMinor: 3000, upgradeFrom: 'essential' }),
+      expect.objectContaining({ amountMinor: 10000, upgradeFrom: 'essential' }),
     );
     expect(mutationMock).toHaveBeenCalledWith(
       'payments:recordIntent',
-      expect.objectContaining({ amountMinor: 3000, plan: 'premium', webhookSecret: 'whsec_test' }),
+      expect.objectContaining({ amountMinor: 10000, plan: 'premium', webhookSecret: 'whsec_test' }),
     );
   });
 
-  it('FON-009 : Essentiel → Premium en dollars = $40', async () => {
+  it('FON-009 : Essentiel → Prestige en dollars = $110', async () => {
     queryMock.mockResolvedValue({ _id: 'evt_1', ownerId: 'user_1', planTier: 'essential' });
     const res = await post({ eventId: 'evt_1', plan: 'premium' }, 'US');
-    expect(await res.json()).toMatchObject({ currency: 'USD', amountMinor: 4000 });
+    expect(await res.json()).toMatchObject({ currency: 'USD', amountMinor: 11000 });
   });
 
   it('FON-002 : refuse (409) un forfait ≤ forfait actuel, sans ouvrir de session', async () => {
@@ -121,7 +121,7 @@ describe('POST /api/checkout', () => {
     expect(createCheckoutMock).not.toHaveBeenCalled();
   });
 
-  it('FON2-001 : Essentiel refusé (409) au-delà de 100 invités, sans ouvrir de session', async () => {
+  it('FON2-001 : Essentiel refusé (409) au-delà de 120 invités, sans ouvrir de session', async () => {
     queryMock.mockResolvedValue({
       _id: 'evt_1',
       ownerId: 'user_1',
@@ -134,7 +134,7 @@ describe('POST /api/checkout', () => {
     expect(await res.json()).toEqual({
       error: 'GUEST_LIMIT_EXCEEDED',
       guestCount: 250,
-      cap: 100,
+      cap: 120,
     });
     expect(createCheckoutMock).not.toHaveBeenCalled();
     expect(mutationMock).not.toHaveBeenCalled();

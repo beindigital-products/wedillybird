@@ -10,16 +10,24 @@
  * Fonctions pures, sans dépendance serveur.
  */
 
-export type ConsumerPlan = 'essential' | 'premium';
-export type ProPlan = 'starter' | 'business' | 'agency' | 'payg';
+export type ConsumerPlan = 'essential' | 'signature' | 'premium';
+/** `agency` = Studio annuel (grille v3) ; `payg` / `pack5` / `pack12` = crédits mariage. */
+export type ProPlan = 'starter' | 'business' | 'agency' | 'payg' | 'pack5' | 'pack12';
 export type IntentBilling = 'monthly' | 'annual';
 
 export type PlanIntent =
   | { kind: 'consumer'; plan: ConsumerPlan }
   | { kind: 'pro'; plan: ProPlan; billing?: IntentBilling };
 
-const CONSUMER_PLANS: ReadonlyArray<string> = ['essential', 'premium'];
-const PRO_PLANS: ReadonlyArray<string> = ['starter', 'business', 'agency', 'payg'];
+const CONSUMER_PLANS: ReadonlyArray<string> = ['essential', 'signature', 'premium'];
+const PRO_PLANS: ReadonlyArray<string> = [
+  'starter',
+  'business',
+  'agency',
+  'payg',
+  'pack5',
+  'pack12',
+];
 
 export function parsePlanIntent(
   rawPlan: string | null | undefined,

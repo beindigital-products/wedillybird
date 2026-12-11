@@ -548,44 +548,44 @@ describe('payments/drivers/stripe — remboursement et litige', () => {
 
 describe('payments/drivers/stripe — montée en gamme et libellés (lot B)', () => {
   beforeEach(() => {
-    process.env.STRIPE_PRICE_PREMIUM = 'price_premium_stable';
-    process.env.STRIPE_PRICE_ESSENTIAL = 'price_essential_stable';
+    process.env.STRIPE_PRICE_V3_PREMIUM_EUR = 'price_premium_stable';
+    process.env.STRIPE_PRICE_V3_ESSENTIAL_EUR = 'price_essential_stable';
     stripeMock.checkout.sessions.create.mockResolvedValue({
       id: 'cs_up',
       url: 'https://checkout.stripe.com/cs_up',
     });
   });
   afterEach(() => {
-    delete process.env.STRIPE_PRICE_PREMIUM;
-    delete process.env.STRIPE_PRICE_ESSENTIAL;
+    delete process.env.STRIPE_PRICE_V3_PREMIUM_EUR;
+    delete process.env.STRIPE_PRICE_V3_ESSENTIAL_EUR;
   });
 
   it('prix catalogue : utilise le Price Stripe stable', async () => {
     const { stripeDriver } = await import('@/lib/payments/drivers/stripe');
-    await stripeDriver.createCheckout({ ...checkoutInput, plan: 'premium', amountMinor: 5900 });
+    await stripeDriver.createCheckout({ ...checkoutInput, plan: 'premium', amountMinor: 14900 });
     const args = stripeMock.checkout.sessions.create.mock.calls[0]![0];
     expect(args.line_items[0]).toEqual({ quantity: 1, price: 'price_premium_stable' });
   });
 
-  it('FON-009 : Essentiel → Premium facture la différence via price_data, pas le Price plein', async () => {
+  it('FON-009 : Essentiel → Prestige facture la différence via price_data, pas le Price plein', async () => {
     const { stripeDriver } = await import('@/lib/payments/drivers/stripe');
     await stripeDriver.createCheckout({
       ...checkoutInput,
       plan: 'premium',
-      amountMinor: 3000,
+      amountMinor: 10000,
       upgradeFrom: 'essential',
     });
     const item = stripeMock.checkout.sessions.create.mock.calls[0]![0].line_items[0];
     expect(item.price).toBeUndefined();
-    expect(item.price_data.unit_amount).toBe(3000);
+    expect(item.price_data.unit_amount).toBe(10000);
     expect(item.price_data.currency).toBe('eur');
-    expect(item.price_data.product_data.name).toBe('Wedillybird — Passage Essentiel → Premium');
+    expect(item.price_data.product_data.name).toBe('Wedillybird — Passage Essentiel → Prestige');
   });
 
   it('FON-011 : le libellé Stripe de l’Essentiel ne promet plus de galerie', async () => {
-    delete process.env.STRIPE_PRICE_ESSENTIAL;
+    delete process.env.STRIPE_PRICE_V3_ESSENTIAL_EUR;
     const { stripeDriver } = await import('@/lib/payments/drivers/stripe');
-    await stripeDriver.createCheckout({ ...checkoutInput, plan: 'essential', amountMinor: 2900 });
+    await stripeDriver.createCheckout({ ...checkoutInput, plan: 'essential', amountMinor: 4900 });
     const item = stripeMock.checkout.sessions.create.mock.calls[0]![0].line_items[0];
     expect(item.price_data.product_data.description).not.toMatch(/30 jours/);
     expect(item.price_data.product_data.description).toMatch(/Sans galerie partagée/);

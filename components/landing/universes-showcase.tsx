@@ -54,7 +54,7 @@ export function LandingUniversesShowcase() {
       <div className="container-wide relative">
         <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
           <div>
-            <SectionKicker n="03">{t('kicker')}</SectionKicker>
+            <SectionKicker n="04">{t('kicker')}</SectionKicker>
             <div className="mt-6">
               <SectionTitle>{t('title')}</SectionTitle>
             </div>

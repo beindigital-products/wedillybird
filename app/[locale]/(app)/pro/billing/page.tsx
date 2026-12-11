@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { cookies, headers } from 'next/headers';
 import { getLocale, getTranslations } from 'next-intl/server';
 import {
   Zap,
@@ -15,18 +16,21 @@ import { parsePlanIntent } from '@/lib/auth/plan-intent';
 import { getSession } from '@/lib/auth/session';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import {
+  PRO_CREDIT_PACKS,
+  PRO_CREDIT_PACK_ORDER,
+  STUDIO_FAIR_USE_WEDDINGS_PER_YEAR,
   SUBSCRIPTION_TIER_PRICES,
   SUBSCRIPTION_TIER_ANNUAL_PRICES,
-  PAYG_PRO_PRICE,
-  type SubscriptionTier,
 } from '@/lib/payments/subscriptions';
+import { formatAmount, formatHeadlineAmount, type Currency } from '@/lib/payments/plans';
+import { GEO_CURRENCY_COOKIE, resolveBillingCurrency } from '@/lib/payments/billing-currency';
+import { detectCountryFromHeaders } from '@/lib/payments/country';
 import { Button } from '@/components/ui/button';
 import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { QuotaGauges } from '@/components/pro/quota-gauges';
-import { PlanCards, type PlanCardData, type TierMeta } from '@/components/pro/plan-cards';
-import { BuyCreditButton, CancelSubscriptionButton } from '@/components/pro/billing-dialogs';
+import { ProOfferCards, type ProOfferPack } from '@/components/pro/pro-offer-cards';
+import { CancelSubscriptionButton } from '@/components/pro/billing-dialogs';
 import { AccountingExport } from '@/components/pro/accounting-export';
-import { PRO_TIER_LIMITS, BYTES_PER_GO } from '@/lib/payments/entitlements';
 import { listSubscriptionInvoices, type SubscriptionInvoice } from '@/lib/payments/drivers/stripe';
 import {
   recentMonths,
@@ -53,26 +57,6 @@ function billingErrorKey(code: string | undefined) {
   const known = (BILLING_ERROR_CODES as readonly string[]).includes(code ?? '');
   return `errors.${known ? code : 'checkout_failed'}` as 'errors.checkout_failed';
 }
-
-const TIER_ORDER: readonly SubscriptionTier[] = ['starter', 'business', 'agency'];
-
-const TIER_META: TierMeta = {
-  starter: {
-    events: PRO_TIER_LIMITS.starter.activeEvents,
-    messages: PRO_TIER_LIMITS.starter.whatsappMessagesPerMonth,
-    storageGo: Math.round(PRO_TIER_LIMITS.starter.storageBytes / BYTES_PER_GO),
-  },
-  business: {
-    events: PRO_TIER_LIMITS.business.activeEvents,
-    messages: PRO_TIER_LIMITS.business.whatsappMessagesPerMonth,
-    storageGo: Math.round(PRO_TIER_LIMITS.business.storageBytes / BYTES_PER_GO),
-  },
-  agency: {
-    events: PRO_TIER_LIMITS.agency.activeEvents,
-    messages: PRO_TIER_LIMITS.agency.whatsappMessagesPerMonth,
-    storageGo: Math.round(PRO_TIER_LIMITS.agency.storageBytes / BYTES_PER_GO),
-  },
-};
 
 const STATUS_COLOR: Record<string, { bg: string; fg: string; dot: string }> = {
   trialing: {
@@ -243,18 +227,34 @@ export default async function ProBillingPage({
   const exportMonths = recentMonths(nowMs(), 6);
 
   const currentTier = org.subscriptionTier;
-  const isCurrentTier = (tier: SubscriptionTier) => currentTier === tier;
-
-  const planCards: PlanCardData[] = TIER_ORDER.map((tier) => ({
-    tier,
-    label: SUBSCRIPTION_TIER_PRICES[tier].label,
-    descriptionKey: SUBSCRIPTION_TIER_PRICES[tier].descriptionKey,
-    featureKeys: SUBSCRIPTION_TIER_PRICES[tier].featureKeys,
-    monthlyMinor: SUBSCRIPTION_TIER_PRICES[tier].amountMinor,
-    annualMinor: SUBSCRIPTION_TIER_ANNUAL_PRICES[tier].amountMinor,
-    isCurrent: isCurrentTier(tier),
-    isMid: tier === 'business',
-  }));
+  // Offre v3 affichée HT, dans la devise du pays de facturation (EUR ou USD).
+  const offerCurrency: Currency =
+    resolveBillingCurrency({
+      cookie: (await cookies()).get(GEO_CURRENCY_COOKIE)?.value,
+      country: detectCountryFromHeaders(await headers()),
+    }) === 'USD'
+      ? 'USD'
+      : 'EUR';
+  const ht = (minor: number) =>
+    tBilling('offer.priceHt', { price: formatHeadlineAmount(minor, offerCurrency, locale) });
+  const offerPacks: ProOfferPack[] = PRO_CREDIT_PACK_ORDER.map((pack) => {
+    const def = PRO_CREDIT_PACKS[pack];
+    const minor = def.prices[offerCurrency];
+    return {
+      pack,
+      credits: def.credits,
+      priceLabel: ht(minor),
+      perWeddingLabel: formatAmount(Math.round(minor / def.credits), offerCurrency, locale),
+    };
+  });
+  const suggestedOffer =
+    suggested?.plan === 'agency'
+      ? ('studio' as const)
+      : suggested?.plan === 'pack5' || suggested?.plan === 'pack12'
+        ? suggested.plan
+        : suggested?.plan === 'payg'
+          ? ('single' as const)
+          : undefined;
 
   // Consommation réelle (réutilise l'agrégat du cockpit) pour les jauges de quotas.
   const cockpit = currentTier ? await convex.query(convexApi.proCockpit, {}) : null;
@@ -440,61 +440,35 @@ export default async function ProBillingPage({
           </p>
         ) : (
           <>
-            {/* Tier cards — bascule mensuel / annuel (−20 %) */}
             <div id="plans" className="scroll-mt-6">
-              <PlanCards
-                plans={planCards}
-                hasActive={hasActive}
-                hasCurrentTier={!!currentTier}
-                locale={locale}
+              <ProOfferCards
+                packs={offerPacks}
+                studioPriceLabel={tBilling('offer.perYear', {
+                  price: ht(SUBSCRIPTION_TIER_ANNUAL_PRICES.agency.prices[offerCurrency]),
+                })}
+                studioFairUse={STUDIO_FAIR_USE_WEDDINGS_PER_YEAR}
+                isStudio={currentTier === 'agency' && hasActive}
+                suggested={suggestedOffer}
+                buyPackAction={payAsYouGoAction}
                 subscribeAction={subscribeAction}
-                currentTier={currentTier ?? null}
-                tierMeta={TIER_META}
-                initialBilling={suggested?.billing}
-                suggestedTier={suggested && suggested.plan !== 'payg' ? suggested.plan : undefined}
               />
             </div>
           </>
         )}
 
-        {/* Pay-as-you-go — alternative à l'abonnement, paiement à l'événement. */}
-        <section
-          className="flex flex-col gap-4 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 sm:flex-row sm:items-center sm:justify-between"
-          data-testid="payg-card"
-        >
-          <div className="flex flex-1 flex-col gap-2">
-            <div className="flex items-center gap-2">
-              <Zap
-                className="h-4 w-4 text-[color:var(--color-gold-500)]"
-                strokeWidth={2}
-                aria-hidden
-              />
-              <h3 className="font-display text-lg italic" style={{ letterSpacing: '-0.018em' }}>
-                Pay-as-you-go
-              </h3>
-              {paygCredits.credits > 0 ? (
-                <span
-                  className="rounded-full bg-[color:var(--color-gold-100)] px-2 py-0.5 font-mono text-[10px] tracking-[0.18em] text-[color:var(--color-gold-700)] uppercase"
-                  data-testid="payg-credits-badge"
-                >
-                  {tBilling('paygCreditsAvailable', { count: paygCredits.credits })}
-                </span>
-              ) : null}
-            </div>
-            <p className="text-sm leading-relaxed text-[color:var(--color-muted-foreground)]">
-              {tBilling('paygDescription', {
-                price: formatPrice(PAYG_PRO_PRICE.amountMinor, locale),
-              })}
-            </p>
-          </div>
-          {canManageBilling ? (
-            <BuyCreditButton
-              label={tBilling('buyCredit')}
-              priceLabel={formatPrice(PAYG_PRO_PRICE.amountMinor, locale)}
-              action={payAsYouGoAction}
+        {paygCredits.credits > 0 ? (
+          <p
+            className="flex items-center gap-2 text-sm text-[color:var(--color-muted-foreground)]"
+            data-testid="payg-credits-badge"
+          >
+            <Zap
+              className="h-4 w-4 text-[color:var(--color-gold-500)]"
+              strokeWidth={2}
+              aria-hidden
             />
-          ) : null}
-        </section>
+            {tBilling('paygCreditsAvailable', { count: paygCredits.credits })}
+          </p>
+        ) : null}
 
         {/* Historique des achats Pay-as-you-go (50 derniers, MVP sans pagination) */}
         <section

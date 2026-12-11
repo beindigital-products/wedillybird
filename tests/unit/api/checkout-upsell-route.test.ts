@@ -53,11 +53,11 @@ describe('POST /api/checkout/upsell', () => {
     expect(createUpsellMock).not.toHaveBeenCalled();
   });
 
-  it('accepte un event Premium, devise du pays (US : $30)', async () => {
+  it('accepte un event Prestige, devise du pays (US : $35)', async () => {
     queryMock.mockResolvedValue({ ownerId: 'user_1', planTier: 'premium' });
     createUpsellMock.mockResolvedValue({ redirectUrl: 'https://checkout.stripe.com/c/x' });
     const res = await post('US');
     expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ currency: 'USD', amountMinor: 3000 });
+    expect(await res.json()).toMatchObject({ currency: 'USD', amountMinor: 3500 });
   });
 });

@@ -1,39 +1,31 @@
 /**
- * Pro subscriptions — grille canonique avril 2026.
+ * Offre pro — grille v3 (validée par le fondateur le 2026-12-11).
  *
- * Source de vérité : `.context/redesign-direction.md` section "Pricing figé"
- * et CLAUDE.md.
+ * Tous les prix pros sont **affichés HT**. Stripe ne calcule aucune taxe sur ce
+ * compte (cf. `vat.ts`) : le montant réellement débité est donc le HT majoré du
+ * taux inclus de la devise (`proChargeMinor`) — 20 % en EUR, 0 % ailleurs.
  *
- * Tarifs mensuels (grille v2) :
- *   Starter 99 € / Business 219 € / Agency 449 €
+ * Ce qui est vendu :
+ *   - Crédits mariage (one-shot, sans abonnement) : 1 mariage 79 € HT,
+ *     pack 5 = 349 € HT, pack 12 = 749 € HT (marque blanche incluse 24 mois).
+ *     USD : $89 / $389 / $829.
+ *   - Studio : abonnement **annuel uniquement**, 1 190 € HT / an ($1 329),
+ *     usage raisonnable de 30 mariages par an. Porté par le tier technique
+ *     `agency` (pas de migration de données).
+ *   - Dépassement : 0,20 € HT par invité au-delà de 200 par mariage.
  *
- * Variantes annuelles : -20 % sur le total annuel (= mensuel × 12 × 0.80),
- * arrondi à l'euro supérieur. Convention figée pour cette première version.
+ * Starter et Business ne sont plus vendus. Leurs définitions restent ici pour
+ * afficher et gérer les abonnements déjà souscrits (Customer Portal).
  *
- *   Starter annual = 99 × 12 × 0.80 = 950,40 → 951 €
- *   Business annual = 219 × 12 × 0.80 = 2102,40 → 2103 €
- *   Agency annual = 449 × 12 × 0.80 = 4310,40 → 4311 €
- *
- * Pay-as-you-go : tier one-shot 79 €/event pour les pros qui ne veulent pas
- * d'abonnement.
- *
- * **EUR est la source unique** pour MAD/TND/XOF (dérivés via `convertFromEur`).
- * **USD est posé en valeur marché, en parité nominale avec l'EUR** (v2.3,
- * cf. `.context/pricing-v2.md` § « Grille USD pro » et le CLAUDE.md projet) :
- * le marché US paie le même nombre rond que l'EUR — Starter **$99**,
- * Business **$219**, Agency **$449**, PAYG **$79** — sans la conversion
- * mécanique ×1,08 (abandonnée en v2.3). Même convention annuelle qu'en EUR
- * (ceil du total remisé), elle aussi en parité ($951 / $2 103 / $4 311).
- *
- * Multi-devises : EUR + USD + MAD réglés via Stripe. XOF/TND restent des
- * devises d'affichage uniquement (pas de processeur de paiement).
- * Les Stripe Prices stables sont nommés `STRIPE_PRICE_<TIER>[_ANNUAL]_<CURRENCY>`
- * (ex. STRIPE_PRICE_STARTER_MAD, STRIPE_PRICE_AGENCY_ANNUAL_USD). Le suffix sans
- * devise (`STRIPE_PRICE_STARTER`) reste un alias EUR pour rétro-compat env.
+ * Les Stripe Prices de la grille v3 sont lus dans des variables **versionnées**
+ * (`STRIPE_PRICE_V3_STUDIO_ANNUAL_<CUR>`, `STRIPE_PRICE_V3_PRO_<PACK>_<CUR>`)
+ * pour ne jamais débiter un ancien Price v2. Sans elles, le checkout facture le
+ * montant du catalogue via `price_data`.
  */
 
 import type { Currency } from './plans';
 import { pricesFromEur } from './currency';
+import { INCLUSIVE_VAT_RATES } from './vat';
 
 export type SubscriptionTier = 'starter' | 'business' | 'agency';
 
@@ -95,7 +87,7 @@ export const SUBSCRIPTION_TIER_PRICES: Record<SubscriptionTier, SubscriptionTier
   agency: {
     amountMinor: AGENCY_EUR,
     currency: 'EUR',
-    label: 'Agency',
+    label: 'Studio',
     descriptionKey: 'agency',
     featureKeys: ['eventsUnlimited', 'whatsapp20k', 'brandingWhiteLabel', 'accountManager'],
     activeEventsQuota: 50,
@@ -105,19 +97,16 @@ export const SUBSCRIPTION_TIER_PRICES: Record<SubscriptionTier, SubscriptionTier
 };
 
 /**
- * Variantes annuelles : -20 % sur le total annuel, arrondi à l'euro supérieur.
- * Les prix non-EUR sont dérivés des `amountMinor` annuels (mêmes taux que le
- * mensuel).
+ * Variantes annuelles. Starter et Business gardent leurs montants historiques
+ * (abonnés existants seulement). `agency` annuel = **Studio** v3, en HT.
  */
-const STARTER_ANNUAL_EUR = 95100; // 951 € (99 × 12 × 0,80 = 950,40 → ceil 951)
-const BUSINESS_ANNUAL_EUR = 210300; // 2 103 € (219 × 12 × 0,80 = 2102,40 → ceil 2103)
-const AGENCY_ANNUAL_EUR = 431100; // 4 311 € (449 × 12 × 0,80 = 4310,40 → ceil 4311)
+const STARTER_ANNUAL_EUR = 95100; // 951 € (historique, plus vendu)
+const BUSINESS_ANNUAL_EUR = 210300; // 2 103 € (historique, plus vendu)
+const STUDIO_ANNUAL_HT_EUR = 119000; // 1 190 € HT / an
+const STUDIO_ANNUAL_USD = 132900; // $1,329 / an (US, HT)
 
-// USD annuels : parité nominale avec l'EUR (v2.3) — mêmes montants remisés
-// que la grille EUR : $951 / $2 103 / $4 311.
-const STARTER_ANNUAL_USD = 95100; // $951 (parité EUR v2.3)
-const BUSINESS_ANNUAL_USD = 210300; // $2,103 (parité EUR v2.3)
-const AGENCY_ANNUAL_USD = 431100; // $4,311 (parité EUR v2.3)
+const STARTER_ANNUAL_USD = 95100;
+const BUSINESS_ANNUAL_USD = 210300;
 
 export const SUBSCRIPTION_TIER_ANNUAL_PRICES: Record<
   SubscriptionTier,
@@ -132,30 +121,79 @@ export const SUBSCRIPTION_TIER_ANNUAL_PRICES: Record<
     prices: { ...pricesFromEur(BUSINESS_ANNUAL_EUR), USD: BUSINESS_ANNUAL_USD },
   },
   agency: {
-    amountMinor: AGENCY_ANNUAL_EUR,
-    prices: { ...pricesFromEur(AGENCY_ANNUAL_EUR), USD: AGENCY_ANNUAL_USD },
+    amountMinor: STUDIO_ANNUAL_HT_EUR,
+    prices: { ...pricesFromEur(STUDIO_ANNUAL_HT_EUR), USD: STUDIO_ANNUAL_USD },
   },
 };
 
-/**
- * Pay-as-you-go pro — one-shot 69 € pour 1 événement, sans abonnement.
- * Stripe Price créé pour pouvoir activer le checkout plus tard. Pas de tier
- * `payg` côté schema/code aujourd'hui (cf. BACKLOG).
- */
-const PAYG_EUR = 7900; // 79 € (grille v2)
-const PAYG_USD = 7900; // $79 (parité EUR, v2.3)
+/** Usage raisonnable du Studio : mariages publiés par an. */
+export const STUDIO_FAIR_USE_WEDDINGS_PER_YEAR = 30;
 
-export const PAYG_PRO_PRICE: {
-  amountMinor: number;
-  currency: 'EUR';
-  label: string;
+/**
+ * Seule formule d'abonnement encore vendue : Studio annuel. Toute autre
+ * combinaison (tier, cadence) est refusée au checkout.
+ */
+export function isSubscriptionOffered(tier: SubscriptionTier, billing: SubscriptionBilling) {
+  return tier === 'agency' && billing === 'annual';
+}
+
+/**
+ * Montant débité par Stripe pour un prix pro affiché HT : HT majoré du taux de
+ * TVA inclus de la devise (20 % en EUR, 0 % ailleurs — cf. `vat.ts`).
+ */
+export function proChargeMinor(htMinor: number, currency: Currency): number {
+  return Math.round(htMinor * (1 + (INCLUSIVE_VAT_RATES[currency] ?? 0)));
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Crédits mariage (one-shot)                                                 */
+/* -------------------------------------------------------------------------- */
+
+export type ProCreditPack = 'single' | 'pack5' | 'pack12';
+
+export const PRO_CREDIT_PACK_ORDER: readonly ProCreditPack[] = ['single', 'pack5', 'pack12'];
+
+interface ProCreditPackDefinition {
+  /** Mariages crédités à l'organisation. */
+  credits: number;
+  /** Marque blanche offerte avec le pack (en mois), 0 = non. */
+  whiteLabelMonths: number;
+  /** Prix affichés **HT**, par devise (unités mineures). */
   prices: Record<Currency, number>;
-} = {
-  amountMinor: PAYG_EUR,
-  currency: 'EUR',
-  label: 'Pay-as-you-go',
-  prices: { ...pricesFromEur(PAYG_EUR), USD: PAYG_USD },
+}
+
+function packPrices(htEur: number, usd: number): Record<Currency, number> {
+  return { ...pricesFromEur(htEur), USD: usd };
+}
+
+export const PRO_CREDIT_PACKS: Record<ProCreditPack, ProCreditPackDefinition> = {
+  single: { credits: 1, whiteLabelMonths: 0, prices: packPrices(7900, 8900) },
+  pack5: { credits: 5, whiteLabelMonths: 0, prices: packPrices(34900, 38900) },
+  pack12: { credits: 12, whiteLabelMonths: 24, prices: packPrices(74900, 82900) },
 };
+
+export function isProCreditPack(value: unknown): value is ProCreditPack {
+  return value === 'single' || value === 'pack5' || value === 'pack12';
+}
+
+/**
+ * Prix unitaire « 1 mariage », gardé sous ce nom pour les vitrines (landing,
+ * bandeau pros) : 79 € HT / $89.
+ */
+export const PAYG_PRO_PRICE = {
+  label: 'Pay-as-you-go',
+  prices: PRO_CREDIT_PACKS.single.prices,
+} as const;
+
+/** Stripe Price v3 d'un pack de crédits, s'il est configuré. */
+export function priceIdForCreditPack(pack: ProCreditPack, currency: Currency): string | undefined {
+  return process.env[`STRIPE_PRICE_V3_PRO_${pack.toUpperCase()}_${currency}`] || undefined;
+}
+
+/** Stripe Price v3 du Studio annuel, s'il est configuré. */
+export function priceIdForStudio(currency: Currency): string | undefined {
+  return process.env[`STRIPE_PRICE_V3_STUDIO_ANNUAL_${currency}`] || undefined;
+}
 
 export function isSubscriptionTier(value: unknown): value is SubscriptionTier {
   return value === 'starter' || value === 'business' || value === 'agency';
@@ -219,6 +257,11 @@ const STRIPE_TIER_CURRENCIES: ReadonlyArray<Currency> = ['EUR', 'USD', 'MAD', 'T
 export function tierForPriceId(
   priceId: string,
 ): { tier: SubscriptionTier; billing: SubscriptionBilling; currency: Currency } | null {
+  for (const currency of STRIPE_TIER_CURRENCIES) {
+    if (priceId === priceIdForStudio(currency)) {
+      return { tier: 'agency', billing: 'annual', currency };
+    }
+  }
   for (const variant of TIER_VARIANTS) {
     for (const currency of STRIPE_TIER_CURRENCIES) {
       const envName = `${variant.envBase}_${currency}`;
