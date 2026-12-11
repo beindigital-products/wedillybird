@@ -7,7 +7,7 @@ import { LenisProvider } from '@/components/landing/lenis-provider';
 import { HeaderCta } from '@/components/landing/header-cta';
 import { LandingHero } from '@/components/landing/hero';
 import { LandingManifesto } from '@/components/landing/manifesto';
-import { LandingFeaturesGrid } from '@/components/landing/features-grid';
+import { LandingProductTour } from '@/components/landing/product-tour';
 import { LandingOfferMap } from '@/components/landing/offer-map';
 import { LandingChannels } from '@/components/landing/channels';
 import { LandingCinematicInvitation } from '@/components/landing/cinematic-invitation';
@@ -66,12 +66,12 @@ export async function generateMetadata({
  * l'offre (et plus seulement l'invitation) dans un français simple.
  *
  * Structure narrative :
- *  01. Hero (promesse planners + lien vers l'offre des futurs mariés)
+ *  01. Hero (promesse planners + écran du mariage animé)
  *  02. Le problème (lede + diptyque avant / avec + phrase clé)
- *  03. L'essentiel : 4 étapes (invitation, réponses, pointage, photos)
+ *  03. Visite des 8 outils (onglets + écrans de démonstration)
  *  04. Tout ce qui est inclus (12 outils en 3 colonnes)
  *  05. Canaux (SMS US/CA, WhatsApp ailleurs)
- *  06. Vidéo d'ouverture (lecteur + les 5 vidéos disponibles)
+ *  06. Vidéo d'ouverture (une ligne + les 5 vidéos disponibles)
  *  07. Tarifs wedding planners
  *  08. Tarifs futurs mariés (geoIP auto)
  *  09. FAQ (7 questions accordion)
@@ -182,7 +182,7 @@ function LandingShell({ defaultCurrency }: { defaultCurrency: Currency }) {
       <main id="main-content" className="flex-1" tabIndex={-1}>
         <LandingHero />
         <LandingManifesto />
-        <LandingFeaturesGrid />
+        <LandingProductTour />
         <LandingOfferMap />
         <LandingChannels />
         <LandingCinematicInvitation />

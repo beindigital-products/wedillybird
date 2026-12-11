@@ -8,7 +8,7 @@ test.describe('Landing page', () => {
     const hero = page.getByRole('heading', { level: 1 });
     await expect(hero).toBeVisible();
     // Promesse V8 (déc. 2026) : adressée aux wedding planners, concrète.
-    await expect(hero).toContainText(/ne courez plus après les réponses/i);
+    await expect(hero).toContainText(/tout le mariage/i);
 
     // CTA primary = "Créer mon premier mariage".
     await expect(
@@ -59,19 +59,19 @@ test.describe('Landing page', () => {
     ).toBeVisible();
   });
 
-  test('la section features affiche les quatre piliers', async ({ page }) => {
+  test("la visite présente les 8 outils et change d'écran au clic", async ({ page }) => {
     await page.goto('/');
     const features = page.locator('#features');
     await expect(features).toBeVisible();
 
-    await expect(
-      features.getByRole('heading', { name: /l'invitation sur whatsapp/i }),
-    ).toBeVisible();
-    await expect(features.getByRole('heading', { name: /les réponses en direct/i })).toBeVisible();
-    await expect(
-      features.getByRole('heading', { name: /le pointage des arrivées/i }),
-    ).toBeVisible();
-    await expect(features.getByRole('heading', { name: /les photos des invités/i })).toBeVisible();
+    const tabs = features.getByRole('tab');
+    await expect(tabs).toHaveCount(8);
+    await features.getByRole('tab', { name: /le plan de table/i }).click();
+    await expect(features.getByRole('tab', { name: /le plan de table/i })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await expect(features.getByRole('tabpanel')).toContainText(/placés sur/i);
   });
 
   test('la grille de pricing affiche les deux plans Essentiel et Premium', async ({ page }) => {
@@ -131,8 +131,8 @@ test.describe('Landing page', () => {
     // Landing V8 : planners d'abord, futurs mariés ensuite. La nav suit l'ordre
     // des sections dans la page.
     await expect(navLinks).toHaveText([
-      'Les 4 étapes',
-      'Les 12 outils',
+      'Les 8 outils',
+      'Inclus',
       'Tarifs pros',
       'Futurs mariés',
       'Questions',
@@ -170,7 +170,7 @@ test.describe('Landing page', () => {
     await page.goto('/');
     // CTA secondaire V5 = "Voir une invitation" → /demo (preuve produit).
     await page
-      .getByRole('link', { name: /voir une invitation/i })
+      .getByRole('link', { name: /voir la démo/i })
       .first()
       .click();
     await expect(page).toHaveURL(/\/demo$/);

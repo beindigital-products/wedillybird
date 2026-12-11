@@ -601,11 +601,12 @@
   "Landing": {
     "hero": {
       "chapter": "CHAPITRE 01 — L'INVITATION",
-      "title": "Ne courez plus après les réponses.",
-      "titleAccent": "Vos invités répondent en 30 secondes.",
-      "subtitle": "Pour les wedding planners et leurs couples : invitations sur WhatsApp, réponses, rappels, plan de table, pointage des arrivées le jour J et photos. Tout part d'une seule liste d'invités.",
+      "kicker": "Pour les wedding planners",
+      "title": "Tout le mariage",
+      "titleAccent": "dans un seul outil.",
+      "subtitle": "Liste d'invités, réponses, rappels WhatsApp, plan de table, rétroplanning, budget, pointage le jour J et photos. Vous saisissez les invités une fois, et tous les outils utilisent la même liste.",
       "ctaPrimary": "Créer mon premier mariage",
-      "ctaSecondary": "Voir une invitation",
+      "ctaSecondary": "Voir la démo",
       "coupleLink": "Vous vous mariez ? Voir l'offre pour les futurs mariés",
       "trust": {
         "nothingToInstall": "Rien à installer pour les invités",
@@ -705,10 +706,136 @@
         "galleryCounter": "+ 247 PHOTOS"
       }
     },
+    "product": {
+      "window": {
+        "wedding": "Mariage · 12 juin 2027",
+        "countdown": "J − 38",
+        "nav": {
+          "overview": "Vue d'ensemble",
+          "guests": "Invités",
+          "messages": "Messages",
+          "seating": "Plan de table",
+          "planning": "Rétroplanning",
+          "budget": "Budget",
+          "vendors": "Prestataires",
+          "dayOf": "Jour J",
+          "photos": "Photos"
+        }
+      },
+      "stats": {
+        "guests": "Invités",
+        "replied": "Ont répondu",
+        "toRemind": "À relancer",
+        "lateTasks": "Tâches en retard"
+      },
+      "replies": {
+        "title": "Réponses",
+        "live": "en direct",
+        "plusOne": "+1",
+        "veg": "végétarien",
+        "status": {
+          "yes": "Présent",
+          "yesPlural": "Présents",
+          "no": "Absente",
+          "pending": "Sans réponse"
+        }
+      },
+      "seating": {
+        "title": "Plan de table",
+        "placed": "{placed} placés sur {total}"
+      },
+      "planning": {
+        "title": "Rétroplanning",
+        "caterer": "Nombre de couverts au traiteur",
+        "florist": "Acompte fleuriste",
+        "dress": "Essayage de la robe",
+        "due": "dans 3 j",
+        "late": "en retard",
+        "done": "fait"
+      },
+      "budget": {
+        "title": "Budget",
+        "spent": "18 400 € sur 24 000 €",
+        "caterer": "Traiteur",
+        "venue": "Lieu",
+        "photographer": "Photographe",
+        "left": "Reste à payer : 5 600 €"
+      },
+      "whatsapp": {
+        "label": "WhatsApp · envoyé",
+        "message": "Bonjour Mamadou, Camille et Hugo attendent votre réponse avant le 20 mai.",
+        "sent": "Rappel envoyé à 24 invités · 09:02"
+      },
+      "dayOf": {
+        "label": "Jour J · sans connexion",
+        "arrived": "arrivés sur {total}"
+      }
+    },
+    "tour": {
+      "chapter": "CHAPITRE 03 — LA VISITE",
+      "eyebrow": "Les 8 outils",
+      "title": "Regardez un mariage se préparer.",
+      "subtitle": "Voici le mariage de Camille et Hugo, 120 invités. Cliquez sur un outil pour voir ce qu'il fait.",
+      "tabs": {
+        "guests": {
+          "name": "La liste d'invités",
+          "desc": "Vous saisissez les invités une fois. Vous et le couple voyez la même liste, toujours à jour."
+        },
+        "replies": {
+          "name": "Les réponses",
+          "desc": "Chaque invité indique sa présence, ses accompagnants et son régime alimentaire en 30 secondes. Le compte se fait seul."
+        },
+        "reminders": {
+          "name": "Les rappels WhatsApp",
+          "desc": "Un clic pour relancer tous ceux qui n'ont pas répondu. Un rappel part aussi 7 jours avant le mariage, puis la veille."
+        },
+        "seating": {
+          "name": "Le plan de table",
+          "desc": "Vous placez les invités confirmés, table par table. Vous voyez tout de suite qui n'a pas encore de place."
+        },
+        "planning": {
+          "name": "Le rétroplanning",
+          "desc": "Toutes les tâches du mariage avec leur date limite. Celles qui sont en retard ressortent."
+        },
+        "budget": {
+          "name": "Le budget et les prestataires",
+          "desc": "Qui fait quoi, pour combien, et ce qu'il reste à payer."
+        },
+        "dayOf": {
+          "name": "Le jour J",
+          "desc": "À l'entrée, vous scannez le QR code de chaque invité avec un téléphone. Le pointage fonctionne même sans connexion."
+        },
+        "photos": {
+          "name": "Les photos",
+          "desc": "Les invités déposent leurs photos depuis leur invitation. Chacun retrouve celles où il apparaît en envoyant un selfie."
+        }
+      },
+      "panels": {
+        "guestList": "Liste d'invités",
+        "shared": "partagée avec le couple",
+        "groups": {
+          "bride": "Côté Camille",
+          "groom": "Côté Hugo"
+        },
+        "more": "… et 115 autres",
+        "vegetarian": "Végétariens",
+        "noReply": "Sans réponse",
+        "remindAll": "Relancer tous les invités sans réponse",
+        "remind7": "Rappel 7 jours avant le mariage",
+        "remind1": "Rappel la veille",
+        "tasksDone": "Tâches faites",
+        "lastScans": "Derniers arrivés",
+        "offline": "sans connexion",
+        "table": "Table {n}",
+        "gallery": "Photos des invités",
+        "photoCount": "247 photos",
+        "selfie": "Un selfie suffit pour retrouver ses photos."
+      }
+    },
     "offer": {
       "chapter": "CHAPITRE 04 — TOUT CE QUI EST INCLUS",
       "eyebrow": "L'offre complète",
-      "title": "12 outils, une seule liste d'invités.",
+      "title": "Tout ce qui est inclus, pour vous et pour le couple.",
       "subtitle": "L'invitation, les rappels, le plan de table et le pointage utilisent tous la même liste.",
       "groups": {
         "guests": {
@@ -771,9 +898,9 @@
       }
     },
     "cinematic": {
-      "chapter": "CHAPITRE 06 — LA VIDÉO D'OUVERTURE",
+      "chapter": "CHAPITRE 06 — UN DÉTAIL QUI COMPTE",
       "eyebrow": "Ce que voit l'invité",
-      "title": "L'invitation s'ouvre sur une courte vidéo.",
+      "title": "Et l'invitation s'ouvre sur une courte vidéo.",
       "subtitle": "L'invité touche l'écran : l'enveloppe s'ouvre et les prénoms des mariés apparaissent, en musique. Le couple choisit sa vidéo parmi 5.",
       "stepEnvelope": "Enveloppe fermée",
       "stepCard": "Le sceau se brise",
@@ -967,8 +1094,8 @@
       }
     },
     "sectionNav": {
-      "features": "Les 4 étapes",
-      "offer": "Les 12 outils",
+      "features": "Les 8 outils",
+      "offer": "Inclus",
       "pricing": "Futurs mariés",
       "pricingPros": "Tarifs pros",
       "faq": "Questions"

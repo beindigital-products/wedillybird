@@ -601,11 +601,12 @@
   "Landing": {
     "hero": {
       "chapter": "CHAPTER 01 — THE INVITATION",
-      "title": "Stop chasing replies.",
-      "titleAccent": "Your guests reply in 30 seconds.",
-      "subtitle": "For wedding planners and their couples: WhatsApp invitations, replies, reminders, seating plan, arrival check-in on the day and photos. Everything runs from one guest list.",
+      "kicker": "For wedding planners",
+      "title": "The whole wedding",
+      "titleAccent": "in one tool.",
+      "subtitle": "Guest list, replies, WhatsApp reminders, seating plan, timeline, budget, check-in on the day and photos. You enter the guests once, and every tool uses the same list.",
       "ctaPrimary": "Create my first wedding",
-      "ctaSecondary": "See an invitation",
+      "ctaSecondary": "See the demo",
       "coupleLink": "Getting married? See the offer for couples",
       "trust": {
         "nothingToInstall": "Nothing for guests to install",
@@ -705,10 +706,136 @@
         "galleryCounter": "+ 247 PHOTOS"
       }
     },
+    "product": {
+      "window": {
+        "wedding": "Wedding · June 12, 2027",
+        "countdown": "38 days to go",
+        "nav": {
+          "overview": "Overview",
+          "guests": "Guests",
+          "messages": "Messages",
+          "seating": "Seating plan",
+          "planning": "Timeline",
+          "budget": "Budget",
+          "vendors": "Vendors",
+          "dayOf": "Wedding day",
+          "photos": "Photos"
+        }
+      },
+      "stats": {
+        "guests": "Guests",
+        "replied": "Replied",
+        "toRemind": "To follow up",
+        "lateTasks": "Overdue tasks"
+      },
+      "replies": {
+        "title": "Replies",
+        "live": "live",
+        "plusOne": "+1",
+        "veg": "vegetarian",
+        "status": {
+          "yes": "Attending",
+          "yesPlural": "Attending",
+          "no": "Declined",
+          "pending": "No reply"
+        }
+      },
+      "seating": {
+        "title": "Seating plan",
+        "placed": "{placed} seated out of {total}"
+      },
+      "planning": {
+        "title": "Timeline",
+        "caterer": "Headcount to the caterer",
+        "florist": "Florist deposit",
+        "dress": "Dress fitting",
+        "due": "in 3 days",
+        "late": "overdue",
+        "done": "done"
+      },
+      "budget": {
+        "title": "Budget",
+        "spent": "€18,400 of €24,000",
+        "caterer": "Caterer",
+        "venue": "Venue",
+        "photographer": "Photographer",
+        "left": "Left to pay: €5,600"
+      },
+      "whatsapp": {
+        "label": "WhatsApp · sent",
+        "message": "Hello Mamadou, Camille and Hugo are waiting for your reply before May 20.",
+        "sent": "Reminder sent to 24 guests · 09:02"
+      },
+      "dayOf": {
+        "label": "Wedding day · no connection",
+        "arrived": "arrived out of {total}"
+      }
+    },
+    "tour": {
+      "chapter": "CHAPTER 03 — THE TOUR",
+      "eyebrow": "The 8 tools",
+      "title": "Watch a wedding come together.",
+      "subtitle": "This is Camille and Hugo's wedding, 120 guests. Click a tool to see what it does.",
+      "tabs": {
+        "guests": {
+          "name": "The guest list",
+          "desc": "You enter the guests once. You and the couple see the same list, always up to date."
+        },
+        "replies": {
+          "name": "Replies",
+          "desc": "Each guest gives their attendance, plus-ones and dietary needs in 30 seconds. The count takes care of itself."
+        },
+        "reminders": {
+          "name": "WhatsApp reminders",
+          "desc": "One click follows up with everyone who has not replied. A reminder also goes out 7 days before the wedding, then the day before."
+        },
+        "seating": {
+          "name": "The seating plan",
+          "desc": "You seat confirmed guests, table by table. You see right away who has no seat yet."
+        },
+        "planning": {
+          "name": "The timeline",
+          "desc": "Every task for the wedding with its deadline. Overdue ones stand out."
+        },
+        "budget": {
+          "name": "Budget and vendors",
+          "desc": "Who does what, for how much, and what is left to pay."
+        },
+        "dayOf": {
+          "name": "The wedding day",
+          "desc": "At the door, you scan each guest's QR code with a phone. Check-in works even with no connection."
+        },
+        "photos": {
+          "name": "Photos",
+          "desc": "Guests add their photos from their invitation. Each one finds the photos they appear in by sending a selfie."
+        }
+      },
+      "panels": {
+        "guestList": "Guest list",
+        "shared": "shared with the couple",
+        "groups": {
+          "bride": "Camille's side",
+          "groom": "Hugo's side"
+        },
+        "more": "… and 115 more",
+        "vegetarian": "Vegetarian",
+        "noReply": "No reply",
+        "remindAll": "Follow up with every guest who has not replied",
+        "remind7": "Reminder 7 days before the wedding",
+        "remind1": "Reminder the day before",
+        "tasksDone": "Tasks done",
+        "lastScans": "Latest arrivals",
+        "offline": "no connection",
+        "table": "Table {n}",
+        "gallery": "Guest photos",
+        "photoCount": "247 photos",
+        "selfie": "One selfie is enough to find your photos."
+      }
+    },
     "offer": {
       "chapter": "CHAPTER 04 — EVERYTHING INCLUDED",
       "eyebrow": "The full offer",
-      "title": "12 tools, one guest list.",
+      "title": "Everything included, for you and for the couple.",
       "subtitle": "The invitation, reminders, seating plan and check-in all use the same list.",
       "groups": {
         "guests": {
@@ -771,9 +898,9 @@
       }
     },
     "cinematic": {
-      "chapter": "CHAPTER 06 — THE OPENING VIDEO",
+      "chapter": "CHAPTER 06 — A DETAIL THAT COUNTS",
       "eyebrow": "What the guest sees",
-      "title": "The invitation opens with a short video.",
+      "title": "And the invitation opens with a short video.",
       "subtitle": "The guest taps the screen: the envelope opens and the couple's names appear, with music. The couple picks one video out of 5.",
       "stepEnvelope": "Closed envelope",
       "stepCard": "The seal cracks",
@@ -967,8 +1094,8 @@
       }
     },
     "sectionNav": {
-      "features": "The 4 steps",
-      "offer": "The 12 tools",
+      "features": "The 8 tools",
+      "offer": "Included",
       "pricing": "Couples",
       "pricingPros": "Planner pricing",
       "faq": "FAQ"
