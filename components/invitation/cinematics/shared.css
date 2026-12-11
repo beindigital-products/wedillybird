@@ -1,6 +1,4 @@
-/* Chrome partagé des cinématiques (voir shared.tsx). Chargé avec le socle :
- * il ne dépend plus de l'enveloppe CSS v3 (cinematic2.css), que les pages
- * invité n'importent plus depuis que « Le Sceau » est photoréaliste. */
+/* Chrome partagé des cinématiques (voir shared.tsx). Chargé avec le socle. */
 
 .cine2-skip {
   position: absolute;
