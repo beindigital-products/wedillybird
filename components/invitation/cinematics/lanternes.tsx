@@ -5,22 +5,33 @@ import type { CinematicSceneProps } from './shared';
 
 /**
  * « Les Lanternes » — un lac à l'heure bleue, une lanterne de papier sur le
- * ponton. L'invité l'allume du doigt : elle s'élève, des dizaines d'autres la
- * suivent, et le faire-part s'écrit dans le ciel.
+ * ponton. L'invité l'allume du doigt : la flamme prend lentement, la lanterne
+ * s'élève au-dessus de l'eau, puis la caméra la suit vers le ciel où d'autres
+ * lanternes montent de la rive. Le faire-part s'écrit dans le ciel dégagé.
  *
- * Positions mesurées sur la plaque (`public/cinematics/lanternes/`), en % du cadre.
+ * Plaque de 11 s (`public/cinematics/lanternes/`) :
+ *  - 0 → 2,2 s : la flamme prend, la lueur gagne le papier et le ponton ;
+ *  - 2,2 → 6,1 s : la lanterne décolle et dérive au-dessus du lac, quelques
+ *    lanternes lointaines montent de la rive (plan fixe) ;
+ *  - 6,1 → 11 s : lent panoramique vertical vers le ciel, d'autres lanternes
+ *    s'élèvent ; image finale = ciel, centre dégagé entre 25 et 52 % du cadre.
+ *
+ * Positions mesurées sur `poster.jpg` (cible, prénom) et `still.jpg` (texte),
+ * en % du cadre.
  */
 const CONFIG: PhotoSceneConfig = {
   id: 'lanternes',
   dir: 'lanternes',
   hintKey: 'tapLantern',
   foley: 'lantern',
-  foleyCues: [1.4, 2.6],
-  waits: [16, 1500, 1700, 1500, 2400],
-  phaseTime: [0, 0.1, 1.6, 3.3, 4.8, 6],
+  // Décollage de la lanterne, puis les autres lanternes qui montent.
+  foleyCues: [2.2, 6.4],
+  // go · open (décollage) · reveal (ciel dégagé) · named · settled.
+  waits: [16, 2184, 7200, 800, 3000],
+  phaseTime: [0, 0.1, 2.2, 9.4, 10.2, 10.9],
   tap: { x: 50, y: 80, size: 26 },
   guest: { x: 50, y: 14 },
-  text: { x: 50, y: 66 },
+  text: { x: 50, y: 40 },
   tone: 'light',
 };
 
