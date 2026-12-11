@@ -601,13 +601,14 @@
   "Landing": {
     "hero": {
       "chapter": "CHAPTER 01 — THE INVITATION",
-      "title": "Your wedding invitations,",
-      "titleAccent": "delivered by text.",
-      "subtitle": "One link per guest, RSVP in 30 seconds, day-of check-in and a shared gallery. Nothing for your guests to install, no subscription for you.",
-      "ctaPrimary": "Plan my wedding",
+      "title": "Stop chasing replies.",
+      "titleAccent": "Your guests reply in 30 seconds.",
+      "subtitle": "For wedding planners and their couples: WhatsApp invitations, replies, reminders, seating plan, arrival check-in on the day and photos. Everything runs from one guest list.",
+      "ctaPrimary": "Create my first wedding",
       "ctaSecondary": "See an invitation",
+      "coupleLink": "Getting married? See the offer for couples",
       "trust": {
-        "noSubscription": "One-time payment, no subscription",
+        "nothingToInstall": "Nothing for guests to install",
         "refund": "Full refund within 7 days",
         "dataEu": "Data hosted in Europe"
       },
@@ -615,77 +616,81 @@
         "label": "INVITATION · JUNE 12, 2027",
         "couple": "Camille & Hugo",
         "venue": "Domaine des Lilas",
-        "rsvpHint": "RSVP open by text"
+        "rsvpHint": "Reply open on WhatsApp"
       }
     },
     "channels": {
-      "chapter": "CHAPTER 03B — EVERY CHANNEL",
-      "title": "Your guests, wherever they are.",
-      "subtitle": "One link to add your guests. Wedillybird delivers the invitation on the channel each one already uses — automatically.",
+      "chapter": "CHAPTER 05 — WHATSAPP OR TEXT",
+      "title": "Every guest gets the invitation where they already read their messages.",
+      "subtitle": "You enter the phone numbers. Wedillybird sends by text or on WhatsApp depending on each guest's country.",
       "sms": {
-        "title": "In the US & Canada — by text",
-        "description": "Your guests in the US and Canada get an SMS. No app, no WhatsApp — it lands right in the messages they already check every day."
+        "title": "United States and Canada: by text",
+        "description": "Guests in the United States and Canada get a text with their link. They need neither an app nor WhatsApp."
       },
       "whatsapp": {
-        "title": "Everywhere else — on WhatsApp",
-        "description": "Everywhere else, the invitation arrives on WhatsApp, which your guests already open every day. Nothing to install."
+        "title": "Everywhere else: on WhatsApp",
+        "description": "In other countries the invitation arrives on WhatsApp, which guests already open every day. Nothing to install."
       },
       "oneLink": {
-        "title": "One link, every guest",
-        "description": "You add your guest list once. Wedillybird picks SMS or WhatsApp for each number automatically — you never think about it."
+        "title": "One list to enter",
+        "description": "Wedillybird picks text or WhatsApp for each number, with nothing to set up."
       }
     },
     "manifesto": {
-      "chapter": "CHAPTER 02 — THE MANIFESTO",
-      "eyebrow": "Our conviction",
-      "title": "A wedding is no longer planned in a PDF.",
-      "lede": "You've probably received an invitation by email. You opened it once, maybe. Printed it? Never. Meanwhile, your guests are texting each other to confirm they're coming, ask for the address, share their photos. That's where a wedding lives today — in the conversation. That's where it should be organised.",
+      "chapter": "CHAPTER 02 — THE PROBLEM",
+      "eyebrow": "What takes the time",
+      "title": "The slowest part of a wedding is getting the answers.",
+      "lede": "You send the invitation. Some guests reply, the others do not. So you chase them one by one, copy the answers into a spreadsheet, and the caterer is still waiting for a headcount. Wedillybird sends the invitations, collects the replies and does the counting for you.",
       "before": {
-        "label": "Yesterday",
-        "body": "An overflowing inbox, a shared spreadsheet that goes out of sync, text follow-ups to 47 people that eat up an entire afternoon. The constant doubt: \"did Grandma actually get it?\""
+        "label": "With a spreadsheet and messages",
+        "body": "A spreadsheet to update by hand. Follow-ups written one at a time. Answers scattered across texts, emails and calls. And the same question until the day before: how many will we be?"
       },
       "after": {
-        "label": "Today",
-        "body": "A single personalised link per guest, opened the moment it lands, RSVP confirmed in 30 seconds. You watch replies come in without chasing anyone. On the day itself, offline check-in keeps working even when the château's WiFi gives up."
+        "label": "With Wedillybird",
+        "body": "Every guest gets their invitation and replies in 30 seconds. One click follows up with everyone who has not replied. The headcount and dietary needs are up to date at any time. On the day, you check guests in even with no connection."
       },
-      "pullquote": "Six months after the wedding, your guests are still flipping through the photos. That's what Wedillybird gives you — not an app, a moment that lasts."
+      "pullquote": "You plan the wedding. Wedillybird keeps the guest list up to date."
     },
     "features": {
-      "chapter": "CHAPTER 03 — THE PILLARS",
-      "eyebrow": "All in one",
-      "title": "Four pillars, designed for a wedding that lives.",
-      "subtitle": "No modules to enable, no plug-ins. Everything works from the very first invitation sent.",
+      "chapter": "CHAPTER 03 — THE 4 STEPS",
+      "eyebrow": "The journey",
+      "title": "From invitation to photos, 4 steps and one list.",
+      "subtitle": "You enter the guests once. Every step uses the same list, with nothing to copy again.",
       "invites": {
-        "title": "Invitations by text",
-        "description": "A personalised link per guest, shared where it will actually be read. Invitation page in your wedding's colours, opened in two seconds — no app to install.",
+        "title": "The invitation on WhatsApp",
+        "description": "Every guest gets a link in their own name, where they already read their messages. The wedding page opens in a few seconds, with the couple's colours, photo and words.",
         "highlights": [
-          "Unique links per guest",
-          "Customisable page (colours, photo, text)",
-          "No app for guests to install"
+          "One link per guest",
+          "Your choice of colours, photo and text",
+          "Nothing for guests to install"
         ]
       },
       "rsvp": {
-        "title": "Real-time RSVP",
-        "description": "Your guests confirm in 30 seconds: attendance, plus-ones, dietary needs, message to the couple. You watch replies arrive on your dashboard, with no manual chasing.",
+        "title": "Replies as they come in",
+        "description": "The guest gives their attendance, plus-ones and dietary needs in 30 seconds. You see each reply arrive, with nothing to copy.",
         "highlights": [
-          "Live counter of confirmed / declined / pending",
-          "Dietary needs aggregated by category",
-          "CSV export for the caterer"
+          "Attending, declined and no reply, counted live",
+          "Dietary needs grouped together",
+          "A file to send to the caterer"
         ]
       },
       "checkin": {
-        "title": "Offline QR check-in",
-        "description": "Scan QR codes at the entrance, even without signal. The guest list is cached locally on the witness's phone — everything syncs once the connection is back.",
+        "title": "Arrival check-in",
+        "description": "At the door, you scan each guest's QR code with a phone. The list is saved on the phone: check-in keeps working with no signal, and everything updates when the connection is back.",
         "highlights": [
-          "Works without 4G or WiFi",
-          "Encrypted local IndexedDB cache",
-          "Personalised welcome toast"
+          "Works with no 4G or Wi-Fi",
+          "The list is saved on the phone",
+          "A welcome message with the guest's name"
         ]
       },
       "gallery": {
-        "title": "Moderated shared gallery",
-        "description": "Guests and witnesses drop their photos from their link. Automatic moderation before publication, final PDF album and an optional HD photo book delivered to your door.",
-        "highlights": ["AI + manual moderation", "Printable PDF album", "Kept for up to 5 years"]
+        "title": "The guests' photos",
+        "description": "Guests add their photos from their invitation. Every photo is checked before it is visible. The couple gets a PDF album and can order a photo book.",
+        "highlights": [
+          "Photos checked before they go live",
+          "Printable PDF album",
+          "Photos kept for up to 5 years"
+        ]
       },
       "visuals": {
         "invitationSent": "Invitation sent ·",
@@ -693,53 +698,120 @@
         "invitationDate": "12 JUNE 2027",
         "rsvpConfirmed": "% CONFIRMED",
         "checkinGuestId": "GUEST-AB42",
-        "checkinOffline": "OFFLINE OK",
+        "checkinOffline": "NO CONNECTION NEEDED",
         "galleryCaption1": "First kiss",
         "galleryCaption2": "The dance",
         "galleryCaption3": "Confetti",
-        "galleryCounter": "+ 247 MEMORIES"
+        "galleryCounter": "+ 247 PHOTOS"
+      }
+    },
+    "offer": {
+      "chapter": "CHAPTER 04 — EVERYTHING INCLUDED",
+      "eyebrow": "The full offer",
+      "title": "12 tools, one guest list.",
+      "subtitle": "The invitation, reminders, seating plan and check-in all use the same list.",
+      "groups": {
+        "guests": {
+          "label": "What guests see",
+          "invitation": {
+            "name": "The invitation",
+            "desc": "It arrives on WhatsApp, in each guest's name, and opens with a short video set to music."
+          },
+          "reply": {
+            "name": "The reply",
+            "desc": "Attendance, plus-ones, dietary needs: the guest replies in 30 seconds, with nothing to install."
+          },
+          "door": {
+            "name": "The entry QR code",
+            "desc": "Every guest has their own. You scan it at the door, even with no connection."
+          },
+          "photos": {
+            "name": "The photos",
+            "desc": "Guests add their photos. Each one finds the photos they appear in by sending a selfie."
+          }
+        },
+        "wedding": {
+          "label": "What you prepare with the couple",
+          "list": {
+            "name": "The guest list",
+            "desc": "One list, which you and the couple see at the same time."
+          },
+          "reminders": {
+            "name": "Reminders",
+            "desc": "One click follows up with everyone who has not replied. A reminder goes out on its own 7 days before the wedding, then the day before."
+          },
+          "seating": {
+            "name": "The seating plan",
+            "desc": "You seat confirmed guests, table by table."
+          },
+          "planning": {
+            "name": "The planning timeline",
+            "desc": "Every task for the wedding, with its deadline."
+          }
+        },
+        "agency": {
+          "label": "What runs your business",
+          "overview": {
+            "name": "All your weddings on one screen",
+            "desc": "Replies received, deadlines and overdue tasks, wedding by wedding."
+          },
+          "clients": {
+            "name": "Clients, quotes and contracts",
+            "desc": "From first contact to signed contract."
+          },
+          "budget": {
+            "name": "Budget and vendors",
+            "desc": "Who does what, for how much, and what is left to pay."
+          },
+          "brand": {
+            "name": "Your brand",
+            "desc": "Your logo, your colours and your web address on everything the couple sees."
+          }
+        }
       }
     },
     "cinematic": {
-      "chapter": "CHAPTER 04 — THE CINEMATIC",
-      "eyebrow": "Your invitations",
-      "title": "An envelope that opens, a card that comes alive.",
-      "subtitle": "When your guest opens their link, the envelope unfolds, the wax seal cracks, the card slides out, your names are written in calligraphy. Three seconds, and the emotion is set.",
-      "stepEnvelope": "Sealed envelope",
+      "chapter": "CHAPTER 06 — THE OPENING VIDEO",
+      "eyebrow": "What the guest sees",
+      "title": "The invitation opens with a short video.",
+      "subtitle": "The guest taps the screen: the envelope opens and the couple's names appear, with music. The couple picks one video out of 5.",
+      "stepEnvelope": "Closed envelope",
       "stepCard": "The seal cracks",
-      "stepFlourish": "Your names appear",
+      "stepFlourish": "The names appear",
+      "filmsLabel": "The 5 videos to choose from",
+      "filmsNote": "The “Seal” video is included in every plan. The 4 others come with the Premium plan and the plans for planners.",
       "srLabel": "Animation of a wedding envelope opening to reveal an invitation card",
       "cardKicker": "WE'RE GETTING MARRIED",
       "cardDate": "12 JUNE 2027"
     },
     "pricing": {
-      "chapter": "CHAPTER 06 — THE PLANS",
-      "eyebrow": "Fair pricing",
-      "title": "A fair price for the most beautiful day.",
-      "subtitle": "No subscription, no hidden fees. The price adjusts automatically to your region.",
+      "chapter": "CHAPTER 08 — FOR COUPLES",
+      "eyebrow": "Getting married?",
+      "title": "One payment for your wedding.",
+      "subtitle": "No subscription, no hidden fees. The price is shown in your country's currency.",
       "perEvent": "/ wedding",
       "recommended": "Recommended",
       "essential": {
         "name": "Essential",
-        "description": "The minimum to take your wedding digital."
+        "description": "The essentials to invite guests and track replies."
       },
       "premium": {
         "name": "Premium",
-        "description": "Essential + 6-month gallery and final PDF album."
+        "description": "Essential, plus the photo gallery for 6 months and the PDF album."
       },
       "upsellTitle": "And after the wedding?",
-      "upsellNote": "For {price}, we extend your gallery to 5 years, print an HD photo book and deliver a high-definition ZIP export.",
+      "upsellNote": "For {price}, we keep your gallery for 5 years, print a photo book and send you every photo in high definition.",
       "trust": {
         "refund": "Refund within 7 days",
         "noSubscription": "No subscription",
-        "freePostpone": "Free postponement if cancelled"
+        "freePostpone": "Wedding cancelled? Free move to another date"
       },
-      "prosTitle": "Are you a wedding planner?",
-      "prosSubtitle": "Subscribe by the month: one plan, multiple weddings, your brand.",
+      "prosTitle": "Pay wedding by wedding, or take a subscription.",
+      "prosSubtitle": "A monthly subscription if you run several weddings at once. A single payment if you plan only a few.",
       "prosCtaSeeAll": "See all pro plans",
       "prosRecommended": "Most popular",
       "prosCheckCta": "Choose this plan",
-      "prosChapter": "CHAPTER 06B — FOR PROS",
+      "prosChapter": "CHAPTER 07 — PRICING FOR WEDDING PLANNERS",
       "prosSeeDetail": "See the details"
     },
     "forfaitsPros": {
@@ -756,8 +828,8 @@
       }
     },
     "faq": {
-      "chapter": "CHAPTER 07 — YOUR QUESTIONS",
-      "eyebrow": "Honest answers",
+      "chapter": "CHAPTER 09 — YOUR QUESTIONS",
+      "eyebrow": "Straight answers",
       "title": "Everything you want to know.",
       "items": {
         "whyWhatsapp": {
@@ -766,19 +838,19 @@
         },
         "olderGuests": {
           "q": "Will my older or less tech-savvy guests manage?",
-          "a": "Yes. The invitation page opens in one tap, straight from the text — no app, no account to create, no password. RSVP takes 3 buttons, like replying to a message."
+          "a": "Yes. The invitation opens straight from WhatsApp, in one tap: no app, no account to create, no password. The guest replies with 3 buttons, just like answering a message."
         },
         "guestLimit": {
           "q": "What's the maximum number of guests?",
-          "a": "The Essential plan includes up to 100 invitations per wedding, Premium up to 250. Beyond that (large weddings, 300+ guests), reach out — we'll adapt."
+          "a": "The Essential plan includes up to 100 invitations per wedding, the Premium plan up to 250. For a larger wedding (300 guests or more), contact us: we will adapt the offer."
         },
         "cancellation": {
           "q": "What if we have to cancel or postpone the wedding?",
-          "a": "Free cancellation within 7 days of purchase. Beyond that, in case of cancellation, postponement of your event is free (up to 24 months). We've seen 2020 — your peace of mind comes first."
+          "a": "You are refunded if you cancel within 7 days of purchase. After that, if the wedding is cancelled, you can move it to another date for free (up to 24 months)."
         },
         "afterEvent": {
           "q": "What do we keep after the wedding?",
-          "a": "With Premium: moderated gallery for 6 months + final PDF album. With the post-wedding upsell at $30 (€29): we extend the gallery to 5 years, print an HD photo book and deliver a high-definition ZIP of every photo."
+          "a": "With Premium: the photo gallery for 6 months and the PDF album. With the after-wedding option at $30 (€29): we keep the gallery for 5 years, print a photo book and send you every photo in high definition."
         },
         "africa3g": {
           "q": "How does it work without stable 4G?",
@@ -786,20 +858,20 @@
         },
         "branding": {
           "q": "Can the invitation design be customised?",
-          "a": "Yes. Primary and accent colours, cover photo, typefaces, intro text. For pro wedding planners, agency branding (logo, colours, subdomain) is included in the Business plan."
+          "a": "Yes. You choose the colours, the cover photo, the fonts and the introduction text. For wedding planners, the Business plan includes their brand (logo, colours, web address)."
         },
         "data": {
           "q": "What do you do with my guests' data?",
-          "a": "Stored in Europe (Convex Frankfurt, Vercel Paris), encrypted at rest. No sharing with third parties, no advertising. Full deletion on request, in line with the GDPR. Details in our privacy policy."
+          "a": "Stored in Europe and encrypted. No sharing with third parties, no advertising. Full deletion on request, in line with the GDPR. Details in our privacy policy."
         }
       }
     },
     "ctaFinal": {
-      "eyebrow": "EPILOGUE",
-      "title": "The big day deserves better than a PDF.",
-      "subtitle": "Create your first invitation in three minutes. No card needed to explore, full refund within 7 days if you change your mind.",
-      "cta": "Plan my wedding",
-      "trust": "One-time payment · Full refund within 7 days · Free postponement if the wedding is cancelled"
+      "eyebrow": "TO GET STARTED",
+      "title": "Try it on your next wedding.",
+      "subtitle": "Create your account and prepare a first invitation with no credit card.",
+      "cta": "Create my first wedding",
+      "trust": "Refunded within 7 days · Wedding cancelled? Free new date · Data hosted in Europe"
     },
     "footer": {
       "tagline": "The wedding concierge that lives in your guests' messages.",
@@ -895,9 +967,10 @@
       }
     },
     "sectionNav": {
-      "features": "Features",
-      "pricing": "Pricing",
-      "pricingPros": "For pros",
+      "features": "The 4 steps",
+      "offer": "The 12 tools",
+      "pricing": "Couples",
+      "pricingPros": "Planner pricing",
       "faq": "FAQ"
     },
     "mobileMenu": {
@@ -4583,8 +4656,8 @@
   },
   "Metadata": {
     "landing": {
-      "title": "Wedillybird — Wedding invitations by text, RSVP, check-in",
-      "description": "Text invitations, real-time RSVP, offline QR check-in and shared gallery. Wedillybird simplifies your wedding planning, anywhere in the world."
+      "title": "Wedillybird — Wedding invitations on WhatsApp, RSVPs, seating plan, check-in",
+      "description": "For wedding planners and couples: WhatsApp invitations, live replies, reminders, seating plan, arrival check-in with no connection and a photo gallery."
     },
     "forfaitsPros": {
       "title": "Pro plans for wedding planners — Wedillybird",

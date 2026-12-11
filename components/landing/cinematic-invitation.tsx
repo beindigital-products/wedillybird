@@ -1,9 +1,19 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Cinematic2 } from '@/components/invitation/cinematic2';
 import { SAMPLE_EVENT_DATE_ISO, formatSampleDate } from '@/lib/invitation/sample-date';
+
+/** Les 5 vidéos proposées aux couples (cf. `AVAILABLE_CINEMATIC_IDS`). */
+const FILMS = [
+  { id: 'seal', dir: 'sceau' },
+  { id: 'floral', dir: 'floral' },
+  { id: 'fairepart', dir: 'fairepart' },
+  { id: 'royal', dir: 'royal' },
+  { id: 'lanternes', dir: 'lanternes' },
+] as const;
 
 /**
  * Landing — Ouverture cinématique 2.5D (même composant que la page d'invitation :
@@ -14,6 +24,7 @@ import { SAMPLE_EVENT_DATE_ISO, formatSampleDate } from '@/lib/invitation/sample
  */
 export function LandingCinematicInvitation() {
   const t = useTranslations('Landing.cinematic');
+  const tThemes = useTranslations('InvitationDesign.themes');
   const locale = useLocale();
   const stageRef = useRef<HTMLDivElement>(null);
   const [armed, setArmed] = useState(false);
@@ -85,6 +96,42 @@ export function LandingCinematicInvitation() {
             formattedDate={formatSampleDate(locale)}
             eventDate={SAMPLE_EVENT_DATE_ISO}
           />
+        </div>
+
+        {/* Les 5 vidéos disponibles : image finale de chaque film, en planche. */}
+        <div className="container-page relative mt-20">
+          <p className="text-center font-mono text-[11px] tracking-[0.32em] text-[color:var(--color-ink-500)] uppercase">
+            {t('filmsLabel')}
+          </p>
+          <ul className="mt-8 flex snap-x gap-4 overflow-x-auto pb-4 sm:gap-5 lg:grid lg:grid-cols-5 lg:overflow-visible lg:pb-0">
+            {FILMS.map((film, i) => (
+              <li key={film.id} className="w-[44vw] shrink-0 snap-start sm:w-56 lg:w-auto">
+                <div
+                  className="relative aspect-[9/16] overflow-hidden rounded-[var(--radius-xl)] border border-[color:var(--color-border)]"
+                  style={{ boxShadow: 'var(--shadow-lifted)' }}
+                >
+                  <Image
+                    src={`/cinematics/${film.dir}/still.jpg`}
+                    alt=""
+                    fill
+                    sizes="(max-width: 1024px) 44vw, 220px"
+                    className="object-cover"
+                  />
+                </div>
+                <p className="mt-4 flex items-baseline gap-2">
+                  <span className="font-mono text-[10px] tracking-[0.24em] text-[color:var(--color-gold-700)]">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <span className="font-display text-xl text-[color:var(--color-ink-900)] italic">
+                    {tThemes(`${film.id}.name`)}
+                  </span>
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p className="mx-auto mt-8 max-w-xl text-center text-sm text-[color:var(--color-ink-500)]">
+            {t('filmsNote')}
+          </p>
         </div>
       </div>
     </section>

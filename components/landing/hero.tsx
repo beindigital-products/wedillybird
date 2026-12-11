@@ -14,10 +14,11 @@ import { HeroCtas } from './hero-ctas';
  * Layout :
  * - Photo hero plein cadre derrière, floutée + overlay ivoire 65 % pour
  *   garantir la lisibilité tout en posant l'émotion mariage
- * - Copy gauche : promesse concrète (« Vos invitations de mariage, envoyées
- *   sur WhatsApp. ») + sous-titre qui liste ce que fait le produit
+ * - Copy gauche : promesse adressée aux wedding planners (cible principale),
+ *   sous-titre qui liste toute l'offre, et un lien vers l'offre des futurs
+ *   mariés (seconde cible)
  * - Carte d'invitation 3D droite, ratio 5:7, rotation suit le curseur
- * - Trust strip : garanties vraies (paiement unique, remboursement 7 j,
+ * - Trust strip : garanties vraies (rien à installer, remboursement 7 j,
  *   données en Europe) — aucun chiffre de preuve sociale tant qu'il n'est pas
  *   mesuré sur de vrais mariages
  * - Magnetic CTA primary + canvas-confetti au hover ; CTA secondaire vers la
@@ -106,9 +107,17 @@ export function LandingHero() {
             <HeroCtas primary={t('ctaPrimary')} secondary={t('ctaSecondary')} />
           </div>
 
+          {/* Seconde audience : les futurs mariés ont leur propre offre plus bas. */}
+          <a
+            href="#pricing"
+            className="focus-ring mt-5 inline-flex w-fit items-center gap-2 text-sm text-[color:var(--color-ink-700)] underline decoration-[color:var(--color-gold-500)] decoration-1 underline-offset-4 transition-colors hover:text-[color:var(--color-ink-900)]"
+          >
+            {t('coupleLink')}
+          </a>
+
           {/* Trust strip — garanties vérifiables, mono caps */}
           <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-[color:var(--color-border)] pt-5 font-mono text-[10px] font-semibold tracking-[0.24em] text-[color:var(--color-ink-700)] uppercase sm:mt-10 sm:gap-x-8 sm:pt-6">
-            {(['noSubscription', 'refund', 'dataEu'] as const).map((key) => (
+            {(['nothingToInstall', 'refund', 'dataEu'] as const).map((key) => (
               <li key={key} className="inline-flex items-center gap-2">
                 <span
                   aria-hidden

@@ -7,18 +7,20 @@ test.describe('Landing page', () => {
 
     const hero = page.getByRole('heading', { level: 1 });
     await expect(hero).toBeVisible();
-    // Promesse V5 (audit sept. 2026) : concrète, dit ce que fait le produit.
-    await expect(hero).toContainText(/invitations de mariage/i);
+    // Promesse V8 (déc. 2026) : adressée aux wedding planners, concrète.
+    await expect(hero).toContainText(/ne courez plus après les réponses/i);
 
-    // CTA primary = "Préparer mon mariage".
-    await expect(page.getByRole('link', { name: /préparer mon mariage/i }).first()).toBeVisible();
+    // CTA primary = "Créer mon premier mariage".
+    await expect(
+      page.getByRole('link', { name: /créer mon premier mariage/i }).first(),
+    ).toBeVisible();
   });
 
   test('le CTA principal du hero est visible sans scroller, bannière cookies comprise', async ({
     page,
   }) => {
     await page.goto('/');
-    const cta = page.getByRole('link', { name: /préparer mon mariage/i }).first();
+    const cta = page.getByRole('link', { name: /créer mon premier mariage/i }).first();
     // Laisse la bannière cookies apparaître (1,5 s) : elle ne doit pas
     // recouvrir le CTA.
     await expect(page.getByRole('region', { name: /cookies/i })).toBeVisible();

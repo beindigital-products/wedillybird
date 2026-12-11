@@ -8,8 +8,10 @@ import { HeaderCta } from '@/components/landing/header-cta';
 import { LandingHero } from '@/components/landing/hero';
 import { LandingManifesto } from '@/components/landing/manifesto';
 import { LandingFeaturesGrid } from '@/components/landing/features-grid';
+import { LandingOfferMap } from '@/components/landing/offer-map';
 import { LandingChannels } from '@/components/landing/channels';
 import { LandingCinematicInvitation } from '@/components/landing/cinematic-invitation';
+import { LandingPricingPros } from '@/components/landing/pricing-pros';
 import { LandingPricingCards } from '@/components/landing/pricing-cards';
 import { MobileMenu } from '@/components/landing/mobile-menu';
 import { LandingFaqAccordion } from '@/components/landing/faq-accordion';
@@ -59,19 +61,21 @@ export async function generateMetadata({
  * preuve sociale non mesurée (stats du manifeste, section Témoignages avec
  * trois voix fictives, « 1 240 mariages » / « 4,9 / 5 »).
  *
- * Structure narrative :
- *  01. Hero (promesse + carte d'invitation 3D + photo couple Provence)
- *  02. Manifesto (lede + diptyque + pull-quote)
- *  03. 4 piliers (asymétrie : Invitations large + 3 cards)
- *  03b. Canaux (SMS US/CA, WhatsApp ailleurs)
- *  04. Cinématique invitation (texture papier + sceau fendu + cursor cire)
- *  06. Pricing (geoIP auto, sparkle gold Premium hover)
- *  07. FAQ (7 questions accordion)
- *  Épilogue. CTA final + Footer riche
+ * V8 (déc. 2026) : la cible principale devient le wedding planner, les futurs
+ * mariés passent en seconde cible sur la même page. La page présente toute
+ * l'offre (et plus seulement l'invitation) dans un français simple.
  *
- * Note : la landing est mono-audience "couple". L'offre Pro (features +
- * pricing agence) vit sur /pros, retirée du scroll couple pour ne pas diluer
- * le message ni brouiller le signal d'audience côté acquisition.
+ * Structure narrative :
+ *  01. Hero (promesse planners + lien vers l'offre des futurs mariés)
+ *  02. Le problème (lede + diptyque avant / avec + phrase clé)
+ *  03. L'essentiel : 4 étapes (invitation, réponses, pointage, photos)
+ *  04. Tout ce qui est inclus (12 outils en 3 colonnes)
+ *  05. Canaux (SMS US/CA, WhatsApp ailleurs)
+ *  06. Vidéo d'ouverture (lecteur + les 5 vidéos disponibles)
+ *  07. Tarifs wedding planners
+ *  08. Tarifs futurs mariés (geoIP auto)
+ *  09. FAQ (7 questions accordion)
+ *  Épilogue. CTA final + Footer riche
  *
  * Smooth scroll Lenis sur toute la landing.
  *
@@ -179,8 +183,10 @@ function LandingShell({ defaultCurrency }: { defaultCurrency: Currency }) {
         <LandingHero />
         <LandingManifesto />
         <LandingFeaturesGrid />
+        <LandingOfferMap />
         <LandingChannels />
         <LandingCinematicInvitation />
+        <LandingPricingPros defaultCurrency={defaultCurrency} />
         <LandingPricingCards defaultCurrency={defaultCurrency} />
         <LandingFaqAccordion />
         <LandingCtaFinal />
