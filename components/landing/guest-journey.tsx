@@ -55,7 +55,7 @@ export function LandingGuestJourney() {
       <div aria-hidden className="paper-grain pointer-events-none absolute inset-0" />
       <div className="container-wide relative">
         <div className="max-w-3xl">
-          <SectionKicker n="02">{t('kicker')}</SectionKicker>
+          <SectionKicker n="03">{t('kicker')}</SectionKicker>
           <div id="journey-title" className="mt-6">
             <SectionTitle>{t('title')}</SectionTitle>
           </div>

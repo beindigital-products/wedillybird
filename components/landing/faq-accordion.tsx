@@ -112,7 +112,7 @@ export function LandingFaqAccordion({ showHeader = true }: { showHeader?: boolea
           className="lg:sticky lg:top-28 lg:self-start"
         >
           <motion.div variants={scrollReveal}>
-            <SectionKicker n="08">{t('kicker')}</SectionKicker>
+            <SectionKicker n="09">{t('kicker')}</SectionKicker>
           </motion.div>
           <motion.h2
             variants={scrollReveal}

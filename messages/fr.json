@@ -620,13 +620,13 @@
         }
       },
       "planner": {
-        "title": "Les invités de vos mariages,",
-        "titleAccent": "de l'invitation à l'entrée de la salle.",
-        "subtitle": "Vos couples envoient leurs invitations sur WhatsApp, vous voyez toutes les réponses au même endroit, et le jour J les invités entrent avec leur QR code, même sans réseau. Sans tableur, sans relance à la main.",
-        "ctaPrimary": "Réserver une démo",
-        "ctaSecondary": "Découvrir l'offre pro",
+        "title": "L'invitation qu'on n'oublie pas.",
+        "titleAccent": "Et tout ce qui suit, jusqu'à l'entrée de la salle.",
+        "subtitle": "Vos couples envoient une invitation qui s'ouvre en musique. Les invités répondent en deux touches sur WhatsApp, les relances partent seules, et le jour J ils entrent avec leur QR code, même sans réseau. Vous voyez tout au même endroit.",
+        "ctaPrimary": "Réserver une démo de 15 min",
+        "ctaSecondary": "Voir une invitation",
         "trust": {
-          "price": "{price} HT par mariage",
+          "price": "Dès {price} HT par mariage",
           "noSub": "Sans abonnement",
           "packs": "Packs 5 et 12 dégressifs"
         }
@@ -670,8 +670,8 @@
     },
     "pricing": {
       "eyebrow": "Tarifs justes",
-      "title": "Un prix juste pour le plus beau jour.",
-      "subtitle": "Pas d'abonnement, pas de frais cachés. Le prix s'ajuste automatiquement selon votre région.",
+      "title": "Créez votre invitation gratuitement.",
+      "subtitle": "Vous ne payez que pour l'envoyer. Sans abonnement, remboursé sous 7 jours si rien n'est parti.",
       "perEvent": "/ mariage",
       "recommended": "Recommandé",
       "essential": {
@@ -689,14 +689,14 @@
         "noSubscription": "Aucun abonnement",
         "freePostpone": "Report gratuit en cas d'annulation"
       },
-      "prosTitle": "Vous êtes wedding planner ?",
+      "prosTitle": "Payez au rythme de votre saison.",
       "prosSubtitle": "Payez au mariage, prenez un pack quand la saison se remplit, passez au Studio quand vous enchaînez. Prix HT.",
       "prosCtaSeeAll": "Voir tous les forfaits pros",
       "prosRecommended": "Le plus choisi",
       "prosCheckCta": "Choisir ce plan",
-      "prosChapter": "CHAPITRE 06B — POUR LES PROS",
+      "prosChapter": "Tarifs pros",
       "prosSeeDetail": "Voir le détail",
-      "kicker": "Les formules",
+      "kicker": "Vous vous mariez ?",
       "signature": {
         "name": "Signature",
         "description": "Tous les univers, votre musique, plan de table et questions RSVP."
@@ -860,8 +860,8 @@
       "universes": "Les univers",
       "journey": "Le parcours",
       "features": "Fonctionnalités",
-      "pricing": "Tarifs",
-      "pricingPros": "Pour les pros",
+      "pricing": "Couples",
+      "pricingPros": "Tarifs pros",
       "faq": "Questions",
       "pros": "Planners"
     },
@@ -934,9 +934,9 @@
         "seating": "Plan de table relié aux réponses",
         "checkin": "Entrée par QR code, même hors ligne"
       },
-      "ctaDemo": "Réserver une démo de 20 minutes",
+      "ctaDemo": "Réserver une démo de 15 min",
       "ctaPrimary": "Découvrir l'offre pro",
-      "ctaSecondary": "Voir les forfaits agences",
+      "ctaSecondary": "Voir les tarifs",
       "packs": {
         "eyebrow": "Plus de mariages, moins cher",
         "ht": "{price} HT",
@@ -4032,7 +4032,7 @@
           "points": {
             "0": "E-mails depuis votre propre domaine",
             "1": "Aucune mention Wedillybird",
-            "2": "L'expérience est entièrement la vôtre"
+            "2": "Inclus dans le pack 12 mariages et le Studio"
           }
         }
       }

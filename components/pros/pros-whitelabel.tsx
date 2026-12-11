@@ -6,15 +6,18 @@ import { Check } from 'lucide-react';
 import { inViewOnce, scrollReveal, scrollRevealParent } from '@/lib/motion/presets';
 import { WHITE_LABEL } from './content';
 import { TierBadge } from './tier-badge';
+import { SectionKicker } from '@/components/landing/section-kicker';
 
 /**
- * Marque blanche graduée en 3 niveaux (Starter → Business → Agency).
+ * Marque blanche graduée en 3 niveaux : dès le premier mariage, puis Studio,
+ * et marque blanche totale (pack 12 mariages ou Studio). Sur la landing, `folio`
+ * rend le surtitre façon chapitre et `id` sert d'ancre.
  */
-export function ProsWhiteLabel() {
+export function ProsWhiteLabel({ folio, id }: { folio?: string; id?: string } = {}) {
   const t = useTranslations('Pros');
 
   return (
-    <section className="relative bg-[color:var(--color-background)] py-28">
+    <section id={id} className="relative scroll-mt-20 bg-[color:var(--color-background)] py-28">
       <div className="container-page">
         <motion.div
           initial="hidden"
@@ -23,12 +26,18 @@ export function ProsWhiteLabel() {
           variants={scrollRevealParent}
           className="mb-14 flex max-w-3xl flex-col gap-5"
         >
-          <motion.span
-            variants={scrollReveal}
-            className="font-mono text-[11px] tracking-[0.32em] text-[color:var(--color-ink-500)] uppercase"
-          >
-            {t('whiteLabel.eyebrow')}
-          </motion.span>
+          {folio ? (
+            <motion.div variants={scrollReveal}>
+              <SectionKicker n={folio}>{t('whiteLabel.eyebrow')}</SectionKicker>
+            </motion.div>
+          ) : (
+            <motion.span
+              variants={scrollReveal}
+              className="font-mono text-[11px] tracking-[0.32em] text-[color:var(--color-ink-500)] uppercase"
+            >
+              {t('whiteLabel.eyebrow')}
+            </motion.span>
+          )}
           <motion.h2
             variants={scrollReveal}
             className="font-display text-balance italic"

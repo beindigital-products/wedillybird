@@ -21,6 +21,7 @@ import { formatProExtra } from '@/lib/payments/pro-extras';
 import { useEffectiveCurrency } from '@/stores/currency-store';
 import { cn } from '@/lib/cn';
 import { inViewOnce, scrollReveal, scrollRevealParent } from '@/lib/motion/presets';
+import { SectionKicker } from './section-kicker';
 
 /** Une offre de la grille pro v3 : 3 packs de crédits + le Studio annuel. */
 type OfferId = 'single' | 'pack5' | 'pack12' | 'studio';
@@ -58,6 +59,8 @@ type LandingPricingProsProps = {
    * page `/forfaits-pros`, dont le mini-hero porte déjà le h1 (VIS-006).
    */
   compact?: boolean;
+  /** Numéro de folio : rend le surtitre façon chapitre de la landing (`SectionKicker`). */
+  folio?: string;
 };
 
 /**
@@ -74,6 +77,7 @@ export function LandingPricingPros({
   defaultCurrency = 'EUR',
   eyebrow,
   compact = false,
+  folio,
 }: LandingPricingProsProps = {}) {
   const t = useTranslations('Landing');
   const tPlans = useTranslations('Plans');
@@ -99,7 +103,11 @@ export function LandingPricingPros({
     >
       <div className="container-page">
         {/* Eyebrow chapitre */}
-        {compact ? null : (
+        {compact ? null : folio ? (
+          <SectionKicker n={folio} className="mb-12">
+            {resolvedEyebrow}
+          </SectionKicker>
+        ) : (
           <motion.span
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}

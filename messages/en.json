@@ -620,13 +620,13 @@
         }
       },
       "planner": {
-        "title": "Your weddings' guests,",
-        "titleAccent": "from the invitation to the door.",
-        "subtitle": "Your couples send their invitations on WhatsApp, you see every reply in one place, and on the day guests walk in with their QR code, even with no signal. No spreadsheet, no chasing by hand.",
-        "ctaPrimary": "Book a demo",
-        "ctaSecondary": "See the pro offer",
+        "title": "The invitation nobody forgets.",
+        "titleAccent": "And everything after, all the way to the venue door.",
+        "subtitle": "Your couples send an invitation that opens to music. Guests reply in two taps on WhatsApp, reminders go out on their own, and on the day they walk in with their QR code, even offline. You see everything in one place.",
+        "ctaPrimary": "Book a 15-min demo",
+        "ctaSecondary": "See an invitation",
         "trust": {
-          "price": "{price} per wedding, excl. tax",
+          "price": "From {price} per wedding, excl. tax",
           "noSub": "No subscription",
           "packs": "Discounted 5 and 12 packs"
         }
@@ -670,8 +670,8 @@
     },
     "pricing": {
       "eyebrow": "Fair pricing",
-      "title": "A fair price for the most beautiful day.",
-      "subtitle": "No subscription, no hidden fees. The price adjusts automatically to your region.",
+      "title": "Create your invitation for free.",
+      "subtitle": "You only pay to send it. No subscription, refunded within 7 days if nothing was sent.",
       "perEvent": "/ wedding",
       "recommended": "Recommended",
       "essential": {
@@ -689,14 +689,14 @@
         "noSubscription": "No subscription",
         "freePostpone": "Free postponement if cancelled"
       },
-      "prosTitle": "Are you a wedding planner?",
+      "prosTitle": "Pay at the pace of your season.",
       "prosSubtitle": "Pay per wedding, take a pack when the season fills up, go Studio when you’re fully booked. Prices exclude tax.",
       "prosCtaSeeAll": "See all pro plans",
       "prosRecommended": "Most popular",
       "prosCheckCta": "Choose this plan",
-      "prosChapter": "CHAPTER 06B — FOR PROS",
+      "prosChapter": "Pro pricing",
       "prosSeeDetail": "See the details",
-      "kicker": "The plans",
+      "kicker": "Getting married?",
       "signature": {
         "name": "Signature",
         "description": "Every universe, your music, seating plan and RSVP questions."
@@ -860,8 +860,8 @@
       "universes": "Universes",
       "journey": "The journey",
       "features": "Features",
-      "pricing": "Pricing",
-      "pricingPros": "For pros",
+      "pricing": "Couples",
+      "pricingPros": "Pro pricing",
       "faq": "FAQ",
       "pros": "Planners"
     },
@@ -934,9 +934,9 @@
         "seating": "Seating chart linked to replies",
         "checkin": "QR code check-in, even offline"
       },
-      "ctaDemo": "Book a 20-minute demo",
+      "ctaDemo": "Book a 15-minute demo",
       "ctaPrimary": "See the pro offer",
-      "ctaSecondary": "See agency plans",
+      "ctaSecondary": "See pricing",
       "packs": {
         "eyebrow": "More weddings, lower price",
         "ht": "{price} excl. tax",
@@ -4032,7 +4032,7 @@
           "points": {
             "0": "Emails from your own domain",
             "1": "No Wedillybird mention",
-            "2": "The experience is entirely yours"
+            "2": "Included with the 12-wedding pack and Studio"
           }
         }
       }

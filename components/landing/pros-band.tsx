@@ -74,7 +74,7 @@ export function LandingProsBand({ defaultCurrency }: { defaultCurrency: Currency
         className="container-wide"
       >
         <motion.div variants={scrollReveal}>
-          <SectionKicker n="05" tone="dark">
+          <SectionKicker n="02" tone="dark">
             {t('kicker')}
           </SectionKicker>
         </motion.div>
@@ -254,11 +254,11 @@ export function LandingProsBand({ defaultCurrency }: { defaultCurrency: Currency
                     {t('ctaPrimary')}
                   </Link>
                   <Link
-                    href="/forfaits-pros"
+                    href={'/#pricing-pros' as never}
                     onClick={() =>
                       analytics.ctaClicked({
                         source: 'pros_band',
-                        destination: '/forfaits-pros',
+                        destination: '#pricing-pros',
                         audience: 'pro',
                       })
                     }

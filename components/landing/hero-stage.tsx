@@ -16,7 +16,7 @@ import { HeroPlannerBoard } from './hero-planner-board';
 import { MagneticCta } from './magnetic-cta';
 
 type Audience = 'couple' | 'planner';
-const AUDIENCES: readonly Audience[] = ['couple', 'planner'];
+const AUDIENCES: readonly Audience[] = ['planner', 'couple'];
 
 /**
  * Scène du hero : sélecteur d'audience + titre, sous-titre, boutons, garanties
@@ -28,7 +28,7 @@ export function HeroStage() {
   const t = useTranslations('Landing.hero');
   const locale = useLocale();
   const reduced = useReducedMotion();
-  const [audience, setAudience] = useState<Audience>('couple');
+  const [audience, setAudience] = useState<Audience>('planner');
   const currency = useEffectiveCurrency('EUR');
   const price = formatHeadlineAmount(PAYG_PRO_PRICE.prices[currency], currency, locale);
   const planner = audience === 'planner';
@@ -141,15 +141,15 @@ export function HeroStage() {
                     />
                   </MagneticCta>
                   <MagneticCta
-                    href="/pros"
+                    href="/demo"
                     variant="outline"
                     size="xl"
                     className="w-full justify-center border-[color:var(--color-border-strong)] bg-[color:var(--color-ivory-50)]/90 sm:w-auto sm:min-w-52"
                     wrapperClassName="block w-full sm:inline-block sm:w-auto"
                     onClick={() =>
                       analytics.ctaClicked({
-                        source: 'hero_planner_offer',
-                        destination: '/pros',
+                        source: 'hero_planner_invitation',
+                        destination: '/demo',
                         audience: 'pro',
                       })
                     }

@@ -9,6 +9,7 @@ import { analytics } from '@/lib/analytics/posthog-client';
 import {
   PLANS,
   formatAmount,
+  formatHeadlineAmount,
   getPlanPrice,
   getUpsellPrice,
   priceFontSizeClamp,
@@ -54,7 +55,8 @@ export function LandingPricingCards({ defaultCurrency }: Props) {
   const locale = useLocale();
   // getPlanPrice/getUpsellPrice appliquent l'override USD marché (cf. plans.ts)
   // avant de retomber sur la conversion EUR pour les autres devises.
-  const priceOf = (tier: PlanTier) => formatAmount(getPlanPrice(tier, currency), currency, locale);
+  const priceOf = (tier: PlanTier) =>
+    formatHeadlineAmount(getPlanPrice(tier, currency), currency, locale);
   const upsellPriceLabel = formatAmount(getUpsellPrice(currency), currency, locale);
 
   const t = useTranslations('Landing');
@@ -81,7 +83,7 @@ export function LandingPricingCards({ defaultCurrency }: Props) {
           className="mx-auto mb-14 flex max-w-3xl flex-col items-center gap-3 text-center"
         >
           <motion.div variants={scrollReveal} className="mb-3">
-            <SectionKicker n="07" align="center">
+            <SectionKicker n="08" align="center">
               {t('pricing.kicker')}
             </SectionKicker>
           </motion.div>

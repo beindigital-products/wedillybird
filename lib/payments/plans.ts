@@ -228,8 +228,8 @@ export function formatAmount(minor: number, currency: Currency, locale?: string)
 
 /**
  * Variante « affiche » de `formatAmount` : un montant rond perd ses décimales
- * (« 79 € » et non « 79,00 € »). Réservée aux gros titres marketing — les
- * grilles tarifaires et les factures gardent `formatAmount`.
+ * (« 79 € » et non « 79,00 € »). Réservée aux prix affichés en grand sur le
+ * site public ; les factures et le checkout gardent `formatAmount`.
  */
 export function formatHeadlineAmount(minor: number, currency: Currency, locale: string): string {
   const value = minor / MINOR_UNIT_DIVISOR[currency];
