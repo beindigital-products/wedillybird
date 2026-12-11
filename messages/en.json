@@ -167,7 +167,7 @@
       "confirmDelete": "Delete the event “{title}”?",
       "compedBadge": "Comped",
       "grantEssential": "Grant Essential",
-      "grantPremium": "Grant Premium",
+      "grantPremium": "Grant Prestige",
       "confirmGrantPlan": "Grant the “{plan}” plan to this event, with no payment?",
       "revokePlan": "Revoke comp",
       "confirmRevokePlan": "Revoke the comped plan on this event?",
@@ -432,7 +432,7 @@
       "article4Title": "4. Sale attribution",
       "article4Body": "A sale is attributed to the Partner in two cases:\n— the buyer clicked their referral link within the previous thirty days; where several referral links were followed, the first one received carries the attribution;\n— or the buyer entered their code at checkout.\nNo commission is due where neither condition is met, in particular if the buyer cleared their cookies or changed device without entering the code. The Partner earns no commission on their own purchases.",
       "article5Title": "5. Commission",
-      "article5Body": "The commission is a percentage of the tax-exclusive amount actually collected by Wedillybird, after any discount. Wedillybird is registered for VAT: on a sale invoiced in euros, VAT at 20% is deducted before the calculation, using the same breakdown as the invoice issued to the couple. On a sale invoiced outside the European Union, no French VAT is due and the tax-exclusive amount then equals the amount collected. The commission is 20%, unless a different rate is agreed in writing with the Partner. By way of illustration, a Premium plan at €59 incl. VAT corresponds to €49.17 excl. VAT, i.e. a commission of €9.83.\nThe discount granted to the audience and the Partner's commission may not together exceed 25% of the price.\nCommissions are calculated and paid in the currency of the transaction, without conversion.",
+      "article5Body": "The commission is a percentage of the tax-exclusive amount actually collected by Wedillybird, after any discount. Wedillybird is registered for VAT: on a sale invoiced in euros, VAT at 20% is deducted before the calculation, using the same breakdown as the invoice issued to the couple. On a sale invoiced outside the European Union, no French VAT is due and the tax-exclusive amount then equals the amount collected. The commission is 20%, unless a different rate is agreed in writing with the Partner. By way of illustration, a Prestige plan at €149 incl. VAT corresponds to €124.17 excl. VAT, i.e. a commission of €24.83.\nThe discount granted to the audience and the Partner's commission may not together exceed 25% of the price.\nCommissions are calculated and paid in the currency of the transaction, without conversion.",
       "article6Title": "6. Vesting and cancellation",
       "article6Body": "A commission vests on the date of the wedding concerned, and no earlier than seven days after the purchase. That period matches the window during which the couple can still obtain a refund.\nBefore payout, a commission is cancelled if the corresponding purchase is refunded, unpaid or disputed with the bank. After payout, we may offset the corresponding amount against subsequent commissions.",
       "article7Title": "7. Payout",
@@ -588,7 +588,7 @@
       },
       "pricing": {
         "q": "What are the prices?",
-        "a": "Two one-shot plans per wedding: Essential ($40 / €29) for text invitations, RSVP, QR check-in and dashboard; Premium ($80 / €59) which adds a 6-month shared photo gallery and the final PDF album. A post-wedding upsell at +$30 (+€29) lets you keep your gallery for 5 years with an HD photo book and high-definition export."
+        "a": "Free to create, you only pay to send. Three one-time plans per wedding: Essential ($59 / €49) for the invitation, WhatsApp sending, RSVP, reminders and QR entry, up to 120 guests; Signature ($99 / €89) which adds every universe, your music and photo, the seating plan and custom RSVP questions, up to 250 guests; Prestige ($169 / €149) which adds the 12-month shared photo gallery, selfie search and the PDF album, up to 400 guests. A +$35 (+€29) extension keeps your gallery for 5 years with an HD photo book and high-definition export."
       },
       "support": {
         "q": "How do I contact support?",
@@ -676,11 +676,11 @@
       "recommended": "Recommended",
       "essential": {
         "name": "Essential",
-        "description": "The minimum to take your wedding digital."
+        "description": "The invitation, WhatsApp sending, replies and QR entry."
       },
       "premium": {
-        "name": "Premium",
-        "description": "Essential + 6-month gallery and final PDF album."
+        "name": "Prestige",
+        "description": "Signature + 12-month shared gallery, selfie search and PDF album."
       },
       "upsellTitle": "And after the wedding?",
       "upsellNote": "For {price}, we extend your gallery to 5 years, print an HD photo book and deliver a high-definition ZIP export.",
@@ -696,7 +696,11 @@
       "prosCheckCta": "Choose this plan",
       "prosChapter": "CHAPTER 06B — FOR PROS",
       "prosSeeDetail": "See the details",
-      "kicker": "The plans"
+      "kicker": "The plans",
+      "signature": {
+        "name": "Signature",
+        "description": "Every universe, your music, seating plan and RSVP questions."
+      }
     },
     "forfaitsPros": {
       "eyebrow": "PRO PLANS",
@@ -725,7 +729,7 @@
         },
         "guestLimit": {
           "q": "What's the maximum number of guests?",
-          "a": "The Essential plan includes up to 100 invitations per wedding, Premium up to 250. Beyond that (large weddings, 300+ guests), reach out — we'll adapt."
+          "a": "Essential includes up to 120 invitations per wedding, Signature up to 250 and Prestige up to 400. Beyond that, reach out and we'll adapt."
         },
         "cancellation": {
           "q": "What if we have to cancel or postpone the wedding?",
@@ -733,7 +737,7 @@
         },
         "afterEvent": {
           "q": "What do we keep after the wedding?",
-          "a": "With Premium: moderated gallery for 6 months + final PDF album. With the post-wedding upsell at $30 (€29): we extend the gallery to 5 years, print an HD photo book and deliver a high-definition ZIP of every photo."
+          "a": "With Prestige: moderated gallery for 12 months + final PDF album. With the post-wedding extension at $35 (€29): we extend the gallery to 5 years, print an HD photo book and deliver a high-definition ZIP of every photo."
         },
         "africa3g": {
           "q": "How does it work without stable 4G?",
@@ -880,7 +884,7 @@
       "hintTouch": "Tap a card to try it",
       "try": "Open",
       "included": "Included in every plan",
-      "premium": "Premium",
+      "premium": "Signature",
       "suite": {
         "heading": "And the page that follows",
         "paper": {
@@ -1018,7 +1022,7 @@
         "title": "The shared gallery",
         "desc": "Guests drop their photos in and each one finds theirs with a selfie."
       },
-      "premiumTag": "Premium",
+      "premiumTag": "Prestige",
       "mock": {
         "confirmed": "Confirmed",
         "pending": "Pending",
@@ -1182,9 +1186,9 @@
     "draftHint": "This event is in draft. Publish it to enable invitations and the gallery.",
     "planLabel": "Plan",
     "planEssential": "Essential",
-    "planPremium": "Premium",
+    "planPremium": "Prestige",
     "planEssentialPending": "Essential · to activate",
-    "planPremiumPending": "Premium · to activate",
+    "planPremiumPending": "Prestige · to activate",
     "planNone": "No plan",
     "planUpsellSuffix": "· 5-year retention",
     "activatePlan": "Activate a plan",
@@ -1197,7 +1201,9 @@
     "customizeMessage": "Customise the message",
     "editDetails": "Edit details",
     "guestsEyebrow": "Your guests",
-    "planByOrganization": "Covered by the agency plan"
+    "planByOrganization": "Covered by the agency plan",
+    "planSignature": "Signature",
+    "planSignaturePending": "Signature · to activate"
   },
   "Guests": {
     "title": "Invitation list",
@@ -1287,7 +1293,7 @@
     "linkPending": "The link will be available in a moment. Reload the page.",
     "qrAlt": "Entrance QR code for {name}",
     "overCap": "{count, plural, one {# guest is} other {# guests are}} over your plan limit ({max}). Publishing and sending invitations are blocked: remove guests or upgrade to Premium.",
-    "premiumNeeded": "Above {cap} guests, you need Premium to publish."
+    "premiumNeeded": "Beyond {cap} guests, choose the Signature or Prestige plan to publish."
   },
   "Invitation": {
     "qrEyebrow": "Your pass",
@@ -1424,7 +1430,7 @@
       "generic": "Something went wrong"
     },
     "lockedTitle": "Gallery locked",
-    "lockedHint": "Activate a Premium plan to open the photo gallery and moderation.",
+    "lockedHint": "Activate the Prestige plan to open the photo gallery and moderation.",
     "lockedCta": "See plans",
     "expiredTitle": "Gallery expired",
     "expiredHint": "Your plan's retention period is over. Extend access to 5 years with the post-wedding upsell.",
@@ -1452,7 +1458,7 @@
         "notIndexed": "Face indexing isn't finished yet. Try again in a few minutes.",
         "forbidden": "You don't have access to this gallery.",
         "rateLimited": "Too many recent searches. Please wait a moment before trying again.",
-        "notInPlan": "Premium plan only. Upgrade to Premium to use face search.",
+        "notInPlan": "Only available with the Prestige plan. Upgrade to Prestige to turn on face search.",
         "unknown": "Something went wrong. Try again.",
         "disabled": "Face search isn't enabled for this wedding."
       },
@@ -1462,9 +1468,9 @@
     "orgExpiredHint": "Your agency coverage is no longer active. Resume your subscription to reopen your weddings’ galleries.",
     "orgExpiredCta": "Go to billing",
     "graceNotice": "Your agency's coverage has ended. These photos stay viewable and downloadable for {days} more days — new uploads are closed. Resume a plan to reopen the gallery.",
-    "essentialTitle": "The shared gallery is included in Premium",
-    "essentialHint": "The Essential plan does not include a shared photo gallery. Upgrade to Premium so your guests can add their photos and you can moderate them.",
-    "essentialCta": "Upgrade to Premium",
+    "essentialTitle": "The shared gallery is included in Prestige",
+    "essentialHint": "Your plan does not include a shared photo gallery. Upgrade to Prestige so your guests can upload their photos and you can moderate them.",
+    "essentialCta": "Upgrade to Prestige",
     "guestUnavailable": "The couple does not have a shared gallery for this wedding."
   },
   "Checkin": {
@@ -4175,7 +4181,8 @@
   "Plans": {
     "tiers": {
       "essential": "Essential",
-      "premium": "Premium"
+      "premium": "Prestige",
+      "signature": "Signature"
     },
     "retentionShort": "Gallery {days, plural, =0 {No shared gallery} =1 {# day} other {# days}} after the wedding",
     "features": {
@@ -4184,7 +4191,7 @@
       "rsvpRealtime": "Real-time RSVP tracking",
       "checkinOffline": "Offline check-in on the day",
       "basicDashboard": "Couple dashboard (reply tracking, statistics)",
-      "gallerySharedExtended": "Shared gallery (active for up to 6 months after the wedding)",
+      "gallerySharedExtended": "Shared gallery (active for up to 12 months after the wedding)",
       "pdfAlbumFinal": "Printable final PDF album of the gallery",
       "galleryRetention5y": "Gallery kept for 5 years after the wedding",
       "photoBookHd": "HD photo book printed and delivered to your home",
@@ -4282,11 +4289,12 @@
       },
       "addons": "Add-ons: payments via your own Stripe account, extra wedding +{amount}/month."
     },
-    "usTaxNote": "Prices exclude tax. Any local sales tax is added at checkout."
+    "usTaxNote": "Prices exclude tax. Any local sales tax is added at checkout.",
+    "allSignatureIncluded": "Everything in Signature"
   },
   "Upgrade": {
     "title": "Activate your plan",
-    "subtitle": "One-shot payment, no subscription. Moving from Essential to Premium only costs the difference.",
+    "subtitle": "One-time payment, no subscription. Moving up a plan only costs the difference.",
     "selectPlan": "Choose this plan",
     "redirecting": "Redirecting…",
     "alreadyPremium": "You're already on the most complete plan.",
@@ -4294,7 +4302,8 @@
     "galleryRetention": "Gallery active {days, plural, =0 {No shared gallery} =1 {# day} other {# days}} after the wedding",
     "plans": {
       "essential": "Essential",
-      "premium": "Premium"
+      "premium": "Prestige",
+      "signature": "Signature"
     },
     "successTitle": "Payment confirmed",
     "successBody": "Your event is now on the {plan} plan.{days, plural, =0 {} other { Gallery active until D+#.}}",
@@ -4317,14 +4326,14 @@
       "event_not_found": "Event not found",
       "mock_payments_disabled": "Test payment is not available",
       "unknown": "Something went wrong. Try again.",
-      "guest_limit_exceeded": "Essential allows 100 guests at most. Choose Premium or remove some guests."
+      "guest_limit_exceeded": "Your list is over this plan's guest limit. Choose a higher plan or remove guests."
     },
     "upsell": {
       "errors": {
         "invalid_input": "Invalid data",
         "forbidden": "You don't have permissions on this event",
         "plan_required": "Activate a plan for this event first",
-        "premium_required": "The HD archive is only available with the Premium plan",
+        "premium_required": "The HD archive is only available with the Prestige plan",
         "already_purchased": "The HD archive is already active",
         "invalid_plan_price": "Offer unavailable for this currency",
         "stripe_driver_not_configured": "Payment is not available right now",
@@ -4362,13 +4371,13 @@
         "cancel": "Cancel"
       }
     },
-    "essentialOverCap": "This event has {count} guests, and Essential allows {cap} at most. Choose Premium or remove {excess} guests."
+    "essentialOverCap": "This event has {count} guests, and this plan accepts {cap} at most. Choose a higher plan or remove {excess} guests."
   },
   "Invoice": {
     "title": "Invoice",
     "brandTagline": "Your wedding, organised without stress",
     "planEssentialFull": "Wedillybird — Essential",
-    "planPremiumFull": "Wedillybird — Premium",
+    "planPremiumFull": "Wedillybird — Prestige",
     "number": "No. {value}",
     "issuedOn": "Issued on {date}",
     "paidOn": "Paid on {date}",
@@ -4397,7 +4406,8 @@
       "notPaid": "The invoice will be available once the payment is confirmed.",
       "unknown": "Couldn't generate the invoice right now."
     },
-    "lineUpsellHd": "Post-wedding HD archive"
+    "lineUpsellHd": "Post-wedding HD archive",
+    "planSignatureFull": "Wedillybird — Signature"
   },
   "InvoicePage": {
     "eyebrow": "Accounting",
@@ -4416,8 +4426,9 @@
     "statusFailed": "Failed",
     "statusCancelled": "Cancelled",
     "planEssential": "Essential",
-    "planPremium": "Premium",
-    "lineUpsellHd": "Post-wedding HD archive"
+    "planPremium": "Prestige",
+    "lineUpsellHd": "Post-wedding HD archive",
+    "planSignature": "Signature"
   },
   "EventCreate": {
     "title": "Create your wedding",
@@ -4814,9 +4825,9 @@
     "backToEvent": "Back to event",
     "title": "Seating plan",
     "subtitle": "Drag and drop your confirmed guests onto tables. Confirmed plus-ones count toward capacity.",
-    "upsellTitle": "Seating plan — Premium feature",
-    "upsellHint": "Drag-and-drop table management is included in Premium and all Pro plans. Upgrade to Premium to enable it.",
-    "upsellCta": "Upgrade to Premium",
+    "upsellTitle": "Seating plan — from the Signature plan",
+    "upsellHint": "Drag-and-drop table planning is included from the Signature plan and in Pro offers. Upgrade to Signature to turn it on.",
+    "upsellCta": "Upgrade to Signature",
     "error": "Something failed. Please try again.",
     "defaultTableName": "Table {n}",
     "addTable": "Add a table",
@@ -5584,7 +5595,7 @@
       "eyebrow": "Your plan",
       "choixTitle": "Choose your plan",
       "choixSubtitle": "A one-time payment, never a subscription. Everything is included for your big day.",
-      "oneTimeNote": "One-time payment · Premium gallery active for 6 months after the wedding.",
+      "oneTimeNote": "One-time payment · Prestige gallery active for 12 months after the wedding.",
       "recommended": "Recommended",
       "once": "one-time",
       "onceShort": "one-time",
@@ -5601,9 +5612,9 @@
       "quotaStorageSub": "Storage used",
       "galleryActiveUntil": "Gallery active until <b>{date}</b>",
       "upgradeEyebrow": "Upgrade",
-      "upgradeTitle": "Upgrade to Premium",
+      "upgradeTitle": "Upgrade to Prestige",
       "upgradeDesc": "More guests, more HD storage and face search. A single payment, no subscription.",
-      "upgradeToPremium": "Upgrade to Premium",
+      "upgradeToPremium": "Upgrade to Prestige",
       "upsellEyebrow": "After the wedding",
       "upsellTitle": "Keep your photos in HD forever",
       "upsellDesc": "Download everything in high definition and archive your gallery with no time limit.",
@@ -5740,8 +5751,8 @@
       "honorHint": "Reserved for the couple and their closest relatives.",
       "inspectElementAria": "Details for {label}",
       "locked": {
-        "title": "The seating plan is included in Premium",
-        "body": "Seat your guests table by table, in 2D or 3D. Upgrade to Premium to enable it.",
+        "title": "The seating plan is included from Signature",
+        "body": "Seat your guests table by table, in 2D or 3D. Upgrade to Signature to turn it on.",
         "cta": "See my plan"
       },
       "recenter": "Recenter the view",
@@ -5833,7 +5844,8 @@
       "invoices": {
         "essentielPlan": "Essential plan",
         "hdUpsell": "Post-wedding HD option",
-        "premiumPlan": "Premium plan"
+        "premiumPlan": "Prestige plan",
+        "signaturePlan": "Signature plan"
       },
       "overages": {
         "guest": {
@@ -5861,21 +5873,32 @@
           "name": "Essential",
           "tagline": "The essentials to invite and track replies",
           "feats": {
-            "guests": "100 invitations",
-            "invitations": "Animated invitation, WhatsApp and email",
+            "guests": "120 invitations",
+            "invitations": "Animated invitation (Seal universe), WhatsApp and email",
             "rsvp": "Live reply tracking",
             "qr": "Entrance QR code for each guest"
           }
         },
         "premium": {
-          "name": "Premium",
+          "name": "Prestige",
           "tagline": "To share and keep all your memories",
           "feats": {
-            "guests": "250 invitations",
-            "gallery": "Shared HD gallery, 6 months",
-            "essential": "Everything in Essential",
+            "guests": "400 invitations",
+            "gallery": "Shared HD gallery, 12 months",
+            "essential": "Everything in Signature",
             "albums": "PDF album of the day",
             "faceSearch": "Photo search by face"
+          }
+        },
+        "signature": {
+          "name": "Signature",
+          "tagline": "Your universe, your guests, your seating plan",
+          "feats": {
+            "guests": "250 invitations",
+            "universes": "Every universe, your music and your photo",
+            "essential": "Everything in Essential",
+            "seating": "Drag-and-drop seating plan",
+            "questions": "Custom RSVP questions"
           }
         }
       },
@@ -5883,7 +5906,7 @@
         "s1": {
           "label": "Plan activated",
           "when": "May 18",
-          "note": "Your Premium plan is active."
+          "note": "Your Prestige plan is active."
         },
         "s2": {
           "label": "Invitation customized",
@@ -6076,8 +6099,8 @@
   "RsvpEditor": {
     "title": "RSVP questions",
     "subtitle": "Choose what you ask your guests when they reply.",
-    "lockedBody": "Customizing the RSVP form is included in the Premium plan (and all pro plans).",
-    "lockedCta": "Upgrade to Premium",
+    "lockedBody": "Customising the RSVP form is included from the Signature plan (and in every pro offer).",
+    "lockedCta": "Upgrade to Signature",
     "builtinSectionTitle": "Standard fields",
     "fieldPlusOnes": "Plus-ones",
     "fieldPlusOnesHint": "Let guests add the names of their companions (within their allowance).",
@@ -6135,8 +6158,8 @@
   "FaceSearchPrivacy": {
     "title": "Privacy & face search",
     "subtitle": "Control whether guests can find their photos by face — off by default, your choice.",
-    "lockedBody": "Face search is included in the Premium plan (and all pro plans).",
-    "lockedCta": "Upgrade to Premium",
+    "lockedBody": "Face recognition is included in the Prestige plan (and every pro offer).",
+    "lockedCta": "Upgrade to Prestige",
     "stateLabel": "Wedding state / province",
     "stateHint": "Required to enable face search if your wedding is in the United States or Canada — some states restrict biometric data.",
     "stateNotApplicable": "Outside the US / Canada",
@@ -6153,7 +6176,7 @@
     "errorStateBanned": "Face search can't be enabled for this state.",
     "errorStateRequired": "Choose your wedding's state or province first. It's required to turn on face search.",
     "statePlaceholder": "Select your wedding's location…",
-    "errorFeatureNotInPlan": "Face search is only available on the Premium plan (or pro plans).",
+    "errorFeatureNotInPlan": "Face recognition is only available with the Prestige plan (or pro offers).",
     "errorForbidden": "You don't have permission to change this setting."
   },
   "InvitationDesign": {
@@ -6197,15 +6220,15 @@
     "pickerCount": "Universe {n} of {total}",
     "pickerChosen": "On your invitation",
     "pickerChoose": "Choose this universe",
-    "pickerPremium": "Included with Premium",
+    "pickerPremium": "Included from Signature",
     "pickerFull": "See the full invitation",
     "cinematicSection": "Opening cinematic",
     "customMusic": "Your music",
-    "customMusicLocked": "Upload your own music: included with Premium",
+    "customMusicLocked": "Upload your own music: included from Signature",
     "customMusicHint": "MP3 or M4A, 10 MB max",
     "done": "Done",
     "eyebrow": "Invitation",
-    "lockedBody": "Other cinematics, uploading your own music and the couple photo are included with Premium. Stationery and library tracks are open to everyone.",
+    "lockedBody": "Other universes, uploading your own music and the couple photo are included from the Signature plan. Stationery, the Seal universe and library tracks are open to everyone.",
     "musicNone": "No music",
     "musicNoneDesc": "The invitation opens in silence",
     "musicSection": "Music",

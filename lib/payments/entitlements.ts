@@ -139,10 +139,25 @@ export function tierAtLeast(a: SubscriptionTier | null | undefined, b: Subscript
  * Pro (rattaché à une orga, sans planTier) → oui, sinon non.
  */
 export function eventHasPremiumOnlyFeature(event: {
-  planTier?: 'essential' | 'premium' | null;
+  planTier?: 'essential' | 'signature' | 'premium' | null;
   organizationId?: string | null;
 }): boolean {
   if (event.planTier === 'premium') return true;
+  if (event.planTier === 'essential' || event.planTier === 'signature') return false;
+  if (event.organizationId) return true;
+  return false;
+}
+
+/**
+ * Features ouvertes dès Signature (grille v3) : questions RSVP personnalisées,
+ * plan de table, choix de l'univers cinématique. Miroir de `SIGNATURE_UP` dans
+ * `convex/lib/entitlements.ts` ; la mutation Convex reste l'autorité.
+ */
+export function eventHasSignatureFeature(event: {
+  planTier?: 'essential' | 'signature' | 'premium' | null;
+  organizationId?: string | null;
+}): boolean {
+  if (event.planTier === 'premium' || event.planTier === 'signature') return true;
   if (event.planTier === 'essential') return false;
   if (event.organizationId) return true;
   return false;

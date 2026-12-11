@@ -36,7 +36,8 @@ export default async function SeatingPage({
   // Entitlement par formule : le plan de table est réservé à Premium + Pro.
   // Essentiel voit un upsell (la query/mutations Convex enforce aussi côté
   // serveur — ceci évite juste l'erreur + propose l'upgrade).
-  const canUseSeating = event.planTier === 'premium' || Boolean(event.organizationId);
+  const canUseSeating =
+    event.planTier === 'premium' || event.planTier === 'signature' || Boolean(event.organizationId);
 
   return (
     <AppShell userName={user?.fullName} coupleNav={await coupleNavFor(event)}>

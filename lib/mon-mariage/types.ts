@@ -25,8 +25,8 @@ export interface MmEvent {
   budgetEnvelopeMinor: number | null;
   venue: { name: string; address: string; lat?: number; lng?: number } | null;
   status: 'draft' | 'active' | 'archived' | 'cancelled';
-  planTier: 'essential' | 'premium' | null;
-  pendingPlanTier: 'essential' | 'premium' | null;
+  planTier: 'essential' | 'signature' | 'premium' | null;
+  pendingPlanTier: 'essential' | 'signature' | 'premium' | null;
   paidAt: number | null;
   /** Quota d'invitations du forfait (pas de personnes physiques). */
   maxGuests: number;
@@ -165,7 +165,7 @@ export interface MmTable {
 export interface MmInvoice {
   id: string;
   kind: 'plan' | 'post_event_upsell';
-  plan: 'essential' | 'premium' | null;
+  plan: 'essential' | 'signature' | 'premium' | null;
   amountMinor: number;
   currency: string;
   paidAt: number;

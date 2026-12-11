@@ -62,7 +62,9 @@ export const create = mutation({
     kind: v.optional(v.union(v.literal('pro'), v.literal('couple'))),
     grantTier: v.optional(GRANT_TIER),
     grantMonths: v.optional(v.number()),
-    grantEventTier: v.optional(v.union(v.literal('essential'), v.literal('premium'))),
+    grantEventTier: v.optional(
+      v.union(v.literal('essential'), v.literal('signature'), v.literal('premium')),
+    ),
     validityDays: v.optional(v.number()),
   },
   handler: async (ctx, args) => {

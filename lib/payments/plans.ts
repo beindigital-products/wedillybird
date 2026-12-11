@@ -1,31 +1,25 @@
 /**
- * Canonical pricing grid — Wedillybird (avril 2026).
+ * Canonical pricing grid — Wedillybird, grille v3 (validée le 2026-12-11).
  *
- * Source de vérité : `.context/redesign-direction.md` (section "Pricing figé")
- * et CLAUDE.md.
- *
- * Particuliers : paiement one-shot, 2 plans + 1 upsell post-mariage.
- * Pas de tier gratuit. Pas de quota d'invitations particuliers (capacity-based
- * → features-based, cf. spec).
+ * Particuliers : paiement unique, trois formules (Essentiel, Signature,
+ * Prestige) + extension galerie post-mariage. Création gratuite, paiement à
+ * l'envoi. Prix EUR TTC.
  *
  * **EUR est la source unique** pour XOF/MAD/TND, dérivés via `convertFromEur`
  * (cf. `lib/payments/currency.ts`). **USD est posé en valeur marché** (nombres
- * ronds, décision 2026-07-06, cf. `.context/pricing-v2.md` § « Grille USD ») —
- * pas de conversion mécanique pour le marché US. Pas d'overlay régional, pas de
- * pricing spécial Afrique. L'utilisateur peut overrider la devise d'affichage
- * via le sélecteur footer (cf. `stores/currency-store.ts`).
+ * ronds, toujours ≥ l'équivalent EUR converti).
  *
  * Multi-devises : EUR + USD + MAD réglés via Stripe. XOF/TND restent des
  * devises d'affichage uniquement (pas de processeur de paiement).
- * Les Stripe Prices stables sont nommés `STRIPE_PRICE_<PLAN>_<CURRENCY>` (ex.
- * STRIPE_PRICE_ESSENTIAL_MAD, STRIPE_PRICE_PREMIUM_USD). Le suffix sans devise
- * (`STRIPE_PRICE_ESSENTIAL`) reste un alias EUR pour rétro-compat env.
+ * Les Stripe Prices stables v3 sont nommés `STRIPE_PRICE_V3_<PLAN>_<CURRENCY>`
+ * (ex. STRIPE_PRICE_V3_SIGNATURE_EUR) et créés par `scripts/sync-stripe-prices.ts`.
+ * Sans env v3, le driver Stripe facture le montant du catalogue via `price_data`.
  */
 
 import { convertFromEur, MINOR_UNIT_DIVISOR, pricesFromEur } from './currency';
 import { toIntlTag } from '../i18n/locale-tags';
 
-export type PlanTier = 'essential' | 'premium';
+export type PlanTier = 'essential' | 'signature' | 'premium';
 export type Currency = 'EUR' | 'USD' | 'XOF' | 'MAD' | 'TND';
 
 interface PlanDefinition {
@@ -62,6 +56,18 @@ interface PostEventUpsellDefinition {
   prices: Record<Currency, number>;
 }
 
+/**
+ * Grille v3 (validée par le fondateur le 2026-12-11, doc « Script marketing et
+ * tarification 2027 ») : trois formules particuliers.
+ *
+ *   Essentiel 49 € — invitation (univers « Sceau »), WhatsApp, RSVP, rappels, QR, 120 invités
+ *   Signature 89 € — + tous les univers, musique et photo du couple, plan de table,
+ *                    questions RSVP personnalisées, 250 invités
+ *   Prestige 149 € — + galerie partagée 12 mois (selfie, album PDF, ZIP HD), 400 invités
+ *
+ * L'identifiant technique `premium` est conservé pour Prestige (données
+ * existantes, validators Convex) ; seul le libellé change.
+ */
 const ESSENTIAL_FEATURES = [
   'invitationPage',
   'qrCodes',
@@ -72,30 +78,39 @@ const ESSENTIAL_FEATURES = [
   'guestReminders',
 ] as const;
 
+const SIGNATURE_EXTRA_FEATURES = [
+  'cinematicInvitation',
+  'seatingPlan',
+  'customRsvpQuestions',
+] as const;
+
 const PREMIUM_EXTRA_FEATURES = [
   'gallerySharedExtended',
   'pdfAlbumFinal',
   'aiModeration',
   'faceSearch',
-  'cinematicInvitation',
   'photoVariants',
   'galleryZipDownload',
-  'seatingPlan',
-  'customRsvpQuestions',
 ] as const;
 
-const ESSENTIAL_EUR = 2900; // 29 €
-const PREMIUM_EUR = 5900; // 59 € (grille v2 — absorbe le coût SMS US)
+/** Plafond d'invités par formule — miroir de `convex/lib/guestCap.ts`. */
+export const PLAN_GUEST_CAPS: Record<PlanTier, number> = {
+  essential: 120,
+  signature: 250,
+  premium: 400,
+};
+
+const ESSENTIAL_EUR = 4900; // 49 €
+const SIGNATURE_EUR = 8900; // 89 €
+const PREMIUM_EUR = 14900; // 149 € (Prestige)
 const UPSELL_EUR = 2900; // +29 €
 
-// Grille USD posée en valeur marché — PAS la conversion EUR×1,08 (qui donnait
-// $31.32/$63.72). Décision 2026-07-06 (cf. `.context/pricing-v2.md` § « Grille
-// USD ») : nombres ronds (positionnement « one payment, no tricks »), ancrés
-// sur les alternatives US (Paperless Post ~$85-375 pour la seule livraison,
-// apps galerie $99-249) ; marge SMS US worst-case conservée ≥ 80 %.
-const ESSENTIAL_USD = 4000; // $40
-const PREMIUM_USD = 8000; // $80
-const UPSELL_USD = 3000; // +$30
+// USD posé en valeur marché, toujours ≥ l'équivalent EUR converti (règle
+// devise v2.4) : nombres ronds.
+const ESSENTIAL_USD = 5900; // $59
+const SIGNATURE_USD = 9900; // $99
+const PREMIUM_USD = 16900; // $169
+const UPSELL_USD = 3500; // +$35
 
 export const PLANS: Record<PlanTier, PlanDefinition> = {
   essential: {
@@ -107,15 +122,27 @@ export const PLANS: Record<PlanTier, PlanDefinition> = {
     usdMinor: ESSENTIAL_USD,
     prices: { ...pricesFromEur(ESSENTIAL_EUR), USD: ESSENTIAL_USD },
   },
+  signature: {
+    tier: 'signature',
+    featureKeys: [...ESSENTIAL_FEATURES, ...SIGNATURE_EXTRA_FEATURES],
+    // Signature = toujours sans galerie partagée (réservée à Prestige).
+    galleryRetentionDays: 0,
+    eurMinor: SIGNATURE_EUR,
+    usdMinor: SIGNATURE_USD,
+    prices: { ...pricesFromEur(SIGNATURE_EUR), USD: SIGNATURE_USD },
+  },
   premium: {
     tier: 'premium',
-    featureKeys: [...ESSENTIAL_FEATURES, ...PREMIUM_EXTRA_FEATURES],
-    galleryRetentionDays: 180,
+    featureKeys: [...ESSENTIAL_FEATURES, ...SIGNATURE_EXTRA_FEATURES, ...PREMIUM_EXTRA_FEATURES],
+    galleryRetentionDays: 365,
     eurMinor: PREMIUM_EUR,
     usdMinor: PREMIUM_USD,
     prices: { ...pricesFromEur(PREMIUM_EUR), USD: PREMIUM_USD },
   },
 };
+
+/** Ordre d'affichage et de montée en gamme. */
+export const PLAN_ORDER: readonly PlanTier[] = ['essential', 'signature', 'premium'];
 
 export const POST_EVENT_UPSELL: PostEventUpsellDefinition = {
   featureKeys: ['galleryRetention5y', 'photoBookHd', 'exportHd'],
@@ -126,7 +153,7 @@ export const POST_EVENT_UPSELL: PostEventUpsellDefinition = {
 };
 
 export function isPaidPlan(value: string): value is PlanTier {
-  return value === 'essential' || value === 'premium';
+  return value === 'essential' || value === 'signature' || value === 'premium';
 }
 
 export function isCurrency(value: string): value is Currency {
@@ -248,8 +275,7 @@ export function priceFontSizeClamp(
  * Stripe Price IDs des plans particuliers (one-shot), résolus par devise.
  *
  * Convention env vars :
- *   STRIPE_PRICE_<PLAN>_<CURRENCY>   (ex. STRIPE_PRICE_ESSENTIAL_MAD)
- *   STRIPE_PRICE_<PLAN>              (alias EUR pour rétro-compat env)
+ *   STRIPE_PRICE_V3_<PLAN>_<CURRENCY>   (ex. STRIPE_PRICE_V3_ESSENTIAL_MAD)
  *
  * Devises XOF et TND : non supportées par Stripe comme settlement currency, et
  * sans processeur de paiement dédié — la fonction renvoie `undefined` pour ces
@@ -262,22 +288,16 @@ export function priceFontSizeClamp(
  */
 export function priceIdForPlan(plan: PlanTier, currency: Currency = 'EUR'): string | undefined {
   if (currency === 'XOF' || currency === 'TND') return undefined;
-  const planUpper = plan.toUpperCase();
-  const currencyEnvName = `STRIPE_PRICE_${planUpper}_${currency}` as const;
-  const currencyValue = process.env[currencyEnvName];
-  if (currencyValue) return currencyValue;
-  if (currency === 'EUR') {
-    const legacyName = `STRIPE_PRICE_${planUpper}` as const;
-    return process.env[legacyName];
-  }
-  return undefined;
+  // Grille v3 : noms d'env versionnés. Les anciens `STRIPE_PRICE_ESSENTIAL*` /
+  // `STRIPE_PRICE_PREMIUM*` pointent sur les montants v2 (29 / 59 €) et ne
+  // doivent plus être lus. Sans env v3, le driver passe par `price_data`.
+  const currencyEnvName = `STRIPE_PRICE_V3_${plan.toUpperCase()}_${currency}` as const;
+  return process.env[currencyEnvName];
 }
 
 export function priceIdForPostEventUpsell(currency: Currency = 'EUR'): string | undefined {
   if (currency === 'XOF' || currency === 'TND') return undefined;
-  const currencyEnvName = `STRIPE_PRICE_POST_EVENT_UPSELL_${currency}` as const;
-  const currencyValue = process.env[currencyEnvName];
-  if (currencyValue) return currencyValue;
-  if (currency === 'EUR') return process.env.STRIPE_PRICE_POST_EVENT_UPSELL;
-  return undefined;
+  // Le montant USD change en v3 ($35) : env versionné, sans alias legacy.
+  const currencyEnvName = `STRIPE_PRICE_V3_POST_EVENT_UPSELL_${currency}` as const;
+  return process.env[currencyEnvName];
 }

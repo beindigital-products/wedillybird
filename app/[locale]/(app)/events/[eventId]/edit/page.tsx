@@ -9,7 +9,7 @@ import { coupleNavFor } from '@/lib/couple/nav';
 import { EventEditForm } from '@/components/events/event-edit-form';
 import { RsvpQuestionsEditor } from '@/components/events/rsvp-questions-editor';
 import { FaceSearchPrivacySection } from '@/components/events/face-search-privacy-section';
-import { eventHasPremiumOnlyFeature } from '@/lib/payments/entitlements';
+import { eventHasPremiumOnlyFeature, eventHasSignatureFeature } from '@/lib/payments/entitlements';
 import { utcMsToZonedLocal } from '@/lib/events/zoned-time';
 import { loadEventOrNotFound } from '@/lib/events/load-event';
 import { pageTitle } from '@/lib/seo/page-title';
@@ -112,7 +112,7 @@ export default async function EditEventPage({
         <RsvpQuestionsEditor
           eventId={eventId}
           initialConfig={event.rsvpConfig}
-          unlocked={eventHasPremiumOnlyFeature(event)}
+          unlocked={eventHasSignatureFeature(event)}
           upgradeHref={`/events/${eventId}`}
           canEdit={isOwner || (event.rsvpConfig?.coupleCanEdit ?? false)}
           showDelegation={isOwner && !!event.organizationId}

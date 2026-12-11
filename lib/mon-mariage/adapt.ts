@@ -83,7 +83,7 @@ export function activeFromEvent(event: MmEvent): McActive | null {
   if (!event.planTier || !event.paidAt) return null;
   const premium = event.planTier === 'premium';
   return {
-    planId: premium ? 'premium' : 'essentiel',
+    planId: premium ? 'premium' : event.planTier === 'signature' ? 'signature' : 'essentiel',
     purchasedAt: toIsoDate(event.paidAt, event.timezone),
     galleryExpires: event.galleryExpiresAt ? toIsoDate(event.galleryExpiresAt, event.timezone) : '',
     guestCap: event.maxGuests,

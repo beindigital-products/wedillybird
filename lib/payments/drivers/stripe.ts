@@ -30,23 +30,25 @@ function getStripe(): Stripe {
 
 const PLAN_LABEL: Record<string, string> = {
   essential: 'Wedillybird — Essentiel',
-  premium: 'Wedillybird — Premium',
+  signature: 'Wedillybird — Signature',
+  premium: 'Wedillybird — Prestige',
 };
 
-const PLAN_NAME: Record<'essential' | 'premium', string> = {
+const PLAN_NAME: Record<'essential' | 'signature' | 'premium', string> = {
   essential: 'Essentiel',
-  premium: 'Premium',
+  signature: 'Signature',
+  premium: 'Prestige',
 };
 
-// Description affichée sur Stripe Checkout. Les forfaits particuliers sont
-// features-based (galerie partagée 6 mois + album PDF réservés au Premium) —
-// pas de quota invitations.
+// Description affichée sur Stripe Checkout (grille v3).
 const PLAN_STRIPE_DESCRIPTION: Record<string, string> = {
   // Essentiel : SANS galerie partagée (grille canonique, FON-011).
   essential:
-    'Invitations WhatsApp + RSVP temps réel + check-in offline + tableau de bord. Sans galerie partagée.',
+    'Invitation (univers Sceau), envoi WhatsApp, RSVP temps réel, rappels, QR et check-in offline. Jusqu’à 120 invités. Sans galerie partagée.',
+  signature:
+    "Tout l'Essentiel + tous les univers, votre musique et votre photo, plan de table, questions RSVP. Jusqu’à 250 invités.",
   premium:
-    "Tout l'Essentiel + galerie partagée 6 mois après le mariage + album PDF final imprimable.",
+    'Tout Signature + galerie partagée 12 mois, recherche par selfie, album PDF final. Jusqu’à 400 invités.',
 };
 
 // Stripe expects ISO 4217 currency codes lowercase. We store XOF in centimes

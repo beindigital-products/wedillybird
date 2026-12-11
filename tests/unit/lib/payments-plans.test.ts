@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   PLANS,
+  PLAN_GUEST_CAPS,
   POST_EVENT_UPSELL,
   computeGalleryExpiresAt,
   computeGalleryExpiresAtAfterUpsell,
@@ -14,16 +15,28 @@ import {
   priceIdForPostEventUpsell,
 } from '@/lib/payments/plans';
 
-describe('payments/plans — canonical grid v2', () => {
-  it('exposes essential and premium plans only (no free tier)', () => {
+describe('payments/plans — canonical grid v3', () => {
+  it('exposes essential, signature and premium (Prestige) plans only (no free tier)', () => {
     expect(PLANS.essential.tier).toBe('essential');
+    expect(PLANS.signature.tier).toBe('signature');
     expect(PLANS.premium.tier).toBe('premium');
-    expect(Object.keys(PLANS).sort()).toEqual(['essential', 'premium']);
+    expect(Object.keys(PLANS).sort()).toEqual(['essential', 'premium', 'signature']);
   });
 
-  it('matches the canonical grid: 29 € essential, 59 € premium', () => {
-    expect(PLANS.essential.prices.EUR).toBe(2900);
-    expect(PLANS.premium.prices.EUR).toBe(5900);
+  it('matches the canonical grid: 49 € essential, 89 € signature, 149 € prestige', () => {
+    expect(PLANS.essential.prices.EUR).toBe(4900);
+    expect(PLANS.signature.prices.EUR).toBe(8900);
+    expect(PLANS.premium.prices.EUR).toBe(14900);
+  });
+
+  it('USD market prices stay above the converted EUR price', () => {
+    expect(PLANS.essential.prices.USD).toBe(5900);
+    expect(PLANS.signature.prices.USD).toBe(9900);
+    expect(PLANS.premium.prices.USD).toBe(16900);
+  });
+
+  it('guest caps: 120 / 250 / 400', () => {
+    expect(PLAN_GUEST_CAPS).toEqual({ essential: 120, signature: 250, premium: 400 });
   });
 
   it('post-event upsell is +29 € for 5 years of retention', () => {
@@ -31,14 +44,28 @@ describe('payments/plans — canonical grid v2', () => {
     expect(POST_EVENT_UPSELL.galleryRetentionDays).toBe(5 * 365);
   });
 
-  it('essential is cheaper than premium across all currencies', () => {
+  it('each plan is cheaper than the next across all currencies', () => {
     for (const currency of ['EUR', 'USD', 'XOF', 'MAD', 'TND'] as const) {
-      expect(PLANS.essential.prices[currency]).toBeLessThan(PLANS.premium.prices[currency]);
+      expect(PLANS.essential.prices[currency]).toBeLessThan(PLANS.signature.prices[currency]);
+      expect(PLANS.signature.prices[currency]).toBeLessThan(PLANS.premium.prices[currency]);
     }
   });
 
-  it('isPaidPlan rejects free + only accepts essential / premium', () => {
+  it('each plan includes every feature of the plan below', () => {
+    for (const key of PLANS.essential.featureKeys) {
+      expect(PLANS.signature.featureKeys).toContain(key);
+    }
+    for (const key of PLANS.signature.featureKeys) {
+      expect(PLANS.premium.featureKeys).toContain(key);
+    }
+    expect(PLANS.essential.featureKeys).not.toContain('cinematicInvitation');
+    expect(PLANS.signature.featureKeys).toContain('cinematicInvitation');
+    expect(PLANS.signature.featureKeys).not.toContain('faceSearch');
+  });
+
+  it('isPaidPlan rejects free + only accepts the three paid plans', () => {
     expect(isPaidPlan('essential')).toBe(true);
+    expect(isPaidPlan('signature')).toBe(true);
     expect(isPaidPlan('premium')).toBe(true);
     expect(isPaidPlan('free')).toBe(false);
     expect(isPaidPlan('garbage')).toBe(false);
@@ -56,19 +83,22 @@ describe('payments/plans — canonical grid v2', () => {
 
   it('getPlanPrice + getUpsellPrice read from the catalog', () => {
     expect(getPlanPrice('essential', 'EUR')).toBe(PLANS.essential.prices.EUR);
+    expect(getPlanPrice('signature', 'USD')).toBe(9900);
     expect(getUpsellPrice('EUR')).toBe(POST_EVENT_UPSELL.prices.EUR);
   });
 
-  it('gallery retention: Essentiel sans galerie (FON-011), Premium J+180', () => {
+  it('gallery retention: Essentiel and Signature without gallery, Prestige J+365', () => {
     expect(getGalleryRetentionDays('essential')).toBe(0);
-    expect(getGalleryRetentionDays('premium')).toBe(180);
+    expect(getGalleryRetentionDays('signature')).toBe(0);
+    expect(getGalleryRetentionDays('premium')).toBe(365);
   });
 
   it('computeGalleryExpiresAt adds the retention window to the event date', () => {
     const eventDate = Date.parse('2026-06-15T12:00:00Z');
     const MS_PER_DAY = 86_400_000;
     expect(computeGalleryExpiresAt(eventDate, 'essential')).toBeUndefined();
-    expect(computeGalleryExpiresAt(eventDate, 'premium')).toBe(eventDate + 180 * MS_PER_DAY);
+    expect(computeGalleryExpiresAt(eventDate, 'signature')).toBeUndefined();
+    expect(computeGalleryExpiresAt(eventDate, 'premium')).toBe(eventDate + 365 * MS_PER_DAY);
     expect(computeGalleryExpiresAtAfterUpsell(eventDate)).toBe(eventDate + 5 * 365 * MS_PER_DAY);
   });
 
@@ -79,77 +109,50 @@ describe('payments/plans — canonical grid v2', () => {
   });
 });
 
-describe('priceIdForPlan / priceIdForPostEventUpsell', () => {
+describe('priceIdForPlan / priceIdForPostEventUpsell — env v3', () => {
   const ORIGINAL_ENV = { ...process.env };
 
   beforeEach(() => {
-    process.env.STRIPE_PRICE_ESSENTIAL = 'price_essential_TEST';
-    process.env.STRIPE_PRICE_PREMIUM = 'price_premium_TEST';
-    process.env.STRIPE_PRICE_POST_EVENT_UPSELL = 'price_upsell_TEST';
-    delete process.env.STRIPE_PRICE_ESSENTIAL_EUR;
-    delete process.env.STRIPE_PRICE_ESSENTIAL_MAD;
-    delete process.env.STRIPE_PRICE_ESSENTIAL_TND;
-    delete process.env.STRIPE_PRICE_PREMIUM_EUR;
-    delete process.env.STRIPE_PRICE_PREMIUM_MAD;
-    delete process.env.STRIPE_PRICE_PREMIUM_TND;
-    delete process.env.STRIPE_PRICE_POST_EVENT_UPSELL_EUR;
-    delete process.env.STRIPE_PRICE_POST_EVENT_UPSELL_MAD;
-    delete process.env.STRIPE_PRICE_POST_EVENT_UPSELL_TND;
+    for (const key of Object.keys(process.env)) {
+      if (key.startsWith('STRIPE_PRICE_')) delete process.env[key];
+    }
   });
 
   afterEach(() => {
     process.env = { ...ORIGINAL_ENV };
   });
 
-  it('reads env vars per plan tier (EUR by default)', () => {
-    expect(priceIdForPlan('essential')).toBe('price_essential_TEST');
-    expect(priceIdForPlan('premium')).toBe('price_premium_TEST');
+  it('reads STRIPE_PRICE_V3_<PLAN>_<CURRENCY>', () => {
+    process.env.STRIPE_PRICE_V3_ESSENTIAL_EUR = 'price_essential_EUR';
+    process.env.STRIPE_PRICE_V3_SIGNATURE_USD = 'price_signature_USD';
+    process.env.STRIPE_PRICE_V3_PREMIUM_MAD = 'price_premium_MAD';
+    expect(priceIdForPlan('essential')).toBe('price_essential_EUR');
+    expect(priceIdForPlan('signature', 'USD')).toBe('price_signature_USD');
+    expect(priceIdForPlan('premium', 'MAD')).toBe('price_premium_MAD');
   });
 
-  it('returns undefined when env var is missing (driver fallback to price_data)', () => {
-    delete process.env.STRIPE_PRICE_ESSENTIAL;
-    expect(priceIdForPlan('essential')).toBeUndefined();
+  it('never reads the v2 env vars, which point at the old 29 / 59 € prices', () => {
+    process.env.STRIPE_PRICE_ESSENTIAL = 'price_v2';
+    process.env.STRIPE_PRICE_ESSENTIAL_EUR = 'price_v2_eur';
+    process.env.STRIPE_PRICE_PREMIUM = 'price_v2_premium';
+    expect(priceIdForPlan('essential', 'EUR')).toBeUndefined();
+    expect(priceIdForPlan('premium', 'EUR')).toBeUndefined();
   });
 
-  it('priceIdForPlan(plan, "EUR") prefers _EUR suffix and falls back to legacy alias', () => {
-    process.env.STRIPE_PRICE_ESSENTIAL_EUR = 'price_essential_EUR_TEST';
-    expect(priceIdForPlan('essential', 'EUR')).toBe('price_essential_EUR_TEST');
-    delete process.env.STRIPE_PRICE_ESSENTIAL_EUR;
-    expect(priceIdForPlan('essential', 'EUR')).toBe('price_essential_TEST');
-  });
-
-  it('priceIdForPlan(plan, "MAD") reads STRIPE_PRICE_<PLAN>_MAD only', () => {
-    process.env.STRIPE_PRICE_ESSENTIAL_MAD = 'price_essential_MAD_TEST';
-    expect(priceIdForPlan('essential', 'MAD')).toBe('price_essential_MAD_TEST');
-    delete process.env.STRIPE_PRICE_ESSENTIAL_MAD;
-    // Legacy alias only applies to EUR — MAD must be undefined when missing.
-    expect(priceIdForPlan('essential', 'MAD')).toBeUndefined();
-  });
-
-  it('priceIdForPlan(plan, "TND") is always undefined (TND non settleable par Stripe)', () => {
-    // TND, comme XOF, n'est pas supporté par Stripe comme settlement currency et
-    // n'a pas de processeur dédié — le driver Stripe ne doit jamais recevoir TND.
-    process.env.STRIPE_PRICE_ESSENTIAL_TND = 'price_should_be_ignored';
+  it('TND and XOF are never settled through Stripe', () => {
+    process.env.STRIPE_PRICE_V3_ESSENTIAL_TND = 'price_should_be_ignored';
+    process.env.STRIPE_PRICE_V3_ESSENTIAL_XOF = 'price_should_be_ignored';
     expect(priceIdForPlan('essential', 'TND')).toBeUndefined();
-    expect(priceIdForPlan('premium', 'TND')).toBeUndefined();
-    delete process.env.STRIPE_PRICE_ESSENTIAL_TND;
-  });
-
-  it('priceIdForPlan(plan, "XOF") is always undefined (XOF non settleable par Stripe)', () => {
-    process.env.STRIPE_PRICE_ESSENTIAL_XOF = 'price_should_be_ignored';
     expect(priceIdForPlan('essential', 'XOF')).toBeUndefined();
-    expect(priceIdForPlan('premium', 'XOF')).toBeUndefined();
   });
 
-  it('reads the upsell env var (EUR)', () => {
-    expect(priceIdForPostEventUpsell()).toBe('price_upsell_TEST');
-    delete process.env.STRIPE_PRICE_POST_EVENT_UPSELL;
+  it('post-event upsell reads only the v3 env vars', () => {
+    process.env.STRIPE_PRICE_POST_EVENT_UPSELL = 'price_v2';
     expect(priceIdForPostEventUpsell()).toBeUndefined();
-  });
-
-  it('priceIdForPostEventUpsell honours per-currency env vars', () => {
-    process.env.STRIPE_PRICE_POST_EVENT_UPSELL_MAD = 'price_upsell_MAD_TEST';
-    expect(priceIdForPostEventUpsell('MAD')).toBe('price_upsell_MAD_TEST');
+    process.env.STRIPE_PRICE_V3_POST_EVENT_UPSELL_EUR = 'price_upsell_EUR';
+    process.env.STRIPE_PRICE_V3_POST_EVENT_UPSELL_MAD = 'price_upsell_MAD';
+    expect(priceIdForPostEventUpsell()).toBe('price_upsell_EUR');
+    expect(priceIdForPostEventUpsell('MAD')).toBe('price_upsell_MAD');
     expect(priceIdForPostEventUpsell('XOF')).toBeUndefined();
     expect(priceIdForPostEventUpsell('TND')).toBeUndefined();
   });

@@ -29,7 +29,7 @@ export const MC_COUPLE: McCouple = {
 };
 
 /* ============================ FORFAIT (achat unique) ============================ */
-export type McPlanId = 'essentiel' | 'premium';
+export type McPlanId = 'essentiel' | 'signature' | 'premium';
 export interface McPlan {
   id: McPlanId;
   /** clé i18n du nom du forfait */
@@ -43,13 +43,14 @@ export interface McPlan {
   /** [clé i18n de la feature, 0|1 (1 = mise en avant)] */
   feats: ReadonlyArray<[string, 0 | 1]>;
 }
+/** Grille v3 (2026-12-11) — miroir d'affichage de `lib/payments/plans.ts`. */
 export const MC_PLANS: Record<McPlanId, McPlan> = {
   essentiel: {
     id: 'essentiel',
     name: 'MonMariage.data.plans.essentiel.name',
-    price: 29,
+    price: 49,
     tagline: 'MonMariage.data.plans.essentiel.tagline',
-    guestCap: 100,
+    guestCap: 120,
     storageCap: 5,
     feats: [
       // Essentiel : SANS galerie partagée (grille canonique, FON-011).
@@ -59,13 +60,28 @@ export const MC_PLANS: Record<McPlanId, McPlan> = {
       ['MonMariage.data.plans.essentiel.feats.qr', 0],
     ],
   },
+  signature: {
+    id: 'signature',
+    name: 'MonMariage.data.plans.signature.name',
+    price: 89,
+    featured: true,
+    tagline: 'MonMariage.data.plans.signature.tagline',
+    guestCap: 250,
+    storageCap: 5,
+    feats: [
+      ['MonMariage.data.plans.signature.feats.guests', 1],
+      ['MonMariage.data.plans.signature.feats.universes', 1],
+      ['MonMariage.data.plans.signature.feats.essential', 0],
+      ['MonMariage.data.plans.signature.feats.seating', 0],
+      ['MonMariage.data.plans.signature.feats.questions', 0],
+    ],
+  },
   premium: {
     id: 'premium',
     name: 'MonMariage.data.plans.premium.name',
-    price: 59,
-    featured: true,
+    price: 149,
     tagline: 'MonMariage.data.plans.premium.tagline',
-    guestCap: 250,
+    guestCap: 400,
     storageCap: 25,
     feats: [
       ['MonMariage.data.plans.premium.feats.guests', 1],
@@ -75,6 +91,13 @@ export const MC_PLANS: Record<McPlanId, McPlan> = {
       ['MonMariage.data.plans.premium.feats.faceSearch', 0],
     ],
   },
+};
+
+/** Identifiant de forfait côté paiement (`PlanTier`) pour un forfait d'affichage. */
+export const MC_PLAN_TIER: Record<McPlanId, 'essential' | 'signature' | 'premium'> = {
+  essentiel: 'essential',
+  signature: 'signature',
+  premium: 'premium',
 };
 
 export interface McActive {

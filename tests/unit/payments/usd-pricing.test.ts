@@ -16,34 +16,45 @@ import { convertFromEur } from '@/lib/payments/currency';
  * dérivées de l'EUR.
  */
 describe('grille USD marché (overrides)', () => {
-  it('applique les prix US ronds sur les plans consumer', () => {
-    expect(getPlanPrice('essential', 'USD')).toBe(4000); // $40
-    expect(getPlanPrice('premium', 'USD')).toBe(8000); // $80
-    expect(getUpsellPrice('USD')).toBe(3000); // +$30
+  it('applique les prix US ronds sur les plans consumer (grille v3)', () => {
+    expect(getPlanPrice('essential', 'USD')).toBe(5900); // $59
+    expect(getPlanPrice('signature', 'USD')).toBe(9900); // $99
+    expect(getPlanPrice('premium', 'USD')).toBe(16900); // $169
+    expect(getUpsellPrice('USD')).toBe(3500); // +$35
   });
 
   it('expose les mêmes montants via la table prices', () => {
-    expect(PLANS.essential.prices.USD).toBe(4000);
-    expect(PLANS.premium.prices.USD).toBe(8000);
-    expect(POST_EVENT_UPSELL.prices.USD).toBe(3000);
+    expect(PLANS.essential.prices.USD).toBe(5900);
+    expect(PLANS.signature.prices.USD).toBe(9900);
+    expect(PLANS.premium.prices.USD).toBe(16900);
+    expect(POST_EVENT_UPSELL.prices.USD).toBe(3500);
   });
 
   it('ne touche pas à la grille EUR canonique', () => {
-    expect(getPlanPrice('essential', 'EUR')).toBe(2900);
-    expect(getPlanPrice('premium', 'EUR')).toBe(5900);
+    expect(getPlanPrice('essential', 'EUR')).toBe(4900);
+    expect(getPlanPrice('signature', 'EUR')).toBe(8900);
+    expect(getPlanPrice('premium', 'EUR')).toBe(14900);
     expect(getUpsellPrice('EUR')).toBe(2900);
   });
 
+  it('USD consumer toujours ≥ l’équivalent EUR converti', () => {
+    for (const tier of ['essential', 'signature', 'premium'] as const) {
+      expect(PLANS[tier].prices.USD).toBeGreaterThanOrEqual(
+        convertFromEur(PLANS[tier].eurMinor, 'USD'),
+      );
+    }
+  });
+
   it('laisse les autres devises dérivées de l’EUR', () => {
-    expect(getPlanPrice('essential', 'MAD')).toBe(convertFromEur(2900, 'MAD'));
-    expect(getPlanPrice('premium', 'XOF')).toBe(convertFromEur(5900, 'XOF'));
+    expect(getPlanPrice('essential', 'MAD')).toBe(convertFromEur(4900, 'MAD'));
+    expect(getPlanPrice('premium', 'XOF')).toBe(convertFromEur(14900, 'XOF'));
   });
 
   it('aligne les helpers régionaux sur les mêmes overrides', () => {
-    expect(getRegionalPlanPrice('essential', 'americas', 'USD')).toBe(4000);
-    expect(getRegionalPlanPrice('premium', 'americas', 'USD')).toBe(8000);
-    expect(getRegionalUpsellPrice('americas', 'USD')).toBe(3000);
-    expect(getRegionalPlanPrice('essential', 'europe', 'EUR')).toBe(2900);
+    expect(getRegionalPlanPrice('essential', 'americas', 'USD')).toBe(5900);
+    expect(getRegionalPlanPrice('premium', 'americas', 'USD')).toBe(16900);
+    expect(getRegionalUpsellPrice('americas', 'USD')).toBe(3500);
+    expect(getRegionalPlanPrice('essential', 'europe', 'EUR')).toBe(4900);
   });
 
   it('applique la grille USD marché pro (parité EUR, v2.3)', () => {

@@ -10,7 +10,7 @@
  * Fonctions pures, sans dépendance serveur.
  */
 
-export type ConsumerPlan = 'essential' | 'premium';
+export type ConsumerPlan = 'essential' | 'signature' | 'premium';
 export type ProPlan = 'starter' | 'business' | 'agency' | 'payg';
 export type IntentBilling = 'monthly' | 'annual';
 
@@ -18,7 +18,7 @@ export type PlanIntent =
   | { kind: 'consumer'; plan: ConsumerPlan }
   | { kind: 'pro'; plan: ProPlan; billing?: IntentBilling };
 
-const CONSUMER_PLANS: ReadonlyArray<string> = ['essential', 'premium'];
+const CONSUMER_PLANS: ReadonlyArray<string> = ['essential', 'signature', 'premium'];
 const PRO_PLANS: ReadonlyArray<string> = ['starter', 'business', 'agency', 'payg'];
 
 export function parsePlanIntent(

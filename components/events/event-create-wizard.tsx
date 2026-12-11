@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/select';
 import { cn } from '@/lib/cn';
 import { createEventAction } from '@/app/[locale]/(app)/events/actions';
-import { PLANS, formatAmount, type Currency } from '@/lib/payments/plans';
+import { PLANS, PLAN_ORDER, formatAmount, type Currency } from '@/lib/payments/plans';
 import { useEffectiveCurrency } from '@/stores/currency-store';
 import { translateZodMessage } from '@/lib/validators/translate-zod';
 import { zonedLocalToUtcMs } from '@/lib/events/zoned-time';
@@ -25,7 +25,7 @@ import { US_STATES, CA_PROVINCES, NOT_APPLICABLE_STATE_ID } from '@/lib/geo/regi
 
 type StepIndex = 0 | 1 | 2 | 3 | 4;
 
-type PendingPlanTier = 'essential' | 'premium';
+type PendingPlanTier = 'essential' | 'signature' | 'premium';
 
 interface FormState {
   title: string;
@@ -417,7 +417,7 @@ export function EventCreateWizard({
           <StepHeader title={t('stepPlan')} description={t('stepPlanDescription')} />
 
           <div role="radiogroup" aria-label={t('stepPlan')} className="flex flex-col gap-3">
-            {(['essential', 'premium'] as const).map((tier) => {
+            {PLAN_ORDER.map((tier) => {
               const plan = PLANS[tier];
               const selected = form.pendingPlanTier === tier;
               return (

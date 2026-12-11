@@ -167,7 +167,7 @@
       "confirmDelete": "Supprimer l’événement « {title} » ?",
       "compedBadge": "Offert",
       "grantEssential": "Offrir Essentiel",
-      "grantPremium": "Offrir Premium",
+      "grantPremium": "Offrir Prestige",
       "confirmGrantPlan": "Offrir le forfait « {plan} » à cet événement, sans paiement ?",
       "revokePlan": "Retirer l’offert",
       "confirmRevokePlan": "Retirer le forfait offert à cet événement ?",
@@ -432,7 +432,7 @@
       "article4Title": "4. Attribution des ventes",
       "article4Body": "Une vente est attribuée au Partenaire dans deux cas :\n— l’acheteur a cliqué son lien de parrainage au cours des trente jours précédents ; lorsque plusieurs liens de parrainage ont été suivis, le premier reçu emporte l’attribution ;\n— ou l’acheteur a saisi son code au moment du paiement.\nAucune commission n’est due lorsque aucune de ces deux conditions n’est remplie, notamment si l’acheteur a effacé ses cookies ou changé d’appareil sans saisir le code. Le Partenaire ne perçoit pas de commission sur ses propres achats.",
       "article5Title": "5. Commission",
-      "article5Body": "La commission est un pourcentage du montant hors taxes effectivement encaissé par Wedillybird, après application de toute remise. Wedillybird est assujettie à la TVA : pour une vente facturée en euros, la TVA au taux de 20 % est déduite avant le calcul, selon le même décompte que la facture remise au couple. Pour une vente facturée hors de l’Union européenne, aucune TVA française n’est due et le montant hors taxes est alors égal au montant encaissé. La commission s’élève à 20 %, sauf taux différent convenu par écrit avec le Partenaire. À titre d’illustration, un forfait Premium à 59 € TTC correspond à 49,17 € hors taxes, soit une commission de 9,83 €.\nLe cumul de la remise accordée à l’audience et de la commission du Partenaire ne peut excéder 25 % du prix.\nLes commissions sont calculées et versées dans la devise de la transaction, sans conversion.",
+      "article5Body": "La commission est un pourcentage du montant hors taxes effectivement encaissé par Wedillybird, après application de toute remise. Wedillybird est assujettie à la TVA : pour une vente facturée en euros, la TVA au taux de 20 % est déduite avant le calcul, selon le même décompte que la facture remise au couple. Pour une vente facturée hors de l’Union européenne, aucune TVA française n’est due et le montant hors taxes est alors égal au montant encaissé. La commission s’élève à 20 %, sauf taux différent convenu par écrit avec le Partenaire. À titre d’illustration, un forfait Prestige à 149 € TTC correspond à 124,17 € hors taxes, soit une commission de 24,83 €.\nLe cumul de la remise accordée à l’audience et de la commission du Partenaire ne peut excéder 25 % du prix.\nLes commissions sont calculées et versées dans la devise de la transaction, sans conversion.",
       "article6Title": "6. Acquisition et annulation",
       "article6Body": "Une commission est acquise à la date du mariage concerné, et au plus tôt sept jours après l’achat. Ce délai correspond à la période pendant laquelle le couple peut encore obtenir un remboursement.\nAvant son versement, une commission est annulée si l’achat correspondant fait l’objet d’un remboursement, d’un impayé ou d’une contestation bancaire. Après versement, nous pouvons imputer le montant correspondant sur les commissions suivantes.",
       "article7Title": "7. Versement",
@@ -588,7 +588,7 @@
       },
       "pricing": {
         "q": "Quels sont les tarifs ?",
-        "a": "Deux formules en paiement unique par mariage : Essentiel (29 €) pour les invitations WhatsApp, le RSVP, le check-in QR et le tableau de bord ; Premium (59 €) qui ajoute la galerie photo partagée pendant 6 mois et l'album PDF final. Un upsell post-mariage à +29 € permet de garder votre galerie 5 ans avec un livre photo HD et l'export haute définition."
+        "a": "Création gratuite, vous payez seulement pour envoyer. Trois formules en paiement unique par mariage : Essentiel (49 €) pour l'invitation, l'envoi WhatsApp, le RSVP, les rappels et le QR d'entrée, jusqu'à 120 invités ; Signature (89 €) qui ajoute tous les univers, votre musique et votre photo, le plan de table et les questions RSVP personnalisées, jusqu'à 250 invités ; Prestige (149 €) qui ajoute la galerie photo partagée 12 mois, la recherche par selfie et l'album PDF, jusqu'à 400 invités. Une extension à +29 € garde votre galerie 5 ans avec un livre photo HD et l'export haute définition."
       },
       "support": {
         "q": "Comment contacter le support ?",
@@ -676,11 +676,11 @@
       "recommended": "Recommandé",
       "essential": {
         "name": "Essentiel",
-        "description": "Le minimum pour digitaliser votre mariage."
+        "description": "L'invitation, l'envoi WhatsApp, les réponses et le QR d'entrée."
       },
       "premium": {
-        "name": "Premium",
-        "description": "L'Essentiel + galerie 6 mois et album PDF final."
+        "name": "Prestige",
+        "description": "Signature + galerie partagée 12 mois, recherche par selfie et album PDF."
       },
       "upsellTitle": "Et après le mariage ?",
       "upsellNote": "Pour {price}, on prolonge votre galerie 5 ans, on imprime un livre photo HD et on vous livre un export ZIP en haute définition.",
@@ -696,7 +696,11 @@
       "prosCheckCta": "Choisir ce plan",
       "prosChapter": "CHAPITRE 06B — POUR LES PROS",
       "prosSeeDetail": "Voir le détail",
-      "kicker": "Les formules"
+      "kicker": "Les formules",
+      "signature": {
+        "name": "Signature",
+        "description": "Tous les univers, votre musique, plan de table et questions RSVP."
+      }
     },
     "forfaitsPros": {
       "eyebrow": "FORFAITS PROFESSIONNELS",
@@ -725,7 +729,7 @@
         },
         "guestLimit": {
           "q": "Combien d'invités maximum ?",
-          "a": "Le forfait Essentiel inclut jusqu'à 100 invitations par mariage, le Premium jusqu'à 250. Au-delà (grands mariages, 300 invités et plus), contactez-nous : on adapte."
+          "a": "Essentiel inclut jusqu'à 120 invitations par mariage, Signature jusqu'à 250 et Prestige jusqu'à 400. Au-delà, contactez-nous : on adapte."
         },
         "cancellation": {
           "q": "Et si on doit annuler ou reporter le mariage ?",
@@ -733,7 +737,7 @@
         },
         "afterEvent": {
           "q": "Qu'est-ce qu'on garde après le mariage ?",
-          "a": "Avec Premium : galerie modérée pendant 6 mois + album PDF final. Avec l'upsell post-mariage à 29 € : on prolonge la galerie 5 ans, on imprime un livre photo HD et on vous livre un ZIP haute définition de toutes les photos."
+          "a": "Avec Prestige : galerie modérée pendant 12 mois + album PDF final. Avec l'extension post-mariage à 29 € : on prolonge la galerie 5 ans, on imprime un livre photo HD et on vous livre un ZIP haute définition de toutes les photos."
         },
         "africa3g": {
           "q": "Comment ça marche sans 4G stable ?",
@@ -880,7 +884,7 @@
       "hintTouch": "Touchez une carte pour l'essayer",
       "try": "Ouvrir",
       "included": "Inclus dans tous les forfaits",
-      "premium": "Premium",
+      "premium": "Signature",
       "suite": {
         "heading": "Et la page qui suit",
         "paper": {
@@ -1018,7 +1022,7 @@
         "title": "La galerie partagée",
         "desc": "Vos invités y déposent leurs photos et chacun retrouve les siennes avec un selfie."
       },
-      "premiumTag": "Premium",
+      "premiumTag": "Prestige",
       "mock": {
         "confirmed": "Confirmés",
         "pending": "En attente",
@@ -1182,9 +1186,9 @@
     "draftHint": "Cet événement est en brouillon. Publiez-le pour activer les invitations et la galerie.",
     "planLabel": "Forfait",
     "planEssential": "Essentiel",
-    "planPremium": "Premium",
+    "planPremium": "Prestige",
     "planEssentialPending": "Essentiel · à activer",
-    "planPremiumPending": "Premium · à activer",
+    "planPremiumPending": "Prestige · à activer",
     "planNone": "Aucun forfait",
     "planUpsellSuffix": "· Rétention 5 ans",
     "activatePlan": "Activer un forfait",
@@ -1197,7 +1201,9 @@
     "customizeMessage": "Personnaliser le message",
     "editDetails": "Modifier les détails",
     "guestsEyebrow": "Vos invités",
-    "planByOrganization": "Couvert par l’abonnement agence"
+    "planByOrganization": "Couvert par l’abonnement agence",
+    "planSignature": "Signature",
+    "planSignaturePending": "Signature · à activer"
   },
   "Guests": {
     "title": "Liste d'invitations",
@@ -1287,7 +1293,7 @@
     "linkPending": "Le lien sera disponible dans un instant. Rechargez la page.",
     "qrAlt": "QR code d'entrée de {name}",
     "overCap": "{count, plural, one {# invité dépasse} other {# invités dépassent}} la limite de votre formule ({max}). La publication et l'envoi des invitations sont bloqués : retirez des invités ou passez au Premium.",
-    "premiumNeeded": "Au-delà de {cap} invités, il faut choisir le Premium pour publier."
+    "premiumNeeded": "Au-delà de {cap} invités, il faut choisir la formule Signature ou Prestige pour publier."
   },
   "Invitation": {
     "qrEyebrow": "Votre accès",
@@ -1424,7 +1430,7 @@
       "generic": "Une erreur est survenue"
     },
     "lockedTitle": "Galerie verrouillée",
-    "lockedHint": "Activez un forfait Premium pour ouvrir la galerie photo et la modération.",
+    "lockedHint": "Activez la formule Prestige pour ouvrir la galerie photo et la modération.",
     "lockedCta": "Voir les forfaits",
     "expiredTitle": "Galerie expirée",
     "expiredHint": "La période de rétention de votre forfait est terminée. Étendez l'accès à 5 ans avec l'upsell post-mariage.",
@@ -1452,7 +1458,7 @@
         "notIndexed": "L'indexation des visages n'est pas encore terminée. Réessayez dans quelques minutes.",
         "forbidden": "Vous n'avez pas accès à cette galerie.",
         "rateLimited": "Trop de recherches récentes. Patientez quelques instants avant de réessayer.",
-        "notInPlan": "Réservé à la formule Premium. Passez en Premium pour activer la recherche par visage.",
+        "notInPlan": "Réservé à la formule Prestige. Passez en Prestige pour activer la recherche par visage.",
         "unknown": "Une erreur est survenue. Réessayez.",
         "disabled": "La recherche par visage n'est pas activée pour ce mariage."
       },
@@ -1462,9 +1468,9 @@
     "orgExpiredHint": "La couverture de votre agence n'est plus active. Reprenez votre abonnement pour rouvrir les galeries de vos mariages.",
     "orgExpiredCta": "Voir la facturation",
     "graceNotice": "La couverture de votre agence a pris fin. Ces photos restent consultables et téléchargeables pendant encore {days} jours — le dépôt de nouvelles photos est clos. Reprenez un abonnement pour rouvrir la galerie.",
-    "essentialTitle": "La galerie partagée est incluse dans Premium",
-    "essentialHint": "La formule Essentiel n'inclut pas de galerie photo partagée. Passez à Premium pour que vos invités déposent leurs photos et que vous puissiez les modérer.",
-    "essentialCta": "Passer à Premium",
+    "essentialTitle": "La galerie partagée est incluse dans Prestige",
+    "essentialHint": "Votre formule n'inclut pas de galerie photo partagée. Passez à Prestige pour que vos invités déposent leurs photos et que vous puissiez les modérer.",
+    "essentialCta": "Passer à Prestige",
     "guestUnavailable": "Les mariés n'ont pas de galerie partagée pour ce mariage."
   },
   "Checkin": {
@@ -4175,7 +4181,8 @@
   "Plans": {
     "tiers": {
       "essential": "Essentiel",
-      "premium": "Premium"
+      "premium": "Prestige",
+      "signature": "Signature"
     },
     "retentionShort": "Galerie {days, plural, =0 {Sans galerie partagée} =1 {# jour} other {# jours}} après le mariage",
     "features": {
@@ -4184,7 +4191,7 @@
       "rsvpRealtime": "Suivi RSVP en temps réel",
       "checkinOffline": "Check-in offline le jour J",
       "basicDashboard": "Tableau de bord couple (suivi des réponses, statistiques)",
-      "gallerySharedExtended": "Galerie partagée (active jusqu'à 6 mois après le mariage)",
+      "gallerySharedExtended": "Galerie partagée (active jusqu'à 12 mois après le mariage)",
       "pdfAlbumFinal": "Album PDF final imprimable de la galerie",
       "galleryRetention5y": "Galerie conservée 5 ans après le mariage",
       "photoBookHd": "Livre photo HD imprimé livré à domicile",
@@ -4282,11 +4289,12 @@
       },
       "addons": "Options : paiements via votre propre compte Stripe, mariage supplémentaire +{amount}/mois."
     },
-    "usTaxNote": "Prix hors taxes. La taxe locale éventuelle s'ajoute au paiement."
+    "usTaxNote": "Prix hors taxes. La taxe locale éventuelle s'ajoute au paiement.",
+    "allSignatureIncluded": "Tout Signature inclus"
   },
   "Upgrade": {
     "title": "Activer votre forfait",
-    "subtitle": "Paiement unique, pas d'abonnement. Passer d'Essentiel à Premium ne coûte que la différence.",
+    "subtitle": "Paiement unique, pas d'abonnement. Monter de formule ne coûte que la différence.",
     "selectPlan": "Choisir cette formule",
     "redirecting": "Redirection…",
     "alreadyPremium": "Vous êtes déjà sur la formule la plus complète.",
@@ -4294,7 +4302,8 @@
     "galleryRetention": "Galerie active {days, plural, =0 {Sans galerie partagée} =1 {# jour} other {# jours}} après le mariage",
     "plans": {
       "essential": "Essentiel",
-      "premium": "Premium"
+      "premium": "Prestige",
+      "signature": "Signature"
     },
     "successTitle": "Paiement confirmé",
     "successBody": "Votre événement est désormais en formule {plan}.{days, plural, =0 {} other { Galerie active jusqu'à J+#.}}",
@@ -4317,14 +4326,14 @@
       "event_not_found": "Événement introuvable",
       "mock_payments_disabled": "Le paiement de test n'est pas disponible",
       "unknown": "Une erreur est survenue. Réessayez.",
-      "guest_limit_exceeded": "L'Essentiel accepte 100 invités au maximum. Choisissez le Premium ou retirez des invités."
+      "guest_limit_exceeded": "Votre liste dépasse le plafond de cette formule. Choisissez une formule supérieure ou retirez des invités."
     },
     "upsell": {
       "errors": {
         "invalid_input": "Données invalides",
         "forbidden": "Vous n'avez pas les droits sur cet événement",
         "plan_required": "Activez d'abord un forfait pour cet événement",
-        "premium_required": "L'archive HD est réservée au forfait Premium",
+        "premium_required": "L'archive HD est réservée à la formule Prestige",
         "already_purchased": "L'archive HD est déjà activée",
         "invalid_plan_price": "Offre indisponible pour cette devise",
         "stripe_driver_not_configured": "Le paiement n'est pas disponible pour le moment",
@@ -4362,13 +4371,13 @@
         "cancel": "Annuler"
       }
     },
-    "essentialOverCap": "Cet événement compte {count} invités, et l'Essentiel en accepte {cap} au maximum. Choisissez le Premium ou retirez {excess} invités."
+    "essentialOverCap": "Cet événement compte {count} invités, et cette formule en accepte {cap} au maximum. Choisissez une formule supérieure ou retirez {excess} invités."
   },
   "Invoice": {
     "title": "Facture",
     "brandTagline": "Votre mariage, organisé sans stress",
     "planEssentialFull": "Wedillybird — Essentiel",
-    "planPremiumFull": "Wedillybird — Premium",
+    "planPremiumFull": "Wedillybird — Prestige",
     "number": "N° {value}",
     "issuedOn": "Émise le {date}",
     "paidOn": "Réglée le {date}",
@@ -4397,7 +4406,8 @@
       "notPaid": "La facture sera disponible dès que le paiement sera confirmé.",
       "unknown": "Impossible de générer la facture pour le moment."
     },
-    "lineUpsellHd": "Archive HD post-mariage"
+    "lineUpsellHd": "Archive HD post-mariage",
+    "planSignatureFull": "Wedillybird — Signature"
   },
   "InvoicePage": {
     "eyebrow": "Comptabilité",
@@ -4416,8 +4426,9 @@
     "statusFailed": "Échoué",
     "statusCancelled": "Annulé",
     "planEssential": "Essentiel",
-    "planPremium": "Premium",
-    "lineUpsellHd": "Archive HD post-mariage"
+    "planPremium": "Prestige",
+    "lineUpsellHd": "Archive HD post-mariage",
+    "planSignature": "Signature"
   },
   "EventCreate": {
     "title": "Créer votre mariage",
@@ -4814,9 +4825,9 @@
     "backToEvent": "Retour à l'événement",
     "title": "Plan de table",
     "subtitle": "Glissez-déposez vos invités confirmés sur les tables. Les accompagnants confirmés comptent dans la capacité.",
-    "upsellTitle": "Plan de table — formule Premium",
-    "upsellHint": "La gestion des tables en glisser-déposer est incluse dans la formule Premium et les offres Pro. Passez en Premium pour l'activer.",
-    "upsellCta": "Passer en Premium",
+    "upsellTitle": "Plan de table — dès la formule Signature",
+    "upsellHint": "La gestion des tables en glisser-déposer est incluse dès la formule Signature et dans les offres Pro. Passez en Signature pour l'activer.",
+    "upsellCta": "Passer en Signature",
     "error": "Une action a échoué. Réessayez.",
     "defaultTableName": "Table {n}",
     "addTable": "Ajouter une table",
@@ -5584,7 +5595,7 @@
       "eyebrow": "Votre formule",
       "choixTitle": "Choisissez votre forfait",
       "choixSubtitle": "Un paiement unique, jamais d’abonnement. Tout est inclus pour votre grand jour.",
-      "oneTimeNote": "Paiement unique · galerie Premium active 6 mois après le mariage.",
+      "oneTimeNote": "Paiement unique · galerie Prestige active 12 mois après le mariage.",
       "recommended": "Recommandé",
       "once": "une fois",
       "onceShort": "une fois",
@@ -5601,9 +5612,9 @@
       "quotaStorageSub": "Stockage utilisé",
       "galleryActiveUntil": "Galerie active jusqu’au <b>{date}</b>",
       "upgradeEyebrow": "Surclassement",
-      "upgradeTitle": "Passez à Premium",
+      "upgradeTitle": "Passez à Prestige",
       "upgradeDesc": "Plus d’invités, plus de stockage HD et la recherche par visage. Un seul paiement, pas d’abonnement.",
-      "upgradeToPremium": "Passer à Premium",
+      "upgradeToPremium": "Passer à Prestige",
       "upsellEyebrow": "Après le mariage",
       "upsellTitle": "Conservez vos photos en HD pour toujours",
       "upsellDesc": "Téléchargez l’intégralité en haute définition et archivez votre galerie sans limite de temps.",
@@ -5740,8 +5751,8 @@
       "honorHint": "Réservée aux mariés et à leurs proches.",
       "inspectElementAria": "Détails de {label}",
       "locked": {
-        "title": "Le plan de table est inclus dans Premium",
-        "body": "Placez vos invités table par table, en 2D ou en 3D. Passez à Premium pour l'activer.",
+        "title": "Le plan de table est inclus dès Signature",
+        "body": "Placez vos invités table par table, en 2D ou en 3D. Passez à Signature pour l'activer.",
         "cta": "Voir mon forfait"
       },
       "recenter": "Recentrer la vue",
@@ -5833,7 +5844,8 @@
       "invoices": {
         "essentielPlan": "Forfait Essentiel",
         "hdUpsell": "Option HD après-mariage",
-        "premiumPlan": "Forfait Premium"
+        "premiumPlan": "Forfait Prestige",
+        "signaturePlan": "Forfait Signature"
       },
       "overages": {
         "guest": {
@@ -5861,21 +5873,32 @@
           "name": "Essentiel",
           "tagline": "L'essentiel pour inviter et suivre les réponses",
           "feats": {
-            "guests": "100 invitations",
-            "invitations": "Invitation animée, WhatsApp et e-mail",
+            "guests": "120 invitations",
+            "invitations": "Invitation animée (univers Sceau), WhatsApp et e-mail",
             "rsvp": "Suivi des réponses en direct",
             "qr": "QR code d'entrée pour chaque invité"
           }
         },
         "premium": {
-          "name": "Premium",
+          "name": "Prestige",
           "tagline": "Pour partager et garder tous vos souvenirs",
           "feats": {
-            "guests": "250 invitations",
-            "gallery": "Galerie partagée HD, 6 mois",
-            "essential": "Tout l'Essentiel",
+            "guests": "400 invitations",
+            "gallery": "Galerie partagée HD, 12 mois",
+            "essential": "Tout Signature",
             "albums": "Album PDF de la journée",
             "faceSearch": "Recherche de photos par visage"
+          }
+        },
+        "signature": {
+          "name": "Signature",
+          "tagline": "Votre univers, vos invités, votre plan de table",
+          "feats": {
+            "guests": "250 invitations",
+            "universes": "Tous les univers, votre musique et votre photo",
+            "essential": "Tout l'Essentiel",
+            "seating": "Plan de table en glisser-déposer",
+            "questions": "Questions RSVP personnalisées"
           }
         }
       },
@@ -5883,7 +5906,7 @@
         "s1": {
           "label": "Forfait activé",
           "when": "18 mai",
-          "note": "Votre forfait Premium est actif."
+          "note": "Votre forfait Prestige est actif."
         },
         "s2": {
           "label": "Invitation personnalisée",
@@ -6076,8 +6099,8 @@
   "RsvpEditor": {
     "title": "Questions du RSVP",
     "subtitle": "Choisissez ce que vous demandez à vos invités au moment de leur réponse.",
-    "lockedBody": "La personnalisation du formulaire RSVP est incluse dans le forfait Premium (et tous les forfaits pro).",
-    "lockedCta": "Passer au Premium",
+    "lockedBody": "La personnalisation du formulaire RSVP est incluse dès la formule Signature (et dans toutes les offres pro).",
+    "lockedCta": "Passer en Signature",
     "builtinSectionTitle": "Champs standard",
     "fieldPlusOnes": "Accompagnants",
     "fieldPlusOnesHint": "Proposer d'indiquer le nom des accompagnants (selon le quota par invité).",
@@ -6135,8 +6158,8 @@
   "FaceSearchPrivacy": {
     "title": "Confidentialité & reco-faciale",
     "subtitle": "Décidez si les invités peuvent retrouver leurs photos par reconnaissance faciale — désactivé par défaut, à vous de choisir.",
-    "lockedBody": "La reco-faciale est incluse dans la formule Premium (et toutes les formules pro).",
-    "lockedCta": "Passer à Premium",
+    "lockedBody": "La reco-faciale est incluse dans la formule Prestige (et toutes les offres pro).",
+    "lockedCta": "Passer à Prestige",
     "stateLabel": "État / province du mariage",
     "stateHint": "Obligatoire pour activer la reco-faciale si votre mariage a lieu aux États-Unis ou au Canada — certains États encadrent strictement les données biométriques.",
     "stateNotApplicable": "Hors États-Unis / Canada",
@@ -6153,7 +6176,7 @@
     "errorStateBanned": "La reco-faciale ne peut pas être activée pour cet État.",
     "errorStateRequired": "Choisissez d'abord l'État ou la province du mariage. C'est obligatoire pour activer la reco-faciale.",
     "statePlaceholder": "Choisissez le lieu du mariage…",
-    "errorFeatureNotInPlan": "La reco-faciale est réservée à la formule Premium (ou aux formules pro).",
+    "errorFeatureNotInPlan": "La reco-faciale est réservée à la formule Prestige (ou aux offres pro).",
     "errorForbidden": "Vous n'avez pas la permission de modifier ce réglage."
   },
   "InvitationDesign": {
@@ -6197,15 +6220,15 @@
     "pickerCount": "Univers {n} sur {total}",
     "pickerChosen": "Sur votre invitation",
     "pickerChoose": "Choisir cet univers",
-    "pickerPremium": "Inclus avec Premium",
+    "pickerPremium": "Inclus dès Signature",
     "pickerFull": "Voir l’invitation complète",
     "cinematicSection": "Cinématique d'ouverture",
     "customMusic": "Votre musique",
-    "customMusicLocked": "Importer votre musique : inclus avec Premium",
+    "customMusicLocked": "Importer votre musique : inclus dès Signature",
     "customMusicHint": "MP3 ou M4A, 10 Mo max",
     "done": "Terminé",
     "eyebrow": "Invitation",
-    "lockedBody": "Les autres cinématiques, l’import de votre propre musique et la photo du couple sont inclus avec Premium. La papeterie et les morceaux de la bibliothèque sont ouverts à tous.",
+    "lockedBody": "Les autres univers, l’import de votre propre musique et la photo du couple sont inclus dès la formule Signature. La papeterie, l'univers Sceau et les morceaux de la bibliothèque sont ouverts à tous.",
     "musicNone": "Sans musique",
     "musicNoneDesc": "L'invitation s'ouvre en silence",
     "musicSection": "Musique",

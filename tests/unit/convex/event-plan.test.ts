@@ -15,8 +15,12 @@ describe('galleryExpiresAtFor — rétention galerie par forfait', () => {
     expect(galleryExpiresAtFor('essential', EVENT_DATE)).toBeUndefined();
   });
 
-  it('Premium : J+180 après l’event', () => {
-    expect(galleryExpiresAtFor('premium', EVENT_DATE)).toBe(EVENT_DATE + 180 * MS_PER_DAY);
+  it('Signature : pas de galerie partagée non plus', () => {
+    expect(galleryExpiresAtFor('signature', EVENT_DATE)).toBeUndefined();
+  });
+
+  it('Prestige (`premium`) : J+365 après l’event', () => {
+    expect(galleryExpiresAtFor('premium', EVENT_DATE)).toBe(EVENT_DATE + 365 * MS_PER_DAY);
   });
 
   it('compte à partir de la DATE DE L’EVENT, pas de la date de paiement', () => {
@@ -25,9 +29,10 @@ describe('galleryExpiresAtFor — rétention galerie par forfait', () => {
     expect(galleryExpiresAtFor('premium', EVENT_DATE)).toBeGreaterThan(EVENT_DATE);
   });
 
-  it('la grille reste alignée sur la promesse commerciale (sans galerie / 6 mois / 5 ans)', () => {
+  it('la grille reste alignée sur la promesse commerciale (sans galerie / 12 mois / 5 ans)', () => {
     expect(GALLERY_RETENTION_DAYS.essential).toBe(0);
-    expect(GALLERY_RETENTION_DAYS.premium).toBe(180);
+    expect(GALLERY_RETENTION_DAYS.signature).toBe(0);
+    expect(GALLERY_RETENTION_DAYS.premium).toBe(365);
     expect(POST_EVENT_UPSELL_RETENTION_DAYS).toBe(5 * 365);
   });
 
@@ -54,9 +59,9 @@ describe('DEFAULT_COMPED_EVENT_PLAN', () => {
     expect(DEFAULT_COMPED_EVENT_PLAN).toBe('premium');
   });
 
-  it('il ouvre bien six mois de galerie, pas trente jours', () => {
+  it('il ouvre bien douze mois de galerie, pas trente jours', () => {
     expect(galleryExpiresAtFor(DEFAULT_COMPED_EVENT_PLAN, EVENT_DATE)).toBe(
-      EVENT_DATE + 180 * MS_PER_DAY,
+      EVENT_DATE + 365 * MS_PER_DAY,
     );
   });
 
@@ -65,7 +70,7 @@ describe('DEFAULT_COMPED_EVENT_PLAN', () => {
     const fn = admin.slice(admin.indexOf('export const grantEventPlan'));
     const body = fn.slice(0, fn.indexOf('\n});'));
     expect(body).toContain(
-      "planTier: v.optional(v.union(v.literal('essential'), v.literal('premium')))",
+      "planTier: v.optional(\n      v.union(v.literal('essential'), v.literal('signature'), v.literal('premium')),\n    ),",
     );
     expect(body).toContain('const tier = planTier ?? DEFAULT_COMPED_EVENT_PLAN;');
     // Le tier réellement posé doit atterrir dans l'audit : `planTier` seul y
