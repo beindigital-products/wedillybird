@@ -45,13 +45,15 @@ test.describe('Landing page', () => {
 
   test('rend les chapitres narratifs V4 (manifesto, cinematic, FAQ)', async ({ page }) => {
     await page.goto('/');
-    // Chapitre 02 — Manifesto (absorbe Stats + Comparison via diptyque + pull-quote)
+    // Chapitre 02 — Le problème (lede + diptyque + phrase clé)
     await expect(
-      page.getByRole('heading', { name: /un mariage ne se prépare plus/i }),
+      page.getByRole('heading', { name: /le plus long, dans un mariage/i }),
     ).toBeVisible();
-    // Chapitre 04 — Cinématique invitation
-    await expect(page.getByRole('heading', { name: /une enveloppe qui s'ouvre/i })).toBeVisible();
-    // Chapitre 07 — FAQ
+    // Chapitre 06 — Vidéo d'ouverture
+    await expect(
+      page.getByRole('heading', { name: /l'invitation s'ouvre sur une courte vidéo/i }),
+    ).toBeVisible();
+    // Chapitre 09 — FAQ
     await expect(
       page.getByRole('heading', { name: /tout ce que vous voulez savoir/i }),
     ).toBeVisible();
@@ -62,12 +64,14 @@ test.describe('Landing page', () => {
     const features = page.locator('#features');
     await expect(features).toBeVisible();
 
-    await expect(features.getByRole('heading', { name: /invitations whatsapp/i })).toBeVisible();
-    // Le titre V4 est "RSVP en temps réel" — pattern flexible avec .* pour
-    // tolérer l'évolution du wording (en|live|...) sans casser le test.
-    await expect(features.getByRole('heading', { name: /rsvp.*temps.*réel/i })).toBeVisible();
-    await expect(features.getByRole('heading', { name: /check-in/i })).toBeVisible();
-    await expect(features.getByRole('heading', { name: /galerie partagée/i })).toBeVisible();
+    await expect(
+      features.getByRole('heading', { name: /l'invitation sur whatsapp/i }),
+    ).toBeVisible();
+    await expect(features.getByRole('heading', { name: /les réponses en direct/i })).toBeVisible();
+    await expect(
+      features.getByRole('heading', { name: /le pointage des arrivées/i }),
+    ).toBeVisible();
+    await expect(features.getByRole('heading', { name: /les photos des invités/i })).toBeVisible();
   });
 
   test('la grille de pricing affiche les deux plans Essentiel et Premium', async ({ page }) => {
@@ -115,7 +119,7 @@ test.describe('Landing page', () => {
     await expect(signIn).toHaveAttribute('href', '/sign-in');
   });
 
-  test('la navigation active suit les sections Tarifs puis FAQ', async ({ page }) => {
+  test('la navigation active suit les sections Futurs mariés puis FAQ', async ({ page }) => {
     const viewport = page.viewportSize();
     test.skip((viewport?.width ?? 0) < 768, 'La navigation de section est desktop-only.');
 
@@ -124,17 +128,28 @@ test.describe('Landing page', () => {
     const nav = page.getByRole('navigation', { name: /navigation principale/i });
     const navLinks = nav.getByRole('link');
 
-    // Landing mono-audience couple : le lien "Pour les pros" a été retiré (offre
-    // agence déplacée sur /forfaits-pros et /pros) et la section Témoignages
-    // (voix fictives) a été supprimée à l'audit de sept. 2026.
-    await expect(navLinks).toHaveText(['Fonctionnalités', 'Tarifs', 'Questions']);
-    await expect(nav.getByRole('link', { name: 'Tarifs' })).toHaveAttribute('href', '/#pricing');
+    // Landing V8 : planners d'abord, futurs mariés ensuite. La nav suit l'ordre
+    // des sections dans la page.
+    await expect(navLinks).toHaveText([
+      'Les 4 étapes',
+      'Les 12 outils',
+      'Tarifs pros',
+      'Futurs mariés',
+      'Questions',
+    ]);
+    await expect(nav.getByRole('link', { name: 'Futurs mariés' })).toHaveAttribute(
+      'href',
+      '/#pricing',
+    );
     await expect(nav.getByRole('link', { name: 'Questions' })).toHaveAttribute('href', '/#faq');
 
     await page.locator('#pricing').evaluate((section) => {
       window.scrollTo(0, section.getBoundingClientRect().top + window.scrollY - 120);
     });
-    await expect(nav.getByRole('link', { name: 'Tarifs' })).toHaveAttribute('aria-current', 'true');
+    await expect(nav.getByRole('link', { name: 'Futurs mariés' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
 
     await page.locator('#faq').evaluate((section) => {
       window.scrollTo(0, section.getBoundingClientRect().top + window.scrollY - 120);
@@ -174,7 +189,7 @@ test.describe('Démo publique /demo', () => {
     await expect(page.locator('h1')).toContainText(/Léa/);
     await expect(page.getByTestId('rsvp-form')).toBeAttached();
     // Pas de lien galerie : il n'existe pas de galerie fictive.
-    await expect(page.getByRole('link', { name: /galerie partagée/i })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /les photos des invités/i })).toHaveCount(0);
   });
 
   test("l'invité brise le sceau et l'enveloppe s'ouvre sur l'invitation", async ({ page }) => {

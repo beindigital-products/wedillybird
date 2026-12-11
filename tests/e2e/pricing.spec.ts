@@ -7,12 +7,12 @@ test.describe('Landing pricing', () => {
     await page.locator('#pricing').scrollIntoViewIfNeeded();
   });
 
-  test('section visible avec eyebrow chapitre 06 et titre', async ({ page }) => {
+  test('section visible avec eyebrow chapitre 08 et titre', async ({ page }) => {
     const section = page.locator('#pricing');
     await expect(section).toBeVisible();
-    await expect(section.getByText(/CHAPITRE 06 — LES FORMULES/i)).toBeVisible();
+    await expect(section.getByText(/CHAPITRE 08 — POUR LES FUTURS MARIÉS/i)).toBeVisible();
     await expect(
-      section.getByRole('heading', { name: /un prix juste pour le plus beau jour/i }),
+      section.getByRole('heading', { name: /un seul paiement pour votre mariage/i }),
     ).toBeVisible();
   });
 
