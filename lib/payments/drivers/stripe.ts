@@ -9,8 +9,17 @@ import type {
 import type { Currency } from '../plans';
 import { getPlanPrice, isCurrency, priceIdForPlan, priceIdForPostEventUpsell } from '../plans';
 import {
+  PRO_CREDIT_PACKS,
+  SUBSCRIPTION_TIER_ANNUAL_PRICES,
+  isProCreditPack,
+  isSubscriptionBilling,
+  isSubscriptionTier,
+  priceIdForCreditPack,
+  priceIdForStudio,
   priceIdForTier,
+  proChargeMinor,
   tierForPriceId,
+  type ProCreditPack,
   type SubscriptionBilling,
   type SubscriptionStatus,
   type SubscriptionTier,
@@ -251,7 +260,7 @@ export async function createSubscriptionCheckout(
   const session = await stripe.checkout.sessions.create({
     mode: 'subscription',
     payment_method_types: ['card'],
-    line_items: [{ quantity: 1, price: priceIdForTier(input.tier, billing, currency) }],
+    line_items: [subscriptionLineItem(input.tier, billing, currency)],
     success_url: appendSessionIdParam(input.successUrl),
     cancel_url: input.cancelUrl,
     customer: input.stripeCustomerId,
@@ -275,6 +284,46 @@ export async function createSubscriptionCheckout(
   });
   if (!session.url) throw new Error('STRIPE_NO_REDIRECT_URL');
   return { providerSessionId: session.id, redirectUrl: session.url };
+}
+
+/**
+ * Ligne Stripe d'un abonnement. Le Studio (agency annuel, grille v3) lit son
+ * Price versionné, sinon passe par `price_data` au montant du catalogue : il ne
+ * retombe JAMAIS sur l'ancien `STRIPE_PRICE_AGENCY_ANNUAL` (4 311 €, grille v2).
+ * Les autres tiers ne sont plus vendus et gardent leurs Prices historiques.
+ */
+function subscriptionLineItem(
+  tier: SubscriptionTier,
+  billing: SubscriptionBilling,
+  currency: Currency,
+): Stripe.Checkout.SessionCreateParams.LineItem {
+  if (tier !== 'agency' || billing !== 'annual') {
+    return { quantity: 1, price: priceIdForTier(tier, billing, currency) };
+  }
+  if (currency === 'XOF' || currency === 'TND') throw new Error('UNSUPPORTED_STRIPE_CURRENCY');
+  const priceId = priceIdForStudio(currency);
+  if (priceId) return { quantity: 1, price: priceId };
+  return {
+    quantity: 1,
+    price_data: {
+      currency: currency.toLowerCase(),
+      unit_amount: toStripeAmount(
+        proChargeMinor(SUBSCRIPTION_TIER_ANNUAL_PRICES.agency.prices[currency], currency),
+        currency,
+      ),
+      recurring: { interval: 'year' },
+      product_data: { name: 'Wedillybird Studio — abonnement annuel' },
+    },
+  };
+}
+
+function tierFromSubscriptionMetadata(
+  metadata: Stripe.Metadata | null | undefined,
+): { tier: SubscriptionTier; billing: SubscriptionBilling } | null {
+  const tier = metadata?.tier;
+  const billing = metadata?.billing;
+  if (!isSubscriptionTier(tier) || !isSubscriptionBilling(billing)) return null;
+  return { tier, billing };
 }
 
 export async function openCustomerPortal(
@@ -334,7 +383,9 @@ export async function listSubscriptionInvoices(
 type PaygCheckoutInput = {
   organizationId: string;
   requesterId: string;
-  /** Devise de l'achat. Défaut EUR. XOF non supporté côté Stripe. */
+  /** Pack de crédits acheté. Défaut : 1 mariage. */
+  pack?: ProCreditPack;
+  /** Devise de l'achat. Défaut EUR. XOF/TND non supportés côté Stripe. */
   currency?: Currency;
   customerEmail: string;
   stripeCustomerId?: string;
@@ -342,24 +393,43 @@ type PaygCheckoutInput = {
   cancelUrl: string;
 };
 
+const CREDIT_PACK_LABEL: Record<ProCreditPack, string> = {
+  single: 'Wedillybird Pro — 1 mariage',
+  pack5: 'Wedillybird Pro — pack 5 mariages',
+  pack12: 'Wedillybird Pro — pack 12 mariages (marque blanche incluse)',
+};
+
 /**
- * Crée un Stripe Checkout one-shot pour un achat Pay-as-you-go pro (69 €,
- * crédite l'organisation de +1 event activable). Le `metadata.kind === 'payg'`
- * est lu par `verifyAndParseSubscriptionWebhook` pour router vers la mutation
- * Convex `paygPurchases:markPurchase`.
+ * Crée un Stripe Checkout one-shot pour un pack de crédits mariage pro
+ * (1, 5 ou 12). Préfère le Price versionné `STRIPE_PRICE_V3_PRO_<PACK>_<CUR>`,
+ * sinon `price_data` au montant du catalogue (HT majoré de la TVA incluse).
+ * `metadata.kind === 'payg'` route le webhook vers `paygPurchases:markPurchase`,
+ * `metadata.pack` dit combien de crédits poser.
  */
 export async function createPaygCheckout(input: PaygCheckoutInput): Promise<CheckoutSession> {
   const stripe = getStripe();
   const currency = input.currency ?? 'EUR';
-  if (currency === 'XOF') throw new Error('UNSUPPORTED_STRIPE_CURRENCY');
-  const envName = `STRIPE_PRICE_PAYG_EVENT_${currency}` as const;
-  const priceId = process.env[envName] ?? process.env.STRIPE_PRICE_PAYG_EVENT;
-  if (!priceId) throw new Error(`MISSING_${envName}`);
+  const pack = input.pack ?? 'single';
+  if (currency === 'XOF' || currency === 'TND') throw new Error('UNSUPPORTED_STRIPE_CURRENCY');
+  const priceId = priceIdForCreditPack(pack, currency);
+  const lineItem: Stripe.Checkout.SessionCreateParams.LineItem = priceId
+    ? { quantity: 1, price: priceId }
+    : {
+        quantity: 1,
+        price_data: {
+          currency: currency.toLowerCase(),
+          unit_amount: toStripeAmount(
+            proChargeMinor(PRO_CREDIT_PACKS[pack].prices[currency], currency),
+            currency,
+          ),
+          product_data: { name: CREDIT_PACK_LABEL[pack] },
+        },
+      };
 
   const session = await stripe.checkout.sessions.create({
     mode: 'payment',
     payment_method_types: ['card'],
-    line_items: [{ quantity: 1, price: priceId }],
+    line_items: [lineItem],
     success_url: appendSessionIdParam(input.successUrl),
     cancel_url: input.cancelUrl,
     customer: input.stripeCustomerId,
@@ -367,6 +437,7 @@ export async function createPaygCheckout(input: PaygCheckoutInput): Promise<Chec
     client_reference_id: input.organizationId,
     metadata: {
       kind: 'payg',
+      pack,
       organizationId: input.organizationId,
       requesterId: input.requesterId,
     },
@@ -544,6 +615,7 @@ type SubscriptionWebhookEvent =
       kind: 'payg.purchased';
       organizationId: string;
       requesterId: string;
+      pack: ProCreditPack;
       stripeSessionId: string;
       amountMinor: number;
       currency: Currency;
@@ -573,7 +645,9 @@ export async function verifyAndParseSubscriptionWebhook(
     const sub = event.data.object as Stripe.Subscription;
     const item = sub.items.data[0];
     if (!item) return null;
-    const tierMatch = tierForPriceId(item.price.id);
+    // Un Studio créé via `price_data` n'a pas de Price connu : on lit alors le
+    // tier et la cadence posés par notre propre checkout (`subscription_data`).
+    const tierMatch = tierForPriceId(item.price.id) ?? tierFromSubscriptionMetadata(sub.metadata);
     if (!tierMatch) return null;
     const orgId = (sub.metadata?.organizationId as string | undefined) ?? null;
     if (!orgId) return null;
@@ -658,10 +732,12 @@ export async function verifyAndParseSubscriptionWebhook(
     if (!isCurrency(currencyRaw)) return null;
     const stripeAmount = session.amount_total ?? 0;
     const override = STRIPE_CURRENCY_DIVISOR_OVERRIDE[currencyRaw];
+    const pack = isProCreditPack(session.metadata.pack) ? session.metadata.pack : 'single';
     return {
       kind: 'payg.purchased',
       organizationId,
       requesterId,
+      pack,
       stripeSessionId: session.id,
       amountMinor: override ? stripeAmount * override : stripeAmount,
       currency: currencyRaw,

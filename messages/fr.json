@@ -626,9 +626,9 @@
         "ctaPrimary": "Réserver une démo",
         "ctaSecondary": "Découvrir l'offre pro",
         "trust": {
-          "price": "{price} par mariage",
+          "price": "{price} HT par mariage",
           "noSub": "Sans abonnement",
-          "founders": "Premier mariage offert aux 5 planners fondateurs"
+          "packs": "Packs 5 et 12 dégressifs"
         }
       },
       "board": {
@@ -690,7 +690,7 @@
         "freePostpone": "Report gratuit en cas d'annulation"
       },
       "prosTitle": "Vous êtes wedding planner ?",
-      "prosSubtitle": "Mensualisez votre stack : un abonnement, plusieurs mariages, votre marque.",
+      "prosSubtitle": "Payez au mariage, prenez un pack quand la saison se remplit, passez au Studio quand vous enchaînez. Prix HT.",
       "prosCtaSeeAll": "Voir tous les forfaits pros",
       "prosRecommended": "Le plus choisi",
       "prosCheckCta": "Choisir ce plan",
@@ -926,8 +926,8 @@
           "after": "Un scan par invité, même sans réseau dans la salle. Vous savez qui est arrivé."
         }
       },
-      "priceLabel": "par mariage",
-      "priceNote": "Sans abonnement · 150 invités inclus",
+      "priceLabel": "HT par mariage",
+      "priceNote": "Sans abonnement · jusqu’à 200 invités",
       "included": {
         "guests": "Invitations WhatsApp, un lien par invité",
         "whatsapp": "Réponses et régimes alimentaires au même endroit",
@@ -937,10 +937,12 @@
       "ctaDemo": "Réserver une démo de 20 minutes",
       "ctaPrimary": "Découvrir l'offre pro",
       "ctaSecondary": "Voir les forfaits agences",
-      "founders": {
-        "eyebrow": "Planners fondateurs · 5 places",
-        "title": "Votre premier mariage est offert.",
-        "body": "Pour les cinq premiers planners partenaires : un mariage réel complet, la mise en place faite avec vous et un accès direct au fondateur. En échange, votre retour d'expérience."
+      "packs": {
+        "eyebrow": "Plus de mariages, moins cher",
+        "ht": "{price} HT",
+        "pack5": "Pack 5 mariages",
+        "pack12": "Pack 12 mariages, marque blanche incluse",
+        "studio": "Studio, jusqu’à 30 mariages par an"
       }
     },
     "ribbon": {
@@ -1980,7 +1982,7 @@
         "navSecurity": "Sécurité",
         "navDanger": "Zone de danger",
         "sectionsNavAria": "Sections des réglages",
-        "agencyOptionsAria": "Options Agency",
+        "agencyOptionsAria": "Options Studio",
         "linkedModules": "Modules liés",
         "teamAndRoles": "Équipe & rôles",
         "billingAndPlan": "Facturation & plan",
@@ -2042,7 +2044,7 @@
       "whiteLabel": {
         "errorInvalidDomain": "Domaine invalide (ex. mariages.monagence.fr).",
         "errorInvalidEmail": "Adresse e-mail expéditeur invalide.",
-        "errorFeatureNotInPlan": "La marque blanche totale nécessite le forfait Agency.",
+        "errorFeatureNotInPlan": "La marque blanche totale est incluse dans le Studio et le pack 12 mariages.",
         "errorGeneric": "Une erreur est survenue. Réessayez.",
         "title": "Domaine & marque blanche",
         "description": "Diffusez vos invitations sous votre propre domaine et e-mail, sans mention Wedillybird.",
@@ -2055,8 +2057,8 @@
         "removeBadgeTitle": "Retirer la mention « Propulsé par Wedillybird »",
         "removeBadgeSub": "Sur les pages d’invitation et e-mails.",
         "removeBadgeAria": "Retirer le badge Wedillybird",
-        "agencyUpsell": "Marque blanche totale incluse dans le forfait Agency.",
-        "upgradeToAgency": "Passer à Agency",
+        "agencyUpsell": "Marque blanche totale incluse dans le Studio et le pack 12 mariages.",
+        "upgradeToAgency": "Voir le Studio et les packs",
         "saving": "Enregistrement…",
         "save": "Enregistrer",
         "saved": "Enregistré"
@@ -3533,7 +3535,7 @@
         "paygTitle": "Paiement à l'événement",
         "paygDesc": "Cet événement a été réglé à l'unité, hors abonnement. Les dépassements sont facturés séparément.",
         "paygLineLabel": "Crédit événement",
-        "paygLineNote": "Forfait à l'unité · 150 invités",
+        "paygLineNote": "Crédit mariage · 200 invités",
         "included": "Inclus",
         "payActivation": "Activation de l'événement",
         "payMessageOverage": "Dépassement messages ({count} × {rate})",
@@ -3673,8 +3675,8 @@
       "subtitle": "Onze modules pensés pour le métier, du premier contact au dernier souvenir. Détaillés fonction par fonction, forfait par forfait.",
       "legend": {
         "all": "Inclus partout",
-        "business": "Dès Business",
-        "agency": "Agency",
+        "business": "Studio",
+        "agency": "Studio",
         "addon": "Option"
       },
       "items": {
@@ -4007,7 +4009,7 @@
       "title": "Votre marque devant, la nôtre invisible",
       "subtitle": "Trois niveaux de personnalisation, du simple sous-domaine à l'effacement total de Wedillybird.",
       "levelLabel": "Niveau {n}",
-      "fromStarter": "Dès Starter",
+      "fromStarter": "Dès 1 mariage",
       "levels": {
         "visible": {
           "title": "Votre marque visible",
@@ -4092,7 +4094,7 @@
         }
       },
       "overagesNote": "Aucun frais caché : les dépassements ne sont facturés qu'à l'usage, au-delà de ce qui est inclus.",
-      "compareNote": "Besoin du détail particuliers ? <link>Voir tous les forfaits</link>."
+      "compareNote": "Vous organisez votre propre mariage ? <link>Voir les formules couples</link>."
     },
     "faq": {
       "eyebrow": "Questions fréquentes",
@@ -4111,22 +4113,22 @@
           "a": "À vous. Vos couples, vos prestataires, vos documents restent les vôtres. Vous pouvez tout exporter en CSV quand vous le souhaitez, sans nous demander la permission."
         },
         "cancel": {
-          "q": "Puis-je résilier quand je veux ?",
-          "a": "Oui, sans engagement. Votre abonnement reste actif jusqu'à la fin de la période payée, puis s'arrête. Aucune pénalité, aucun préavis."
+          "q": "Suis-je engagé ?",
+          "a": "Non. Les crédits mariage se paient une fois, sans abonnement. Le Studio est annuel : vous pouvez le résilier quand vous voulez, il reste actif jusqu’à la fin de l’année payée."
         },
         "overage": {
-          "q": "Que se passe-t-il si je dépasse mes quotas ?",
-          "a": "Rien de bloquant. Les dépassements (messages, invités, stockage) sont facturés à l'usage, à des tarifs transparents affichés plus haut. Vous gardez le contrôle, sans mauvaise surprise."
+          "q": "Et si un mariage dépasse 200 invités ?",
+          "a": "Rien ne bloque. Chaque invité au-delà de 200 est facturé 0,20 € HT, et vous le voyez avant d’envoyer."
         },
         "beginner": {
           "q": "Je débute, est-ce trop pour moi ?",
-          "a": "Non. Le forfait Starter couvre cinq mariages en parallèle et tout l'essentiel. Vous montez de palier quand votre activité grandit — jamais avant."
+          "a": "Non. Commencez avec un seul mariage à 79 € HT, sans abonnement. Vous prendrez un pack quand votre saison se remplira."
         }
       }
     },
     "tierBadge": {
-      "business": "Business",
-      "agency": "Agency",
+      "business": "Studio",
+      "agency": "Studio",
       "addon": "Option"
     },
     "preview": {
@@ -4212,7 +4214,7 @@
       "tiers": {
         "starter": "Starter",
         "business": "Business",
-        "agency": "Agency",
+        "agency": "Studio",
         "payg": "Pay-as-you-go"
       },
       "billing": {
@@ -4268,7 +4270,7 @@
         "a_brand": "Marque blanche totale : domaine et emails à votre nom",
         "a_am": "Account manager dédié, réponse sous 4 h",
         "p_exec": "1 mariage en mode exécution",
-        "p_quota": "150 invités, 25 Go, galerie 12 mois",
+        "p_quota": "200 invités, 25 Go, galerie 12 mois",
         "p_nosub": "Sans abonnement, facturé à l’event",
         "s_guests": "150 invités par mariage",
         "s_messages": "3 000 messages WhatsApp/SMS par mois",
@@ -4284,10 +4286,47 @@
         "whatsapp": "Message WhatsApp/SMS au-delà du bundle : {price}/message",
         "storage": "Stockage au-delà du quota : {price}/Go/mois",
         "title": "Dépassements",
-        "guests": "Invité au-delà du cap de 150 : {price}/invité",
+        "guests": "Au-delà de 200 invités : {price} HT par invité",
         "event": "Event simultané supplémentaire : {price}/mois (prorata)"
       },
-      "addons": "Options : paiements via votre propre compte Stripe, mariage supplémentaire +{amount}/mois."
+      "addons": "Options : paiements via votre propre compte Stripe, mariage supplémentaire +{amount}/mois.",
+      "offers": {
+        "ht": "HT",
+        "perYearHt": "HT / an",
+        "perWedding": "soit {price} HT par mariage",
+        "vatNote": "Prix hors taxes. La TVA française de 20 % s’ajoute au paiement en euros.",
+        "single": {
+          "title": "1 mariage",
+          "description": "Pour tester sur un vrai mariage, sans engagement.",
+          "cta": "Commencer avec 1 mariage"
+        },
+        "pack5": {
+          "title": "Pack 5",
+          "description": "La saison d’un planner indépendant.",
+          "cta": "Prendre le pack 5"
+        },
+        "pack12": {
+          "title": "Pack 12",
+          "description": "Pour les agences qui enchaînent, à leurs couleurs.",
+          "cta": "Prendre le pack 12"
+        },
+        "studio": {
+          "title": "Studio",
+          "description": "L’abonnement annuel des agences à fort volume.",
+          "cta": "Passer au Studio",
+          "billedYearly": "Facturé une fois par an"
+        },
+        "features": {
+          "guests": "Jusqu’à 200 invités par mariage",
+          "universes": "Tous les univers d’invitation cinématiques",
+          "tools": "RSVP, relances WhatsApp, QR et check-in",
+          "noSub": "Sans abonnement",
+          "noExpiry": "Crédits utilisables quand vous voulez",
+          "whiteLabel": "Marque blanche : votre logo, vos couleurs, votre domaine",
+          "fairUse": "Jusqu’à {count} mariages par an",
+          "backOffice": "Back-office complet : CRM, budget, prestataires, équipe"
+        }
+      }
     },
     "usTaxNote": "Prix hors taxes. La taxe locale éventuelle s'ajoute au paiement.",
     "allSignatureIncluded": "Tout Signature inclus"
@@ -4531,6 +4570,46 @@
       "invalid_tier": "Formule inconnue. Choisissez une formule dans la liste.",
       "email_required": "Ajoutez une adresse e-mail à votre compte avant de payer.",
       "no_customer": "Aucun abonnement à gérer : aucun client de paiement n'est rattaché à cette agence."
+    },
+    "offer": {
+      "eyebrow": "Offre pro",
+      "title": "Payez au mariage, ou passez au Studio",
+      "subtitle": "Chaque crédit publie un mariage complet. Pas d’abonnement, pas d’engagement : les crédits restent sur votre compte.",
+      "recommended": "Le plus choisi",
+      "current": "Votre formule",
+      "studioBadge": "Annuel",
+      "priceHt": "{price} HT",
+      "perYear": "{price} / an",
+      "perWedding": "soit {price} HT par mariage",
+      "buy": "Acheter",
+      "packs": {
+        "single": {
+          "title": "1 mariage"
+        },
+        "pack5": {
+          "title": "Pack 5 mariages"
+        },
+        "pack12": {
+          "title": "Pack 12 mariages"
+        }
+      },
+      "points": {
+        "credits": "{count, plural, one {# mariage à publier} other {# mariages à publier}}",
+        "guests": "Jusqu’à 200 invités par mariage",
+        "allUniverses": "Tous les univers d’invitation, RSVP, QR et check-in",
+        "whiteLabel": "Marque blanche : votre logo, vos couleurs, votre domaine"
+      },
+      "studio": {
+        "title": "Studio",
+        "note": "Facturé une fois par an",
+        "points": {
+          "fairUse": "Jusqu’à {count} mariages par an",
+          "backOffice": "Back-office complet : CRM, budget, prestataires, équipe"
+        },
+        "cta": "Passer au Studio",
+        "active": "Studio actif. Gérez-le depuis le portail de paiement."
+      },
+      "footnote": "Prix hors taxes. TVA française de 20 % ajoutée au paiement en euros. Au-delà de 200 invités : 0,20 € HT par invité."
     }
   },
   "Validation": {
@@ -4749,9 +4828,9 @@
     },
     "forfaitsPros": {
       "title": "Forfaits pros wedding planners — Wedillybird",
-      "description": "Starter, Business, Agency ou Pay-as-you-go : la stack complète pour les wedding planners et agences. Branding agence, sous-domaine, multi-événements, -20 % en annuel.",
+      "description": "Wedding planners : 79 € HT par mariage sans abonnement, packs 5 et 12 mariages, ou Studio annuel. Invitations, RSVP WhatsApp, QR et check-in à vos couleurs.",
       "eyebrow": "FORFAITS PROFESSIONNELS",
-      "subtitle": "Choisissez le forfait qui correspond à votre rythme. Bascule vers l'annuel pour économiser 20 %."
+      "subtitle": "Payez au mariage, ou prenez un pack. Tous les prix sont HT."
     },
     "contact": {
       "title": "Contact — Wedillybird",

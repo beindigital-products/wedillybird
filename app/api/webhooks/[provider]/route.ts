@@ -114,6 +114,7 @@ export async function POST(
             webhookSecret,
             organizationId: subscriptionEvent.organizationId,
             requesterId: subscriptionEvent.requesterId,
+            pack: subscriptionEvent.pack,
             stripeSessionId: subscriptionEvent.stripeSessionId,
             amountMinor: subscriptionEvent.amountMinor,
             currency: subscriptionEvent.currency,

@@ -4,6 +4,7 @@ import { PLANS, POST_EVENT_UPSELL, getPlanPrice, getUpsellPrice } from '@/lib/pa
 import { getRegionalPlanPrice, getRegionalUpsellPrice } from '@/lib/payments/region';
 import {
   PAYG_PRO_PRICE,
+  PRO_CREDIT_PACKS,
   SUBSCRIPTION_TIER_ANNUAL_PRICES,
   SUBSCRIPTION_TIER_PRICES,
 } from '@/lib/payments/subscriptions';
@@ -57,33 +58,27 @@ describe('grille USD marché (overrides)', () => {
     expect(getRegionalPlanPrice('essential', 'europe', 'EUR')).toBe(4900);
   });
 
-  it('applique la grille USD marché pro (parité EUR, v2.3)', () => {
-    expect(SUBSCRIPTION_TIER_PRICES.starter.prices.USD).toBe(9900); // $99
-    expect(SUBSCRIPTION_TIER_PRICES.business.prices.USD).toBe(21900); // $219
-    expect(SUBSCRIPTION_TIER_PRICES.agency.prices.USD).toBe(44900); // $449
-    expect(SUBSCRIPTION_TIER_ANNUAL_PRICES.starter.prices.USD).toBe(95100); // $951
-    expect(SUBSCRIPTION_TIER_ANNUAL_PRICES.business.prices.USD).toBe(210300); // $2,103
-    expect(SUBSCRIPTION_TIER_ANNUAL_PRICES.agency.prices.USD).toBe(431100); // $4,311
-    expect(PAYG_PRO_PRICE.prices.USD).toBe(7900); // $79
+  it('applique la grille USD pro v3 (Studio $1 329, packs $89 / $389 / $829)', () => {
+    expect(SUBSCRIPTION_TIER_ANNUAL_PRICES.agency.prices.USD).toBe(132900);
+    expect(PAYG_PRO_PRICE.prices.USD).toBe(8900);
+    expect(PRO_CREDIT_PACKS.pack5.prices.USD).toBe(38900);
+    expect(PRO_CREDIT_PACKS.pack12.prices.USD).toBe(82900);
   });
 
-  it('respecte la règle devise v2.3 : USD pro en parité nominale avec l’EUR', () => {
-    // v2.3 : le pro US paie le même nombre rond que l'EUR (parité), sans la
-    // conversion mécanique ×1,08 (abandonnée). USD nominal === EUR nominal, en
-    // mensuel comme en annuel, PAYG inclus.
-    for (const tier of ['starter', 'business', 'agency'] as const) {
-      const def = SUBSCRIPTION_TIER_PRICES[tier];
-      expect(def.prices.USD).toBe(def.prices.EUR);
-      const annual = SUBSCRIPTION_TIER_ANNUAL_PRICES[tier];
-      expect(annual.prices.USD).toBe(annual.prices.EUR);
+  it('USD pro toujours ≥ l’équivalent EUR HT converti', () => {
+    for (const pack of ['single', 'pack5', 'pack12'] as const) {
+      const p = PRO_CREDIT_PACKS[pack].prices;
+      expect(p.USD).toBeGreaterThanOrEqual(convertFromEur(p.EUR, 'USD'));
     }
-    expect(PAYG_PRO_PRICE.prices.USD).toBe(PAYG_PRO_PRICE.prices.EUR);
+    const studio = SUBSCRIPTION_TIER_ANNUAL_PRICES.agency.prices;
+    expect(studio.USD).toBeGreaterThanOrEqual(convertFromEur(studio.EUR, 'USD'));
   });
 
-  it('ne touche pas aux montants pro EUR ni aux dérivés MAD', () => {
-    expect(SUBSCRIPTION_TIER_PRICES.starter.prices.EUR).toBe(9900);
-    expect(SUBSCRIPTION_TIER_ANNUAL_PRICES.agency.prices.EUR).toBe(431100);
+  it('montants pro EUR HT v3 et dérivés MAD', () => {
+    expect(SUBSCRIPTION_TIER_ANNUAL_PRICES.agency.prices.EUR).toBe(119000);
+    expect(PRO_CREDIT_PACKS.pack5.prices.EUR).toBe(34900);
+    expect(PRO_CREDIT_PACKS.pack12.prices.EUR).toBe(74900);
+    expect(PRO_CREDIT_PACKS.single.prices.MAD).toBe(convertFromEur(7900, 'MAD'));
     expect(SUBSCRIPTION_TIER_PRICES.starter.prices.MAD).toBe(convertFromEur(9900, 'MAD'));
-    expect(PAYG_PRO_PRICE.prices.EUR).toBe(7900);
   });
 });

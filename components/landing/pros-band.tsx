@@ -8,7 +8,11 @@ import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 import { analytics } from '@/lib/analytics/posthog-client';
 import { formatHeadlineAmount, type Currency } from '@/lib/payments/plans';
-import { PAYG_PRO_PRICE } from '@/lib/payments/subscriptions';
+import {
+  PAYG_PRO_PRICE,
+  PRO_CREDIT_PACKS,
+  SUBSCRIPTION_TIER_ANNUAL_PRICES,
+} from '@/lib/payments/subscriptions';
 import { useEffectiveCurrency } from '@/stores/currency-store';
 import { inViewOnce, scrollReveal, scrollRevealParent } from '@/lib/motion/presets';
 import { SectionKicker } from './section-kicker';
@@ -24,8 +28,8 @@ import { SectionKicker } from './section-kicker';
  *  - la catégorie : les invités, de l'invitation à l'entrée de la salle ;
  *  - l'adversaire : le tableur et les relances à la main (aucun concurrent
  *    n'est nommé) ;
- *  - l'offre : le prix au mariage, sans abonnement, et le programme
- *    « planners fondateurs » (premier mariage offert, cinq places).
+ *  - l'offre : le prix au mariage HT, sans abonnement, puis les packs
+ *    dégressifs et le Studio annuel (grille v3).
  *
  * Prix : Pay-as-you-go pro, devise du pays (cookie `wbb_ccy`), jamais de la
  * langue (règle devise v2.4).
@@ -38,6 +42,13 @@ export function LandingProsBand({ defaultCurrency }: { defaultCurrency: Currency
   const locale = useLocale();
   const currency = useEffectiveCurrency(defaultCurrency);
   const price = formatHeadlineAmount(PAYG_PRO_PRICE.prices[currency], currency, locale);
+  const ht = (minor: number) =>
+    t('packs.ht', { price: formatHeadlineAmount(minor, currency, locale) });
+  const packLines = [
+    { key: 'pack5', price: ht(PRO_CREDIT_PACKS.pack5.prices[currency]) },
+    { key: 'pack12', price: ht(PRO_CREDIT_PACKS.pack12.prices[currency]) },
+    { key: 'studio', price: ht(SUBSCRIPTION_TIER_ANNUAL_PRICES.agency.prices[currency]) },
+  ] as const;
 
   return (
     <section
@@ -260,34 +271,31 @@ export function LandingProsBand({ defaultCurrency }: { defaultCurrency: Currency
               </div>
             </div>
 
-            {/* Planners fondateurs */}
+            {/* Packs dégressifs et Studio (grille v3, HT) */}
             <div
               className="rounded-[2rem] border p-7 sm:p-8"
               style={{ borderColor: 'oklch(100% 0 0 / 10%)', background: 'oklch(100% 0 0 / 3%)' }}
             >
-              <div className="flex items-center justify-between gap-4">
-                <span
-                  className="font-mono text-[10px] tracking-[0.28em] uppercase"
-                  style={{ color: 'oklch(84% 0.07 22)' }}
-                >
-                  {t('founders.eyebrow')}
-                </span>
-                <span aria-hidden className="flex gap-1.5">
-                  {[0, 1, 2, 3, 4].map((i) => (
-                    <span
-                      key={i}
-                      className="h-2 w-2 rounded-full"
-                      style={{ background: 'oklch(84% 0.07 22)' }}
-                    />
-                  ))}
-                </span>
-              </div>
-              <h3 className="font-display mt-3 text-2xl italic sm:text-[1.75rem]">
-                {t('founders.title')}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed" style={{ color: 'oklch(85% 0.012 80)' }}>
-                {t('founders.body')}
-              </p>
+              <span
+                className="font-mono text-[10px] tracking-[0.28em] uppercase"
+                style={{ color: 'oklch(84% 0.07 22)' }}
+              >
+                {t('packs.eyebrow')}
+              </span>
+              <ul className="mt-4 flex flex-col gap-3 text-sm">
+                {packLines.map((line) => (
+                  <li
+                    key={line.key}
+                    className="flex items-baseline justify-between gap-4 border-b pb-3 last:border-b-0 last:pb-0"
+                    style={{ borderColor: 'oklch(100% 0 0 / 8%)' }}
+                  >
+                    <span style={{ color: 'oklch(90% 0.012 80)' }}>{t(`packs.${line.key}`)}</span>
+                    <span className="font-display text-lg whitespace-nowrap italic">
+                      {line.price}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </motion.div>
         </div>

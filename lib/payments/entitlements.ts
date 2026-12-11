@@ -42,7 +42,7 @@ interface ProTierLimits {
 export const PRO_TIER_LIMITS: Record<SubscriptionTier, ProTierLimits> = {
   starter: {
     activeEvents: 5,
-    guestsPerEvent: 150,
+    guestsPerEvent: 200,
     storageBytes: 50 * BYTES_PER_GO,
     whatsappMessagesPerMonth: 3000,
     seats: 2,
@@ -50,7 +50,7 @@ export const PRO_TIER_LIMITS: Record<SubscriptionTier, ProTierLimits> = {
   },
   business: {
     activeEvents: 20,
-    guestsPerEvent: 150,
+    guestsPerEvent: 200,
     storageBytes: 200 * BYTES_PER_GO,
     whatsappMessagesPerMonth: 10000,
     seats: 8,
@@ -58,7 +58,7 @@ export const PRO_TIER_LIMITS: Record<SubscriptionTier, ProTierLimits> = {
   },
   agency: {
     activeEvents: 50,
-    guestsPerEvent: 150,
+    guestsPerEvent: 200,
     storageBytes: 500 * BYTES_PER_GO,
     whatsappMessagesPerMonth: 25000,
     seats: null,
@@ -70,8 +70,8 @@ export const PRO_TIER_LIMITS: Record<SubscriptionTier, ProTierLimits> = {
 export const PRO_OVERAGE_EUR_MINOR = {
   /** Par message WhatsApp/SMS au-delà du bundle mensuel. */
   whatsappMessage: 6,
-  /** Par invité au-delà du cap de 150/event. */
-  guest: 25,
+  /** Par invité au-delà du cap de 200 par mariage (grille v3, HT). */
+  guest: 20,
   /** Par Go/mois de stockage au-delà du quota. */
   storageGoPerMonth: 3,
   /** Par event simultané au-delà du quota du tier (prorata). */

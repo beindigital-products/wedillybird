@@ -167,7 +167,7 @@ export function HeroStage() {
                 ? [
                     t('planner.trust.price', { price }),
                     t('planner.trust.noSub'),
-                    t('planner.trust.founders'),
+                    t('planner.trust.packs'),
                   ]
                 : [
                     t('couple.trust.freeToCreate'),

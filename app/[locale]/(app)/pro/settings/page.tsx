@@ -91,6 +91,9 @@ export default async function ProSettingsPage({ params }: { params: Promise<{ lo
             slug: org!.slug,
             tier: effectiveProTier(org!),
             role: org!.myRole,
+            // Marque blanche : Studio, ou pack 12 mariages encore actif.
+            // eslint-disable-next-line react-hooks/purity -- page serveur, rendue par requête
+            whiteLabelActive: (org!.whiteLabelUntil ?? 0) > Date.now(),
           }}
           user={{ name: user?.fullName, email: user?.email }}
           branding={{

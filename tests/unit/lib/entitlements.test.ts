@@ -17,10 +17,10 @@ describe('PRO_TIER_LIMITS — grille v3 (source de vérité)', () => {
     expect(PRO_TIER_LIMITS.agency.activeEvents).toBe(50);
   });
 
-  it('cap invités/event = 150 pour tous les tiers', () => {
-    expect(PRO_TIER_LIMITS.starter.guestsPerEvent).toBe(150);
-    expect(PRO_TIER_LIMITS.business.guestsPerEvent).toBe(150);
-    expect(PRO_TIER_LIMITS.agency.guestsPerEvent).toBe(150);
+  it('cap invités/event = 200 pour tous les tiers (grille v3)', () => {
+    expect(PRO_TIER_LIMITS.starter.guestsPerEvent).toBe(200);
+    expect(PRO_TIER_LIMITS.business.guestsPerEvent).toBe(200);
+    expect(PRO_TIER_LIMITS.agency.guestsPerEvent).toBe(200);
   });
 
   it('messages/mois : 3 000 / 10 000 / 25 000', () => {

@@ -82,6 +82,8 @@ export default defineSchema({
     customDomain: v.optional(v.string()),
     senderEmail: v.optional(v.string()),
     whiteLabelFull: v.optional(v.boolean()),
+    /** Marque blanche offerte par un pack 12 mariages : échéance (ms). */
+    whiteLabelUntil: v.optional(v.number()),
     /** Préférences de notification par type (e-mail / in-app). */
     notificationPrefs: v.optional(
       v.object({
@@ -206,6 +208,9 @@ export default defineSchema({
       v.literal('MAD'),
       v.literal('TND'),
     ),
+    /** Pack acheté (grille v3) et crédits posés. Absents = achat unitaire historique. */
+    pack: v.optional(v.union(v.literal('single'), v.literal('pack5'), v.literal('pack12'))),
+    credits: v.optional(v.number()),
     createdAt: v.number(),
   })
     .index('by_session', ['stripeSessionId'])

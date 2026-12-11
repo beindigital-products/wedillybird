@@ -11,11 +11,11 @@ import { formatAmount, type Currency } from './plans';
  * Il n'y a PAS de prix de siège supplémentaire dans la grille : le siège est
  * « sur devis » (VIS-010).
  */
-export type ProExtraKey = 'message' | 'guest' | 'storageGbMonth' | 'concurrentEventMonth';
+type ProExtraKey = 'message' | 'guest' | 'storageGbMonth' | 'concurrentEventMonth';
 
 const PRO_EXTRA_EUR_MINOR: Record<ProExtraKey, number> = {
   message: 6, // 0,06 €/msg au-delà du bundle
-  guest: 25, // 0,25 €/invité au-delà du cap de 150
+  guest: 20, // 0,20 € HT/invité au-delà du cap de 200 par mariage (grille v3)
   storageGbMonth: 3, // 0,03 €/Go/mois
   concurrentEventMonth: 1900, // 19 €/event simultané/mois (prorata)
 };

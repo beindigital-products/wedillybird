@@ -626,9 +626,9 @@
         "ctaPrimary": "Book a demo",
         "ctaSecondary": "See the pro offer",
         "trust": {
-          "price": "{price} per wedding",
+          "price": "{price} per wedding, excl. tax",
           "noSub": "No subscription",
-          "founders": "First wedding free for our 5 founding planners"
+          "packs": "Discounted 5 and 12 packs"
         }
       },
       "board": {
@@ -690,7 +690,7 @@
         "freePostpone": "Free postponement if cancelled"
       },
       "prosTitle": "Are you a wedding planner?",
-      "prosSubtitle": "Subscribe by the month: one plan, multiple weddings, your brand.",
+      "prosSubtitle": "Pay per wedding, take a pack when the season fills up, go Studio when you’re fully booked. Prices exclude tax.",
       "prosCtaSeeAll": "See all pro plans",
       "prosRecommended": "Most popular",
       "prosCheckCta": "Choose this plan",
@@ -926,8 +926,8 @@
           "after": "One scan per guest, even with no signal in the venue. You know who has arrived."
         }
       },
-      "priceLabel": "per wedding",
-      "priceNote": "No subscription · 150 guests included",
+      "priceLabel": "per wedding, excl. tax",
+      "priceNote": "No subscription · up to 200 guests",
       "included": {
         "guests": "WhatsApp invitations, one link per guest",
         "whatsapp": "Replies and dietary needs in one place",
@@ -937,10 +937,12 @@
       "ctaDemo": "Book a 20-minute demo",
       "ctaPrimary": "See the pro offer",
       "ctaSecondary": "See agency plans",
-      "founders": {
-        "eyebrow": "Founding planners · 5 spots",
-        "title": "Your first wedding is on us.",
-        "body": "For our first five partner planners: one complete real wedding, set up together with you, and a direct line to the founder. In exchange, your feedback."
+      "packs": {
+        "eyebrow": "More weddings, lower price",
+        "ht": "{price} excl. tax",
+        "pack5": "5-wedding pack",
+        "pack12": "12-wedding pack, white label included",
+        "studio": "Studio, up to 30 weddings a year"
       }
     },
     "ribbon": {
@@ -1980,7 +1982,7 @@
         "navSecurity": "Security",
         "navDanger": "Danger zone",
         "sectionsNavAria": "Settings sections",
-        "agencyOptionsAria": "Agency options",
+        "agencyOptionsAria": "Studio options",
         "linkedModules": "Linked modules",
         "teamAndRoles": "Team & roles",
         "billingAndPlan": "Billing & plan",
@@ -2042,7 +2044,7 @@
       "whiteLabel": {
         "errorInvalidDomain": "Invalid domain (e.g. weddings.myagency.com).",
         "errorInvalidEmail": "Invalid sender email address.",
-        "errorFeatureNotInPlan": "Full white label requires the Agency plan.",
+        "errorFeatureNotInPlan": "Full white label comes with Studio and the 12-wedding pack.",
         "errorGeneric": "An error occurred. Try again.",
         "title": "Domain & white label",
         "description": "Send your invitations under your own domain and email, with no Wedillybird mention.",
@@ -2055,8 +2057,8 @@
         "removeBadgeTitle": "Remove the “Powered by Wedillybird” mention",
         "removeBadgeSub": "On invitation pages and emails.",
         "removeBadgeAria": "Remove the Wedillybird badge",
-        "agencyUpsell": "Full white label included in the Agency plan.",
-        "upgradeToAgency": "Upgrade to Agency",
+        "agencyUpsell": "Full white label is included with Studio and the 12-wedding pack.",
+        "upgradeToAgency": "See Studio and packs",
         "saving": "Saving…",
         "save": "Save",
         "saved": "Saved"
@@ -3533,7 +3535,7 @@
         "paygTitle": "Pay-as-you-go",
         "paygDesc": "This event was paid per-event, outside any subscription. Overages are billed separately.",
         "paygLineLabel": "Event credit",
-        "paygLineNote": "Per-event plan · 150 guests",
+        "paygLineNote": "Wedding credit · 200 guests",
         "included": "Included",
         "payActivation": "Event activation",
         "payMessageOverage": "Message overage ({count} × {rate})",
@@ -3673,8 +3675,8 @@
       "subtitle": "Eleven modules built for the trade, from first contact to the last memory. Detailed feature by feature, plan by plan.",
       "legend": {
         "all": "Included everywhere",
-        "business": "From Business",
-        "agency": "Agency",
+        "business": "Studio",
+        "agency": "Studio",
         "addon": "Add-on"
       },
       "items": {
@@ -4007,7 +4009,7 @@
       "title": "Your brand up front, ours invisible",
       "subtitle": "Three levels of customisation, from a simple subdomain to erasing Wedillybird entirely.",
       "levelLabel": "Level {n}",
-      "fromStarter": "From Starter",
+      "fromStarter": "From 1 wedding",
       "levels": {
         "visible": {
           "title": "Your brand visible",
@@ -4092,7 +4094,7 @@
         }
       },
       "overagesNote": "No hidden fees: overages are billed only as used, beyond what's included.",
-      "compareNote": "Need the consumer details? <link>See all plans</link>."
+      "compareNote": "Planning your own wedding? <link>See the couple plans</link>."
     },
     "faq": {
       "eyebrow": "Frequently asked",
@@ -4111,22 +4113,22 @@
           "a": "You do. Your couples, your vendors, your documents stay yours. You can export everything to CSV whenever you like, without asking our permission."
         },
         "cancel": {
-          "q": "Can I cancel whenever I want?",
-          "a": "Yes, no commitment. Your subscription stays active until the end of the paid period, then stops. No penalty, no notice."
+          "q": "Am I locked in?",
+          "a": "No. Wedding credits are paid once, with no subscription. Studio is yearly: cancel whenever you like and it stays active until the end of the paid year."
         },
         "overage": {
-          "q": "What happens if I exceed my quotas?",
-          "a": "Nothing blocking. Overages (messages, guests, storage) are billed as used, at the transparent rates shown above. You stay in control, with no nasty surprises."
+          "q": "What if a wedding has more than 200 guests?",
+          "a": "Nothing is blocked. Each guest above 200 costs €0.20 excl. tax, and you see it before sending."
         },
         "beginner": {
           "q": "I'm just starting out — is this too much for me?",
-          "a": "No. The Starter plan covers five weddings in parallel and all the essentials. You move up a tier when your business grows — never before."
+          "a": "No. Start with a single wedding at €79 excl. tax, with no subscription. Take a pack when your season fills up."
         }
       }
     },
     "tierBadge": {
-      "business": "Business",
-      "agency": "Agency",
+      "business": "Studio",
+      "agency": "Studio",
       "addon": "Add-on"
     },
     "preview": {
@@ -4212,7 +4214,7 @@
       "tiers": {
         "starter": "Starter",
         "business": "Business",
-        "agency": "Agency",
+        "agency": "Studio",
         "payg": "Pay-as-you-go"
       },
       "billing": {
@@ -4268,7 +4270,7 @@
         "a_brand": "Total white-label: your own domain and emails",
         "a_am": "Dedicated account manager, reply within 4 h",
         "p_exec": "1 wedding in execution mode",
-        "p_quota": "150 guests, 25 GB, gallery for 12 months",
+        "p_quota": "200 guests, 25 GB, 12-month gallery",
         "p_nosub": "No subscription, billed per event",
         "s_guests": "150 guests per wedding",
         "s_messages": "3,000 WhatsApp/SMS messages per month",
@@ -4284,10 +4286,47 @@
         "whatsapp": "WhatsApp/SMS message beyond the bundle: {price}/message",
         "storage": "Storage beyond the quota: {price}/GB/month",
         "title": "Overages",
-        "guests": "Guest beyond the 150 cap: {price}/guest",
+        "guests": "Above 200 guests: {price} excl. tax per guest",
         "event": "Additional simultaneous event: {price}/month (prorated)"
       },
-      "addons": "Add-ons: payments via your own Stripe account, extra wedding +{amount}/month."
+      "addons": "Add-ons: payments via your own Stripe account, extra wedding +{amount}/month.",
+      "offers": {
+        "ht": "excl. tax",
+        "perYearHt": "excl. tax / year",
+        "perWedding": "{price} excl. tax per wedding",
+        "vatNote": "Prices exclude tax. French VAT (20%) is added to payments in euros.",
+        "single": {
+          "title": "1 wedding",
+          "description": "Try it on a real wedding, no commitment.",
+          "cta": "Start with 1 wedding"
+        },
+        "pack5": {
+          "title": "5-pack",
+          "description": "An independent planner’s season.",
+          "cta": "Get the 5-pack"
+        },
+        "pack12": {
+          "title": "12-pack",
+          "description": "For busy agencies, in their own colours.",
+          "cta": "Get the 12-pack"
+        },
+        "studio": {
+          "title": "Studio",
+          "description": "The yearly plan for high-volume agencies.",
+          "cta": "Go Studio",
+          "billedYearly": "Billed once a year"
+        },
+        "features": {
+          "guests": "Up to 200 guests per wedding",
+          "universes": "Every cinematic invitation universe",
+          "tools": "RSVP, WhatsApp reminders, QR and check-in",
+          "noSub": "No subscription",
+          "noExpiry": "Use your credits whenever you like",
+          "whiteLabel": "White label: your logo, colours and domain",
+          "fairUse": "Up to {count} weddings a year",
+          "backOffice": "Full back office: CRM, budget, vendors, team"
+        }
+      }
     },
     "usTaxNote": "Prices exclude tax. Any local sales tax is added at checkout.",
     "allSignatureIncluded": "Everything in Signature"
@@ -4531,6 +4570,46 @@
       "invalid_tier": "Unknown plan. Pick a plan from the list.",
       "email_required": "Add an email address to your account before paying.",
       "no_customer": "No subscription to manage: no payment customer is linked to this agency."
+    },
+    "offer": {
+      "eyebrow": "Pro offer",
+      "title": "Pay per wedding, or go Studio",
+      "subtitle": "Each credit publishes one full wedding. No subscription, no commitment: credits stay on your account.",
+      "recommended": "Most popular",
+      "current": "Your plan",
+      "studioBadge": "Yearly",
+      "priceHt": "{price} excl. tax",
+      "perYear": "{price} / year",
+      "perWedding": "{price} excl. tax per wedding",
+      "buy": "Buy",
+      "packs": {
+        "single": {
+          "title": "1 wedding"
+        },
+        "pack5": {
+          "title": "5-wedding pack"
+        },
+        "pack12": {
+          "title": "12-wedding pack"
+        }
+      },
+      "points": {
+        "credits": "{count, plural, one {# wedding to publish} other {# weddings to publish}}",
+        "guests": "Up to 200 guests per wedding",
+        "allUniverses": "Every invitation universe, RSVP, QR and check-in",
+        "whiteLabel": "White label: your logo, colours and domain"
+      },
+      "studio": {
+        "title": "Studio",
+        "note": "Billed once a year",
+        "points": {
+          "fairUse": "Up to {count} weddings a year",
+          "backOffice": "Full back office: CRM, budget, vendors, team"
+        },
+        "cta": "Go Studio",
+        "active": "Studio is active. Manage it from the billing portal."
+      },
+      "footnote": "Prices exclude tax. French VAT (20%) is added to payments in euros. Above 200 guests: €0.20 excl. tax per guest."
     }
   },
   "Validation": {
@@ -4749,9 +4828,9 @@
     },
     "forfaitsPros": {
       "title": "Pro plans for wedding planners — Wedillybird",
-      "description": "Starter, Business, Agency or Pay-as-you-go: the complete stack for wedding planners and agencies. Agency branding, subdomain, multi-event, -20% annual.",
+      "description": "Wedding planners: €79 per wedding excl. tax with no subscription, 5 and 12-wedding packs, or yearly Studio. Invitations, WhatsApp RSVP, QR and check-in in your colours.",
       "eyebrow": "PRO PLANS",
-      "subtitle": "Pick the plan that matches your rhythm. Switch to annual to save 20%."
+      "subtitle": "Pay per wedding, or take a pack. All prices exclude tax."
     },
     "contact": {
       "title": "Contact — Wedillybird",

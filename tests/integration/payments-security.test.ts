@@ -494,6 +494,41 @@ describe('paygPurchases — lectures de l’agence', () => {
       }),
     ).rejects.toThrow('INVALID_WEBHOOK_SECRET');
   });
+
+  it('pack 12 : pose 12 crédits et ouvre la marque blanche 24 mois, une seule fois', async () => {
+    const { organizationId } = await seedOrg();
+    const args = {
+      webhookSecret: WEBHOOK_SECRET,
+      organizationId,
+      requesterId: owner,
+      pack: 'pack12' as const,
+      stripeSessionId: 'cs_pack12',
+      amountMinor: 89880,
+      currency: 'EUR' as const,
+    };
+    await t.mutation(api.paygPurchases.markPurchase, args);
+    // Webhook redélivré : rien n'est re-crédité.
+    await t.mutation(api.paygPurchases.markPurchase, args);
+    const org = await t.run(async (ctx) => ctx.db.get(organizationId));
+    expect(org?.paygCredits).toBe(12);
+    expect(org?.whiteLabelUntil).toBeGreaterThan(Date.now() + 23 * 30 * DAY);
+  });
+
+  it('pack 5 : pose 5 crédits sans marque blanche', async () => {
+    const { organizationId } = await seedOrg();
+    await t.mutation(api.paygPurchases.markPurchase, {
+      webhookSecret: WEBHOOK_SECRET,
+      organizationId,
+      requesterId: owner,
+      pack: 'pack5',
+      stripeSessionId: 'cs_pack5',
+      amountMinor: 41880,
+      currency: 'EUR',
+    });
+    const org = await t.run(async (ctx) => ctx.db.get(organizationId));
+    expect(org?.paygCredits).toBe(5);
+    expect(org?.whiteLabelUntil).toBeUndefined();
+  });
 });
 
 describe('budget — identité et checkoutUrl (SEC-012)', () => {
