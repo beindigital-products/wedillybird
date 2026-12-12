@@ -17,12 +17,11 @@ import { Link } from '@/i18n/navigation';
  *   garantir la lisibilité tout en posant l'émotion mariage
  * - Copy gauche : promesse concrète (« Vos invitations de mariage, envoyées
  *   sur WhatsApp. ») + sous-titre qui liste ce que fait le produit
- * - Carte d'invitation 3D droite, ratio 5:7, rotation suit le curseur
+ * - Téléphone à droite : vraie vidéo d'ouverture puis réponses qui arrivent
  * - Trust strip : garanties vraies (paiement unique, remboursement 7 j,
  *   données en Europe) — aucun chiffre de preuve sociale tant qu'il n'est pas
  *   mesuré sur de vrais mariages
- * - Magnetic CTA primary + canvas-confetti au hover ; CTA secondaire vers la
- *   démo publique `/demo`
+ * - Boutons fixes (survol sobre) ; CTA secondaire vers la démo publique `/demo`
  *
  * Rendu 100 % serveur (hors cartes et boutons, îlots client) : plus d'animation
  * d'entrée Motion qui masquait le titre jusqu'à l'hydratation (PERF-001).
