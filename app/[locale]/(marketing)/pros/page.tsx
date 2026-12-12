@@ -9,6 +9,8 @@ import { MobileMenu } from '@/components/landing/mobile-menu';
 import { HeaderCta } from '@/components/landing/header-cta';
 import { ProsHero } from '@/components/pros/pros-hero';
 import { ProsCoupleView } from '@/components/pros/pros-couple-view';
+import { CinemaRoom } from '@/components/marketing/cinema-room';
+import { RepliesMarquee } from '@/components/marketing/replies-marquee';
 import { ProsJourney } from '@/components/pros/pros-journey';
 import { ProsTour } from '@/components/pros/pros-tour';
 import { ProsPricing } from '@/components/pros/pros-pricing';
@@ -111,7 +113,9 @@ export default async function ProsPage({ params }: { params: Promise<{ locale: s
 
       <main id="main-content" className="flex-1" tabIndex={-1}>
         <ProsHero />
+        <RepliesMarquee />
         <ProsCoupleView />
+        <CinemaRoom audience="pros" />
         <ProsJourney />
         <ProsTour />
         <ProsPricing defaultCurrency={defaultCurrency} />

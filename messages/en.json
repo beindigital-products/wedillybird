@@ -611,12 +611,6 @@
         "refund": "Full refund within 7 days",
         "dataEu": "Data hosted in Europe"
       },
-      "card": {
-        "label": "INVITATION · JUNE 12, 2027",
-        "couple": "Camille & Hugo",
-        "venue": "Domaine des Lilas",
-        "rsvpHint": "RSVP open by text"
-      },
       "proLine": "Do you plan weddings for clients?",
       "proLink": "See the offer for wedding planners"
     },
@@ -651,20 +645,6 @@
         "body": "Each guest gets their own link and replies in 30 seconds. You watch the replies come in, and follow up with non-responders in 1 click. On the day, you tick off arrivals at the door, even when there is no signal."
       },
       "pullquote": "After the wedding, all your guests' photos are in one place, and everyone finds their own."
-    },
-    "cinematic": {
-      "chapter": "CHAPTER 04 — THE INVITATION VIDEO",
-      "eyebrow": "What the guest sees",
-      "title": "And the invitation opens with a short video.",
-      "subtitle": "The guest taps the screen: the envelope opens and your names appear, with music. You pick your video out of 5.",
-      "stepEnvelope": "Closed envelope",
-      "stepCard": "The seal cracks",
-      "stepFlourish": "The names appear",
-      "filmsLabel": "The 5 videos to choose from",
-      "filmsNote": "The “Seal” video is included in every plan. The 4 others come with the Premium plan.",
-      "srLabel": "Animation of a wedding envelope opening to reveal an invitation card",
-      "cardKicker": "WE'RE GETTING MARRIED",
-      "cardDate": "12 JUNE 2027"
     },
     "pricing": {
       "chapter": "CHAPTER 06 — THE PLANS",
@@ -1021,6 +1001,29 @@
         "gallery": "Guest photos",
         "photoCount": "247 photos",
         "selfie": "One selfie is enough to find your photos."
+      }
+    },
+    "heroPhone": {
+      "kicker": "WE'RE GETTING MARRIED",
+      "date": "12 JUNE 2027",
+      "counter": "replies out of {total}",
+      "replies": {
+        "r1": {
+          "name": "Agathe D.",
+          "status": "Attending"
+        },
+        "r2": {
+          "name": "Louis T.",
+          "status": "Attending with Paul"
+        },
+        "r3": {
+          "name": "Mia K.",
+          "status": "Can't make it"
+        },
+        "r4": {
+          "name": "Samuel A.",
+          "status": "Attending · vegetarian"
+        }
       }
     }
   },
@@ -6012,5 +6015,75 @@
     "proTeam": "Team",
     "proBilling": "Billing",
     "proInvite": "Team invitation"
+  },
+  "Cinema": {
+    "tapHint": "Tap the phone screen to open the invitation.",
+    "date": "Saturday 12 June 2027",
+    "venue": "Domaine des Oliviers",
+    "replay": "Watch again",
+    "pick": "Video {n} of {total}",
+    "couples": {
+      "eyebrow": "Chapter 04 — What your guests receive",
+      "title": "Your guests open your invitation as a video.",
+      "subtitle": "They tap the screen: the envelope opens and your names appear, with music. There are 5 videos to choose from, try them here.",
+      "note": "The “Seal” video is included in every plan. The 4 others come with the Premium plan."
+    },
+    "pros": {
+      "eyebrow": "What your couples' guests receive",
+      "title": "The first contact with guests, as a video.",
+      "subtitle": "Each guest gets a link. They tap the screen: the envelope opens on the couple's names, with music. There are 5 videos to choose from, try them here.",
+      "note": "The couple picks the video. Then the guest sees the schedule, the venue, and replies in a few taps."
+    }
+  },
+  "Marquee": {
+    "label": "Replies come in on their own",
+    "a1": {
+      "name": "Claire",
+      "status": "Attending"
+    },
+    "a2": {
+      "name": "Antoine",
+      "status": "Attending with Léa"
+    },
+    "a3": {
+      "name": "The Benali family",
+      "status": "4 people"
+    },
+    "a4": {
+      "name": "Jeanne",
+      "status": "Can't make it"
+    },
+    "a5": {
+      "name": "Hugo",
+      "status": "Vegetarian menu"
+    },
+    "a6": {
+      "name": "Inès",
+      "status": "Attending"
+    },
+    "b1": {
+      "name": "Grandma Odette",
+      "status": "Attending"
+    },
+    "b2": {
+      "name": "Thomas",
+      "status": "Attending"
+    },
+    "b3": {
+      "name": "Sofia",
+      "status": "Shuttle from the station"
+    },
+    "b4": {
+      "name": "The Martins",
+      "status": "3 people"
+    },
+    "b5": {
+      "name": "Julien",
+      "status": "Can't make it"
+    },
+    "b6": {
+      "name": "Camille",
+      "status": "Gluten free"
+    }
   }
 }

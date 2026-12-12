@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import heroBg from './hero-bg.jpg';
 import { useTranslations } from 'next-intl';
-import { InvitationCard3D } from './invitation-card-3d';
+import { HeroPhone } from './hero-phone';
 import { HeroCtas } from './hero-ctas';
 import { Link } from '@/i18n/navigation';
 
@@ -133,10 +133,10 @@ export function LandingHero() {
           </p>
         </div>
 
-        {/* Carte invitation 3D column — sous la copy sur mobile, donc jamais
-            entre le titre et le CTA. */}
+        {/* Téléphone : la vraie vidéo d'ouverture puis les réponses qui
+            arrivent. Sous la copy sur mobile, jamais entre titre et CTA. */}
         <div className="flex items-center justify-center lg:justify-end">
-          <InvitationCard3D />
+          <HeroPhone />
         </div>
       </div>
 

@@ -49,7 +49,7 @@ test.describe('Landing page', () => {
     ).toBeVisible();
     // Chapitre 04 — Vidéo d'ouverture de l'invitation (une ligne + 5 vidéos)
     await expect(
-      page.getByRole('heading', { name: /l'invitation s'ouvre sur une courte vidéo/i }),
+      page.getByRole('heading', { name: /ouvrent votre faire-part en vidéo/i }),
     ).toBeVisible();
     // Chapitre 07 — FAQ
     await expect(

@@ -611,12 +611,6 @@
         "refund": "Remboursé sous 7 jours",
         "dataEu": "Données hébergées en Europe"
       },
-      "card": {
-        "label": "INVITATION · 12 JUIN 2027",
-        "couple": "Camille & Hugo",
-        "venue": "Domaine des Lilas",
-        "rsvpHint": "RSVP ouvert sur WhatsApp"
-      },
       "proLine": "Vous organisez des mariages pour vos clients ?",
       "proLink": "Voir l'offre pour les wedding planners"
     },
@@ -651,20 +645,6 @@
         "body": "Chaque invité reçoit son propre lien et répond en 30 secondes. Vous voyez les réponses arriver, et vous relancez en 1 clic ceux qui n'ont pas répondu. Le jour J, vous cochez les arrivées à l'entrée, même quand le réseau ne passe pas."
       },
       "pullquote": "Après le mariage, toutes les photos de vos invités sont au même endroit, et chacun retrouve les siennes."
-    },
-    "cinematic": {
-      "chapter": "CHAPITRE 04 — L'INVITATION EN VIDÉO",
-      "eyebrow": "Ce que voit l'invité",
-      "title": "Et l'invitation s'ouvre sur une courte vidéo.",
-      "subtitle": "L'invité touche l'écran : l'enveloppe s'ouvre et vos prénoms apparaissent, en musique. Vous choisissez votre vidéo parmi 5.",
-      "stepEnvelope": "Enveloppe fermée",
-      "stepCard": "Le sceau se brise",
-      "stepFlourish": "Les prénoms apparaissent",
-      "filmsLabel": "Les 5 vidéos au choix",
-      "filmsNote": "La vidéo « Le Sceau » est incluse dans toutes les formules. Les 4 autres sont incluses avec la formule Premium.",
-      "srLabel": "Animation d'une enveloppe de mariage qui s'ouvre pour révéler une carte d'invitation",
-      "cardKicker": "NOUS NOUS MARIONS",
-      "cardDate": "12 JUIN 2027"
     },
     "pricing": {
       "chapter": "CHAPITRE 06 — LES FORMULES",
@@ -1021,6 +1001,29 @@
         "gallery": "Photos des invités",
         "photoCount": "247 photos",
         "selfie": "Un selfie suffit pour retrouver ses photos."
+      }
+    },
+    "heroPhone": {
+      "kicker": "NOUS NOUS MARIONS",
+      "date": "12 JUIN 2027",
+      "counter": "réponses sur {total}",
+      "replies": {
+        "r1": {
+          "name": "Agathe D.",
+          "status": "Sera là"
+        },
+        "r2": {
+          "name": "Louis T.",
+          "status": "Sera là avec Paul"
+        },
+        "r3": {
+          "name": "Mia K.",
+          "status": "Ne pourra pas venir"
+        },
+        "r4": {
+          "name": "Samuel A.",
+          "status": "Sera là · menu végétarien"
+        }
       }
     }
   },
@@ -6012,5 +6015,75 @@
     "proTeam": "Équipe",
     "proBilling": "Facturation",
     "proInvite": "Invitation à rejoindre l'équipe"
+  },
+  "Cinema": {
+    "tapHint": "Touchez l'écran du téléphone pour ouvrir l'invitation.",
+    "date": "Samedi 12 juin 2027",
+    "venue": "Domaine des Oliviers",
+    "replay": "Revoir",
+    "pick": "Vidéo {n} sur {total}",
+    "couples": {
+      "eyebrow": "Chapitre 04 — Ce que vos invités reçoivent",
+      "title": "Vos invités ouvrent votre faire-part en vidéo.",
+      "subtitle": "Ils touchent l'écran : l'enveloppe s'ouvre et vos prénoms apparaissent, en musique. Il y a 5 vidéos au choix, essayez-les ici.",
+      "note": "La vidéo « Le Sceau » est incluse dans toutes les formules. Les 4 autres sont incluses avec la formule Premium."
+    },
+    "pros": {
+      "eyebrow": "Ce que reçoivent les invités de vos couples",
+      "title": "Le premier contact avec les invités, en vidéo.",
+      "subtitle": "Chaque invité reçoit un lien. Il touche l'écran : l'enveloppe s'ouvre sur les prénoms du couple, en musique. Il y a 5 vidéos au choix, essayez-les ici.",
+      "note": "Le couple choisit sa vidéo. Ensuite, l'invité voit le programme, le lieu et répond en quelques clics."
+    }
+  },
+  "Marquee": {
+    "label": "Les réponses arrivent toutes seules",
+    "a1": {
+      "name": "Claire",
+      "status": "Présente"
+    },
+    "a2": {
+      "name": "Antoine",
+      "status": "Présent avec Léa"
+    },
+    "a3": {
+      "name": "Famille Benali",
+      "status": "4 personnes"
+    },
+    "a4": {
+      "name": "Jeanne",
+      "status": "Ne pourra pas venir"
+    },
+    "a5": {
+      "name": "Hugo",
+      "status": "Menu végétarien"
+    },
+    "a6": {
+      "name": "Inès",
+      "status": "Présente"
+    },
+    "b1": {
+      "name": "Mamie Odette",
+      "status": "Présente"
+    },
+    "b2": {
+      "name": "Thomas",
+      "status": "Présent"
+    },
+    "b3": {
+      "name": "Sofia",
+      "status": "Navette depuis la gare"
+    },
+    "b4": {
+      "name": "Les Martin",
+      "status": "3 personnes"
+    },
+    "b5": {
+      "name": "Julien",
+      "status": "Ne pourra pas venir"
+    },
+    "b6": {
+      "name": "Camille",
+      "status": "Sans gluten"
+    }
   }
 }
