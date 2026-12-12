@@ -648,7 +648,7 @@
       },
       "after": {
         "label": "Today",
-        "body": "Each guest gets their own link and replies in 30 seconds. You watch the replies come in, and follow up with non-responders in 1 click. On the day, arrival check-in works even when the château Wi-Fi drops."
+        "body": "Each guest gets their own link and replies in 30 seconds. You watch the replies come in, and follow up with non-responders in 1 click. On the day, you tick off arrivals at the door, even when there is no signal."
       },
       "pullquote": "After the wedding, all your guests' photos are in one place, and everyone finds their own."
     },
@@ -958,7 +958,7 @@
     "plannerBand": {
       "eyebrow": "Do you have a wedding planner?",
       "title": "Plan your wedding with them, in one place.",
-      "body": "If they use Wedillybird, they can open a space for you in their name. You follow your replies, seating plan and next steps there with them, at no extra cost.",
+      "body": "If they use Wedillybird, they can invite you into their space. You follow your replies, seating plan and next steps there with them, at no extra cost.",
       "proQuestion": "They don't know Wedillybird yet? Or are you a wedding planner yourself?",
       "proLink": "See the offer for wedding planners"
     },
@@ -985,8 +985,8 @@
           "desc": "You seat the guests who said yes, table by table. You see right away who has no seat yet."
         },
         "planning": {
-          "name": "The timeline",
-          "desc": "Every task for the wedding with its deadline. Overdue ones stand out."
+          "name": "Tasks and dates",
+          "desc": "Everything left to do, each with a deadline. Overdue items stand out."
         },
         "budget": {
           "name": "Budget and vendors",
@@ -994,7 +994,7 @@
         },
         "dayOf": {
           "name": "The wedding day",
-          "desc": "At the door, a friend scans each guest's QR code with their phone. Check-in works even without signal."
+          "desc": "Each guest has a QR code in their invitation. At the door, a friend scans it with their phone, even without signal."
         },
         "photos": {
           "name": "Photos",

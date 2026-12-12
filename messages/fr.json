@@ -648,7 +648,7 @@
       },
       "after": {
         "label": "Désormais",
-        "body": "Chaque invité reçoit son propre lien et répond en 30 secondes. Vous voyez les réponses arriver, et vous relancez en 1 clic ceux qui n'ont pas répondu. Le jour J, le pointage des arrivées marche même quand le Wi-Fi du château lâche."
+        "body": "Chaque invité reçoit son propre lien et répond en 30 secondes. Vous voyez les réponses arriver, et vous relancez en 1 clic ceux qui n'ont pas répondu. Le jour J, vous cochez les arrivées à l'entrée, même quand le réseau ne passe pas."
       },
       "pullquote": "Après le mariage, toutes les photos de vos invités sont au même endroit, et chacun retrouve les siennes."
     },
@@ -958,7 +958,7 @@
     "plannerBand": {
       "eyebrow": "Vous avez un wedding planner ?",
       "title": "Préparez votre mariage avec lui, au même endroit.",
-      "body": "S'il utilise Wedillybird, il peut vous ouvrir un espace à son nom. Vous y suivez vos réponses, votre plan de table et vos prochaines étapes avec lui, sans rien payer en plus.",
+      "body": "S'il utilise Wedillybird, il peut vous inviter dans son espace. Vous y suivez vos réponses, votre plan de table et vos prochaines étapes avec lui, sans rien payer en plus.",
       "proQuestion": "Il ne connaît pas encore Wedillybird ? Ou vous êtes vous-même wedding planner ?",
       "proLink": "Voir l'offre pour les wedding planners"
     },
@@ -985,8 +985,8 @@
           "desc": "Vous placez les invités qui ont dit oui, table par table. Vous voyez tout de suite qui n'a pas encore de place."
         },
         "planning": {
-          "name": "Le rétroplanning",
-          "desc": "Toutes les tâches du mariage avec leur date limite. Celles qui sont en retard ressortent."
+          "name": "Les tâches et les dates",
+          "desc": "Tout ce qu'il reste à faire, avec une date limite. Ce qui est en retard ressort."
         },
         "budget": {
           "name": "Le budget et les prestataires",
@@ -994,7 +994,7 @@
         },
         "dayOf": {
           "name": "Le jour J",
-          "desc": "À l'entrée, un proche scanne le QR code de chaque invité avec son téléphone. Le pointage marche même sans réseau."
+          "desc": "Chaque invité a un QR code dans son invitation. À l'entrée, un proche le scanne avec son téléphone, même sans réseau."
         },
         "photos": {
           "name": "Les photos",
