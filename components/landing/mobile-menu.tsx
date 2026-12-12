@@ -23,9 +23,10 @@ const LANDING_ITEMS: ReadonlyArray<NavItem> = [
 // Menu des pages « pros » : sans lui, le seul accès à « Se connecter » et aux
 // tarifs disparaissait sous 768 px (VIS-016).
 const PROS_ITEMS: ReadonlyArray<NavItem> = [
-  { href: '/forfaits-pros', labelKey: 'pricing' },
+  { href: '/pros#fonctionnalites', labelKey: 'features' },
+  { href: '/pros#tarifs', labelKey: 'pricing' },
+  { href: '/pros#faq', labelKey: 'faq' },
   { href: '/', labelKey: 'couples' },
-  { href: '/faq', labelKey: 'faq' },
 ];
 
 /**

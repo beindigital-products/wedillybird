@@ -8,13 +8,14 @@ import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 import { analytics } from '@/lib/analytics/posthog-client';
 import { EASE_OUT_QUINT } from '@/lib/motion/presets';
-import { BrowserFrame, CockpitMock } from './previews';
+import { ProsHeroWindow } from './pros-hero-window';
 
-const CHIP_KEYS = ['scale', 'rsvp', 'whiteLabel', 'payments'] as const;
+const CHIP_KEYS = ['scale', 'rsvp', 'whiteLabel', 'dayOf'] as const;
 
 /**
- * Hero de la page Pros. Chrome light éditorial ; à droite, l'aperçu cockpit dark
- * encadré (artefact) qui montre l'outil « Linear-grade » que l'agence utilisera.
+ * Hero de la page Pros. Chrome light éditorial ; à droite, l'espace de l'agence
+ * avec ses mariages en cours, animé (réponses, plan de table, budget, jour J).
+ * Bouton principal : prendre rendez-vous pour une démo.
  */
 export function ProsHero() {
   const t = useTranslations('Pros');
@@ -73,13 +74,11 @@ export function ProsHero() {
               className="flex flex-wrap items-center gap-3"
             >
               <Link
-                href={'/sign-up?plan=business&billing=monthly' as never}
+                href="/contact"
                 onClick={() =>
                   analytics.ctaClicked({
                     source: 'pros_hero',
-                    destination: '/sign-up',
-                    plan: 'business',
-                    billing: 'monthly',
+                    destination: '/contact',
                     audience: 'pro',
                   })
                 }
@@ -128,11 +127,9 @@ export function ProsHero() {
             initial={{ opacity: 0, y: 24, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.8, ease: EASE_OUT_QUINT, delay: 0.2 }}
-            className="min-w-0 lg:col-span-7"
+            className="min-w-0 lg:col-span-7 lg:pb-24"
           >
-            <BrowserFrame url="studio-lumiere.wedillybird.com/cockpit">
-              <CockpitMock />
-            </BrowserFrame>
+            <ProsHeroWindow />
           </motion.div>
         </div>
       </div>
