@@ -39,13 +39,10 @@ function get(tree: unknown, dotted: string): unknown {
   return cur;
 }
 
-/** Fichier source du thème (`seal` est le composant v3 historique). */
+/** Fichier source du thème (`seal` vit dans `sceau.tsx`). */
 function sourceOf(id: CinematicId): string {
-  const path =
-    id === 'seal'
-      ? resolve(ROOT, 'components/invitation/cinematic2.tsx')
-      : resolve(ROOT, 'components/invitation/cinematics', `${id}.tsx`);
-  return readFileSync(path, 'utf8');
+  const file = id === 'seal' ? 'sceau' : id;
+  return readFileSync(resolve(ROOT, 'components/invitation/cinematics', `${file}.tsx`), 'utf8');
 }
 
 // `t('x')` non précédé d'un caractère d'identifiant : écarte les faux positifs

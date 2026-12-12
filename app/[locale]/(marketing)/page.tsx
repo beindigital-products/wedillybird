@@ -7,7 +7,8 @@ import { LenisProvider } from '@/components/landing/lenis-provider';
 import { HeaderCta } from '@/components/landing/header-cta';
 import { LandingHero } from '@/components/landing/hero';
 import { LandingManifesto } from '@/components/landing/manifesto';
-import { LandingFeaturesGrid } from '@/components/landing/features-grid';
+import { LandingProductTour } from '@/components/landing/product-tour';
+import { LandingPlannerBand } from '@/components/landing/planner-band';
 import { LandingChannels } from '@/components/landing/channels';
 import { LandingCinematicInvitation } from '@/components/landing/cinematic-invitation';
 import { LandingPricingCards } from '@/components/landing/pricing-cards';
@@ -62,16 +63,18 @@ export async function generateMetadata({
  * Structure narrative :
  *  01. Hero (promesse + carte d'invitation 3D + photo couple Provence)
  *  02. Manifesto (lede + diptyque + pull-quote)
- *  03. 4 piliers (asymétrie : Invitations large + 3 cards)
+ *  03. Visite des outils (8 onglets, écrans de démonstration animés)
  *  03b. Canaux (SMS US/CA, WhatsApp ailleurs)
- *  04. Cinématique invitation (texture papier + sceau fendu + cursor cire)
+ *  04. Vidéo d'ouverture de l'invitation (une ligne + les 5 vidéos)
  *  06. Pricing (geoIP auto, sparkle gold Premium hover)
+ *  06b. Encart « Vous avez un wedding planner ? » (porte vers /pros)
  *  07. FAQ (7 questions accordion)
  *  Épilogue. CTA final + Footer riche
  *
  * Note : la landing est mono-audience "couple". L'offre Pro (features +
  * pricing agence) vit sur /pros, retirée du scroll couple pour ne pas diluer
- * le message ni brouiller le signal d'audience côté acquisition.
+ * le message ni brouiller le signal d'audience côté acquisition. Trois portes
+ * discrètes y mènent : l'en-tête, une ligne sous le hero et l'encart planner.
  *
  * Smooth scroll Lenis sur toute la landing.
  *
@@ -140,6 +143,13 @@ function LandingShell({ defaultCurrency }: { defaultCurrency: Currency }) {
             className="hidden items-center justify-center gap-7 md:flex"
           >
             <SectionNav />
+            {/* Lien vers l'offre pro, distinct des ancres de la page. */}
+            <Link
+              href="/pros"
+              className="font-mono text-[10px] tracking-[0.24em] text-[color:var(--color-ink-500)] uppercase transition-colors hover:text-[color:var(--color-ink-900)]"
+            >
+              {tm('prosLink')}
+            </Link>
           </nav>
 
           {/* Colonne droite — sélecteur de langue, « Se connecter » (ghost) puis
@@ -178,10 +188,11 @@ function LandingShell({ defaultCurrency }: { defaultCurrency: Currency }) {
       <main id="main-content" className="flex-1" tabIndex={-1}>
         <LandingHero />
         <LandingManifesto />
-        <LandingFeaturesGrid />
+        <LandingProductTour />
         <LandingChannels />
         <LandingCinematicInvitation />
         <LandingPricingCards defaultCurrency={defaultCurrency} />
+        <LandingPlannerBand />
         <LandingFaqAccordion />
         <LandingCtaFinal />
       </main>

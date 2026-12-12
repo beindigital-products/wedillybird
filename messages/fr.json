@@ -603,7 +603,7 @@
       "chapter": "CHAPITRE 01 — L'INVITATION",
       "title": "Vos invitations de mariage,",
       "titleAccent": "envoyées sur WhatsApp.",
-      "subtitle": "Un lien par invité, RSVP en 30 secondes, check-in le jour J et galerie partagée. Rien à installer pour vos invités, aucun abonnement pour vous.",
+      "subtitle": "Vos invités répondent en 30 secondes, sans rien installer. Vous suivez les réponses, le plan de table et le budget au même endroit, et vous payez une seule fois.",
       "ctaPrimary": "Préparer mon mariage",
       "ctaSecondary": "Voir une invitation",
       "trust": {
@@ -616,7 +616,9 @@
         "couple": "Camille & Hugo",
         "venue": "Domaine des Lilas",
         "rsvpHint": "RSVP ouvert sur WhatsApp"
-      }
+      },
+      "proLine": "Vous organisez des mariages pour vos clients ?",
+      "proLink": "Voir l'offre pour les wedding planners"
     },
     "channels": {
       "chapter": "CHAPITRE 03B — CHAQUE CANAL",
@@ -646,72 +648,20 @@
       },
       "after": {
         "label": "Désormais",
-        "body": "Un seul lien personnalisé par invité, ouvert dès réception, RSVP confirmé en 30 secondes. Vous voyez les réponses arriver, sans rien relancer. Le jour J, le check-in offline tient même quand le WiFi du château lâche."
+        "body": "Chaque invité reçoit son propre lien et répond en 30 secondes. Vous voyez les réponses arriver, et vous relancez en 1 clic ceux qui n'ont pas répondu. Le jour J, le pointage des arrivées marche même quand le Wi-Fi du château lâche."
       },
-      "pullquote": "Six mois après le mariage, vos invités regardent encore les photos. C'est ça que Wedillybird vous donne — pas une appli, un moment qui dure."
-    },
-    "features": {
-      "chapter": "CHAPITRE 03 — LES PILIERS",
-      "eyebrow": "Tout en un",
-      "title": "Quatre piliers, conçus pour un mariage qui se vit.",
-      "subtitle": "Pas de modules à activer, pas de plug-ins. Tout fonctionne dès la première invitation envoyée.",
-      "invites": {
-        "title": "Invitations WhatsApp",
-        "description": "Un lien personnalisé par invité, partagé là où il sera vraiment lu. Page d'invitation aux couleurs de votre mariage, ouverte en deux secondes — sans appli à installer.",
-        "highlights": [
-          "Liens uniques par invité",
-          "Page personnalisable (couleurs, photo, texte)",
-          "Aucune appli à installer côté invités"
-        ]
-      },
-      "rsvp": {
-        "title": "RSVP en temps réel",
-        "description": "Vos invités confirment en 30 secondes : présence, accompagnants, régime alimentaire, message aux mariés. Vous voyez les réponses arriver depuis votre tableau de bord, sans relance manuelle.",
-        "highlights": [
-          "Compteur live confirmés / déclinés / en attente",
-          "Régimes alimentaires agrégés par catégorie",
-          "Export CSV pour le traiteur"
-        ]
-      },
-      "checkin": {
-        "title": "Check-in QR offline",
-        "description": "Scannez les QR codes à l'entrée, même sans réseau. La liste de vos invités est cachée localement sur le téléphone du témoin — tout se synchronise au retour de la connexion.",
-        "highlights": [
-          "Marche sans 4G ni WiFi",
-          "Cache local IndexedDB chiffré",
-          "Toast de bienvenue personnalisé"
-        ]
-      },
-      "gallery": {
-        "title": "Galerie partagée modérée",
-        "description": "Invités et témoins déposent leurs photos depuis leur lien. Modération automatique avant publication, album PDF final et livre photo HD livré chez vous en option.",
-        "highlights": [
-          "Modération IA + manuelle",
-          "Album PDF imprimable",
-          "Conservation jusqu'à 5 ans"
-        ]
-      },
-      "visuals": {
-        "invitationSent": "Invitation envoyée ·",
-        "invitationKicker": "INVITATION",
-        "invitationDate": "12 JUIN 2027",
-        "rsvpConfirmed": "% CONFIRMÉS",
-        "checkinGuestId": "INVITÉ-AB42",
-        "checkinOffline": "HORS LIGNE OK",
-        "galleryCaption1": "Premier baiser",
-        "galleryCaption2": "La danse",
-        "galleryCaption3": "Les confettis",
-        "galleryCounter": "+ 247 SOUVENIRS"
-      }
+      "pullquote": "Après le mariage, toutes les photos de vos invités sont au même endroit, et chacun retrouve les siennes."
     },
     "cinematic": {
-      "chapter": "CHAPITRE 04 — LA CINÉMATIQUE",
-      "eyebrow": "Vos invitations",
-      "title": "Une enveloppe qui s'ouvre, une carte qui s'anime.",
-      "subtitle": "Quand votre invité ouvre son lien, l'enveloppe se déplie, le sceau de cire se brise, la carte sort, vos prénoms s'écrivent en calligraphie. Trois secondes, et l'émotion est plantée.",
-      "stepEnvelope": "Enveloppe scellée",
+      "chapter": "CHAPITRE 04 — L'INVITATION EN VIDÉO",
+      "eyebrow": "Ce que voit l'invité",
+      "title": "Et l'invitation s'ouvre sur une courte vidéo.",
+      "subtitle": "L'invité touche l'écran : l'enveloppe s'ouvre et vos prénoms apparaissent, en musique. Vous choisissez votre vidéo parmi 5.",
+      "stepEnvelope": "Enveloppe fermée",
       "stepCard": "Le sceau se brise",
-      "stepFlourish": "Vos prénoms apparaissent",
+      "stepFlourish": "Les prénoms apparaissent",
+      "filmsLabel": "Les 5 vidéos au choix",
+      "filmsNote": "La vidéo « Le Sceau » est incluse dans toutes les formules. Les 4 autres sont incluses avec la formule Premium.",
       "srLabel": "Animation d'une enveloppe de mariage qui s'ouvre pour révéler une carte d'invitation",
       "cardKicker": "NOUS NOUS MARIONS",
       "cardDate": "12 JUIN 2027"
@@ -1003,6 +953,74 @@
       "dayOf": {
         "label": "Jour J · sans connexion",
         "arrived": "arrivés sur {total}"
+      }
+    },
+    "plannerBand": {
+      "eyebrow": "Vous avez un wedding planner ?",
+      "title": "Préparez votre mariage avec lui, au même endroit.",
+      "body": "S'il utilise Wedillybird, il peut vous ouvrir un espace à son nom. Vous y suivez vos réponses, votre plan de table et vos prochaines étapes avec lui, sans rien payer en plus.",
+      "proQuestion": "Il ne connaît pas encore Wedillybird ? Ou vous êtes vous-même wedding planner ?",
+      "proLink": "Voir l'offre pour les wedding planners"
+    },
+    "tour": {
+      "chapter": "CHAPITRE 03 — LES OUTILS",
+      "eyebrow": "Les 8 outils",
+      "title": "Faites le tour des outils.",
+      "subtitle": "Voici le mariage de Camille et Hugo, 120 invités. Cliquez sur un outil pour voir ce qu'il fait.",
+      "tabs": {
+        "guests": {
+          "name": "La liste d'invités",
+          "desc": "Vous ajoutez vos invités une fois. Vous et votre partenaire voyez la même liste, toujours à jour."
+        },
+        "replies": {
+          "name": "Les réponses",
+          "desc": "Chaque invité indique sa présence, ses accompagnants et son régime alimentaire en 30 secondes. Le compte se fait seul."
+        },
+        "reminders": {
+          "name": "Les rappels WhatsApp",
+          "desc": "Un clic pour relancer tous ceux qui n'ont pas répondu. Un rappel part aussi 7 jours avant le mariage, puis la veille."
+        },
+        "seating": {
+          "name": "Le plan de table",
+          "desc": "Vous placez les invités qui ont dit oui, table par table. Vous voyez tout de suite qui n'a pas encore de place."
+        },
+        "planning": {
+          "name": "Le rétroplanning",
+          "desc": "Toutes les tâches du mariage avec leur date limite. Celles qui sont en retard ressortent."
+        },
+        "budget": {
+          "name": "Le budget et les prestataires",
+          "desc": "Qui fait quoi, pour combien, et ce qu'il reste à payer."
+        },
+        "dayOf": {
+          "name": "Le jour J",
+          "desc": "À l'entrée, un proche scanne le QR code de chaque invité avec son téléphone. Le pointage marche même sans réseau."
+        },
+        "photos": {
+          "name": "Les photos",
+          "desc": "Les invités déposent leurs photos depuis leur invitation. Chacun retrouve celles où il apparaît en envoyant un selfie."
+        }
+      },
+      "panels": {
+        "guestList": "Liste d'invités",
+        "shared": "partagée à deux",
+        "groups": {
+          "bride": "Côté Camille",
+          "groom": "Côté Hugo"
+        },
+        "more": "… et 115 autres",
+        "vegetarian": "Végétariens",
+        "noReply": "Sans réponse",
+        "remindAll": "Relancer tous les invités sans réponse",
+        "remind7": "Rappel 7 jours avant le mariage",
+        "remind1": "Rappel la veille",
+        "tasksDone": "Tâches faites",
+        "lastScans": "Derniers arrivés",
+        "offline": "sans connexion",
+        "table": "Table {n}",
+        "gallery": "Photos des invités",
+        "photoCount": "247 photos",
+        "selfie": "Un selfie suffit pour retrouver ses photos."
       }
     }
   },
@@ -4529,7 +4547,8 @@
       "faqEyebrow": "Questions fréquentes"
     },
     "landing": {
-      "navAriaLabel": "Navigation principale"
+      "navAriaLabel": "Navigation principale",
+      "prosLink": "Wedding planner ?"
     }
   },
   "ProPages": {

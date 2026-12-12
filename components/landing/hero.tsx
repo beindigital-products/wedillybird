@@ -3,6 +3,7 @@ import heroBg from './hero-bg.jpg';
 import { useTranslations } from 'next-intl';
 import { InvitationCard3D } from './invitation-card-3d';
 import { HeroCtas } from './hero-ctas';
+import { Link } from '@/i18n/navigation';
 
 /**
  * Landing — Hero V5.
@@ -118,6 +119,18 @@ export function LandingHero() {
               </li>
             ))}
           </ul>
+
+          {/* Porte discrète vers l'offre pro : un planner arrivé ici trouve
+              sa page en un clic, sans brouiller le message couple. */}
+          <p className="mt-5 text-sm text-[color:var(--color-ink-500)]">
+            {t('proLine')}{' '}
+            <Link
+              href="/pros"
+              className="focus-ring font-medium text-[color:var(--color-ink-900)] underline decoration-[color:var(--color-gold-500)] underline-offset-4 hover:decoration-[color:var(--color-ink-900)]"
+            >
+              {t('proLink')}
+            </Link>
+          </p>
         </div>
 
         {/* Carte invitation 3D column — sous la copy sur mobile, donc jamais

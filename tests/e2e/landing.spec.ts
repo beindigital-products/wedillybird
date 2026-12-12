@@ -47,25 +47,26 @@ test.describe('Landing page', () => {
     await expect(
       page.getByRole('heading', { name: /un mariage ne se prépare plus/i }),
     ).toBeVisible();
-    // Chapitre 04 — Cinématique invitation
-    await expect(page.getByRole('heading', { name: /une enveloppe qui s'ouvre/i })).toBeVisible();
+    // Chapitre 04 — Vidéo d'ouverture de l'invitation (une ligne + 5 vidéos)
+    await expect(
+      page.getByRole('heading', { name: /l'invitation s'ouvre sur une courte vidéo/i }),
+    ).toBeVisible();
     // Chapitre 07 — FAQ
     await expect(
       page.getByRole('heading', { name: /tout ce que vous voulez savoir/i }),
     ).toBeVisible();
   });
 
-  test('la section features affiche les quatre piliers', async ({ page }) => {
+  test("la visite des outils montre les 8 outils et change d'écran au clic", async ({ page }) => {
     await page.goto('/');
     const features = page.locator('#features');
     await expect(features).toBeVisible();
 
-    await expect(features.getByRole('heading', { name: /invitations whatsapp/i })).toBeVisible();
-    // Le titre V4 est "RSVP en temps réel" — pattern flexible avec .* pour
-    // tolérer l'évolution du wording (en|live|...) sans casser le test.
-    await expect(features.getByRole('heading', { name: /rsvp.*temps.*réel/i })).toBeVisible();
-    await expect(features.getByRole('heading', { name: /check-in/i })).toBeVisible();
-    await expect(features.getByRole('heading', { name: /galerie partagée/i })).toBeVisible();
+    const tabs = features.getByRole('tab');
+    await expect(tabs).toHaveCount(8);
+    const seating = features.getByRole('tab', { name: /plan de table/i });
+    await seating.click();
+    await expect(seating).toHaveAttribute('aria-selected', 'true');
   });
 
   test('la grille de pricing affiche les deux plans Essentiel et Premium', async ({ page }) => {
@@ -122,10 +123,19 @@ test.describe('Landing page', () => {
     const nav = page.getByRole('navigation', { name: /navigation principale/i });
     const navLinks = nav.getByRole('link');
 
-    // Landing mono-audience couple : le lien "Pour les pros" a été retiré (offre
-    // agence déplacée sur /forfaits-pros et /pros) et la section Témoignages
-    // (voix fictives) a été supprimée à l'audit de sept. 2026.
-    await expect(navLinks).toHaveText(['Fonctionnalités', 'Tarifs', 'Questions']);
+    // Landing mono-audience couple : les ancres de la page, puis un lien
+    // discret vers l'offre pro (/pros). La section Témoignages (voix fictives)
+    // a été supprimée à l'audit de sept. 2026.
+    await expect(navLinks).toHaveText([
+      'Fonctionnalités',
+      'Tarifs',
+      'Questions',
+      'Wedding planner ?',
+    ]);
+    await expect(nav.getByRole('link', { name: 'Wedding planner ?' })).toHaveAttribute(
+      'href',
+      '/pros',
+    );
     await expect(nav.getByRole('link', { name: 'Tarifs' })).toHaveAttribute('href', '/#pricing');
     await expect(nav.getByRole('link', { name: 'Questions' })).toHaveAttribute('href', '/#faq');
 

@@ -11,8 +11,7 @@ import type { CinematicSceneProps } from './shared';
  *
  * Chaque thème est chargé dynamiquement : l'invité ne télécharge que le
  * thème de SON invitation. `seal` (défaut) est « Le Sceau » photoréaliste,
- * importé statiquement — c'est le chemin le plus fréquent. (L'enveloppe CSS
- * v3, `Cinematic2`, reste utilisée par la landing.)
+ * importé statiquement — c'est le chemin le plus fréquent.
  */
 const THEMES: Record<Exclude<CinematicId, 'seal'>, ComponentType<CinematicSceneProps>> = {
   fairepart: dynamic(() => import('./fairepart').then((m) => m.CinematicFairepart)),

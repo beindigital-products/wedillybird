@@ -603,7 +603,7 @@
       "chapter": "CHAPTER 01 — THE INVITATION",
       "title": "Your wedding invitations,",
       "titleAccent": "delivered by text.",
-      "subtitle": "One link per guest, RSVP in 30 seconds, day-of check-in and a shared gallery. Nothing for your guests to install, no subscription for you.",
+      "subtitle": "Your guests reply in 30 seconds, with nothing to install. You follow replies, seating plan and budget in one place, and you pay only once.",
       "ctaPrimary": "Plan my wedding",
       "ctaSecondary": "See an invitation",
       "trust": {
@@ -616,7 +616,9 @@
         "couple": "Camille & Hugo",
         "venue": "Domaine des Lilas",
         "rsvpHint": "RSVP open by text"
-      }
+      },
+      "proLine": "Do you plan weddings for clients?",
+      "proLink": "See the offer for wedding planners"
     },
     "channels": {
       "chapter": "CHAPTER 03B — EVERY CHANNEL",
@@ -646,68 +648,20 @@
       },
       "after": {
         "label": "Today",
-        "body": "A single personalised link per guest, opened the moment it lands, RSVP confirmed in 30 seconds. You watch replies come in without chasing anyone. On the day itself, offline check-in keeps working even when the château's WiFi gives up."
+        "body": "Each guest gets their own link and replies in 30 seconds. You watch the replies come in, and follow up with non-responders in 1 click. On the day, arrival check-in works even when the château Wi-Fi drops."
       },
-      "pullquote": "Six months after the wedding, your guests are still flipping through the photos. That's what Wedillybird gives you — not an app, a moment that lasts."
-    },
-    "features": {
-      "chapter": "CHAPTER 03 — THE PILLARS",
-      "eyebrow": "All in one",
-      "title": "Four pillars, designed for a wedding that lives.",
-      "subtitle": "No modules to enable, no plug-ins. Everything works from the very first invitation sent.",
-      "invites": {
-        "title": "Invitations by text",
-        "description": "A personalised link per guest, shared where it will actually be read. Invitation page in your wedding's colours, opened in two seconds — no app to install.",
-        "highlights": [
-          "Unique links per guest",
-          "Customisable page (colours, photo, text)",
-          "No app for guests to install"
-        ]
-      },
-      "rsvp": {
-        "title": "Real-time RSVP",
-        "description": "Your guests confirm in 30 seconds: attendance, plus-ones, dietary needs, message to the couple. You watch replies arrive on your dashboard, with no manual chasing.",
-        "highlights": [
-          "Live counter of confirmed / declined / pending",
-          "Dietary needs aggregated by category",
-          "CSV export for the caterer"
-        ]
-      },
-      "checkin": {
-        "title": "Offline QR check-in",
-        "description": "Scan QR codes at the entrance, even without signal. The guest list is cached locally on the witness's phone — everything syncs once the connection is back.",
-        "highlights": [
-          "Works without 4G or WiFi",
-          "Encrypted local IndexedDB cache",
-          "Personalised welcome toast"
-        ]
-      },
-      "gallery": {
-        "title": "Moderated shared gallery",
-        "description": "Guests and witnesses drop their photos from their link. Automatic moderation before publication, final PDF album and an optional HD photo book delivered to your door.",
-        "highlights": ["AI + manual moderation", "Printable PDF album", "Kept for up to 5 years"]
-      },
-      "visuals": {
-        "invitationSent": "Invitation sent ·",
-        "invitationKicker": "INVITATION",
-        "invitationDate": "12 JUNE 2027",
-        "rsvpConfirmed": "% CONFIRMED",
-        "checkinGuestId": "GUEST-AB42",
-        "checkinOffline": "OFFLINE OK",
-        "galleryCaption1": "First kiss",
-        "galleryCaption2": "The dance",
-        "galleryCaption3": "Confetti",
-        "galleryCounter": "+ 247 MEMORIES"
-      }
+      "pullquote": "After the wedding, all your guests' photos are in one place, and everyone finds their own."
     },
     "cinematic": {
-      "chapter": "CHAPTER 04 — THE CINEMATIC",
-      "eyebrow": "Your invitations",
-      "title": "An envelope that opens, a card that comes alive.",
-      "subtitle": "When your guest opens their link, the envelope unfolds, the wax seal cracks, the card slides out, your names are written in calligraphy. Three seconds, and the emotion is set.",
-      "stepEnvelope": "Sealed envelope",
+      "chapter": "CHAPTER 04 — THE INVITATION VIDEO",
+      "eyebrow": "What the guest sees",
+      "title": "And the invitation opens with a short video.",
+      "subtitle": "The guest taps the screen: the envelope opens and your names appear, with music. You pick your video out of 5.",
+      "stepEnvelope": "Closed envelope",
       "stepCard": "The seal cracks",
-      "stepFlourish": "Your names appear",
+      "stepFlourish": "The names appear",
+      "filmsLabel": "The 5 videos to choose from",
+      "filmsNote": "The “Seal” video is included in every plan. The 4 others come with the Premium plan.",
       "srLabel": "Animation of a wedding envelope opening to reveal an invitation card",
       "cardKicker": "WE'RE GETTING MARRIED",
       "cardDate": "12 JUNE 2027"
@@ -999,6 +953,74 @@
       "dayOf": {
         "label": "Wedding day · no connection",
         "arrived": "arrived out of {total}"
+      }
+    },
+    "plannerBand": {
+      "eyebrow": "Do you have a wedding planner?",
+      "title": "Plan your wedding with them, in one place.",
+      "body": "If they use Wedillybird, they can open a space for you in their name. You follow your replies, seating plan and next steps there with them, at no extra cost.",
+      "proQuestion": "They don't know Wedillybird yet? Or are you a wedding planner yourself?",
+      "proLink": "See the offer for wedding planners"
+    },
+    "tour": {
+      "chapter": "CHAPTER 03 — THE TOOLS",
+      "eyebrow": "The 8 tools",
+      "title": "Take the tour of the tools.",
+      "subtitle": "This is Camille and Hugo's wedding, 120 guests. Click a tool to see what it does.",
+      "tabs": {
+        "guests": {
+          "name": "The guest list",
+          "desc": "You add your guests once. You and your partner see the same list, always up to date."
+        },
+        "replies": {
+          "name": "Replies",
+          "desc": "Each guest gives their attendance, plus-ones and dietary needs in 30 seconds. The count takes care of itself."
+        },
+        "reminders": {
+          "name": "WhatsApp reminders",
+          "desc": "One click follows up with everyone who has not replied. A reminder also goes out 7 days before the wedding, then the day before."
+        },
+        "seating": {
+          "name": "The seating plan",
+          "desc": "You seat the guests who said yes, table by table. You see right away who has no seat yet."
+        },
+        "planning": {
+          "name": "The timeline",
+          "desc": "Every task for the wedding with its deadline. Overdue ones stand out."
+        },
+        "budget": {
+          "name": "Budget and vendors",
+          "desc": "Who does what, for how much, and what is left to pay."
+        },
+        "dayOf": {
+          "name": "The wedding day",
+          "desc": "At the door, a friend scans each guest's QR code with their phone. Check-in works even without signal."
+        },
+        "photos": {
+          "name": "Photos",
+          "desc": "Guests add their photos from their invitation. Each one finds the photos they appear in by sending a selfie."
+        }
+      },
+      "panels": {
+        "guestList": "Guest list",
+        "shared": "shared between you two",
+        "groups": {
+          "bride": "Camille's side",
+          "groom": "Hugo's side"
+        },
+        "more": "… and 115 more",
+        "vegetarian": "Vegetarian",
+        "noReply": "No reply",
+        "remindAll": "Follow up with every guest who has not replied",
+        "remind7": "Reminder 7 days before the wedding",
+        "remind1": "Reminder the day before",
+        "tasksDone": "Tasks done",
+        "lastScans": "Latest arrivals",
+        "offline": "no connection",
+        "table": "Table {n}",
+        "gallery": "Guest photos",
+        "photoCount": "247 photos",
+        "selfie": "One selfie is enough to find your photos."
       }
     }
   },
@@ -4525,7 +4547,8 @@
       "faqEyebrow": "Frequently asked questions"
     },
     "landing": {
-      "navAriaLabel": "Main navigation"
+      "navAriaLabel": "Main navigation",
+      "prosLink": "Wedding planner?"
     }
   },
   "ProPages": {
