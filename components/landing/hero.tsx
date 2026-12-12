@@ -1,8 +1,9 @@
 import Image from 'next/image';
 import heroBg from './hero-bg.jpg';
 import { useTranslations } from 'next-intl';
-import { InvitationCard3D } from './invitation-card-3d';
+import { HeroPhone } from './hero-phone';
 import { HeroCtas } from './hero-ctas';
+import { Link } from '@/i18n/navigation';
 
 /**
  * Landing — Hero V5.
@@ -16,12 +17,11 @@ import { HeroCtas } from './hero-ctas';
  *   garantir la lisibilité tout en posant l'émotion mariage
  * - Copy gauche : promesse concrète (« Vos invitations de mariage, envoyées
  *   sur WhatsApp. ») + sous-titre qui liste ce que fait le produit
- * - Carte d'invitation 3D droite, ratio 5:7, rotation suit le curseur
+ * - Téléphone à droite : vraie vidéo d'ouverture puis réponses qui arrivent
  * - Trust strip : garanties vraies (paiement unique, remboursement 7 j,
  *   données en Europe) — aucun chiffre de preuve sociale tant qu'il n'est pas
  *   mesuré sur de vrais mariages
- * - Magnetic CTA primary + canvas-confetti au hover ; CTA secondaire vers la
- *   démo publique `/demo`
+ * - Boutons fixes (survol sobre) ; CTA secondaire vers la démo publique `/demo`
  *
  * Rendu 100 % serveur (hors cartes et boutons, îlots client) : plus d'animation
  * d'entrée Motion qui masquait le titre jusqu'à l'hydratation (PERF-001).
@@ -118,12 +118,24 @@ export function LandingHero() {
               </li>
             ))}
           </ul>
+
+          {/* Porte discrète vers l'offre pro : un planner arrivé ici trouve
+              sa page en un clic, sans brouiller le message couple. */}
+          <p className="mt-5 text-sm text-[color:var(--color-ink-500)]">
+            {t('proLine')}{' '}
+            <Link
+              href="/pros"
+              className="focus-ring font-medium text-[color:var(--color-ink-900)] underline decoration-[color:var(--color-gold-500)] underline-offset-4 hover:decoration-[color:var(--color-ink-900)]"
+            >
+              {t('proLink')}
+            </Link>
+          </p>
         </div>
 
-        {/* Carte invitation 3D column — sous la copy sur mobile, donc jamais
-            entre le titre et le CTA. */}
+        {/* Téléphone : la vraie vidéo d'ouverture puis les réponses qui
+            arrivent. Sous la copy sur mobile, jamais entre titre et CTA. */}
         <div className="flex items-center justify-center lg:justify-end">
-          <InvitationCard3D />
+          <HeroPhone />
         </div>
       </div>
 

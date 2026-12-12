@@ -65,13 +65,11 @@ export function ProsCta() {
           {t('cta.subtitle')}
         </p>
         <Link
-          href={'/sign-up?plan=business&billing=monthly' as never}
+          href="/contact"
           onClick={() =>
             analytics.ctaClicked({
               source: 'pros_cta',
-              destination: '/sign-up',
-              plan: 'business',
-              billing: 'monthly',
+              destination: '/contact',
               audience: 'pro',
             })
           }
