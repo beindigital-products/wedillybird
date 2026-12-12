@@ -11,7 +11,7 @@ import { LandingProductTour } from '@/components/landing/product-tour';
 import { LandingPlannerBand } from '@/components/landing/planner-band';
 import { LandingChannels } from '@/components/landing/channels';
 import { CinemaRoom } from '@/components/marketing/cinema-room';
-import { RepliesMarquee } from '@/components/marketing/replies-marquee';
+import { RepliesScene } from '@/components/marketing/replies-scene';
 import { LandingPricingCards } from '@/components/landing/pricing-cards';
 import { MobileMenu } from '@/components/landing/mobile-menu';
 import { LandingFaqAccordion } from '@/components/landing/faq-accordion';
@@ -188,7 +188,7 @@ function LandingShell({ defaultCurrency }: { defaultCurrency: Currency }) {
 
       <main id="main-content" className="flex-1" tabIndex={-1}>
         <LandingHero />
-        <RepliesMarquee />
+        <RepliesScene />
         <LandingManifesto />
         <LandingProductTour />
         <LandingChannels />

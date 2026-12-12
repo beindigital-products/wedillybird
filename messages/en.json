@@ -6035,55 +6035,50 @@
       "note": "The couple picks the video. Then the guest sees the schedule, the venue, and replies in a few taps."
     }
   },
-  "Marquee": {
-    "label": "Replies come in on their own",
-    "a1": {
-      "name": "Claire",
-      "status": "Attending"
+  "Replies": {
+    "eyebrow": "While you take care of the rest",
+    "title": "Replies come in on their own.",
+    "counter": "replies out of {total} guests",
+    "stats": {
+      "yes": "Attending",
+      "no": "Can't come",
+      "wait": "No reply yet"
     },
-    "a2": {
-      "name": "Antoine",
-      "status": "Attending with Léa"
-    },
-    "a3": {
-      "name": "The Benali family",
-      "status": "4 people"
-    },
-    "a4": {
-      "name": "Jeanne",
-      "status": "Can't make it"
-    },
-    "a5": {
-      "name": "Hugo",
-      "status": "Vegetarian menu"
-    },
-    "a6": {
-      "name": "Inès",
-      "status": "Attending"
-    },
-    "b1": {
-      "name": "Grandma Odette",
-      "status": "Attending"
-    },
-    "b2": {
-      "name": "Thomas",
-      "status": "Attending"
-    },
-    "b3": {
-      "name": "Sofia",
-      "status": "Shuttle from the station"
-    },
-    "b4": {
-      "name": "The Martins",
-      "status": "3 people"
-    },
-    "b5": {
-      "name": "Julien",
-      "status": "Can't make it"
-    },
-    "b6": {
-      "name": "Camille",
-      "status": "Gluten free"
+    "caption": "Every reply lands in the list: who is coming, how many people, which menu. The seating plan is built from there.",
+    "via": "WhatsApp reply",
+    "cards": {
+      "c1": {
+        "name": "Claire Dubois",
+        "line": "Attending · 2 people"
+      },
+      "c2": {
+        "name": "Antoine & Léa",
+        "line": "Attending · 2 people"
+      },
+      "c3": {
+        "name": "Jeanne Morel",
+        "line": "Can't make it"
+      },
+      "c4": {
+        "name": "The Benali family",
+        "line": "Attending · 4 people"
+      },
+      "c5": {
+        "name": "Grandma Odette",
+        "line": "Attending · shuttle from the station"
+      },
+      "c6": {
+        "name": "Hugo Lambert",
+        "line": "Attending · vegetarian menu"
+      },
+      "c7": {
+        "name": "Julien Roche",
+        "line": "Can't make it"
+      },
+      "c8": {
+        "name": "Sofia Martin",
+        "line": "Attending · gluten free"
+      }
     }
   }
 }

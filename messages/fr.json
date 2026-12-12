@@ -6035,55 +6035,50 @@
       "note": "Le couple choisit sa vidéo. Ensuite, l'invité voit le programme, le lieu et répond en quelques clics."
     }
   },
-  "Marquee": {
-    "label": "Les réponses arrivent toutes seules",
-    "a1": {
-      "name": "Claire",
-      "status": "Présente"
+  "Replies": {
+    "eyebrow": "Pendant que vous préparez le reste",
+    "title": "Les réponses arrivent toutes seules.",
+    "counter": "réponses sur {total} invités",
+    "stats": {
+      "yes": "Seront là",
+      "no": "Ne viennent pas",
+      "wait": "Pas encore répondu"
     },
-    "a2": {
-      "name": "Antoine",
-      "status": "Présent avec Léa"
-    },
-    "a3": {
-      "name": "Famille Benali",
-      "status": "4 personnes"
-    },
-    "a4": {
-      "name": "Jeanne",
-      "status": "Ne pourra pas venir"
-    },
-    "a5": {
-      "name": "Hugo",
-      "status": "Menu végétarien"
-    },
-    "a6": {
-      "name": "Inès",
-      "status": "Présente"
-    },
-    "b1": {
-      "name": "Mamie Odette",
-      "status": "Présente"
-    },
-    "b2": {
-      "name": "Thomas",
-      "status": "Présent"
-    },
-    "b3": {
-      "name": "Sofia",
-      "status": "Navette depuis la gare"
-    },
-    "b4": {
-      "name": "Les Martin",
-      "status": "3 personnes"
-    },
-    "b5": {
-      "name": "Julien",
-      "status": "Ne pourra pas venir"
-    },
-    "b6": {
-      "name": "Camille",
-      "status": "Sans gluten"
+    "caption": "Chaque réponse est rangée dans la liste : qui vient, avec combien de personnes, quel menu. Le plan de table se prépare à partir de là.",
+    "via": "Réponse WhatsApp",
+    "cards": {
+      "c1": {
+        "name": "Claire Dubois",
+        "line": "Sera là · 2 personnes"
+      },
+      "c2": {
+        "name": "Antoine & Léa",
+        "line": "Seront là · 2 personnes"
+      },
+      "c3": {
+        "name": "Jeanne Morel",
+        "line": "Ne pourra pas venir"
+      },
+      "c4": {
+        "name": "Famille Benali",
+        "line": "Seront là · 4 personnes"
+      },
+      "c5": {
+        "name": "Mamie Odette",
+        "line": "Sera là · navette depuis la gare"
+      },
+      "c6": {
+        "name": "Hugo Lambert",
+        "line": "Sera là · menu végétarien"
+      },
+      "c7": {
+        "name": "Julien Roche",
+        "line": "Ne pourra pas venir"
+      },
+      "c8": {
+        "name": "Sofia Martin",
+        "line": "Sera là · sans gluten"
+      }
     }
   }
 }
