@@ -1406,12 +1406,14 @@
     "homeIntro": "Votre invitation vous attend dans le lien personnel envoyé par les mariés."
   },
   "EventStats": {
-    "liveTitle": "RSVP en temps réel",
+    "liveTitle": "Les réponses",
     "pending": "En attente",
     "attending": "Confirmés",
     "declined": "Déclinés",
     "maybe": "Peut-être",
-    "export": "Exporter CSV"
+    "export": "Exporter CSV",
+    "capacity": "{total} sur {max} invitations",
+    "attendingShort": "{count, plural, =0 {confirmé} =1 {confirmé} other {confirmés}}"
   },
   "Gallery": {
     "biometricNoticeBody": "Ce mariage utilise la reconnaissance faciale pour aider les invités à retrouver leurs photos. En ajoutant des photos, les visages qui y figurent peuvent être analysés (Amazon Rekognition).",
@@ -2041,6 +2043,41 @@
         "saving": "Enregistrement…",
         "save": "Enregistrer",
         "saved": "Enregistré"
+      },
+      "today": {
+        "greeting": "Bonjour {name}.",
+        "greetingNoName": "Bonjour.",
+        "summary": "{weddings, plural, =0 {Aucun mariage en cours} =1 {1 mariage en cours} other {# mariages en cours}}, {pending, plural, =0 {aucune réponse attendue} =1 {1 réponse attendue} other {# réponses attendues}} et {overdue, plural, =0 {aucune tâche en retard} =1 {1 tâche en retard} other {# tâches en retard}}.",
+        "title": "À faire maintenant",
+        "calm": "Rien d'urgent aujourd'hui. Profitez-en pour avancer sur vos prochains mariages.",
+        "overdue": {
+          "title": "{count, plural, =1 {1 tâche en retard} other {# tâches en retard}}",
+          "line": "À rattraper dans le rétroplanning",
+          "cta": "Voir les tâches"
+        },
+        "dayOf": {
+          "title": "{days, plural, =0 {Jour J aujourd'hui} =1 {Jour J demain} other {Jour J dans # jours}}",
+          "line": "{couple}",
+          "cta": "Ouvrir le mariage"
+        },
+        "replies": {
+          "title": "{pending, plural, =1 {1 réponse attendue} other {# réponses attendues}}",
+          "line": "{couple} · mariage dans {days} jours",
+          "cta": "Relancer les invités"
+        },
+        "deadline": {
+          "title": "{title}",
+          "line": "{couple} · {days, plural, =0 {aujourd'hui} =1 {demain} other {dans # jours}}",
+          "cta": "Voir l'échéance"
+        },
+        "drafts": {
+          "title": "{count, plural, =1 {1 mariage en brouillon} other {# mariages en brouillon}}",
+          "line": "Publiez-les pour ouvrir les réponses",
+          "cta": "Voir les mariages"
+        },
+        "daysShort": "jours",
+        "today": "Jour J",
+        "past": "Passé"
       }
     },
     "payments": {
@@ -6119,6 +6156,91 @@
       "c8": {
         "name": "Sofia Martin",
         "line": "Sera là · sans gluten"
+      }
+    }
+  },
+  "CoupleHome": {
+    "greeting": "Bonjour {name}.",
+    "greetingNoName": "Bonjour.",
+    "daysLeft": "{days, plural, =0 {C'est aujourd'hui, profitez de chaque instant.} =1 {Votre mariage, c'est demain.} other {Votre mariage est dans # jours.}}",
+    "past": "Votre mariage a eu lieu. Vos photos vous attendent dans la galerie.",
+    "repliesSummary": "{attending, plural, =0 {Aucun invité n'a encore confirmé.} =1 {1 invité a confirmé.} other {# invités ont confirmé.}} {pending, plural, =0 {} =1 {1 réponse est encore attendue.} other {# réponses sont encore attendues.}}",
+    "noGuestsYet": "Commencez par ajouter vos invités, on s'occupe du reste.",
+    "countdownLabel": "Le grand jour",
+    "countdownValue": "J-{days}",
+    "countdownToday": "Jour J",
+    "countdownPast": "Célébré",
+    "venueTbd": "Lieu à définir",
+    "journeyTitle": "Votre parcours",
+    "journeyProgress": "{done, plural, =0 {Aucune étape faite} =1 {1 étape faite} other {# étapes faites}} sur {total}",
+    "nextEyebrow": "Prochaine étape",
+    "doneEyebrow": "Tout est prêt",
+    "steps": {
+      "details": {
+        "label": "Le lieu",
+        "title": "Indiquez le lieu de votre mariage",
+        "body": "Le lieu et l'heure figurent sur votre invitation et dans les rappels envoyés à vos invités.",
+        "cta": "Renseigner le lieu"
+      },
+      "guests": {
+        "label": "Les invités",
+        "title": "Ajoutez vos premiers invités",
+        "body": "Un par un, ou en important votre fichier Excel. Vous compléterez la liste quand vous voudrez.",
+        "cta": "Ajouter des invités"
+      },
+      "plan": {
+        "label": "Le forfait",
+        "title": "Activez votre forfait",
+        "body": "Un paiement unique, sans abonnement, pour mettre votre invitation en ligne et recevoir les réponses.",
+        "cta": "Choisir mon forfait"
+      },
+      "publish": {
+        "label": "La mise en ligne",
+        "title": "Mettez votre invitation en ligne",
+        "body": "Jetez un œil à l'aperçu, puis publiez : votre page devient accessible à vos invités.",
+        "cta": "Publier mon invitation"
+      },
+      "send": {
+        "label": "L'envoi",
+        "title": "Envoyez les invitations",
+        "body": "Chaque invité reçoit son invitation personnelle par WhatsApp, avec son lien pour répondre.",
+        "cta": "Envoyer les invitations"
+      }
+    },
+    "allDone": {
+      "title": "Vos invitations sont parties",
+      "body": "Suivez les réponses ici, au fil de l'eau, et préparez votre plan de table.",
+      "cta": "Préparer le plan de table"
+    },
+    "toolsTitle": "Vos outils",
+    "tools": {
+      "guests": {
+        "title": "Invités",
+        "line": "{total, plural, =0 {Votre liste est vide} =1 {1 invitation dans la liste} other {# invitations dans la liste}}"
+      },
+      "seating": {
+        "title": "Plan de table",
+        "line": "Placez vos invités, table par table"
+      },
+      "preview": {
+        "title": "Votre invitation",
+        "line": "Voyez ce que recevront vos invités"
+      },
+      "message": {
+        "title": "Message WhatsApp",
+        "line": "Le texte qui accompagne l'invitation"
+      },
+      "gallery": {
+        "title": "Galerie photos",
+        "line": "Les photos de vos invités, au même endroit"
+      },
+      "checkin": {
+        "title": "Accueil le jour J",
+        "line": "Scannez les QR codes à l'entrée"
+      },
+      "details": {
+        "title": "Date et lieu",
+        "line": "Modifiez les informations du mariage"
       }
     }
   }

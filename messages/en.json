@@ -1406,12 +1406,14 @@
     "homeIntro": "Your invitation is waiting in the personal link the couple sent you."
   },
   "EventStats": {
-    "liveTitle": "Real-time RSVP",
+    "liveTitle": "Replies",
     "pending": "Pending",
     "attending": "Confirmed",
     "declined": "Declined",
     "maybe": "Maybe",
-    "export": "Export CSV"
+    "export": "Export CSV",
+    "capacity": "{total} of {max} invitations",
+    "attendingShort": "confirmed"
   },
   "Gallery": {
     "biometricNoticeBody": "This wedding uses face recognition to help guests find their photos. By adding photos, faces in them may be analyzed (Amazon Rekognition).",
@@ -2041,6 +2043,41 @@
         "saving": "Saving…",
         "save": "Save",
         "saved": "Saved"
+      },
+      "today": {
+        "greeting": "Hello {name}.",
+        "greetingNoName": "Hello.",
+        "summary": "{weddings, plural, =0 {No wedding in progress} =1 {1 wedding in progress} other {# weddings in progress}}, {pending, plural, =0 {no reply expected} =1 {1 reply expected} other {# replies expected}} and {overdue, plural, =0 {no overdue task} =1 {1 overdue task} other {# overdue tasks}}.",
+        "title": "To do now",
+        "calm": "Nothing urgent today. A good moment to move your next weddings forward.",
+        "overdue": {
+          "title": "{count, plural, =1 {1 overdue task} other {# overdue tasks}}",
+          "line": "To catch up in the planning",
+          "cta": "See tasks"
+        },
+        "dayOf": {
+          "title": "{days, plural, =0 {Wedding day today} =1 {Wedding day tomorrow} other {Wedding day in # days}}",
+          "line": "{couple}",
+          "cta": "Open the wedding"
+        },
+        "replies": {
+          "title": "{pending, plural, =1 {1 reply expected} other {# replies expected}}",
+          "line": "{couple} · wedding in {days} days",
+          "cta": "Remind guests"
+        },
+        "deadline": {
+          "title": "{title}",
+          "line": "{couple} · {days, plural, =0 {today} =1 {tomorrow} other {in # days}}",
+          "cta": "See deadline"
+        },
+        "drafts": {
+          "title": "{count, plural, =1 {1 draft wedding} other {# draft weddings}}",
+          "line": "Publish them to open replies",
+          "cta": "See weddings"
+        },
+        "daysShort": "days",
+        "today": "Today",
+        "past": "Past"
       }
     },
     "payments": {
@@ -6119,6 +6156,91 @@
       "c8": {
         "name": "Sofia Martin",
         "line": "Attending · gluten free"
+      }
+    }
+  },
+  "CoupleHome": {
+    "greeting": "Hello {name}.",
+    "greetingNoName": "Hello.",
+    "daysLeft": "{days, plural, =0 {It's today. Enjoy every moment.} =1 {Your wedding is tomorrow.} other {Your wedding is in # days.}}",
+    "past": "Your wedding has taken place. Your photos are waiting in the gallery.",
+    "repliesSummary": "{attending, plural, =0 {No guest has confirmed yet.} =1 {1 guest has confirmed.} other {# guests have confirmed.}} {pending, plural, =0 {} =1 {1 reply is still expected.} other {# replies are still expected.}}",
+    "noGuestsYet": "Start by adding your guests, we'll take care of the rest.",
+    "countdownLabel": "The big day",
+    "countdownValue": "D-{days}",
+    "countdownToday": "Today",
+    "countdownPast": "Celebrated",
+    "venueTbd": "Venue to be set",
+    "journeyTitle": "Your journey",
+    "journeyProgress": "{done, plural, =0 {No step done} =1 {1 step done} other {# steps done}} of {total}",
+    "nextEyebrow": "Next step",
+    "doneEyebrow": "All set",
+    "steps": {
+      "details": {
+        "label": "Venue",
+        "title": "Tell us where you're getting married",
+        "body": "The venue and time appear on your invitation and in the reminders sent to your guests.",
+        "cta": "Add the venue"
+      },
+      "guests": {
+        "label": "Guests",
+        "title": "Add your first guests",
+        "body": "One by one, or by importing your Excel file. You can complete the list whenever you like.",
+        "cta": "Add guests"
+      },
+      "plan": {
+        "label": "Plan",
+        "title": "Activate your plan",
+        "body": "A one-time payment, no subscription, to put your invitation online and receive replies.",
+        "cta": "Choose my plan"
+      },
+      "publish": {
+        "label": "Going live",
+        "title": "Put your invitation online",
+        "body": "Take a look at the preview, then publish: your page becomes available to your guests.",
+        "cta": "Publish my invitation"
+      },
+      "send": {
+        "label": "Sending",
+        "title": "Send the invitations",
+        "body": "Each guest receives their personal invitation on WhatsApp, with their link to reply.",
+        "cta": "Send the invitations"
+      }
+    },
+    "allDone": {
+      "title": "Your invitations are out",
+      "body": "Follow the replies here as they come in, and prepare your seating plan.",
+      "cta": "Prepare the seating plan"
+    },
+    "toolsTitle": "Your tools",
+    "tools": {
+      "guests": {
+        "title": "Guests",
+        "line": "{total, plural, =0 {Your list is empty} =1 {1 invitation in the list} other {# invitations in the list}}"
+      },
+      "seating": {
+        "title": "Seating plan",
+        "line": "Seat your guests, table by table"
+      },
+      "preview": {
+        "title": "Your invitation",
+        "line": "See what your guests will receive"
+      },
+      "message": {
+        "title": "WhatsApp message",
+        "line": "The text sent with the invitation"
+      },
+      "gallery": {
+        "title": "Photo gallery",
+        "line": "Your guests' photos, all in one place"
+      },
+      "checkin": {
+        "title": "Day-of welcome",
+        "line": "Scan QR codes at the entrance"
+      },
+      "details": {
+        "title": "Date and venue",
+        "line": "Edit the wedding details"
       }
     }
   }

@@ -93,7 +93,7 @@ export default async function ProDashboardPage({
         locale={locale}
       />
       <div className="container-page pb-12">
-        <NotificationsPanel />
+        <NotificationsPanel hideWhenEmpty />
       </div>
     </ProSidebarShell>
   );
