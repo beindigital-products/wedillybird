@@ -182,12 +182,17 @@ export function studioYearStart(
  * Nouvelle fin d'accès back-office après la publication d'un mariage sur
  * crédit : 12 mois après la date du mariage (ou après aujourd'hui si la date
  * est passée), sans jamais raccourcir un accès déjà acquis.
+ *
+ * La date du mariage est saisie par le planner : elle est bornée à 24 mois
+ * devant nous, sinon un seul crédit publié sur un mariage « en 2099 » ouvrait
+ * le back-office pour des décennies.
  */
 export function nextCreditAccessUntil(
   current: number | null | undefined,
   eventDate: number,
   now: number,
 ): number {
-  const candidate = Math.max(eventDate, now) + CREDIT_ACCESS_AFTER_WEDDING_MS;
+  const weddingDate = Math.min(Math.max(eventDate, now), now + CREDIT_VALIDITY_MS);
+  const candidate = weddingDate + CREDIT_ACCESS_AFTER_WEDDING_MS;
   return Math.max(current ?? 0, candidate);
 }
