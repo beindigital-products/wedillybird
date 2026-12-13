@@ -13,6 +13,14 @@ import { assertWithinPaidGuestCap, countEventGuests, guestCapForEvent } from './
 import { galleryExpiresAtFor } from './lib/eventPlan';
 import { pickUniqueSlug } from './lib/uniqueSlug';
 import { eventQuotaForTier, eventHasFeature, orgHasActiveAccess } from './lib/entitlements';
+import { consumeOrgCredit } from './lib/creditLots';
+import {
+  nextCreditAccessUntil,
+  STUDIO_FAIR_USE_PER_YEAR,
+  studioActive,
+  studioYearStart,
+  subscribedTier,
+} from './lib/proOffer';
 import { isCompActive } from './lib/partnerInvite';
 import { assertInvitationDesignAllowed } from './lib/invitationDesign';
 import { assertEventAccess } from './lib/eventAuth';
@@ -641,26 +649,30 @@ export const getById = query({
 });
 
 /**
- * Décide si un event peut être publié et, le cas échéant, ce qu'il faut
- * patcher côté orga (consommation d'un crédit Pay-as-you-go). Fonction pure
- * extraite pour être testable sans environnement Convex.
+ * Décide si un event peut être publié et, le cas échéant, ce qui le paie.
+ * Fonction pure extraite pour être testable sans environnement Convex.
  *
- * Trois cas valides :
- *  1. Particulier payé (`planTier !== undefined`) → publish OK, rien à faire
- *     côté orga.
- *  2. Pro avec subscription `active`/`trialing` → publish OK, pas de
- *     consommation de crédit (la sub couvre).
- *  3. Pro sans sub mais `paygCredits > 0` → publish OK, consomme 1 crédit
- *     atomiquement.
+ * Cas valides :
+ *  1. Particulier payé (`planTier !== undefined`) → publish OK, rien à faire.
+ *  2. Mariage d'agence déjà couvert (`alreadyCovered`) → republication
+ *     gratuite : un mariage dépublié puis republié ne se paie pas deux fois.
+ *  3. Pro avec abonnement `active`/`trialing` ou compte offert → publish OK,
+ *     couvert par l'abonnement. Le Studio a un usage raisonnable de 30
+ *     mariages par année d'abonnement : au-delà, un crédit est consommé s'il
+ *     en reste, sinon `STUDIO_FAIR_USE_REACHED`.
+ *  4. Pro sans abonnement mais `paygCredits > 0` → publish OK, consomme 1
+ *     crédit (le lot qui expire le plus tôt).
  *
  * Cas refusés :
  *  - Particulier sans plan ET sans orga → PLAN_REQUIRED.
- *  - Pro sans sub ET sans crédit → PAYG_CREDIT_REQUIRED.
+ *  - Pro sans abonnement ET sans crédit → PAYG_CREDIT_REQUIRED.
  */
 export type PaygPublishGateInput = {
   event: {
     planTier?: 'essential' | 'signature' | 'premium';
     organizationId?: Id<'organizations'>;
+    /** Déjà payé lors d'une publication précédente. */
+    alreadyCovered?: boolean;
   };
   organization: {
     subscriptionStatus?: 'trialing' | 'active' | 'past_due' | 'canceled' | 'unpaid';
@@ -678,23 +690,46 @@ export type PaygPublishGateInput = {
   activeEventsQuota?: number | null;
   /** Nb d'events déjà `active` pour l'orga, hors celui en cours de publication. */
   activeEventCount?: number;
+  /**
+   * Usage raisonnable du Studio : mariages déjà couverts par l'abonnement sur
+   * l'année en cours, et plafond. Absent = pas de plafond (anciens tiers).
+   */
+  studioFairUse?: { used: number; limit: number } | null;
 };
 
 export type PaygPublishGateDecision =
-  | { ok: true; consumeCredit: false }
-  | { ok: true; consumeCredit: true; nextCredits: number }
-  | { ok: false; error: 'PLAN_REQUIRED' | 'PAYG_CREDIT_REQUIRED' | 'EVENT_QUOTA_EXCEEDED' };
+  | { ok: true; consumeCredit: false; coverage: 'consumer' | 'existing' | 'subscription' }
+  | { ok: true; consumeCredit: true; nextCredits: number; coverage: 'credit' }
+  | {
+      ok: false;
+      error:
+        | 'PLAN_REQUIRED'
+        | 'PAYG_CREDIT_REQUIRED'
+        | 'EVENT_QUOTA_EXCEEDED'
+        | 'STUDIO_FAIR_USE_REACHED';
+    };
 
 export function decidePublishGate(input: PaygPublishGateInput): PaygPublishGateDecision {
   const { event, organization } = input;
   // Particulier déjà payé : pas besoin de toucher l'orga.
   if (event.planTier !== undefined) {
-    return { ok: true as const, consumeCredit: false as const };
+    return { ok: true as const, consumeCredit: false as const, coverage: 'consumer' as const };
   }
   // Particulier sans plan ET sans organisation → bloqué.
   if (!event.organizationId) {
     return { ok: false as const, error: 'PLAN_REQUIRED' as const };
   }
+  const credits = organization?.paygCredits ?? 0;
+  const creditDecision = () =>
+    credits > 0
+      ? {
+          ok: true as const,
+          consumeCredit: true as const,
+          nextCredits: credits - 1,
+          coverage: 'credit' as const,
+        }
+      : null;
+
   // Pro : abonnement actif, compte OFFERT en cours, ou crédit PAYG.
   //
   // Sans la branche « offert », une agence à qui l'on a ouvert un compte
@@ -717,17 +752,20 @@ export function decidePublishGate(input: PaygPublishGateInput): PaygPublishGateD
     ) {
       return { ok: false as const, error: 'EVENT_QUOTA_EXCEEDED' as const };
     }
-    return { ok: true as const, consumeCredit: false as const };
   }
-  const credits = organization?.paygCredits ?? 0;
-  if (credits <= 0) {
-    return { ok: false as const, error: 'PAYG_CREDIT_REQUIRED' as const };
+  // Déjà payé : la republication ne coûte rien (après le quota simultané, qui
+  // compte les mariages en ligne quelle que soit leur couverture).
+  if (event.alreadyCovered) {
+    return { ok: true as const, consumeCredit: false as const, coverage: 'existing' as const };
   }
-  return {
-    ok: true as const,
-    consumeCredit: true as const,
-    nextCredits: credits - 1,
-  };
+  if (hasActiveSub) {
+    const fair = input.studioFairUse;
+    if (fair && fair.used >= fair.limit) {
+      return creditDecision() ?? { ok: false as const, error: 'STUDIO_FAIR_USE_REACHED' as const };
+    }
+    return { ok: true as const, consumeCredit: false as const, coverage: 'subscription' as const };
+  }
+  return creditDecision() ?? { ok: false as const, error: 'PAYG_CREDIT_REQUIRED' as const };
 }
 
 /**
@@ -737,9 +775,9 @@ export function decidePublishGate(input: PaygPublishGateInput): PaygPublishGateD
  * double côté client en désactivant le bouton, mais la mutation DOIT le
  * rejeter aussi pour sécuriser le funnel.
  *
- * Cas pro PAYG : consomme atomiquement 1 crédit `paygCredits` sur l'orga
- * avant de basculer le statut. Si l'orga a une subscription active, le
- * crédit n'est pas touché.
+ * Cas pro PAYG : consomme atomiquement 1 crédit (lot le plus proche de son
+ * échéance) et ouvre 12 mois d'accès après la date du mariage. La couverture
+ * est notée sur l'event : une republication ne consomme rien.
  */
 export const publish = mutation({
   args: { eventId: v.id('events') },
@@ -751,14 +789,17 @@ export const publish = mutation({
 
     const orgId = ev.organizationId;
     const org = orgId ? await ctx.db.get(orgId) : null;
+    const now = Date.now();
 
-    // Quota d'events actifs simultanés (Pro avec sub active) : on compte les
-    // events `active` de l'orga hors celui en cours de publication.
+    // Quota d'events actifs simultanés (Pro avec sub active) et usage
+    // raisonnable du Studio : on lit les events de l'orga une seule fois.
     let activeEventsQuota: number | null | undefined;
     let activeEventCount: number | undefined;
+    let studioFairUse: { used: number; limit: number } | null = null;
     if (orgId && org) {
-      activeEventsQuota = eventQuotaForTier(org.subscriptionTier);
-      if (activeEventsQuota != null) {
+      activeEventsQuota = eventQuotaForTier(subscribedTier(org, now) ?? undefined);
+      const isStudio = studioActive(org, now);
+      if (activeEventsQuota != null || isStudio) {
         const orgEvents = await ctx.db
           .query('events')
           .withIndex('by_organization', (q) => q.eq('organizationId', orgId))
@@ -766,11 +807,24 @@ export const publish = mutation({
         activeEventCount = orgEvents.filter(
           (e) => e.status === 'active' && e._id !== eventId,
         ).length;
+        if (isStudio) {
+          const since = studioYearStart(org, now);
+          studioFairUse = {
+            used: orgEvents.filter(
+              (e) => e.proCoverage?.kind === 'subscription' && e.proCoverage.at >= since,
+            ).length,
+            limit: STUDIO_FAIR_USE_PER_YEAR,
+          };
+        }
       }
     }
 
     const decision = decidePublishGate({
-      event: { planTier: ev.planTier, organizationId: ev.organizationId },
+      event: {
+        planTier: ev.planTier,
+        organizationId: ev.organizationId,
+        alreadyCovered: ev.proCoverage !== undefined,
+      },
       organization: org
         ? {
             subscriptionStatus: org.subscriptionStatus,
@@ -778,8 +832,10 @@ export const publish = mutation({
             compedSubscription: org.compedSubscription,
           }
         : null,
+      now,
       activeEventsQuota,
       activeEventCount,
+      studioFairUse,
     });
     if (!decision.ok) {
       throw new Error(decision.error);
@@ -788,14 +844,19 @@ export const publish = mutation({
     // FON2-001 : le nombre d'invités doit tenir dans le plafond du forfait payé.
     await assertWithinPaidGuestCap(ctx, ev);
 
-    const now = Date.now();
-    if (decision.consumeCredit && ev.organizationId) {
+    const patch: Partial<Doc<'events'>> = { status: 'active' as const, updatedAt: now };
+    if (decision.consumeCredit && ev.organizationId && org) {
+      // Lot le plus proche de son échéance ; throw si tous ont expiré entre-temps.
+      await consumeOrgCredit(ctx, ev.organizationId, now);
       await ctx.db.patch(ev.organizationId, {
-        paygCredits: decision.nextCredits,
+        creditAccessUntil: nextCreditAccessUntil(org.creditAccessUntil, ev.eventDate, now),
         updatedAt: now,
       });
+      patch.proCoverage = { kind: 'credit', at: now };
+    } else if (decision.coverage === 'subscription') {
+      patch.proCoverage = { kind: 'subscription', at: now };
     }
-    await ctx.db.patch(eventId, { status: 'active' as const, updatedAt: now });
+    await ctx.db.patch(eventId, patch);
     return { ok: true as const, status: 'active' as const };
   },
 });
@@ -836,7 +897,7 @@ export const orgPublishQuotaStatus = query({
       isCompActive(org.compedSubscription);
     if (!hasActiveSub) return { applicable: false as const };
 
-    const quota = eventQuotaForTier(org.subscriptionTier);
+    const quota = eventQuotaForTier(subscribedTier(org, Date.now()) ?? undefined);
     if (quota == null) return { applicable: false as const };
 
     const orgEvents = await ctx.db

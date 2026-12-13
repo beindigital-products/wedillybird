@@ -16,7 +16,7 @@ export const CREDIT_PACK_GRANTS: Record<CreditPack, { credits: number; whiteLabe
     pack12: { credits: 12, whiteLabelMonths: 24 },
   };
 
-const MONTH_MS = 30 * 24 * 60 * 60 * 1000;
+export const MONTH_MS = 30 * 24 * 60 * 60 * 1000;
 
 /**
  * Nouvelle échéance de marque blanche après l'achat d'un pack : prolonge
@@ -32,10 +32,9 @@ export function nextWhiteLabelUntil(
   return base + months * MONTH_MS;
 }
 
-/** L'organisation a-t-elle droit à la marque blanche totale ? */
-export function orgHasWhiteLabel(
-  org: { subscriptionTier?: string | null; whiteLabelUntil?: number },
-  now: number,
-): boolean {
-  return org.subscriptionTier === 'agency' || (org.whiteLabelUntil ?? 0) > now;
-}
+/**
+ * L'organisation a-t-elle droit à la marque blanche totale ? Studio **actif**
+ * (abonnement en cours ou compte offert) ou pack 12 encore dans sa fenêtre.
+ * Règle unique : `proOffer.ts`.
+ */
+export { orgHasWhiteLabel } from './proOffer';

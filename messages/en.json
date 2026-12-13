@@ -3301,7 +3301,10 @@
         "viewBudget": "View budget",
         "kpiTasks": "Tasks",
         "tasksDueSoon": "due soon",
-        "backlog": "Backlog"
+        "backlog": "Backlog",
+        "creditRequired": "No wedding credit left: buy some in Billing to publish.",
+        "studioFairUseReached": "You have published 30 weddings this year with Studio. Add a credit to keep going.",
+        "guestCapExceeded": "This wedding has more guests than it allows. Add guests or remove some before publishing."
       },
       "launcher": {
         "newWedding": "New wedding",
@@ -3339,7 +3342,12 @@
         "colCategory": "Category",
         "colPlusOnes": "Plus-ones",
         "colRsvp": "RSVP",
-        "noMatch": "No matching guests."
+        "noMatch": "No matching guests.",
+        "extraGuestsLabel": "Need more room?",
+        "extraGuestsSelect": "Guests to add",
+        "extraGuestsOption": "+{guests} guests",
+        "extraGuestsCta": "Add",
+        "extraGuestsPrice": "{price} excl. tax per 50 guests, paid once for this wedding."
       },
       "messaging": {
         "notPublishedTitle": "Event not published",
@@ -4030,8 +4038,8 @@
         "total": {
           "title": "Full white label",
           "points": {
-            "0": "Emails from your own domain",
-            "1": "No Wedillybird mention",
+            "0": "No Wedillybird mention for your couples and their guests",
+            "1": "Only your brand, from invitation to gallery",
             "2": "Included with the 12-wedding pack and Studio"
           }
         }
@@ -4317,14 +4325,15 @@
           "billedYearly": "Billed once a year"
         },
         "features": {
-          "guests": "Up to 200 guests per wedding",
-          "universes": "Every cinematic invitation universe",
-          "tools": "RSVP, WhatsApp reminders, QR and check-in",
-          "noSub": "No subscription",
-          "noExpiry": "Credits valid for 24 months",
-          "whiteLabel": "White label: your logo, colours and domain",
+          "guests": "200 guests per wedding, then €0.20 excl. tax per guest",
+          "allPrestige": "Everything in Prestige for your couples: cinematics, seating plan, HD gallery",
+          "plannerTools": "Your tools: timeline, budget, quotes, contracts, CRM",
+          "noExpiry": "Credits valid for 24 months, no subscription",
+          "poweredBy": "Your logo and colours, with a “Powered by Wedillybird” note",
+          "whiteLabel": "No Wedillybird mention for 24 months",
           "fairUse": "Up to {count} weddings a year",
-          "backOffice": "Full back office: CRM, budget, vendors, team"
+          "studioTeam": "Unlimited team, analytics and integrations",
+          "whiteLabelYear": "No Wedillybird mention, all year round"
         }
       }
     },
@@ -4574,7 +4583,7 @@
     "offer": {
       "eyebrow": "Pro offer",
       "title": "Pay per wedding, or go Studio",
-      "subtitle": "Each credit publishes one full wedding. No subscription, no commitment: credits stay on your account.",
+      "subtitle": "Each credit publishes one full wedding. No subscription: your credits stay valid for 24 months.",
       "recommended": "Most popular",
       "current": "Your plan",
       "studioBadge": "Yearly",
@@ -4595,22 +4604,27 @@
       },
       "points": {
         "credits": "{count, plural, one {# wedding to publish} other {# weddings to publish}}",
-        "guests": "Up to 200 guests per wedding",
-        "allUniverses": "Every invitation universe, RSVP, QR and check-in",
-        "whiteLabel": "White label: your logo, colours and domain"
+        "validity": "Credits valid for 24 months",
+        "guests": "200 guests per wedding, then €0.20 excl. tax per guest",
+        "allTools": "Everything in Prestige for your couples, and all your planner tools",
+        "seats": "{count} people on your team",
+        "signature": "Your logo and colours, with a small “Powered by Wedillybird” note",
+        "whiteLabel": "No Wedillybird mention for 24 months"
       },
       "studio": {
         "title": "Studio",
         "note": "Billed once a year",
         "points": {
           "fairUse": "Up to {count} weddings a year",
-          "backOffice": "Full back office: CRM, budget, vendors, team"
+          "team": "Unlimited team, analytics and integrations",
+          "whiteLabel": "No Wedillybird mention, all year round"
         },
         "cta": "Go Studio",
         "active": "Studio is active. Manage it from the billing portal."
       },
       "footnote": "Prices exclude tax. French VAT (20%) is added to payments in euros. Above 200 guests: €0.20 excl. tax per guest."
-    }
+    },
+    "paygCreditsExpiry": "{count, plural, =1 {1 credit expires} other {# credits expire}} on {date}"
   },
   "Validation": {
     "phoneTooShort": "Phone number too short",

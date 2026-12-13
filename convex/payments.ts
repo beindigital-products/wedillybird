@@ -7,7 +7,7 @@ import { internal } from './_generated/api';
 import { toIntlTag } from '../lib/i18n/locale-tags';
 import { assertOrgRead } from './lib/orgAuth';
 import { countEventGuests, GUEST_CAP_ESSENTIAL } from './lib/guestCap';
-import { proTierAtLeast } from './lib/entitlements';
+import { orgTierAtLeast } from './lib/proOffer';
 import {
   MS_PER_DAY,
   POST_EVENT_UPSELL_RETENTION_DAYS,
@@ -826,7 +826,7 @@ export const overview = query({
     const requesterId = await requireUserId(ctx);
     await assertOrgRead(ctx, organizationId, requesterId);
     const org = await ctx.db.get(organizationId);
-    const allowed = proTierAtLeast(org?.subscriptionTier, 'business');
+    const allowed = orgTierAtLeast(org, 'business', Date.now());
 
     const invoices = await ctx.db
       .query('quoteDocs')

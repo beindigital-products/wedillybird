@@ -293,7 +293,7 @@ export function SettingsShell({
               initialCustomDomain={whiteLabel.customDomain}
               initialSenderEmail={whiteLabel.senderEmail}
               initialWhiteLabelFull={whiteLabel.whiteLabelFull}
-              isAgency={org.tier === 'agency' || org.whiteLabelActive === true}
+              isAgency={org.whiteLabelActive === true}
             />
           </div>
         ) : section === 'integrations' ? (

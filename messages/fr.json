@@ -3301,7 +3301,10 @@
         "viewBudget": "Voir le budget",
         "kpiTasks": "Tâches",
         "tasksDueSoon": "à échéance proche",
-        "backlog": "Backlog"
+        "backlog": "Backlog",
+        "creditRequired": "Plus de crédit mariage : achetez-en dans Facturation pour publier.",
+        "studioFairUseReached": "Vous avez publié 30 mariages cette année avec le Studio. Ajoutez un crédit pour continuer.",
+        "guestCapExceeded": "Ce mariage dépasse son nombre d’invités. Ajoutez des invités ou retirez-en avant de publier."
       },
       "launcher": {
         "newWedding": "Nouveau mariage",
@@ -3339,7 +3342,12 @@
         "colCategory": "Catégorie",
         "colPlusOnes": "Accompagnants",
         "colRsvp": "Réponse",
-        "noMatch": "Aucun invité ne correspond."
+        "noMatch": "Aucun invité ne correspond.",
+        "extraGuestsLabel": "Besoin de plus de place ?",
+        "extraGuestsSelect": "Nombre d’invités à ajouter",
+        "extraGuestsOption": "+{guests} invités",
+        "extraGuestsCta": "Ajouter",
+        "extraGuestsPrice": "{price} HT les 50 invités, payés une fois pour ce mariage."
       },
       "messaging": {
         "notPublishedTitle": "Événement non publié",
@@ -4007,7 +4015,7 @@
     "whiteLabel": {
       "eyebrow": "Marque blanche",
       "title": "Votre marque devant, la nôtre invisible",
-      "subtitle": "Trois niveaux de personnalisation, du simple sous-domaine à l'effacement total de Wedillybird.",
+      "subtitle": "Trois niveaux de personnalisation, du sous-domaine à votre nom jusqu’à l’effacement de Wedillybird.",
       "levelLabel": "Niveau {n}",
       "fromStarter": "Dès 1 mariage",
       "levels": {
@@ -4030,8 +4038,8 @@
         "total": {
           "title": "Marque blanche totale",
           "points": {
-            "0": "E-mails depuis votre propre domaine",
-            "1": "Aucune mention Wedillybird",
+            "0": "Aucune mention Wedillybird pour vos couples et leurs invités",
+            "1": "Votre seule marque, de l’invitation à la galerie",
             "2": "Inclus dans le pack 12 mariages et le Studio"
           }
         }
@@ -4317,14 +4325,15 @@
           "billedYearly": "Facturé une fois par an"
         },
         "features": {
-          "guests": "Jusqu’à 200 invités par mariage",
-          "universes": "Tous les univers d’invitation cinématiques",
-          "tools": "RSVP, relances WhatsApp, QR et check-in",
-          "noSub": "Sans abonnement",
-          "noExpiry": "Crédits valables 24 mois",
-          "whiteLabel": "Marque blanche : votre logo, vos couleurs, votre domaine",
+          "guests": "200 invités par mariage, puis 0,20 € HT l’invité",
+          "allPrestige": "Tout Prestige pour vos couples : cinématiques, plan de table, galerie HD",
+          "plannerTools": "Vos outils : rétroplanning, budget, devis, contrats, CRM",
+          "noExpiry": "Crédits valables 24 mois, sans abonnement",
+          "poweredBy": "Votre logo et vos couleurs, mention « Propulsé par Wedillybird »",
+          "whiteLabel": "Sans la mention Wedillybird pendant 24 mois",
           "fairUse": "Jusqu’à {count} mariages par an",
-          "backOffice": "Back-office complet : CRM, budget, prestataires, équipe"
+          "studioTeam": "Équipe illimitée, statistiques et intégrations",
+          "whiteLabelYear": "Sans la mention Wedillybird, toute l’année"
         }
       }
     },
@@ -4574,7 +4583,7 @@
     "offer": {
       "eyebrow": "Offre pro",
       "title": "Payez au mariage, ou passez au Studio",
-      "subtitle": "Chaque crédit publie un mariage complet. Pas d’abonnement, pas d’engagement : les crédits restent sur votre compte.",
+      "subtitle": "Chaque crédit publie un mariage complet. Pas d’abonnement : vos crédits restent valables 24 mois.",
       "recommended": "Le plus choisi",
       "current": "Votre formule",
       "studioBadge": "Annuel",
@@ -4595,22 +4604,27 @@
       },
       "points": {
         "credits": "{count, plural, one {# mariage à publier} other {# mariages à publier}}",
-        "guests": "Jusqu’à 200 invités par mariage",
-        "allUniverses": "Tous les univers d’invitation, RSVP, QR et check-in",
-        "whiteLabel": "Marque blanche : votre logo, vos couleurs, votre domaine"
+        "validity": "Crédits valables 24 mois",
+        "guests": "200 invités par mariage, puis 0,20 € HT l’invité",
+        "allTools": "Tout Prestige pour vos couples et tous vos outils de planner",
+        "seats": "{count} personnes dans l’équipe",
+        "signature": "Votre logo et vos couleurs, avec la mention « Propulsé par Wedillybird »",
+        "whiteLabel": "Sans la mention Wedillybird pendant 24 mois"
       },
       "studio": {
         "title": "Studio",
         "note": "Facturé une fois par an",
         "points": {
           "fairUse": "Jusqu’à {count} mariages par an",
-          "backOffice": "Back-office complet : CRM, budget, prestataires, équipe"
+          "team": "Équipe illimitée, statistiques et intégrations",
+          "whiteLabel": "Sans la mention Wedillybird, toute l’année"
         },
         "cta": "Passer au Studio",
         "active": "Studio actif. Gérez-le depuis le portail de paiement."
       },
       "footnote": "Prix hors taxes. TVA française de 20 % ajoutée au paiement en euros. Au-delà de 200 invités : 0,20 € HT par invité."
-    }
+    },
+    "paygCreditsExpiry": "{count, plural, =1 {1 crédit expire} other {# crédits expirent}} le {date}"
   },
   "Validation": {
     "phoneTooShort": "Numéro trop court",

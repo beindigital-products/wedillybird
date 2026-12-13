@@ -185,6 +185,37 @@ export const PAYG_PRO_PRICE = {
   prices: PRO_CREDIT_PACKS.single.prices,
 } as const;
 
+/* -------------------------------------------------------------------------- */
+/*  Dépassement invités (mariage d'agence au-delà de 200)                      */
+/* -------------------------------------------------------------------------- */
+
+/** Invités inclus par mariage pro. Miroir de `convex/lib/guestCap.ts`. */
+export const PRO_GUESTS_INCLUDED = 200;
+
+/** Le dépassement se vend par blocs de 50 invités (0,20 € HT l'invité). */
+export const PRO_EXTRA_GUEST_BLOCK = 50;
+
+/** Blocs achetables en une fois (1 000 invités de plus au maximum). */
+const PRO_EXTRA_GUEST_MAX_BLOCKS = 20;
+
+/** Prix HT d'un bloc de 50 invités, par devise : 10 € HT / $11. */
+export const PRO_EXTRA_GUEST_BLOCK_PRICES: Record<Currency, number> = packPrices(1000, 1100);
+
+/** Nombre de blocs valide (entier de 1 à 20) ? */
+export function isExtraGuestBlocks(value: unknown): value is number {
+  return (
+    typeof value === 'number' &&
+    Number.isInteger(value) &&
+    value >= 1 &&
+    value <= PRO_EXTRA_GUEST_MAX_BLOCKS
+  );
+}
+
+/** Montant débité (TTC en EUR) pour `blocks` blocs d'invités supplémentaires. */
+export function extraGuestsChargeMinor(blocks: number, currency: Currency): number {
+  return proChargeMinor(PRO_EXTRA_GUEST_BLOCK_PRICES[currency] * blocks, currency);
+}
+
 /** Stripe Price v3 d'un pack de crédits, s'il est configuré. */
 export function priceIdForCreditPack(pack: ProCreditPack, currency: Currency): string | undefined {
   return process.env[`STRIPE_PRICE_V3_PRO_${pack.toUpperCase()}_${currency}`] || undefined;

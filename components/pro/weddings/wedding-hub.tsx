@@ -56,6 +56,10 @@ interface WeddingHubData {
   /** Quota d'événements actifs atteint : la publication serait refusée par le serveur. */
   publishBlocked?: boolean;
   guestCap: number;
+  /** Owner/admin : peut acheter des invités au-delà du plafond. */
+  canBuyGuests?: boolean;
+  /** Prix HT formaté d'un bloc de 50 invités. */
+  extraGuestsBlockPrice?: string;
   guestTotal: number;
   rsvp: { confirmed: number; declined: number; pending: number };
   budgetTotalMinor: number;
@@ -172,7 +176,15 @@ function WeddingHubInner(
         router.refresh();
       } else {
         const msg =
-          res.error === 'EVENT_QUOTA_EXCEEDED' ? t('hub.quotaExceeded') : t('hub.publishFailed');
+          res.error === 'EVENT_QUOTA_EXCEEDED'
+            ? t('hub.quotaExceeded')
+            : res.error === 'PAYG_CREDIT_REQUIRED'
+              ? t('hub.creditRequired')
+              : res.error === 'STUDIO_FAIR_USE_REACHED'
+                ? t('hub.studioFairUseReached')
+                : res.error === 'INVITATION_LIMIT_EXCEEDED'
+                  ? t('hub.guestCapExceeded')
+                  : t('hub.publishFailed');
         toast.error(msg);
       }
     });
@@ -525,6 +537,9 @@ function WeddingHubInner(
           guests={props.guests ?? []}
           rsvp={props.rsvp}
           guestCap={props.guestCap}
+          eventId={eventId}
+          canBuyGuests={props.canBuyGuests ?? false}
+          extraGuestsBlockPrice={props.extraGuestsBlockPrice}
           eventHref={eventHref}
         />
       ) : activeTab === 'messaging' ? (

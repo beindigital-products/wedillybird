@@ -67,9 +67,11 @@ export function ProOfferCards({
             note={t('perWedding', { price: p.perWeddingLabel })}
             points={[
               t('points.credits', { count: p.credits }),
+              t('points.validity'),
               t('points.guests'),
-              t('points.allUniverses'),
-              ...(p.pack === 'pack12' ? [t('points.whiteLabel')] : []),
+              t('points.allTools'),
+              t('points.seats', { count: p.pack === 'pack12' ? 6 : 3 }),
+              ...(p.pack === 'pack12' ? [t('points.whiteLabel')] : [t('points.signature')]),
             ]}
           >
             <form action={buyPackAction}>
@@ -97,8 +99,9 @@ export function ProOfferCards({
           points={[
             t('studio.points.fairUse', { count: studioFairUse }),
             t('points.guests'),
-            t('points.whiteLabel'),
-            t('studio.points.backOffice'),
+            t('points.allTools'),
+            t('studio.points.team'),
+            t('studio.points.whiteLabel'),
           ]}
         >
           {isStudio ? (

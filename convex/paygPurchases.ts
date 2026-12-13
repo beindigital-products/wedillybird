@@ -1,9 +1,11 @@
 import { v } from 'convex/values';
-import { mutation, query } from './_generated/server';
+import { internalMutation, mutation, query } from './_generated/server';
 import { internal } from './_generated/api';
 import { assertWebhookSecret } from './lib/webhookSecret';
 import { requireUserId } from './lib/identity';
 import { CREDIT_PACK, CREDIT_PACK_GRANTS, nextWhiteLabelUntil } from './lib/creditPacks';
+import { expireDueLots, revokeLot } from './lib/creditLots';
+import { CREDIT_VALIDITY_MS } from './lib/proOffer';
 
 const CURRENCY = v.union(
   v.literal('EUR'),
@@ -58,6 +60,10 @@ export const markPurchase = mutation({
       currency: args.currency,
       pack,
       credits: grant.credits,
+      // Lot de crédits : valable 24 mois, consommé du plus ancien au plus récent.
+      creditsRemaining: grant.credits,
+      expiresAt: now + CREDIT_VALIDITY_MS,
+      lotOpen: true,
       createdAt: now,
     });
 
@@ -92,6 +98,44 @@ export const markPurchase = mutation({
   },
 });
 
+/**
+ * Achat de crédits remboursé ou contesté dans Stripe : retire au prorata les
+ * crédits non dépensés du lot (et, si total, la marque blanche d'un pack 12). Appelé par le webhook
+ * quand la charge remboursée ne correspond à aucun paiement particulier.
+ * Idempotent. `found: false` si la session n'est pas un achat de crédits.
+ */
+export const revokeBySession = mutation({
+  args: {
+    webhookSecret: v.string(),
+    stripeSessionId: v.string(),
+    /** Cumul remboursé et montant débité, unités mineures (comme Stripe). */
+    refundedAmountMinor: v.number(),
+    chargedAmountMinor: v.number(),
+  },
+  handler: async (
+    ctx,
+    { webhookSecret, stripeSessionId, refundedAmountMinor, chargedAmountMinor },
+  ) => {
+    assertWebhookSecret(webhookSecret);
+    const lot = await ctx.db
+      .query('paygPurchases')
+      .withIndex('by_session', (q) => q.eq('stripeSessionId', stripeSessionId))
+      .first();
+    if (!lot) return { ok: true as const, found: false as const };
+    const res = await revokeLot(ctx, lot, Date.now(), {
+      refundedMinor: refundedAmountMinor,
+      chargedMinor: chargedAmountMinor,
+    });
+    return { ok: true as const, found: true as const, ...res };
+  },
+});
+
+/** Tâche planifiée : ferme les lots de crédits arrivés à échéance (24 mois). */
+export const expireCreditLots = internalMutation({
+  args: {},
+  handler: async (ctx) => expireDueLots(ctx, Date.now(), 200),
+});
+
 export const getCreditsByOrganization = query({
   args: { organizationId: v.id('organizations') },
   handler: async (ctx, { organizationId }) => {
@@ -107,7 +151,23 @@ export const getCreditsByOrganization = query({
         .first();
       if (!member || member.status !== 'active') throw new Error('FORBIDDEN');
     }
-    return { credits: org.paygCredits ?? 0 };
+    const now = Date.now();
+    const lots = await ctx.db
+      .query('paygPurchases')
+      .withIndex('by_organization', (q) => q.eq('organizationId', organizationId))
+      .collect();
+    const live = lots
+      .filter(
+        (l) => l.lotOpen === true && (l.creditsRemaining ?? 0) > 0 && (l.expiresAt ?? 0) > now,
+      )
+      .sort((a, b) => (a.expiresAt ?? 0) - (b.expiresAt ?? 0));
+    return {
+      credits: org.paygCredits ?? 0,
+      /** Prochaine échéance : combien de crédits expirent, et quand. */
+      nextExpiry: live[0]
+        ? { credits: live[0].creditsRemaining ?? 0, at: live[0].expiresAt ?? 0 }
+        : null,
+    };
   },
 });
 

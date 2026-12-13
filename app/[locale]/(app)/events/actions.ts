@@ -28,6 +28,8 @@ type EventStatusToggleResult =
        *  - `INVALID_INPUT` : eventId/action manquant
        *  - `PLAN_REQUIRED` : event particulier sans plan payé
        *  - `PAYG_CREDIT_REQUIRED` : event pro sans subscription active ni crédit
+       *  - `STUDIO_FAIR_USE_REACHED` : Studio à 30 mariages sur l'année, sans crédit
+       *  - `INVITATION_LIMIT_EXCEEDED` : plus d'invités que le plafond payé
        *  - `FORBIDDEN` : pas owner de l'event
        *  - `EVENT_NOT_FOUND` : event introuvable
        *  - `UNKNOWN` : autre erreur réseau / Convex
@@ -429,6 +431,12 @@ async function togglePublishActionWithResult(formData: FormData): Promise<EventS
     }
     if (message.includes('EVENT_QUOTA_EXCEEDED')) {
       return { ok: false, error: 'EVENT_QUOTA_EXCEEDED' };
+    }
+    if (message.includes('STUDIO_FAIR_USE_REACHED')) {
+      return { ok: false, error: 'STUDIO_FAIR_USE_REACHED' };
+    }
+    if (message.includes('INVITATION_LIMIT_EXCEEDED')) {
+      return { ok: false, error: 'INVITATION_LIMIT_EXCEEDED' };
     }
     if (message.includes('FORBIDDEN')) {
       return { ok: false, error: 'FORBIDDEN' };

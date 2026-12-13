@@ -10,7 +10,10 @@ import type { Currency } from '../plans';
 import { getPlanPrice, isCurrency, priceIdForPlan, priceIdForPostEventUpsell } from '../plans';
 import {
   PRO_CREDIT_PACKS,
+  PRO_EXTRA_GUEST_BLOCK,
   SUBSCRIPTION_TIER_ANNUAL_PRICES,
+  extraGuestsChargeMinor,
+  isExtraGuestBlocks,
   isProCreditPack,
   isSubscriptionBilling,
   isSubscriptionTier,
@@ -448,6 +451,65 @@ export async function createPaygCheckout(input: PaygCheckoutInput): Promise<Chec
   return { providerSessionId: session.id, redirectUrl: session.url };
 }
 
+type ProGuestsCheckoutInput = {
+  organizationId: string;
+  requesterId: string;
+  eventId: string;
+  /** Blocs de 50 invités (1 à 20). */
+  blocks: number;
+  currency?: Currency;
+  customerEmail: string;
+  stripeCustomerId?: string;
+  successUrl: string;
+  cancelUrl: string;
+};
+
+/**
+ * Checkout one-shot du dépassement invités d'un mariage d'agence : `blocks`
+ * blocs de 50 invités à 10 € HT (0,20 € l'invité). Pas de code promo : le
+ * webhook exige le montant exact du catalogue avant d'ajouter les places.
+ */
+export async function createProGuestsCheckout(
+  input: ProGuestsCheckoutInput,
+): Promise<CheckoutSession> {
+  const stripe = getStripe();
+  const currency = input.currency ?? 'EUR';
+  if (currency === 'XOF' || currency === 'TND') throw new Error('UNSUPPORTED_STRIPE_CURRENCY');
+  if (!isExtraGuestBlocks(input.blocks)) throw new Error('INVALID_BLOCKS');
+  const session = await stripe.checkout.sessions.create({
+    mode: 'payment',
+    payment_method_types: ['card'],
+    line_items: [
+      {
+        quantity: 1,
+        price_data: {
+          currency: currency.toLowerCase(),
+          unit_amount: toStripeAmount(extraGuestsChargeMinor(input.blocks, currency), currency),
+          product_data: {
+            name: `Wedillybird Pro — ${input.blocks * PRO_EXTRA_GUEST_BLOCK} invités supplémentaires`,
+          },
+        },
+      },
+    ],
+    success_url: appendSessionIdParam(input.successUrl),
+    cancel_url: input.cancelUrl,
+    customer: input.stripeCustomerId,
+    customer_email: input.stripeCustomerId ? undefined : input.customerEmail,
+    client_reference_id: input.organizationId,
+    metadata: {
+      kind: 'pro-guests',
+      blocks: String(input.blocks),
+      eventId: input.eventId,
+      organizationId: input.organizationId,
+      requesterId: input.requesterId,
+    },
+    locale: 'auto',
+    allow_promotion_codes: false,
+  });
+  if (!session.url) throw new Error('STRIPE_NO_REDIRECT_URL');
+  return { providerSessionId: session.id, redirectUrl: session.url };
+}
+
 /* -------------------------------------------------------------------------- */
 /*  Upsell HD post-event (one-shot particulier, +29 €) — compte plateforme     */
 /*                                                                            */
@@ -620,7 +682,53 @@ type SubscriptionWebhookEvent =
       amountMinor: number;
       currency: Currency;
     }
+  | {
+      kind: 'pro-guests.purchased';
+      organizationId: string;
+      requesterId: string;
+      eventId: string;
+      blocks: number;
+      stripeSessionId: string;
+      amountMinor: number;
+      currency: Currency;
+    }
   | PostEventUpsellWebhookEvent;
+
+/**
+ * Dépassement invités payé : on ne fait confiance qu'au montant encaissé. Les
+ * blocs viennent de nos propres métadonnées, mais le montant doit être celui
+ * du catalogue pour ce nombre de blocs (pas de code promo sur ce checkout).
+ * Sinon on ignore — l'équipe le verra dans Stripe.
+ */
+export function classifyProGuestsSession(
+  session: Pick<
+    Stripe.Checkout.Session,
+    'id' | 'metadata' | 'currency' | 'amount_total' | 'payment_status'
+  >,
+): SubscriptionWebhookEvent | null {
+  if (session.payment_status !== 'paid') return null;
+  const md = session.metadata ?? {};
+  const blocks = Number(md.blocks);
+  if (!isExtraGuestBlocks(blocks)) return null;
+  if (!md.eventId || !md.organizationId || !md.requesterId) return null;
+  const currencyRaw = (session.currency ?? '').toUpperCase();
+  if (!isCurrency(currencyRaw)) return null;
+  const stripeAmount = session.amount_total ?? 0;
+  if (stripeAmount !== toStripeAmount(extraGuestsChargeMinor(blocks, currencyRaw), currencyRaw)) {
+    return null;
+  }
+  const override = STRIPE_CURRENCY_DIVISOR_OVERRIDE[currencyRaw];
+  return {
+    kind: 'pro-guests.purchased',
+    organizationId: md.organizationId,
+    requesterId: md.requesterId,
+    eventId: md.eventId,
+    blocks,
+    stripeSessionId: session.id,
+    amountMinor: override ? stripeAmount * override : stripeAmount,
+    currency: currencyRaw,
+  };
+}
 
 /**
  * Verify a webhook signature and parse it as a subscription-related event.
@@ -724,7 +832,11 @@ export async function verifyAndParseSubscriptionWebhook(
   // (essential/premium) qui passent par le driver one-shot standard.
   if (event.type === 'checkout.session.completed') {
     const session = event.data.object as Stripe.Checkout.Session;
+    if (session.metadata?.kind === 'pro-guests') return classifyProGuestsSession(session);
     if (session.metadata?.kind !== 'payg') return null;
+    // Une session « complétée » n'est pas forcément payée (moyen de paiement
+    // différé) : aucun crédit tant que Stripe ne confirme pas l'encaissement.
+    if (session.payment_status !== 'paid') return null;
     const organizationId = session.metadata.organizationId;
     const requesterId = session.metadata.requesterId;
     if (!organizationId || !requesterId) return null;

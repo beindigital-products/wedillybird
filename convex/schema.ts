@@ -84,6 +84,12 @@ export default defineSchema({
     whiteLabelFull: v.optional(v.boolean()),
     /** Marque blanche offerte par un pack 12 mariages : échéance (ms). */
     whiteLabelUntil: v.optional(v.number()),
+    /**
+     * Accès back-office gagné en publiant un mariage sur crédit : 12 mois après
+     * la date du mariage. Sans lui, dépenser son dernier crédit refermait le
+     * back-office et les galeries du mariage qu'il venait de payer.
+     */
+    creditAccessUntil: v.optional(v.number()),
     /** Préférences de notification par type (e-mail / in-app). */
     notificationPrefs: v.optional(
       v.object({
@@ -211,10 +217,51 @@ export default defineSchema({
     /** Pack acheté (grille v3) et crédits posés. Absents = achat unitaire historique. */
     pack: v.optional(v.union(v.literal('single'), v.literal('pack5'), v.literal('pack12'))),
     credits: v.optional(v.number()),
+    /**
+     * Lot de crédits : solde restant et échéance (24 mois après l'achat).
+     * `lotOpen` reste vrai tant que le lot a du solde, pour que la tâche
+     * d'expiration ne relise que les lots vivants. Absents = achat historique,
+     * dont les crédits n'expirent pas.
+     */
+    creditsRemaining: v.optional(v.number()),
+    expiresAt: v.optional(v.number()),
+    lotOpen: v.optional(v.boolean()),
+    /** Remboursé ou contesté (Stripe) : date du premier retrait. */
+    refundedAt: v.optional(v.number()),
+    /** Crédits retirés par remboursement (cumul, pour l'idempotence). */
+    creditsRevoked: v.optional(v.number()),
+    /** La marque blanche du pack 12 a été retirée (remboursement total). */
+    whiteLabelRevoked: v.optional(v.boolean()),
     createdAt: v.number(),
   })
     .index('by_session', ['stripeSessionId'])
-    .index('by_organization', ['organizationId']),
+    .index('by_organization', ['organizationId'])
+    .index('by_open_expiry', ['lotOpen', 'expiresAt']),
+
+  /**
+   * Invités supplémentaires achetés pour un mariage d'agence (dépassement
+   * 0,20 € HT par invité, vendu par blocs de 50). Une ligne par Checkout
+   * Session : c'est la clé d'idempotence du webhook.
+   */
+  proGuestPurchases: defineTable({
+    organizationId: v.id('organizations'),
+    eventId: v.id('events'),
+    requesterId: v.id('users'),
+    stripeSessionId: v.string(),
+    blocks: v.number(),
+    guests: v.number(),
+    amountMinor: v.number(),
+    currency: v.union(
+      v.literal('EUR'),
+      v.literal('USD'),
+      v.literal('XOF'),
+      v.literal('MAD'),
+      v.literal('TND'),
+    ),
+    createdAt: v.number(),
+  })
+    .index('by_session', ['stripeSessionId'])
+    .index('by_event', ['eventId']),
 
   organizationMemberships: defineTable({
     organizationId: v.id('organizations'),
@@ -402,6 +449,19 @@ export default defineSchema({
     pendingPlanTier: v.optional(
       v.union(v.literal('essential'), v.literal('signature'), v.literal('premium')),
     ),
+    /**
+     * Mariage d'agence : ce qui a payé sa publication (posé une seule fois, à
+     * la première publication). Une republication ne consomme rien de plus, et
+     * le compteur d'usage raisonnable du Studio se lit ici.
+     */
+    proCoverage: v.optional(
+      v.object({
+        kind: v.union(v.literal('credit'), v.literal('subscription')),
+        at: v.number(),
+      }),
+    ),
+    /** Invités achetés au-delà des 200 d'un mariage d'agence (blocs de 50). */
+    extraGuestSlots: v.optional(v.number()),
     paidAt: v.optional(v.number()),
     /**
      * Forfait OFFERT par l'équipe (partenariat, geste commercial, compte de

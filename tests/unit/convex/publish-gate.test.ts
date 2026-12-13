@@ -19,7 +19,7 @@ describe('decidePublishGate — particulier', () => {
       event: { planTier: 'essential' },
       organization: null,
     });
-    expect(decision).toEqual({ ok: true, consumeCredit: false });
+    expect(decision).toMatchObject({ ok: true, consumeCredit: false });
   });
 
   it('autorise publish quand planTier=premium', () => {
@@ -27,7 +27,7 @@ describe('decidePublishGate — particulier', () => {
       event: { planTier: 'premium' },
       organization: null,
     });
-    expect(decision).toEqual({ ok: true, consumeCredit: false });
+    expect(decision).toMatchObject({ ok: true, consumeCredit: false });
   });
 
   it('rejette PLAN_REQUIRED quand particulier sans plan ni orga', () => {
@@ -49,7 +49,7 @@ describe('decidePublishGate — pro avec subscription', () => {
       event: { planTier: undefined, organizationId: orgId },
       organization: { subscriptionStatus: 'active', paygCredits: 0 },
     });
-    expect(decision).toEqual({ ok: true, consumeCredit: false });
+    expect(decision).toMatchObject({ ok: true, consumeCredit: false });
   });
 
   it('autorise publish avec subscription `trialing`', () => {
@@ -57,7 +57,7 @@ describe('decidePublishGate — pro avec subscription', () => {
       event: { planTier: undefined, organizationId: orgId },
       organization: { subscriptionStatus: 'trialing', paygCredits: 5 },
     });
-    expect(decision).toEqual({ ok: true, consumeCredit: false });
+    expect(decision).toMatchObject({ ok: true, consumeCredit: false });
   });
 
   it('ne consomme pas de crédit même si crédits > 0 quand sub est active', () => {
@@ -65,7 +65,7 @@ describe('decidePublishGate — pro avec subscription', () => {
       event: { planTier: undefined, organizationId: orgId },
       organization: { subscriptionStatus: 'active', paygCredits: 3 },
     });
-    expect(decision).toEqual({ ok: true, consumeCredit: false });
+    expect(decision).toMatchObject({ ok: true, consumeCredit: false });
   });
 });
 
@@ -77,7 +77,7 @@ describe('decidePublishGate — pro PAYG (sans subscription active)', () => {
       event: { planTier: undefined, organizationId: orgId },
       organization: { subscriptionStatus: undefined, paygCredits: 1 },
     });
-    expect(decision).toEqual({ ok: true, consumeCredit: true, nextCredits: 0 });
+    expect(decision).toMatchObject({ ok: true, consumeCredit: true, nextCredits: 0 });
   });
 
   it('autorise publish avec 5 crédits, et décrémente à 4', () => {
@@ -85,7 +85,7 @@ describe('decidePublishGate — pro PAYG (sans subscription active)', () => {
       event: { planTier: undefined, organizationId: orgId },
       organization: { subscriptionStatus: undefined, paygCredits: 5 },
     });
-    expect(decision).toEqual({ ok: true, consumeCredit: true, nextCredits: 4 });
+    expect(decision).toMatchObject({ ok: true, consumeCredit: true, nextCredits: 4 });
   });
 
   it('rejette PAYG_CREDIT_REQUIRED avec 0 crédit ET pas de sub', () => {
@@ -128,7 +128,7 @@ describe('decidePublishGate — pro PAYG (sans subscription active)', () => {
       event: { planTier: undefined, organizationId: orgId },
       organization: { subscriptionStatus: 'canceled', paygCredits: 1 },
     });
-    expect(decision).toEqual({ ok: true, consumeCredit: true, nextCredits: 0 });
+    expect(decision).toMatchObject({ ok: true, consumeCredit: true, nextCredits: 0 });
   });
 
   it('rejette PAYG_CREDIT_REQUIRED si subscription `past_due` ET crédits exactement 0', () => {
@@ -147,7 +147,7 @@ describe('decidePublishGate — pro PAYG (sans subscription active)', () => {
       event: { planTier: undefined, organizationId: orgId },
       organization: { subscriptionStatus: 'unpaid', paygCredits: 2 },
     });
-    expect(decision).toEqual({ ok: true, consumeCredit: true, nextCredits: 1 });
+    expect(decision).toMatchObject({ ok: true, consumeCredit: true, nextCredits: 1 });
   });
 
   it('rejette PAYG_CREDIT_REQUIRED quand orga est null (event lié à orga supprimée)', () => {
@@ -167,7 +167,7 @@ describe('decidePublishGate — précédence plan particulier > orga', () => {
       organization: { subscriptionStatus: undefined, paygCredits: 0 },
     });
     // Pas de crédit consommé : le planTier particulier prime.
-    expect(decision).toEqual({ ok: true, consumeCredit: false });
+    expect(decision).toMatchObject({ ok: true, consumeCredit: false });
   });
 });
 
@@ -182,7 +182,7 @@ describe("decidePublishGate — quota d'events actifs (Pro, sub active)", () => 
         activeEventsQuota: 5,
         activeEventCount: 3,
       }),
-    ).toEqual({ ok: true, consumeCredit: false });
+    ).toMatchObject({ ok: true, consumeCredit: false });
   });
 
   it('bloque EVENT_QUOTA_EXCEEDED pile au quota (Starter 5, 5 actifs)', () => {
@@ -213,7 +213,7 @@ describe("decidePublishGate — quota d'events actifs (Pro, sub active)", () => 
         event: { planTier: undefined, organizationId: orgId },
         organization: { subscriptionStatus: 'active', paygCredits: 0 },
       }),
-    ).toEqual({ ok: true, consumeCredit: false });
+    ).toMatchObject({ ok: true, consumeCredit: false });
   });
 
   it("le quota ne s'applique pas au PAYG (pas de sub active, payé à l'event)", () => {
@@ -224,7 +224,7 @@ describe("decidePublishGate — quota d'events actifs (Pro, sub active)", () => 
         activeEventsQuota: 5,
         activeEventCount: 10,
       }),
-    ).toEqual({ ok: true, consumeCredit: true, nextCredits: 1 });
+    ).toMatchObject({ ok: true, consumeCredit: true, nextCredits: 1 });
   });
 });
 
@@ -246,7 +246,7 @@ describe('decidePublishGate — compte offert', () => {
         organization: { compedSubscription: { expiresAt: FUTURE } },
         now: NOW,
       }),
-    ).toEqual({ ok: true, consumeCredit: false });
+    ).toMatchObject({ ok: true, consumeCredit: false });
   });
 
   it('cadeau expiré → retombe sur le crédit PAYG, comme une agence sans abonnement', () => {

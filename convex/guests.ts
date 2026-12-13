@@ -13,6 +13,7 @@ import { generateQrToken } from './lib/qrToken';
 import { assertEventAccess } from './lib/eventAuth';
 import { guestCapForEvent } from './lib/guestCap';
 import { eventHasFeature } from './lib/entitlements';
+import { whiteLabelApplied } from './lib/proOffer';
 import { musicForClient, photoForClient } from './lib/invitationDesign';
 
 const QR_MAX_ATTEMPTS = 6;
@@ -267,8 +268,13 @@ export const getByToken = query({
     const event = await ctx.db.get(guest.eventId);
     if (!event) return null;
     if (event.status === 'cancelled' || event.status === 'archived') return null;
+    // Mariage d'agence en marque blanche (pack 12 en cours ou Studio actif) :
+    // l'invité ne voit pas la marque Wedillybird en pied de page.
+    const org = event.organizationId ? await ctx.db.get(event.organizationId) : null;
+    const hideBranding = whiteLabelApplied(org, Date.now());
 
     return {
+      hideBranding,
       guest: {
         _id: guest._id,
         fullName: guest.fullName,

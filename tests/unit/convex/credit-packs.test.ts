@@ -33,8 +33,14 @@ describe('nextWhiteLabelUntil', () => {
 });
 
 describe('orgHasWhiteLabel', () => {
-  it('Studio (agency) ou pack 12 actif', () => {
-    expect(orgHasWhiteLabel({ subscriptionTier: 'agency' }, 0)).toBe(true);
+  it('Studio (agency) actif ou pack 12 en cours', () => {
+    expect(orgHasWhiteLabel({ subscriptionTier: 'agency', subscriptionStatus: 'active' }, 0)).toBe(
+      true,
+    );
+    // Studio résilié : le tier reste écrit, le droit tombe.
+    expect(
+      orgHasWhiteLabel({ subscriptionTier: 'agency', subscriptionStatus: 'canceled' }, 0),
+    ).toBe(false);
     expect(orgHasWhiteLabel({ whiteLabelUntil: 10 }, 5)).toBe(true);
     expect(orgHasWhiteLabel({ whiteLabelUntil: 10 }, 20)).toBe(false);
     expect(orgHasWhiteLabel({ subscriptionTier: 'business' }, 0)).toBe(false);

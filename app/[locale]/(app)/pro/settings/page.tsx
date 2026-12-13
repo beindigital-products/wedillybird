@@ -6,6 +6,7 @@ import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { SettingsShell } from '@/components/pro/settings-shell';
 import { effectiveProTier } from '@/lib/payments/entitlements';
+import { orgHasWhiteLabel } from '@/convex/lib/proOffer';
 
 const DEFAULT_PRIMARY = '#2c1a11';
 const DEFAULT_ACCENT = '#c8a165';
@@ -91,9 +92,9 @@ export default async function ProSettingsPage({ params }: { params: Promise<{ lo
             slug: org!.slug,
             tier: effectiveProTier(org!),
             role: org!.myRole,
-            // Marque blanche : Studio, ou pack 12 mariages encore actif.
+            // Marque blanche : Studio actif, ou pack 12 mariages encore en cours.
             // eslint-disable-next-line react-hooks/purity -- page serveur, rendue par requête
-            whiteLabelActive: (org!.whiteLabelUntil ?? 0) > Date.now(),
+            whiteLabelActive: orgHasWhiteLabel(org!, Date.now()),
           }}
           user={{ name: user?.fullName, email: user?.email }}
           branding={{

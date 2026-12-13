@@ -209,7 +209,7 @@ export default async function ProBillingPage({
 
   const paygCredits = (await convex.query(convexApi.getPaygCreditsByOrganization, {
     organizationId: org._id,
-  })) ?? { credits: 0 };
+  })) ?? { credits: 0, nextExpiry: null };
 
   const paygHistory = await convex.query(convexApi.listPaygPurchasesByOrganization, {
     organizationId: org._id,
@@ -467,6 +467,17 @@ export default async function ProBillingPage({
               aria-hidden
             />
             {tBilling('paygCreditsAvailable', { count: paygCredits.credits })}
+            {paygCredits.nextExpiry ? (
+              <span data-testid="payg-credits-expiry">
+                {' · '}
+                {tBilling('paygCreditsExpiry', {
+                  count: paygCredits.nextExpiry.credits,
+                  date: new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(
+                    new Date(paygCredits.nextExpiry.at),
+                  ),
+                })}
+              </span>
+            ) : null}
           </p>
         ) : null}
 

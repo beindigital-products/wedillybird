@@ -5,7 +5,7 @@ import { requireUserId } from './lib/identity';
 import { assertWebhookSecret } from './lib/webhookSecret';
 import { assertStripeCheckoutUrl } from './lib/checkoutUrl';
 import { assertOrgRead, assertOrgWrite } from './lib/orgAuth';
-import { proTierAtLeast } from './lib/entitlements';
+import { orgTierAtLeast } from './lib/proOffer';
 
 /**
  * Budget mariage — back-office agence.
@@ -21,7 +21,7 @@ async function assertBudgetEditable(
 ): Promise<void> {
   const org = await ctx.db.get(organizationId);
   if (!org) throw new Error('NOT_FOUND');
-  if (!proTierAtLeast(org.subscriptionTier, 'business')) throw new Error('FEATURE_NOT_IN_PLAN');
+  if (!orgTierAtLeast(org, 'business', Date.now())) throw new Error('FEATURE_NOT_IN_PLAN');
 }
 
 async function loadLineForWrite(

@@ -101,20 +101,6 @@ export function capabilityCount(role: Role): number {
   return CAPABILITIES.filter((c) => c.allow[role]).length;
 }
 
-/** Limite de sièges par forfait (grille v3 ; null = illimité). */
-const SEAT_LIMIT: Record<'starter' | 'business' | 'agency', number | null> = {
-  starter: 2,
-  business: 8,
-  agency: null,
-};
-
-export function seatLimitForTier(
-  tier: 'starter' | 'business' | 'agency' | null | undefined,
-): number | null {
-  if (!tier) return null;
-  return SEAT_LIMIT[tier];
-}
-
 interface SeatUsage {
   used: number;
   limit: number | null;

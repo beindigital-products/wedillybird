@@ -96,7 +96,7 @@ export default async function InvitationPage({
       style={themeStyle}
     >
       {/* Vue invitation publique (haut de la boucle virale) — hors marque blanche. */}
-      <TrackOnMount event="invitation_viewed" properties={{ white_label: false }} />
+      <TrackOnMount event="invitation_viewed" properties={{ white_label: data.hideBranding }} />
       <InvitationShell
         token={token}
         partnerA={event.coupleNames.partnerA}
@@ -115,7 +115,7 @@ export default async function InvitationPage({
           token={token}
           locale={locale}
           accentColor={accentColor}
-          showFooter
+          showFooter={!data.hideBranding}
           guest={guest}
           event={event}
         />

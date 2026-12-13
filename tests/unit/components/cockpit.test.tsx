@@ -224,7 +224,8 @@ describe('Cockpit — compte offert', () => {
 describe('Cockpit — Starter (CRM verrouillé)', () => {
   const starter: CockpitData = {
     ...baseData,
-    org: { ...baseData.org, subscriptionTier: 'starter' },
+    // Ancien Starter sans crédit : les crédits ouvriraient les outils planner.
+    org: { ...baseData.org, subscriptionTier: 'starter', paygCredits: 0 },
   };
 
   it('sans CRM (Starter) : pas de bouton « Nouveau client »', async () => {

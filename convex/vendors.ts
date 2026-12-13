@@ -3,11 +3,11 @@ import { requireUserId } from './lib/identity';
 import { mutation, query, type MutationCtx } from './_generated/server';
 import type { Id } from './_generated/dataModel';
 import { assertOrgRead, assertOrgWrite, assertOrgProvisioned } from './lib/orgAuth';
-import { vendorCapForTier } from './lib/entitlements';
+import { vendorCapForOrg } from './lib/proOffer';
 
 /**
  * Annuaire prestataires — back-office agence (org-level, tous tiers ; Starter
- * plafonné à 25 fiches via `vendorCapForTier`).
+ * plafonné à 25 fiches via `vendorCapForOrg`).
  */
 
 async function loadVendorForWrite(
@@ -74,7 +74,7 @@ export const create = mutation({
     if (name.length < 1 || name.length > 120) throw new Error('INVALID_NAME');
 
     // Plafond annuaire (Starter ≤ 25).
-    const cap = vendorCapForTier(org.subscriptionTier);
+    const cap = vendorCapForOrg(org, Date.now());
     if (cap !== null) {
       const existing = await ctx.db
         .query('vendors')

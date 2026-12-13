@@ -478,7 +478,7 @@ describe('paygPurchases — lectures de l’agence', () => {
     ).rejects.toThrow('FORBIDDEN');
     expect(
       await asOwner().query(api.paygPurchases.getCreditsByOrganization, { organizationId }),
-    ).toEqual({ credits: 0 });
+    ).toEqual({ credits: 0, nextExpiry: null });
   });
 
   it('markPurchase exige le secret serveur', async () => {

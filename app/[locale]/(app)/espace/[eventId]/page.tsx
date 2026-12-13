@@ -5,6 +5,7 @@ import { requireProContext } from '@/lib/pro/require-pro-context';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { nowMs } from '@/lib/pro/format';
 import { CouplePortal } from '@/components/portal/couple-portal';
+import { whiteLabelApplied } from '@/convex/lib/proOffer';
 import { isInvalidIdError } from '@/lib/events/load-event';
 
 export async function generateMetadata({
@@ -156,7 +157,9 @@ export default async function EspaceMariesPage({
         initial: (org.name.trim().charAt(0) || 'W').toUpperCase(),
         brandColor,
         logoUrl: organization?.logoUrl ?? null,
-        fullWhiteLabel: organization?.whiteLabelFull ?? false,
+        // Le droit expire seul (fin du pack 12 ou du Studio) : on ne lit jamais
+        // le choix du planner sans vérifier qu'il y a encore droit.
+        fullWhiteLabel: whiteLabelApplied(organization, nowMs()),
       }}
       couple={{
         names: `${event!.coupleNames.partnerA} & ${event!.coupleNames.partnerB}`,

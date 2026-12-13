@@ -3,7 +3,7 @@ import { requireUserId } from './lib/identity';
 import { mutation, query, type MutationCtx, type QueryCtx } from './_generated/server';
 import type { Doc, Id } from './_generated/dataModel';
 import { assertOrgRead, assertOrgWrite } from './lib/orgAuth';
-import { proTierAtLeast } from './lib/entitlements';
+import { orgTierAtLeast } from './lib/proOffer';
 import { pickUniqueSlug } from './lib/uniqueSlug';
 
 /**
@@ -79,7 +79,7 @@ async function assertCrmEnabled(
 ): Promise<Doc<'organizations'>> {
   const org = await ctx.db.get(organizationId);
   if (!org) throw new Error('NOT_FOUND');
-  if (!proTierAtLeast(org.subscriptionTier, 'business')) throw new Error('FEATURE_NOT_IN_PLAN');
+  if (!orgTierAtLeast(org, 'business', Date.now())) throw new Error('FEATURE_NOT_IN_PLAN');
   return org;
 }
 

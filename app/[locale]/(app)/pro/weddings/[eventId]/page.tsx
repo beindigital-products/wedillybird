@@ -10,6 +10,12 @@ import { WeddingHubClient } from '@/components/pro/weddings/wedding-hub';
 import { CoupleLinkCard } from '@/components/pro/couple-link-card';
 import { PRO_TIER_LIMITS, effectiveProTier } from '@/lib/payments/entitlements';
 import { loadEventOrNotFound } from '@/lib/events/load-event';
+import { subscribedTier } from '@/convex/lib/proOffer';
+import { cookies, headers } from 'next/headers';
+import { GEO_CURRENCY_COOKIE, resolveBillingCurrency } from '@/lib/payments/billing-currency';
+import { detectCountryFromHeaders } from '@/lib/payments/country';
+import { formatAmount } from '@/lib/payments/plans';
+import { PRO_EXTRA_GUEST_BLOCK_PRICES } from '@/lib/payments/subscriptions';
 import { nowMs } from '@/lib/pro/format';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -57,6 +63,20 @@ export default async function ProWeddingHubPage({
 
   const tier = effectiveProTier(org);
   const now = nowMs();
+  const quotaTier = subscribedTier(org, now);
+  // Prix du bloc de 50 invités, dans la devise du pays de facturation (HT).
+  const guestCurrency =
+    resolveBillingCurrency({
+      cookie: (await cookies()).get(GEO_CURRENCY_COOKIE)?.value,
+      country: detectCountryFromHeaders(await headers()),
+    }) === 'USD'
+      ? 'USD'
+      : 'EUR';
+  const extraGuestsBlockPrice = formatAmount(
+    PRO_EXTRA_GUEST_BLOCK_PRICES[guestCurrency],
+    guestCurrency,
+    locale,
+  );
   const messageQuota: [number, number] | undefined = tier
     ? [
         cockpit?.usage.whatsappMessagesThisMonth ?? 0,
@@ -97,13 +117,17 @@ export default async function ProWeddingHubPage({
           venue: event!.venue?.name,
           plan: tier ? TIER_LABEL[tier] : '—',
           eventNo: activeCount,
-          eventCap: tier ? PRO_TIER_LIMITS[tier].activeEvents : null,
+          // Quota simultané : seulement sous abonnement (le serveur ne l'applique
+          // pas aux crédits, chaque mariage y est payé à l'unité).
+          eventCap: quotaTier ? PRO_TIER_LIMITS[quotaTier].activeEvents : null,
           publishBlocked:
             event!.status !== 'active' &&
-            tier !== null &&
-            PRO_TIER_LIMITS[tier].activeEvents != null &&
-            activeCount >= PRO_TIER_LIMITS[tier].activeEvents,
-          guestCap: tier ? PRO_TIER_LIMITS[tier].guestsPerEvent : 150,
+            quotaTier !== null &&
+            activeCount >= PRO_TIER_LIMITS[quotaTier].activeEvents,
+          // Plafond réel du serveur : 200 + invités achetés en dépassement.
+          guestCap: event!.maxGuests,
+          canBuyGuests: org.myRole === 'owner' || org.myRole === 'admin',
+          extraGuestsBlockPrice,
           guestTotal: counts.total,
           rsvp: { confirmed: counts.attending, declined: counts.declined, pending: counts.pending },
           budgetTotalMinor: plannedMinor,

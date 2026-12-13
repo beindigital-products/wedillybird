@@ -41,7 +41,6 @@ import {
   STATUS_LABEL,
   CAPABILITIES,
   seatUsage,
-  seatLimitForTier,
   memberInitials,
   memberHue,
   type Role,
@@ -74,7 +73,8 @@ interface Props {
   canManage: boolean;
   currentUserId: string;
   myRole: Role;
-  tier: 'starter' | 'business' | 'agency' | null;
+  /** Sièges de la formule (`seatLimitForOrg`, calculé côté serveur). `null` = illimité. */
+  seatLimit: number | null;
   initialMembers: MemberItem[];
 }
 
@@ -158,7 +158,7 @@ export function TeamManager({
   canManage,
   currentUserId,
   myRole,
-  tier,
+  seatLimit,
   initialMembers,
 }: Props) {
   const t = useTranslations('Pro.main');
@@ -171,7 +171,7 @@ export function TeamManager({
   const [pending, start] = useTransition();
   const { confirm, confirmDialog } = useConfirm();
 
-  const seat = useMemo(() => seatUsage(members, seatLimitForTier(tier)), [members, tier]);
+  const seat = useMemo(() => seatUsage(members, seatLimit), [members, seatLimit]);
   const activeMembers = members.filter((m) => m.status !== 'pending');
   const pendingInvites = members.filter((m) => m.status === 'pending');
   const activeCount = members.filter((m) => m.status === 'active').length;

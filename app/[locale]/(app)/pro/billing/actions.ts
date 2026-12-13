@@ -17,9 +17,11 @@ import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import {
   createSubscriptionCheckout,
   createPaygCheckout,
+  createProGuestsCheckout,
   openCustomerPortal,
 } from '@/lib/payments/drivers/stripe';
 import {
+  isExtraGuestBlocks,
   isProCreditPack,
   isSubscriptionOffered,
   isSubscriptionTier,
@@ -148,6 +150,51 @@ export async function payAsYouGoAction(formData?: FormData): Promise<void> {
   } catch (e) {
     console.error('[billing] payg failed:', e);
     return billingError(checkoutErrorCode(e));
+  }
+  redirectUnsafe(url);
+}
+
+/**
+ * Dépassement invités d'un mariage d'agence : achète des blocs de 50 invités
+ * (10 € HT le bloc, 0,20 € l'invité). Le serveur Convex vérifie que le
+ * demandeur gère l'organisation qui porte ce mariage avant tout paiement ; le
+ * webhook ajoute les places une fois le montant exact encaissé.
+ */
+export async function buyExtraGuestsAction(formData: FormData): Promise<void> {
+  const session = await getSession();
+  const eventId = formData.get('eventId');
+  if (typeof eventId !== 'string' || !/^[a-z0-9]{10,64}$/i.test(eventId)) {
+    billingError('invalid_event');
+  }
+  const back = `/pro/weddings/${eventId}`;
+  if (!session) redirectUnsafe(`/sign-in?next=${encodeURIComponent(back)}`);
+  const blocks = Number(formData.get('blocks'));
+  if (!isExtraGuestBlocks(blocks)) redirectUnsafe(`${back}?guests=error`);
+
+  let url: string;
+  try {
+    const convex = getAuthedConvexClient();
+    const ctx = await convex.query(convexApi.proGuestCheckoutContext, {
+      eventId: eventId as never,
+    });
+    const user = await convex.query(convexApi.getUserById, {});
+    if (!user?.email) return billingError('email_required');
+    const origin = await appOrigin();
+    const checkout = await createProGuestsCheckout({
+      organizationId: ctx.organizationId,
+      requesterId: session.userId,
+      eventId,
+      blocks,
+      currency: await resolveProBillingCurrency(),
+      customerEmail: user.email,
+      stripeCustomerId: ctx.stripeCustomerId ?? undefined,
+      successUrl: `${origin}${back}?guests=added`,
+      cancelUrl: `${origin}${back}`,
+    });
+    url = checkout.redirectUrl;
+  } catch (e) {
+    console.error('[billing] extra guests failed:', e);
+    return redirectUnsafe(`${back}?guests=error`);
   }
   redirectUnsafe(url);
 }

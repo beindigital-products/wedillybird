@@ -1,7 +1,7 @@
 /**
  * Plafond d'invitations (fiches invité) d'un event, selon la grille canonique
  * (grille v3) : Essentiel 120, Signature 250, Prestige (`premium`) 400,
- * mariage d'agence 200.
+ * mariage d'agence 200, plus les invités achetés en dépassement (blocs de 50).
  *
  * Le plafond est DÉRIVÉ du forfait à chaque lecture, jamais lu dans
  * `events.maxGuests` (valeur historique 5000 posée à la création, FON-010). Il
@@ -32,6 +32,8 @@ export interface GuestCapSubject {
   planTier?: CouplePlanTier;
   pendingPlanTier?: CouplePlanTier;
   organizationId?: unknown;
+  /** Invités achetés au-delà des 200 d'un mariage d'agence. */
+  extraGuestSlots?: number;
 }
 
 /**
@@ -41,7 +43,7 @@ export interface GuestCapSubject {
  */
 export function guestCapForEvent(event: GuestCapSubject): number {
   if (event.planTier) return CAP_BY_TIER[event.planTier];
-  if (event.organizationId) return GUEST_CAP_PRO_EVENT;
+  if (event.organizationId) return GUEST_CAP_PRO_EVENT + Math.max(0, event.extraGuestSlots ?? 0);
   return event.pendingPlanTier ? CAP_BY_TIER[event.pendingPlanTier] : GUEST_CAP_ESSENTIAL;
 }
 

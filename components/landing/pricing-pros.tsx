@@ -35,10 +35,10 @@ const OFFER_PLAN_PARAM: Record<OfferId, string> = {
 };
 
 const OFFER_FEATURE_KEYS: Record<OfferId, ReadonlyArray<string>> = {
-  single: ['guests', 'universes', 'tools', 'noSub'],
-  pack5: ['guests', 'universes', 'tools', 'noExpiry'],
-  pack12: ['guests', 'universes', 'tools', 'whiteLabel'],
-  studio: ['fairUse', 'guests', 'whiteLabel', 'backOffice'],
+  single: ['guests', 'allPrestige', 'plannerTools', 'noExpiry', 'poweredBy'],
+  pack5: ['guests', 'allPrestige', 'plannerTools', 'noExpiry', 'poweredBy'],
+  pack12: ['guests', 'allPrestige', 'plannerTools', 'noExpiry', 'whiteLabel'],
+  studio: ['fairUse', 'guests', 'allPrestige', 'studioTeam', 'whiteLabelYear'],
 };
 
 type LandingPricingProsProps = {
