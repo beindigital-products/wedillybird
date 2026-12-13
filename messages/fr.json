@@ -3658,23 +3658,18 @@
     "coupleView": {
       "eyebrow": "Ce que voient vos couples",
       "title": "Vos couples voient votre nom en premier.",
-      "subtitle": "Ils suivent leur mariage chez vous, pas sur un site grand public. Vous restez leur interlocuteur.",
-      "points": {
-        "0": "Un espace pour chaque couple, à votre logo et à vos couleurs, sur un lien à votre nom (par exemple atelier-lumiere.wedillybird.com).",
-        "1": "Le couple voit ses réponses, son plan de table et ses prochaines étapes sans avoir à vous appeler.",
-        "2": "Les invités reçoivent une invitation présentée par votre agence."
-      },
-      "note": "Starter : votre logo, vos couleurs et un lien à votre nom. Business : en plus, l'espace du couple et l'invitation à votre image. Agency : plus aucune mention de Wedillybird.",
+      "subtitle": "Vos couples et leurs invités voient votre nom, vos couleurs et un lien à votre nom. Touchez une pastille pour essayer.",
+      "note": "Starter : votre logo, vos couleurs et votre lien. Business : en plus, l'espace du couple et l'invitation à votre image. Agency : plus aucune mention de Wedillybird.",
       "couple": {
         "space": "Espace mariage",
         "hello": "Bonjour Camille et Hugo",
         "replies": "Réponses reçues",
         "nextLabel": "Prochaine étape",
         "next": "Donner le nombre de couverts au traiteur avant le 20 mai",
-        "planner": "Votre wedding planner : Élise, Atelier Lumière"
+        "planner": "Votre wedding planner : Élise, {agency}"
       },
       "invite": {
-        "from": "Atelier Lumière présente",
+        "from": "{agency} présente",
         "date": "Samedi 12 juin 2027",
         "yes": "Je serai là",
         "no": "Je ne pourrai pas venir"
@@ -3683,31 +3678,30 @@
     "journey": {
       "eyebrow": "Un mariage, du début à la fin",
       "title": "De la première demande au jour J, sans rien ressaisir.",
-      "subtitle": "Vous créez le couple une fois. Le devis, la préparation, les invités et le jour J partent de la même fiche.",
       "steps": {
         "01": {
           "title": "La demande arrive",
-          "detail": "Un couple vous écrit sur Instagram, par votre site ou sur recommandation. Vous créez sa fiche en 1 minute."
+          "detail": "Vous créez la fiche du couple en 1 minute."
         },
         "02": {
           "title": "Le devis est signé",
-          "detail": "Vous envoyez un devis à votre nom. Le couple le signe en ligne et paie l'acompte."
+          "detail": "Le couple signe en ligne et paie l'acompte."
         },
         "03": {
           "title": "Le mariage se prépare",
-          "detail": "Rétroplanning, budget et prestataires : vous et le couple voyez les mêmes informations."
+          "detail": "Vous et le couple voyez les mêmes informations."
         },
         "04": {
           "title": "Les invités répondent",
-          "detail": "L'invitation part sur WhatsApp. Chaque invité répond en 30 secondes, et vous relancez en 1 clic ceux qui n'ont pas répondu."
+          "detail": "Ils répondent en 30 secondes sur WhatsApp."
         },
         "05": {
           "title": "Le jour J",
-          "detail": "Vous pointez les arrivées avec un téléphone, même sans connexion. Le plan de table est à jour."
+          "detail": "Vous pointez les arrivées, même sans réseau."
         },
         "06": {
           "title": "Après le mariage",
-          "detail": "Les invités déposent leurs photos dans une galerie commune. Le couple retrouve tout au même endroit."
+          "detail": "Toutes les photos des invités au même endroit."
         }
       }
     },

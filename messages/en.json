@@ -3658,23 +3658,18 @@
     "coupleView": {
       "eyebrow": "What your couples see",
       "title": "Your couples see your name first.",
-      "subtitle": "They follow their wedding with you, not on a consumer website. You stay their point of contact.",
-      "points": {
-        "0": "A space for each couple, with your logo and colours, on a link in your name (for example atelier-lumiere.wedillybird.com).",
-        "1": "The couple sees their replies, seating plan and next steps without having to call you.",
-        "2": "Guests receive an invitation presented by your agency."
-      },
-      "note": "Starter: your logo, your colours and a link in your name. Business: also the couple space and the invitation in your style. Agency: no Wedillybird mention at all.",
+      "subtitle": "Your couples and their guests see your name, your colours and a link in your name. Tap a swatch to try it.",
+      "note": "Starter: your logo, colours and link. Business: also the couple space and the invitation in your style. Agency: no Wedillybird mention at all.",
       "couple": {
         "space": "Wedding space",
         "hello": "Hello Camille and Hugo",
         "replies": "Replies received",
         "nextLabel": "Next step",
         "next": "Give the caterer the final headcount before 20 May",
-        "planner": "Your wedding planner: Élise, Atelier Lumière"
+        "planner": "Your wedding planner: Élise, {agency}"
       },
       "invite": {
-        "from": "Atelier Lumière presents",
+        "from": "{agency} presents",
         "date": "Saturday 12 June 2027",
         "yes": "I'll be there",
         "no": "I can't make it"
@@ -3683,31 +3678,30 @@
     "journey": {
       "eyebrow": "One wedding, start to finish",
       "title": "From the first enquiry to the big day, without typing anything twice.",
-      "subtitle": "You create the couple once. The quote, the planning, the guests and the big day all start from the same record.",
       "steps": {
         "01": {
-          "title": "The enquiry arrives",
-          "detail": "A couple writes to you on Instagram, through your website or by referral. You create their record in 1 minute."
+          "title": "The enquiry comes in",
+          "detail": "You create the couple's file in 1 minute."
         },
         "02": {
           "title": "The quote is signed",
-          "detail": "You send a quote in your name. The couple signs it online and pays the deposit."
+          "detail": "The couple signs online and pays the deposit."
         },
         "03": {
           "title": "The wedding takes shape",
-          "detail": "Timeline, budget and vendors: you and the couple see the same information."
+          "detail": "You and the couple see the same information."
         },
         "04": {
           "title": "Guests reply",
-          "detail": "The invitation goes out on WhatsApp. Each guest replies in 30 seconds, and you follow up with non-responders in 1 click."
+          "detail": "They reply in 30 seconds on WhatsApp."
         },
         "05": {
           "title": "The big day",
-          "detail": "You check arrivals in with a phone, even without signal. The seating plan is up to date."
+          "detail": "You check arrivals in, even with no signal."
         },
         "06": {
           "title": "After the wedding",
-          "detail": "Guests upload their photos to a shared gallery. The couple finds everything in one place."
+          "detail": "All the guests' photos in one place."
         }
       }
     },

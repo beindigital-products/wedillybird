@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   AnimatePresence,
   motion,
@@ -13,7 +13,7 @@ import { cn } from '@/lib/cn';
 import { useLoopStep } from './product-mocks';
 import { TourScene } from './tour-scenes';
 
-const TABS = [
+const LANDING_TABS = [
   'guests',
   'replies',
   'reminders',
@@ -23,7 +23,6 @@ const TABS = [
   'dayOf',
   'photos',
 ] as const;
-type Tab = (typeof TABS)[number];
 
 /**
  * Landing — visite des outils.
@@ -40,7 +39,27 @@ type Tab = (typeof TABS)[number];
  * fait défiler jusqu'à lui.
  */
 export function LandingProductTour() {
-  const t = useTranslations('Landing.tour');
+  return <ToolsTour ns="Landing.tour" tabs={LANDING_TABS} sectionId="features" />;
+}
+
+/**
+ * Tour des outils partagé entre l'accueil et /pros : `ns` donne les noms et
+ * descriptions des onglets, `scene` peut fournir l'écran d'un onglet propre à
+ * la page (ex. « Tous vos mariages » sur /pros).
+ */
+export function ToolsTour({
+  ns,
+  tabs: TABS,
+  sectionId,
+  scene,
+}: {
+  ns: 'Landing.tour' | 'Pros.tour';
+  tabs: readonly string[];
+  sectionId: string;
+  scene?: (tab: string, step: number) => ReactNode;
+}) {
+  type Tab = string;
+  const t = useTranslations(ns);
   const ref = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
   const [wide, setWide] = useState(false);
@@ -83,7 +102,7 @@ export function LandingProductTour() {
   return (
     <section
       ref={ref}
-      id="features"
+      id={sectionId}
       className={cn(
         'paper-grain relative bg-[color:var(--color-ivory-100)]',
         pinned ? 'h-[560vh]' : 'py-32',
@@ -116,7 +135,7 @@ export function LandingProductTour() {
               pinned ? 'mb-4' : 'mb-10',
             )}
           >
-            {t('chapter')}
+            {t.has('chapter') ? t('chapter') : null}
           </span>
           <header className={cn('flex max-w-4xl flex-col', pinned ? 'mb-8 gap-3' : 'mb-16 gap-7')}>
             <span className="text-xs font-medium tracking-[0.24em] text-[color:var(--color-gold-700)] uppercase">
@@ -242,7 +261,7 @@ export function LandingProductTour() {
                   transition={{ duration: pinned ? 0.45 : 0.3, ease: [0.22, 1, 0.36, 1] }}
                   aria-hidden
                 >
-                  <TourScene tab={active} step={step} />
+                  {scene?.(active, step) ?? <TourScene tab={active} step={step} />}
                 </motion.div>
               </AnimatePresence>
             </div>
