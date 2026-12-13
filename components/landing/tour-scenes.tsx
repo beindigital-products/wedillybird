@@ -250,7 +250,7 @@ export function TourScene({ tab, step }: { tab: string; step: number }) {
           <p className="font-mono text-[10px] tracking-[0.24em] text-[color:var(--color-gold-700)] uppercase">
             {t('panels.yourSelfie')}
           </p>
-          <p className="font-display mt-1 text-xl leading-tight italic">
+          <p className="font-display mt-1 text-xl leading-tight">
             {found ? t('panels.youAppear', { n: SELFIE_MATCHES.length }) : t('panels.searching')}
           </p>
         </div>

@@ -318,7 +318,7 @@ function VendorPicker({
 
 /**
  * Édition de l'enveloppe : champ contrôlé, gros caractères cohérents avec
- * l'affichage (Bodoni italic), séparateur de milliers en direct, suffixe €.
+ * l'affichage (Bodoni ), séparateur de milliers en direct, suffixe €.
  */
 function EnvelopeEditor({
   initialMinor,
@@ -354,9 +354,9 @@ function EnvelopeEditor({
           }}
           placeholder="18 000"
           aria-label={t('envelope.fieldAria')}
-          className="font-display w-full min-w-0 bg-transparent text-2xl text-[color:var(--color-foreground)] italic tabular-nums outline-none placeholder:text-[color:var(--color-muted-foreground)] placeholder:not-italic"
+          className="font-display w-full min-w-0 bg-transparent text-2xl text-[color:var(--color-foreground)] tabular-nums outline-none placeholder:text-[color:var(--color-muted-foreground)] placeholder:not-italic"
         />
-        <span className="font-display text-xl text-[color:var(--color-muted-foreground)] italic">
+        <span className="font-display text-xl text-[color:var(--color-muted-foreground)]">
           {currencySymbol(currency)}
         </span>
       </div>
@@ -742,7 +742,7 @@ export function BudgetBoard({
               currency={currency}
             />
           ) : (
-            <span className="font-display text-2xl text-[color:var(--color-foreground)] italic tabular-nums">
+            <span className="font-display text-2xl text-[color:var(--color-foreground)] tabular-nums">
               {envelopeMinor > 0 ? fmtEur(envelopeMinor) : '—'}
             </span>
           )}
@@ -892,7 +892,7 @@ export function BudgetBoard({
               className="overflow-hidden rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)]"
             >
               <div className="flex items-center justify-between border-b border-[color:var(--color-border)] px-4 py-3">
-                <h2 className="font-display text-base text-[color:var(--color-foreground)] italic">
+                <h2 className="font-display text-base text-[color:var(--color-foreground)]">
                   {catLabel(g.category)}
                 </h2>
                 <span className="font-mono text-[11px] text-[color:var(--color-muted-foreground)] tabular-nums">
@@ -1727,7 +1727,7 @@ function Kpi({
         {label}
       </span>
       <span
-        className="font-display text-2xl italic tabular-nums"
+        className="font-display text-2xl tabular-nums"
         style={{ color: tone === 'danger' ? 'var(--color-danger)' : 'var(--color-foreground)' }}
       >
         {value}
@@ -1792,7 +1792,7 @@ function DonutCard({
             ))}
           </svg>
           <span className="absolute inset-0 flex flex-col items-center justify-center text-center">
-            <span className="font-display text-2xl text-[color:var(--color-foreground)] italic tabular-nums">
+            <span className="font-display text-2xl text-[color:var(--color-foreground)] tabular-nums">
               {fmtEur(totalMinor)}
             </span>
             <span className="font-mono text-[9px] tracking-[0.14em] text-[color:var(--color-muted-foreground)] uppercase">

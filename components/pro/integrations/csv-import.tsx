@@ -98,7 +98,7 @@ export function CsvImport({ existingNames }: { existingNames: string[] }) {
           <Users className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden />
         </span>
         <div className="flex flex-col">
-          <span className="font-display text-base text-[color:var(--color-foreground)] italic">
+          <span className="font-display text-base text-[color:var(--color-foreground)]">
             {t('title')}
           </span>
           <span className="text-xs text-[color:var(--color-muted-foreground)]">
@@ -288,7 +288,7 @@ export function CsvImport({ existingNames }: { existingNames: string[] }) {
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[color:var(--color-sage-500)]/15 text-[color:var(--color-sage-500)]">
             <Check className="h-6 w-6" strokeWidth={2.2} aria-hidden />
           </span>
-          <span className="font-display text-lg text-[color:var(--color-foreground)] italic">
+          <span className="font-display text-lg text-[color:var(--color-foreground)]">
             {t('resultImported', { count: result.imported })}
           </span>
           {result.skipped > 0 ? (

@@ -54,7 +54,7 @@ export function DrawerHeader({ className, children }: { className?: string; chil
 export function DrawerTitle({ className, children }: { className?: string; children: ReactNode }) {
   return (
     <VaulDrawer.Title
-      className={cn('font-display text-xl text-[color:var(--color-foreground)] italic', className)}
+      className={cn('font-display text-xl text-[color:var(--color-foreground)]', className)}
     >
       {children}
     </VaulDrawer.Title>

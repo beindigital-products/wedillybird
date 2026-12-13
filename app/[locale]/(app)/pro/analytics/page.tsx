@@ -74,7 +74,7 @@ export default async function ProAnalyticsPage({
             {t('analyticsEyebrow', { name: org.name })}
           </span>
           <h1
-            className="font-display italic"
+            className="font-display"
             style={{
               fontSize: 'clamp(1.9rem, 4vw, 2.75rem)',
               lineHeight: 1.05,

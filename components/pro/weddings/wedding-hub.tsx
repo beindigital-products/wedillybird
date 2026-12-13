@@ -208,7 +208,7 @@ function WeddingHubInner(
         <div className="flex flex-col gap-2.5">
           <div className="flex flex-wrap items-center gap-3">
             <h1
-              className="font-display italic"
+              className="font-display"
               style={{
                 fontSize: 'clamp(1.9rem, 4vw, 2.75rem)',
                 lineHeight: 1.05,
@@ -364,7 +364,7 @@ function WeddingHubInner(
                 )}
               </span>
               <div className="flex flex-col gap-1">
-                <h3 className="font-display text-lg text-[color:var(--color-foreground)] italic">
+                <h3 className="font-display text-lg text-[color:var(--color-foreground)]">
                   {published ? t('hub.eventActive') : t('hub.readyToPublish')}
                 </h3>
                 <p className="max-w-md text-sm text-[color:var(--color-muted-foreground)]">
@@ -404,7 +404,7 @@ function WeddingHubInner(
             <div className="flex flex-col gap-5">
               <section className="flex flex-col gap-4 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6">
                 <div className="flex items-center justify-between">
-                  <h2 className="font-display text-lg text-[color:var(--color-foreground)] italic">
+                  <h2 className="font-display text-lg text-[color:var(--color-foreground)]">
                     {t('hub.rsvpResponses')}
                   </h2>
                   <Link
@@ -454,7 +454,7 @@ function WeddingHubInner(
               </section>
 
               <section className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6">
-                <h2 className="font-display text-lg text-[color:var(--color-foreground)] italic">
+                <h2 className="font-display text-lg text-[color:var(--color-foreground)]">
                   {t('hub.quickActions')}
                 </h2>
                 <div className="grid grid-cols-2 gap-2.5">

@@ -72,7 +72,7 @@ export function LandingHero() {
         {/* Copy column */}
         <div className="flex flex-col">
           <h1
-            className="font-display text-balance italic"
+            className="font-display text-balance"
             style={{
               fontWeight: 400,
               // Borné pour qu'un titre sur 4 lignes + sous-titre + CTA tiennent
@@ -88,7 +88,7 @@ export function LandingHero() {
             <span
               style={{
                 fontFamily: 'var(--font-display)',
-                fontStyle: 'italic',
+                fontStyle: '',
                 fontWeight: 400,
                 color: 'var(--color-blush-700)',
                 letterSpacing: '-0.025em',

@@ -499,7 +499,7 @@
 .fw-name {
   display: block;
   max-width: 330px;
-  font-family: var(--font-display);
+  font-family: var(--font-stationery);
   font-style: italic;
   font-weight: 500;
   font-size: 41px;
@@ -602,7 +602,7 @@
   border-radius: 9px;
   background: oklch(18% 0.022 285 / 0.95);
   box-shadow: inset 0 0 0 1px oklch(38% 0.04 84 / 0.55);
-  font-family: var(--font-display);
+  font-family: var(--font-stationery);
   font-style: italic;
   font-weight: 500;
   font-size: 23px;

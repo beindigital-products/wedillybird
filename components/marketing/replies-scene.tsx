@@ -89,7 +89,7 @@ export function RepliesScene() {
             </p>
             <h2
               id="replies-title"
-              className="font-display mt-4 max-w-lg text-balance italic"
+              className="font-display mt-4 max-w-lg text-balance"
               style={{
                 fontSize: 'clamp(2rem, 3.4vw, 3rem)',
                 lineHeight: 1.02,
@@ -101,7 +101,7 @@ export function RepliesScene() {
 
             <div className="mt-4 flex items-end gap-4 lg:mt-8">
               <motion.span
-                className="font-display leading-[0.8] text-[color:var(--color-blush-700)] italic tabular-nums"
+                className="font-display leading-[0.8] text-[color:var(--color-blush-700)] tabular-nums"
                 style={{ fontSize: 'clamp(4.5rem, 15vw, 13rem)', letterSpacing: '-0.05em' }}
               >
                 {replied}
@@ -165,7 +165,7 @@ function Bar({
   return (
     <div className="grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-1.5">
       <dt className="text-sm text-[color:var(--color-ink-700)]">{label}</dt>
-      <dd className="font-display text-xl italic tabular-nums">
+      <dd className="font-display text-xl tabular-nums">
         <motion.span>{value}</motion.span>
       </dd>
       <div className="col-span-2 h-[3px] overflow-hidden rounded-full bg-[color:var(--color-border)]">

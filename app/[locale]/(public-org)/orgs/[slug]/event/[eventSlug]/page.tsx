@@ -94,7 +94,7 @@ export default async function PublicOrgEventPage({
           {t('eventEyebrow')}
         </span>
         <h1
-          className="font-display text-balance italic"
+          className="font-display text-balance"
           style={{
             fontSize: 'clamp(2.5rem, 6vw, 4rem)',
             lineHeight: 1.05,

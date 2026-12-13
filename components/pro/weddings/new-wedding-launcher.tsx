@@ -129,7 +129,7 @@ export function NewWeddingLauncher({
                   <span className="font-mono text-[10px] tracking-[0.18em] text-[color:var(--color-muted-foreground)] uppercase">
                     {t('launcher.eyebrow')}
                   </span>
-                  <h2 className="font-display text-xl text-[color:var(--color-foreground)] italic">
+                  <h2 className="font-display text-xl text-[color:var(--color-foreground)]">
                     {t('launcher.newWedding')}
                   </h2>
                 </div>

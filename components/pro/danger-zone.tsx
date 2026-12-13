@@ -362,9 +362,7 @@ function Modal({
             >
               {eyebrow}
             </span>
-            <h3 className="font-display text-xl text-[color:var(--color-foreground)] italic">
-              {title}
-            </h3>
+            <h3 className="font-display text-xl text-[color:var(--color-foreground)]">{title}</h3>
           </div>
           <button
             type="button"

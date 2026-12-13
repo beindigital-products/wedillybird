@@ -320,7 +320,7 @@ function CardFace({
     >
       {/* Nom du couple + poignée */}
       <div className="flex items-start justify-between gap-2.5">
-        <span className="font-display text-[17px] leading-[1.1] tracking-[-0.016em] text-balance text-[color:var(--color-foreground)] italic">
+        <span className="font-display text-[17px] leading-[1.1] tracking-[-0.016em] text-balance text-[color:var(--color-foreground)]">
           <CoupleName name={coupleLabel(client)} />
         </span>
         {showGrip ? (
@@ -637,7 +637,7 @@ export function ClientsBoard({
             {t('eyebrow', { count: totals.count, budget: formatEur(totals.budgetMinor) })}
           </span>
           <h1
-            className="font-display italic"
+            className="font-display"
             style={{
               fontSize: 'clamp(1.9rem, 4vw, 2.75rem)',
               lineHeight: 1.05,

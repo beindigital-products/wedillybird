@@ -84,7 +84,7 @@ export function LandingPricingCards({ defaultCurrency }: Props) {
           </motion.span>
           <motion.h2
             variants={scrollReveal}
-            className="font-display text-balance italic"
+            className="font-display text-balance"
             style={{
               fontSize: 'clamp(2rem, 5vw, 3.5rem)',
               lineHeight: 1.05,
@@ -156,7 +156,7 @@ export function LandingPricingCards({ defaultCurrency }: Props) {
 
                 <div className="flex flex-col gap-1.5">
                   <h3
-                    className="font-display text-3xl italic sm:text-4xl"
+                    className="font-display text-3xl sm:text-4xl"
                     style={{ letterSpacing: '-0.022em', lineHeight: 1.05 }}
                   >
                     {t(`pricing.${tier}.name`)}
@@ -172,8 +172,8 @@ export function LandingPricingCards({ defaultCurrency }: Props) {
                     className="font-display tabular-nums"
                     style={{
                       fontSize: priceFontSizeClamp(price, 'card'),
-                      fontStyle: 'italic',
-                      fontWeight: 300,
+                      fontStyle: 'normal',
+                      fontWeight: 400,
                       letterSpacing: '-0.025em',
                       lineHeight: 1,
                       color: 'var(--color-ink-900)',
@@ -192,7 +192,7 @@ export function LandingPricingCards({ defaultCurrency }: Props) {
                       <li className="-mx-1 rounded-lg border border-dashed border-[color:var(--color-gold-300)] bg-[color:var(--color-blush-50)] px-3 py-2">
                         <span
                           aria-hidden
-                          className="font-display mr-2 text-[color:var(--color-gold-700)] italic"
+                          className="font-display mr-2 text-[color:var(--color-gold-700)]"
                         >
                           +
                         </span>
@@ -283,7 +283,7 @@ export function LandingPricingCards({ defaultCurrency }: Props) {
               </span>
               <div className="flex flex-col gap-1.5">
                 <p
-                  className="font-display text-xl text-[color:var(--color-ink-900)] italic sm:text-2xl"
+                  className="font-display text-xl text-[color:var(--color-ink-900)] sm:text-2xl"
                   style={{ letterSpacing: '-0.018em' }}
                 >
                   {t('pricing.upsellTitle')}

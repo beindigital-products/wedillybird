@@ -234,7 +234,7 @@ function FaceSearchModalInner({ onClose, onResult, search }: FaceSearchModalProp
         <header className="flex flex-col gap-1 pr-9">
           <h2
             id={titleId}
-            className="font-display text-balance italic"
+            className="font-display text-balance"
             style={{
               fontSize: 'clamp(1.5rem, 4vw, 1.875rem)',
               lineHeight: 1.15,

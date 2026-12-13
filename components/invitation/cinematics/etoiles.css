@@ -315,7 +315,7 @@
 .st-name {
   display: block;
   max-width: 330px;
-  font-family: var(--font-display);
+  font-family: var(--font-stationery);
   font-style: italic;
   font-weight: 500;
   font-size: 40px;
@@ -334,7 +334,7 @@
   transition-delay: 0.7s;
 }
 .st-amp {
-  font-family: var(--font-display);
+  font-family: var(--font-stationery);
   font-style: italic;
   font-size: 17px;
   color: var(--c-glow);
@@ -444,7 +444,7 @@
   top: 27px;
   transform: translate(-50%, -50%);
   z-index: 2;
-  font-family: var(--font-display);
+  font-family: var(--font-stationery);
   font-style: italic;
   font-weight: 500;
   font-size: 21px;

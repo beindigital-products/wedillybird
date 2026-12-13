@@ -43,7 +43,7 @@ export function ProsHeroWindow() {
       <div className="overflow-hidden rounded-[22px] border border-[color:var(--color-border)] bg-[color:var(--color-ivory-50)] shadow-[0_30px_80px_-30px_oklch(48%_0.085_22/35%)]">
         {/* Barre de l'agence : son nom et ses mariages en cours */}
         <div className="flex h-12 items-center gap-4 border-b border-[color:var(--color-border)] bg-[color:var(--color-ivory-100)] px-5">
-          <span className="font-display shrink-0 text-lg text-[color:var(--color-ink-900)] italic">
+          <span className="font-display shrink-0 text-lg text-[color:var(--color-ink-900)]">
             {t('agency')}
           </span>
           <span className="h-5 w-px shrink-0 bg-[color:var(--color-border)]" />

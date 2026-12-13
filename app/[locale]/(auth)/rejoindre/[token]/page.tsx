@@ -60,7 +60,7 @@ export default async function PartnerInvitePage({
     return (
       <div className="flex flex-col items-center gap-6 text-center">
         <h1
-          className="font-display text-balance italic"
+          className="font-display text-balance"
           style={{ fontSize: 'clamp(1.5rem, 3vw, 2rem)', lineHeight: 1.1 }}
         >
           {t('deadTitle')}
@@ -107,7 +107,7 @@ export default async function PartnerInvitePage({
           {t('eyebrow')}
         </span>
         <h1
-          className="font-display text-balance italic"
+          className="font-display text-balance"
           style={{
             fontSize: 'clamp(1.875rem, 3.5vw, 2.5rem)',
             lineHeight: 1.05,

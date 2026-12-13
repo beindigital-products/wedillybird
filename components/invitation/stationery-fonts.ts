@@ -1,8 +1,8 @@
 import { Cormorant_Garamond, Playfair_Display } from 'next/font/google';
 import type { StationeryType } from '@/lib/invitation/stationery';
 
-// Typographies alternatives de la papeterie. Bodoni Moda reste la police
-// display du site (layout) : rien à charger pour elle. Pas de preload : la
+// Typographies alternatives de la papeterie. Bodoni Moda (--font-bodoni,
+// chargée par le layout) est la police par défaut : rien à charger pour elle. Pas de preload : la
 // police n'est téléchargée que si un couple l'a choisie.
 const cormorant = Cormorant_Garamond({
   variable: '--font-st-cormorant',

@@ -82,7 +82,7 @@ export default async function CoupleEventPage({
       <span className="font-mono text-[10px] tracking-[0.16em] text-[color:var(--color-ink-500)] uppercase">
         {label}
       </span>
-      <span className="font-display text-2xl text-[color:var(--color-ink-900)] italic tabular-nums">
+      <span className="font-display text-2xl text-[color:var(--color-ink-900)] tabular-nums">
         {value}
       </span>
     </div>
@@ -97,7 +97,7 @@ export default async function CoupleEventPage({
             {t('eventEyebrow')}
           </span>
           <h1
-            className="font-display text-balance italic"
+            className="font-display text-balance"
             style={{
               fontSize: 'clamp(2rem, 4.5vw, 3.25rem)',
               lineHeight: 1.05,
@@ -145,7 +145,7 @@ export default async function CoupleEventPage({
               strokeWidth={1.9}
               aria-hidden
             />
-            <h2 className="font-display text-xl text-[color:var(--color-ink-900)] italic">
+            <h2 className="font-display text-xl text-[color:var(--color-ink-900)]">
               {t('guestsTitle')}
             </h2>
           </div>
@@ -182,7 +182,7 @@ export default async function CoupleEventPage({
               strokeWidth={1.9}
               aria-hidden
             />
-            <h2 className="font-display text-xl text-[color:var(--color-ink-900)] italic">
+            <h2 className="font-display text-xl text-[color:var(--color-ink-900)]">
               {t('paymentsTitle')}
             </h2>
           </div>

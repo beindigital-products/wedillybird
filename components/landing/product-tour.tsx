@@ -121,7 +121,7 @@ export function ToolsTour({
               animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
               exit={{ opacity: 0, y: -80, filter: 'blur(8px)' }}
               transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="font-display pointer-events-none absolute right-[-2vw] bottom-[-6vh] leading-none text-[color:var(--color-gold-300)] italic select-none"
+              className="font-display pointer-events-none absolute right-[-2vw] bottom-[-6vh] leading-none text-[color:var(--color-gold-300)] select-none"
               style={{ fontSize: '42vh', letterSpacing: '-0.06em', opacity: 0.5 }}
             >
               {String(activeIdx + 1).padStart(2, '0')}
@@ -142,7 +142,7 @@ export function ToolsTour({
               {t('eyebrow')}
             </span>
             <h2
-              className="font-display text-balance italic"
+              className="font-display text-balance"
               style={{
                 fontSize: pinned ? 'clamp(2rem, 3.6vw, 3rem)' : 'clamp(2.25rem, 5vw, 3.75rem)',
                 lineHeight: 1.02,
@@ -206,7 +206,7 @@ export function ToolsTour({
                         </span>
                         <span
                           className={cn(
-                            'lg:font-display text-sm whitespace-nowrap transition-[font-size,color] duration-500 lg:leading-tight lg:italic',
+                            'lg:font-display lg: text-sm whitespace-nowrap transition-[font-size,color] duration-500 lg:leading-tight',
                             pinned
                               ? on
                                 ? 'lg:text-[2.25rem]'

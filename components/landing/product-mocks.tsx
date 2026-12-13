@@ -165,7 +165,7 @@ export function SeatingPanel({ step, className }: { step: number; className?: st
               y={table.cy + 5}
               textAnchor="middle"
               fontSize="14"
-              fontStyle="italic"
+              fontStyle=""
               fontFamily="var(--font-display)"
               fill="oklch(28% 0.02 28)"
             >
@@ -291,7 +291,7 @@ export function Stat({
       <p className="text-xs text-[color:var(--color-ink-500)]">{label}</p>
       <p
         className={cn(
-          'font-display text-[2rem] leading-tight italic tabular-nums',
+          'font-display text-[2rem] leading-tight tabular-nums',
           tone === 'gold' && 'text-[color:var(--color-gold-700)]',
           tone === 'blush' && 'text-[color:var(--color-blush-700)]',
         )}
@@ -334,7 +334,7 @@ export function DayOfCard({ step = 0, className }: { step?: number; className?: 
       <p className="font-mono text-[10px] tracking-[0.24em] text-[color:var(--color-gold-700)] uppercase">
         {t('dayOf.label')}
       </p>
-      <p className="font-display mt-1 text-3xl text-[color:var(--color-ink-900)] italic tabular-nums">
+      <p className="font-display mt-1 text-3xl text-[color:var(--color-ink-900)] tabular-nums">
         {DEMO.arrived + step}{' '}
         <span className="text-base text-[color:var(--color-ink-500)]">
           {t('dayOf.arrived', { total: DEMO.expected })}

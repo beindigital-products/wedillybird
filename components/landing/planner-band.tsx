@@ -37,7 +37,7 @@ export function LandingPlannerBand() {
             </motion.span>
             <motion.h2
               variants={scrollReveal}
-              className="font-display text-balance italic"
+              className="font-display text-balance"
               style={{
                 fontSize: 'clamp(1.75rem, 3.6vw, 2.75rem)',
                 lineHeight: 1.05,

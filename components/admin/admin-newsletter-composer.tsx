@@ -133,7 +133,7 @@ export function AdminNewsletterComposer({
     <div className="flex flex-col gap-6">
       <section className="flex flex-col gap-4 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5">
         <div>
-          <h2 className="font-display text-lg italic">Composer une newsletter</h2>
+          <h2 className="font-display text-lg">Composer une newsletter</h2>
           <p className="text-sm text-[color:var(--color-muted-foreground)]">
             Envoyée via AWS SES aux <strong>{activeCount}</strong> abonné
             {activeCount > 1 ? 's' : ''} actif{activeCount > 1 ? 's' : ''}. Un lien de

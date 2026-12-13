@@ -68,7 +68,7 @@ export function WhiteLabelForm({
     <section className="flex flex-col gap-4 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6">
       <div className="flex flex-col gap-1">
         <div className="flex items-center gap-2">
-          <h2 className="font-display text-xl text-[color:var(--color-foreground)] italic">
+          <h2 className="font-display text-xl text-[color:var(--color-foreground)]">
             {t('whiteLabel.title')}
           </h2>
           {!isAgency ? (

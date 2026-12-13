@@ -101,7 +101,7 @@ export function CinemaRoom({ audience }: { audience: 'couples' | 'pros' }) {
             {t('eyebrow')}
           </span>
           <h2
-            className="font-display text-balance italic"
+            className="font-display text-balance"
             style={{
               fontSize: 'clamp(2.25rem, 3.6vw, 3.25rem)',
               lineHeight: 1,
@@ -191,7 +191,7 @@ export function CinemaRoom({ audience }: { audience: 'couples' | 'pros' }) {
                       </span>
                       <span
                         className={cn(
-                          'font-display text-xl whitespace-nowrap italic transition-colors lg:text-2xl',
+                          'font-display text-xl whitespace-nowrap transition-colors lg:text-2xl',
                           on ? 'text-white' : 'text-white/65 group-hover:text-white/90',
                         )}
                       >

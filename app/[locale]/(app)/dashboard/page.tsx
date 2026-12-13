@@ -89,7 +89,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
           </span>
           <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
             <h1
-              className="font-display text-balance italic"
+              className="font-display text-balance"
               style={{
                 fontSize: 'clamp(2rem, 4.5vw, 3rem)',
                 lineHeight: 1.05,
@@ -119,7 +119,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
 
         {coupleWeddings.length > 0 ? (
           <section className="mb-10 flex flex-col gap-4">
-            <h2 className="font-display text-xl text-[color:var(--color-ink-900)] italic">
+            <h2 className="font-display text-xl text-[color:var(--color-ink-900)]">
               Vos mariages avec votre agence
             </h2>
             <ul className="grid gap-3 sm:grid-cols-2">
@@ -129,7 +129,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                     href={`/espace-couple/${w._id}`}
                     className="focus-ring flex flex-col gap-1 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 transition-colors hover:border-[color:var(--color-blush-400)]"
                   >
-                    <span className="font-display text-xl text-[color:var(--color-ink-900)] italic">
+                    <span className="font-display text-xl text-[color:var(--color-ink-900)]">
                       {w.coupleNames.partnerA} &amp; {w.coupleNames.partnerB}
                     </span>
                     <span className="font-mono text-[10px] tracking-[0.16em] text-[color:var(--color-ink-500)] uppercase">
@@ -186,7 +186,7 @@ async function EmptyState() {
       </span>
       <div className="flex flex-col gap-3">
         <h2
-          className="font-display text-balance italic"
+          className="font-display text-balance"
           style={{
             fontSize: 'clamp(1.5rem, 2.5vw, 2rem)',
             lineHeight: 1.15,

@@ -69,7 +69,7 @@ export default async function TemplatesPage({ params }: { params: Promise<{ loca
             <div className="mb-6 inline-flex items-center justify-center rounded-2xl bg-[color:var(--color-blush-50)] p-3 text-[color:var(--color-blush-600)]">
               <Sparkles className="h-6 w-6" />
             </div>
-            <h1 className="font-display text-4xl leading-tight text-[color:var(--color-ink-900)] italic lg:text-5xl">
+            <h1 className="font-display text-4xl leading-tight text-[color:var(--color-ink-900)] lg:text-5xl">
               {t('templates.title')}
             </h1>
             <p className="mt-6 text-lg leading-relaxed text-[color:var(--color-ink-500)]">

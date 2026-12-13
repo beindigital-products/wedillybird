@@ -51,7 +51,7 @@ export default async function ProPlanningPage({
               <ListChecks className="h-5 w-5" strokeWidth={1.7} />
             </span>
             <h1
-              className="font-display italic"
+              className="font-display"
               style={{
                 fontSize: 'clamp(1.9rem, 4vw, 2.75rem)',
                 letterSpacing: '-0.022em',

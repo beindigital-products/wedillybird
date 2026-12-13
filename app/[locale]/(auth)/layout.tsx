@@ -77,7 +77,7 @@ function AuthAside() {
           {tAuth('tagline')}
         </span>
         <p
-          className="font-display text-balance text-white italic"
+          className="font-display text-balance text-white"
           style={{
             fontSize: 'clamp(1.75rem, 3vw, 2.5rem)',
             lineHeight: 1.05,

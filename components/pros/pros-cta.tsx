@@ -51,7 +51,7 @@ export function ProsCta() {
         </div>
 
         <h2
-          className="font-display mx-auto max-w-3xl text-balance italic"
+          className="font-display mx-auto max-w-3xl text-balance"
           style={{
             fontSize: 'clamp(2.25rem, 5.5vw, 4rem)',
             lineHeight: 1.02,

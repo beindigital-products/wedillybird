@@ -588,7 +588,7 @@
 .t-name {
   display: block;
   max-width: 240px;
-  font-family: var(--font-display);
+  font-family: var(--font-stationery);
   font-style: italic;
   font-weight: 500;
   font-size: 31px;
@@ -1027,7 +1027,7 @@
   transform: translateY(0);
 }
 .t-cdc b {
-  font-family: var(--font-display);
+  font-family: var(--font-stationery);
   font-style: italic;
   font-weight: 500;
   font-size: 29px;

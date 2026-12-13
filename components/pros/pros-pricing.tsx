@@ -58,7 +58,7 @@ export function ProsPricing({ defaultCurrency }: { defaultCurrency: Currency }) 
             </motion.span>
             <motion.h2
               variants={scrollReveal}
-              className="font-display text-balance italic"
+              className="font-display text-balance"
               style={{
                 fontSize: 'clamp(1.75rem, 4vw, 2.75rem)',
                 lineHeight: 1.05,
@@ -87,7 +87,7 @@ export function ProsPricing({ defaultCurrency }: { defaultCurrency: Currency }) 
                       <th
                         key={tier}
                         className={[
-                          'font-display px-5 py-4 text-right text-base italic',
+                          'font-display px-5 py-4 text-right text-base',
                           tier === 'business'
                             ? 'bg-[color:var(--color-blush-50)] text-[color:var(--color-blush-700)]'
                             : 'text-[color:var(--color-ink-900)]',

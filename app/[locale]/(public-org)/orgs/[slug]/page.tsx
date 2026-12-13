@@ -32,7 +32,7 @@ export default async function PublicOrgHomePage({
   return (
     <section className="container-page flex flex-col items-center gap-4 py-20 text-center">
       <h1
-        className="font-display text-4xl italic md:text-5xl"
+        className="font-display text-4xl md:text-5xl"
         style={{ color: 'var(--brand-primary, var(--color-foreground))' }}
       >
         {org.name}

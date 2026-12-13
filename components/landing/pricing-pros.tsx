@@ -165,7 +165,7 @@ export function LandingPricingPros({
           >
             <motion.h2
               variants={scrollReveal}
-              className="font-display text-balance italic"
+              className="font-display text-balance"
               style={{
                 fontSize: 'clamp(2rem, 5vw, 3.5rem)',
                 lineHeight: 1.05,
@@ -300,7 +300,7 @@ export function LandingPricingPros({
               {/* Tier name + description */}
               <div className="flex flex-col gap-1.5">
                 <h3
-                  className="font-display text-3xl italic sm:text-4xl"
+                  className="font-display text-3xl sm:text-4xl"
                   style={{ letterSpacing: '-0.022em', lineHeight: 1.05 }}
                 >
                   {tPlans(`pro.tiers.${tier}` as const)}
@@ -317,7 +317,7 @@ export function LandingPricingPros({
                     className="font-display tabular-nums"
                     style={{
                       fontSize: priceFontSizeClamp(getMonthlyEquivalentLabel(tier), 'card-compact'),
-                      fontStyle: 'italic',
+                      fontStyle: '',
                       fontWeight: 300,
                       letterSpacing: '-0.025em',
                       lineHeight: 1,
@@ -415,12 +415,12 @@ export function LandingPricingPros({
               <div className="flex flex-1 flex-col gap-1.5">
                 <div className="flex flex-wrap items-baseline gap-3">
                   <p
-                    className="font-display text-xl text-[color:var(--color-ink-900)] italic sm:text-2xl"
+                    className="font-display text-xl text-[color:var(--color-ink-900)] sm:text-2xl"
                     style={{ letterSpacing: '-0.018em' }}
                   >
                     {tPlans('pro.tiers.payg')}
                   </p>
-                  <span className="font-display text-lg text-[color:var(--color-ink-900)] italic">
+                  <span className="font-display text-lg text-[color:var(--color-ink-900)]">
                     {paygLabel}
                     <span className="ml-1 text-sm font-normal text-[color:var(--color-ink-500)] not-italic">
                       {tPlans('pro.billing.perEvent')}

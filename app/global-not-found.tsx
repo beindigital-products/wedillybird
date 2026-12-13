@@ -1,5 +1,5 @@
 import './globals.css';
-import { Bodoni_Moda, Geist } from 'next/font/google';
+import { Fraunces, Geist } from 'next/font/google';
 import type { Metadata } from 'next';
 
 /**
@@ -9,10 +9,10 @@ import type { Metadata } from 'next';
  * Les 404 internes à une langue passent par `app/[locale]/not-found.tsx`.
  */
 const geist = Geist({ variable: '--font-sans', subsets: ['latin'], display: 'swap' });
-const bodoni = Bodoni_Moda({
-  variable: '--font-display',
-  weight: ['400', '500', '600'],
-  style: ['italic'],
+const fraunces = Fraunces({
+  variable: '--font-fraunces',
+  axes: ['SOFT', 'WONK', 'opsz'],
+  style: ['normal'],
   subsets: ['latin'],
   display: 'swap',
 });
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 
 export default function GlobalNotFound() {
   return (
-    <html lang="fr" className={`${geist.variable} ${bodoni.variable} h-full antialiased`}>
+    <html lang="fr" className={`${geist.variable} ${fraunces.variable} h-full antialiased`}>
       <body className="bg-background text-foreground flex min-h-full flex-col font-sans">
         <main
           id="main-content"
@@ -37,7 +37,7 @@ export default function GlobalNotFound() {
             Erreur 404
           </span>
           <h1
-            className="font-display max-w-xl text-balance italic"
+            className="font-display max-w-xl text-balance"
             style={{
               fontSize: 'clamp(2.25rem, 6vw, 4rem)',
               lineHeight: 1,

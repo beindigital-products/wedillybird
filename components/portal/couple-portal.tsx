@@ -336,7 +336,7 @@ function Dashboard({
           {t('eyebrow')}
         </span>
         <h1
-          className="font-display italic"
+          className="font-display"
           style={{
             fontSize: 'clamp(2rem, 6vw, 3.25rem)',
             lineHeight: 1.05,
@@ -359,7 +359,7 @@ function Dashboard({
           className="mt-2 inline-flex items-baseline gap-2 rounded-full px-5 py-2"
           style={{ background: 'color-mix(in oklab, var(--brand) 12%, transparent)' }}
         >
-          <span className="font-display text-3xl italic" style={{ color: 'var(--brand)' }}>
+          <span className="font-display text-3xl" style={{ color: 'var(--brand)' }}>
             {t('countdown', { days: couple.jminus })}
           </span>
           <span className="text-xs text-[color:var(--color-muted-foreground)]">
@@ -401,7 +401,7 @@ function Dashboard({
 
       {/* À vous de jouer */}
       <section className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6">
-        <h2 className="font-display text-lg italic">{t('yourTurn.title')}</h2>
+        <h2 className="font-display text-lg">{t('yourTurn.title')}</h2>
         {coupleTasks.length === 0 ? (
           <p className="text-sm text-[color:var(--color-muted-foreground)]">
             {t('yourTurn.empty')}
@@ -497,7 +497,7 @@ function PageTitle({ eyebrow, title }: { eyebrow: string; title: string }) {
       <span className="font-mono text-[10px] tracking-[0.24em] text-[color:var(--color-muted-foreground)] uppercase">
         {eyebrow}
       </span>
-      <h1 className="font-display text-3xl italic" style={{ letterSpacing: '-0.02em' }}>
+      <h1 className="font-display text-3xl" style={{ letterSpacing: '-0.02em' }}>
         {title}
       </h1>
     </header>
@@ -522,7 +522,7 @@ function PortalPlanning({ tasks, progressPct }: { tasks: PortalTask[]; progressP
     <div className="flex flex-col gap-5">
       <PageTitle eyebrow={t('eyebrow')} title={t('planning.title')} />
       <div className="flex items-center gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5">
-        <span className="font-display text-3xl italic" style={{ color: 'var(--brand)' }}>
+        <span className="font-display text-3xl" style={{ color: 'var(--brand)' }}>
           {progressPct} %
         </span>
         <div className="flex flex-1 flex-col gap-1.5">
@@ -545,7 +545,7 @@ function PortalPlanning({ tasks, progressPct }: { tasks: PortalTask[]; progressP
             className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5"
           >
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-lg italic">{p.label}</h2>
+              <h2 className="font-display text-lg">{p.label}</h2>
               <span className="font-mono text-[11px] text-[color:var(--color-muted-foreground)] tabular-nums">
                 {done}/{p.items.length}
               </span>
@@ -857,7 +857,7 @@ function PortalGallery({ jminus }: { jminus: number }) {
           >
             <ImageIcon className="h-6 w-6" strokeWidth={1.7} aria-hidden />
           </span>
-          <h2 className="font-display text-xl italic">{t('gallery.soonTitle')}</h2>
+          <h2 className="font-display text-xl">{t('gallery.soonTitle')}</h2>
           <p className="max-w-sm text-sm text-[color:var(--color-muted-foreground)]">
             {t('gallery.soonBody')}
           </p>
@@ -956,7 +956,7 @@ function ComingSoon({ label, backHref }: { label: string; backHref: string }) {
       >
         <Heart className="h-6 w-6" strokeWidth={1.7} aria-hidden />
       </span>
-      <h2 className="font-display text-xl italic">{label}</h2>
+      <h2 className="font-display text-xl">{label}</h2>
       <p className="max-w-sm text-sm text-[color:var(--color-muted-foreground)]">
         {t('comingSoon.body')}
       </p>

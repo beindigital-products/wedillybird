@@ -97,7 +97,7 @@ function WeddingsScene() {
               {t(`panels.alerts.${w.alert}`)}
             </span>
             <div className="absolute inset-x-3 bottom-3 text-white">
-              <p className="font-display text-xl leading-tight italic">{w.couple}</p>
+              <p className="font-display text-xl leading-tight">{w.couple}</p>
               <p className="mt-0.5 text-[11px] text-white/75">
                 {t(`panels.dates.${w.key}`)} ·{' '}
                 {t('panels.replied', { replied: w.replied, guests: w.guests })}

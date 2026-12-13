@@ -47,7 +47,7 @@ export function ProsHero() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: EASE_OUT_QUINT, delay: 0.05 }}
-              className="font-display text-balance italic"
+              className="font-display text-balance"
               style={{
                 fontSize: 'clamp(2.5rem, 6vw, 4.25rem)',
                 lineHeight: 1.0,

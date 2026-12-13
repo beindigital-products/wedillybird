@@ -100,7 +100,7 @@ export function HeroPhone() {
 
       {/* Compteur de réponses */}
       <div className="absolute -top-5 left-1/2 -translate-x-1/2 rounded-full border border-[color:var(--color-border)] bg-white/95 px-4 py-1.5 text-xs whitespace-nowrap text-[color:var(--color-ink-900)] shadow-[var(--shadow-lifted)] backdrop-blur">
-        <span className="font-display text-base italic tabular-nums">{count}</span>{' '}
+        <span className="font-display text-base tabular-nums">{count}</span>{' '}
         {t('counter', { total: 120 })}
       </div>
 

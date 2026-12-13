@@ -62,7 +62,7 @@ export function ProsJourney() {
               {t('eyebrow')}
             </span>
             <h2
-              className="font-display text-balance italic"
+              className="font-display text-balance"
               style={{
                 fontSize: 'clamp(2rem, 4vw, 3.25rem)',
                 lineHeight: 1.03,
@@ -120,13 +120,13 @@ export function ProsJourney() {
                 />
                 <span
                   aria-hidden
-                  className="font-display absolute top-4 left-5 text-6xl leading-none text-white/90 italic"
+                  className="font-display absolute top-4 left-5 text-6xl leading-none text-white/90"
                   style={{ letterSpacing: '-0.04em' }}
                 >
                   {step}
                 </span>
                 <div className="absolute inset-x-5 bottom-5 text-white">
-                  <h3 className="font-display text-2xl leading-tight italic sm:text-3xl">
+                  <h3 className="font-display text-2xl leading-tight sm:text-3xl">
                     {t(`steps.${step}.title`)}
                   </h3>
                   <p className="mt-1.5 text-sm text-white/80">{t(`steps.${step}.detail`)}</p>

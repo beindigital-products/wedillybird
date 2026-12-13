@@ -91,7 +91,7 @@ export function LandingManifesto() {
               </span>
               <h2
                 id="manifesto-title"
-                className="font-display mt-5 text-balance italic"
+                className="font-display mt-5 text-balance"
                 style={{
                   fontSize: 'clamp(2rem, 4.6vw, 4rem)',
                   lineHeight: 1,
@@ -144,7 +144,7 @@ export function LandingManifesto() {
                     className="flex items-center justify-between border-b border-[color:var(--color-border)] px-5"
                     style={{ height: HEADER - 8 }}
                   >
-                    <span className="font-display text-lg italic">{t('list.title')}</span>
+                    <span className="font-display text-lg">{t('list.title')}</span>
                     <span className="font-mono text-[10px] tracking-[0.24em] text-[color:var(--color-ink-500)] uppercase">
                       {t('list.count')}
                     </span>
@@ -180,12 +180,12 @@ export function LandingManifesto() {
         >
           <span
             aria-hidden
-            className="font-display block text-6xl text-[color:var(--color-gold-500)] italic"
+            className="font-display block text-6xl text-[color:var(--color-gold-500)]"
           >
             &ldquo;
           </span>
           <blockquote
-            className="font-display mx-auto mt-2 text-balance italic"
+            className="font-display mx-auto mt-2 text-balance"
             style={{
               fontSize: 'clamp(1.75rem, 4.5vw, 3rem)',
               lineHeight: 1.15,
@@ -275,7 +275,7 @@ function Piece({
         style={{ opacity: rowOpacity }}
         className="absolute inset-x-3 inset-y-0 flex items-center gap-3 border-b border-[color:var(--color-border)] px-2"
       >
-        <span className="font-display min-w-0 flex-1 truncate text-lg italic">{name}</span>
+        <span className="font-display min-w-0 flex-1 truncate text-lg">{name}</span>
         <span className="hidden truncate text-xs text-[color:var(--color-ink-500)] sm:inline">
           {detail}
         </span>

@@ -48,7 +48,7 @@ export function ProShell({ children, nav, orgName, orgPrimaryColor, userName }: 
               {orgName ? (
                 <Link
                   href="/pro/dashboard"
-                  className="font-display inline-flex items-center gap-2 text-xl tracking-tight text-[color:var(--color-foreground)] italic"
+                  className="font-display inline-flex items-center gap-2 text-xl tracking-tight text-[color:var(--color-foreground)]"
                 >
                   <span
                     aria-hidden

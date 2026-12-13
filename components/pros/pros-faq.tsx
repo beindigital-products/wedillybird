@@ -34,7 +34,7 @@ export function ProsFaq() {
           </motion.span>
           <motion.h2
             variants={scrollReveal}
-            className="font-display text-balance italic"
+            className="font-display text-balance"
             style={{
               fontSize: 'clamp(1.875rem, 4.5vw, 3rem)',
               lineHeight: 1.05,
@@ -57,7 +57,7 @@ export function ProsFaq() {
                     aria-expanded={isOpen}
                     className="focus-ring flex w-full items-center justify-between gap-4 py-5 text-left"
                   >
-                    <span className="font-display text-lg text-[color:var(--color-ink-900)] italic sm:text-xl">
+                    <span className="font-display text-lg text-[color:var(--color-ink-900)] sm:text-xl">
                       {t(`faq.items.${key}.q` as Parameters<typeof t>[0])}
                     </span>
                     <Plus

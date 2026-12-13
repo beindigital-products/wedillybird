@@ -152,7 +152,7 @@ export function MobileMenu({ variant = 'landing' }: { variant?: 'landing' | 'pro
                 });
                 setOpen(false);
               }}
-              className="focus-ring font-display rounded-2xl px-4 py-4 text-2xl text-[color:var(--color-ink-900)] italic [@media(hover:hover)]:hover:bg-[color:var(--color-ivory-200)]"
+              className="focus-ring font-display rounded-2xl px-4 py-4 text-2xl text-[color:var(--color-ink-900)] [@media(hover:hover)]:hover:bg-[color:var(--color-ivory-200)]"
             >
               {labelFor(item.labelKey)}
             </Link>

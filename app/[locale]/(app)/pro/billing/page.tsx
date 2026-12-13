@@ -284,7 +284,7 @@ export default async function ProBillingPage({
             {tBilling('eyebrow')}
           </span>
           <h1
-            className="font-display text-balance italic"
+            className="font-display text-balance"
             style={{
               fontSize: 'clamp(2rem, 4.5vw, 3rem)',
               lineHeight: 1.05,
@@ -327,7 +327,7 @@ export default async function ProBillingPage({
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="flex flex-col gap-2.5">
                 <div className="flex flex-wrap items-center gap-3">
-                  <h3 className="font-display text-2xl text-[color:var(--color-foreground)] italic">
+                  <h3 className="font-display text-2xl text-[color:var(--color-foreground)]">
                     {SUBSCRIPTION_TIER_PRICES[currentTier].label}
                   </h3>
                   {statusCfg ? (
@@ -347,7 +347,7 @@ export default async function ProBillingPage({
                   ) : null}
                 </div>
                 <span className="flex items-baseline gap-1.5">
-                  <span className="font-display text-3xl text-[color:var(--color-foreground)] italic tabular-nums">
+                  <span className="font-display text-3xl text-[color:var(--color-foreground)] tabular-nums">
                     {formatPrice(SUBSCRIPTION_TIER_PRICES[currentTier].amountMinor, locale)}
                   </span>
                   <span className="text-sm text-[color:var(--color-muted-foreground)]">
@@ -412,7 +412,7 @@ export default async function ProBillingPage({
           </section>
         ) : (
           <section className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-7">
-            <span className="font-display text-xl text-[color:var(--color-foreground)] italic">
+            <span className="font-display text-xl text-[color:var(--color-foreground)]">
               {tBilling('noSubscription')}
             </span>
             {canManageBilling ? (
@@ -469,7 +469,7 @@ export default async function ProBillingPage({
                 strokeWidth={2}
                 aria-hidden
               />
-              <h3 className="font-display text-lg italic" style={{ letterSpacing: '-0.018em' }}>
+              <h3 className="font-display text-lg" style={{ letterSpacing: '-0.018em' }}>
                 Pay-as-you-go
               </h3>
               {paygCredits.credits > 0 ? (
@@ -506,7 +506,7 @@ export default async function ProBillingPage({
               Pay-as-you-go
             </span>
             <h3
-              className="font-display italic"
+              className="font-display"
               style={{
                 fontSize: 'clamp(1.125rem, 1.6vw, 1.375rem)',
                 letterSpacing: '-0.018em',
@@ -583,7 +583,7 @@ export default async function ProBillingPage({
                 {tp('billingSubscriptionEyebrow')}
               </span>
               <h3
-                className="font-display italic"
+                className="font-display"
                 style={{
                   fontSize: 'clamp(1.125rem, 1.6vw, 1.375rem)',
                   letterSpacing: '-0.018em',

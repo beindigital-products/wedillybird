@@ -49,7 +49,7 @@ export function ProsCoupleView() {
           </motion.span>
           <motion.h2
             variants={scrollReveal}
-            className="font-display text-balance italic"
+            className="font-display text-balance"
             style={{
               fontSize: 'clamp(2rem, 5vw, 3.5rem)',
               lineHeight: 1.03,
@@ -137,7 +137,7 @@ export function ProsCoupleView() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.3 }}
-                  className="font-display text-lg italic"
+                  className="font-display text-lg"
                 >
                   {brand.name}
                 </motion.span>
@@ -147,7 +147,7 @@ export function ProsCoupleView() {
               </span>
             </div>
             <div className="flex flex-col gap-4 p-5 text-[13px] text-[color:var(--color-ink-900)]">
-              <p className="font-display text-2xl italic">{t('couple.hello')}</p>
+              <p className="font-display text-2xl">{t('couple.hello')}</p>
               <div>
                 <div className="mb-1.5 flex justify-between text-xs text-[color:var(--color-ink-500)]">
                   <span>{t('couple.replies')}</span>
@@ -179,7 +179,7 @@ export function ProsCoupleView() {
               >
                 {t('invite.from', { agency: brand.name })}
               </span>
-              <p className="font-display text-2xl leading-tight text-[color:var(--color-ink-900)] italic">
+              <p className="font-display text-2xl leading-tight text-[color:var(--color-ink-900)]">
                 Camille
                 <br />
                 &amp; Hugo

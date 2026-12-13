@@ -100,7 +100,7 @@ export default async function ProWeddingsPage({
               {t('weddingsCount', { count: events.length })}
             </span>
             <h1
-              className="font-display italic"
+              className="font-display"
               style={{
                 fontSize: 'clamp(1.9rem, 4vw, 2.75rem)',
                 lineHeight: 1.05,
@@ -143,7 +143,7 @@ export default async function ProWeddingsPage({
                   >
                     <div className="flex items-start justify-between gap-3">
                       <h3
-                        className="font-display italic"
+                        className="font-display"
                         style={{
                           fontSize: 'clamp(1.125rem, 1.6vw, 1.375rem)',
                           lineHeight: 1.15,

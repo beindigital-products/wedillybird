@@ -195,7 +195,7 @@ export function ClientDetail({
                 ? t('detailEyebrowAssigned', { name: client.assigneeName })
                 : t('detailEyebrowUnassigned')}
             </span>
-            <h2 className="font-display text-xl leading-tight text-[color:var(--color-foreground)] italic">
+            <h2 className="font-display text-xl leading-tight text-[color:var(--color-foreground)]">
               {client.partnerA}{' '}
               {client.partnerB ? (
                 <>
@@ -325,7 +325,7 @@ export function ClientDetail({
                     <Heart className="h-5 w-5" strokeWidth={1.7} />
                   </span>
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="font-display text-base text-[color:var(--color-foreground)] italic">
+                    <span className="font-display text-base text-[color:var(--color-foreground)]">
                       {coupleLabel(client)}
                     </span>
                     <Link
