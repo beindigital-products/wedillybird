@@ -62,7 +62,7 @@ export default async function LegalNoticePage({ params }: { params: Promise<{ lo
     LEGAL_ENTITY.rcsCity
       ? t('rcs', { city: LEGAL_ENTITY.rcsCity, value: formatSiren(LEGAL_ENTITY.siren) })
       : null,
-    t('vat', { value: LEGAL_ENTITY.vatNumber }),
+    LEGAL_ENTITY.vatNumber ? t('vat', { value: LEGAL_ENTITY.vatNumber }) : null,
     t('contact', { value: LEGAL_ENTITY.contactEmail }),
   ]
     .filter((line): line is string => Boolean(line))

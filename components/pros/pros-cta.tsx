@@ -3,8 +3,9 @@
 import { motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { ArrowRight, Sparkles } from 'lucide-react';
-import { Link } from '@/i18n/navigation';
 import { buttonVariants } from '@/components/ui/button';
+import { SmartLink } from '@/components/ui/smart-link';
+import { DEMO_HREF } from '@/lib/marketing/demo-booking';
 import { cn } from '@/lib/cn';
 import { analytics } from '@/lib/analytics/posthog-client';
 import { inViewOnce, scrollReveal } from '@/lib/motion/presets';
@@ -64,12 +65,12 @@ export function ProsCta() {
         <p className="mx-auto mt-6 max-w-xl text-base text-[color:var(--color-ink-500)] sm:text-lg">
           {t('cta.subtitle')}
         </p>
-        <Link
-          href="/contact"
+        <SmartLink
+          href={DEMO_HREF}
           onClick={() =>
             analytics.ctaClicked({
               source: 'pros_cta',
-              destination: '/contact',
+              destination: DEMO_HREF,
               audience: 'pro',
             })
           }
@@ -83,7 +84,7 @@ export function ProsCta() {
             className="ml-1 h-4 w-4 transition-transform [@media(hover:hover)]:group-hover:translate-x-0.5"
             aria-hidden
           />
-        </Link>
+        </SmartLink>
         <p className="mt-7 text-xs text-[color:var(--color-ink-500)]">{t('cta.footnote')}</p>
       </motion.div>
     </section>
