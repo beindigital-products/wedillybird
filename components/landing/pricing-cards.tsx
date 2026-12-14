@@ -20,7 +20,6 @@ import {
 import { useEffectiveCurrency } from '@/stores/currency-store';
 import { cn } from '@/lib/cn';
 import { inViewOnce, scrollReveal, scrollRevealParent } from '@/lib/motion/presets';
-import { SectionKicker } from './section-kicker';
 
 /** Features propres à chaque formule (celles de la formule précédente exclues). */
 const EXTRA_KEYS: Record<PlanTier, readonly string[]> = {
@@ -82,11 +81,12 @@ export function LandingPricingCards({ defaultCurrency }: Props) {
           variants={scrollRevealParent}
           className="mx-auto mb-14 flex max-w-3xl flex-col items-center gap-3 text-center"
         >
-          <motion.div variants={scrollReveal} className="mb-3">
-            <SectionKicker n="08" align="center">
-              {t('pricing.kicker')}
-            </SectionKicker>
-          </motion.div>
+          <motion.span
+            variants={scrollReveal}
+            className="text-xs font-medium tracking-[0.24em] text-[color:var(--color-gold-700)] uppercase"
+          >
+            {t('pricing.kicker')}
+          </motion.span>
           <motion.h2
             variants={scrollReveal}
             className="font-display text-balance"

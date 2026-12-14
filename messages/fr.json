@@ -759,6 +759,10 @@
           "q": "Et si on doit annuler ou reporter le mariage ?",
           "a": "Annulation sans frais sous 7 jours après l'achat. Au-delà, en cas d'annulation, le report de votre événement est gratuit (jusqu'à 24 mois). On a vu 2020 — votre tranquillité passe avant."
         },
+        "editAfterPublish": {
+          "q": "Puis-je corriger mon invitation après l'avoir publiée ?",
+          "a": "Oui. Pendant 3 jours après la publication, vous pouvez tout corriger, y compris vos prénoms et la date. Ensuite, les prénoms et la date sont figés ; le lieu, le programme, le design et la musique restent modifiables jusqu'au mariage. Une erreur à corriger après ce délai ? Écrivez-nous."
+        },
         "afterEvent": {
           "q": "Qu'est-ce qu'on garde après le mariage ?",
           "a": "Avec Prestige : galerie modérée pendant 12 mois + album PDF final. Avec l'extension post-mariage à 29 € : on prolonge la galerie 5 ans, on imprime un livre photo HD et on vous livre un ZIP haute définition de toutes les photos."
@@ -3897,6 +3901,10 @@
           "q": "Suis-je engagé ?",
           "a": "Non. Les crédits mariage se paient une fois, sans abonnement. Le Studio est annuel : vous pouvez le résilier quand vous voulez, il reste actif jusqu’à la fin de l’année payée."
         },
+        "editAfterPublish": {
+          "q": "Puis-je modifier un mariage après l'avoir publié ?",
+          "a": "Oui. Pendant 3 jours après la publication, tout reste modifiable, y compris les prénoms du couple et la date. Ensuite, les prénoms et la date sont figés, pour qu'un crédit serve à un seul mariage ; le lieu, le programme, le design et les invités restent modifiables. Un report de date ? Écrivez-nous, il est gratuit."
+        },
         "beginner": {
           "q": "Je débute, est-ce trop pour moi ?",
           "a": "Non. Commencez avec un seul mariage à 79 € HT, sans abonnement. Vous prendrez un pack quand votre saison se remplira."
@@ -5160,7 +5168,10 @@
     "editInvitationSectionTitle": "Invitation",
     "editInvitationSectionDescription": "Choisissez l'ouverture animée, la musique et la photo du couple.",
     "editCinematicLabel": "Ouverture animée",
-    "editMusicLabel": "Musique"
+    "editMusicLabel": "Musique",
+    "editIdentityLocked": "Le couple et la date ne peuvent plus être modifiés : le délai de 3 jours après la publication est passé. Écrivez-nous si vous devez les corriger.",
+    "editIdentityWindowNote": "Mariage publié : vous pouvez encore corriger les prénoms, la date et le fuseau jusqu'au {date}. Ensuite, ils seront figés.",
+    "editIdentityLockedNote": "Les prénoms, la date et le fuseau sont figés depuis le {date}, 3 jours après la publication. Écrivez-nous si vous devez les corriger."
   },
   "MonMariage": {
     "common": {
