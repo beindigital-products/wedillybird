@@ -14,7 +14,7 @@ const KNOWN_REASONS = [
   'EVENT_NOT_FOUND',
 ] as const;
 
-export type PublishBlockReason = (typeof KNOWN_REASONS)[number] | 'UNKNOWN';
+type PublishBlockReason = (typeof KNOWN_REASONS)[number] | 'UNKNOWN';
 
 export function publishBlockReason(message: string): PublishBlockReason {
   return KNOWN_REASONS.find((code) => message.includes(code)) ?? 'UNKNOWN';
