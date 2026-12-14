@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { getSession } from '@/lib/auth/session';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
+import { captureServer, EVENTS } from '@/lib/analytics/posthog-server';
 import { createConnectedAccount, createAccountOnboardingLink } from '@/lib/payments/drivers/stripe';
 import { appOrigin } from '@/lib/reminders/window';
 import { asBudgetCurrency } from '@/lib/currency';
@@ -87,6 +88,11 @@ export async function createOrgWeddingAction(input: {
     });
     revalidatePath('/pro/weddings');
     revalidatePath('/pro/dashboard');
+    await captureServer({
+      distinctId: session.userId,
+      event: EVENTS.eventCreated,
+      properties: { audience: 'pro', source: 'pro_dialog' },
+    });
     return { ok: true, id: res.id, slug: res.slug };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : 'UNKNOWN' };

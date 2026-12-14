@@ -3,6 +3,8 @@
 import { revalidatePath } from 'next/cache';
 import { getSession } from '@/lib/auth/session';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
+import { captureServer, EVENTS } from '@/lib/analytics/posthog-server';
+import { publishBlockReason } from '@/lib/analytics/publish-block-reason';
 
 type WeddingActionResult =
   | { ok: true; status: 'draft' | 'active' | 'archived' | 'cancelled' }
@@ -21,8 +23,23 @@ export async function togglePublishAction(
       ? await convex.mutation(convexApi.publishEvent, { eventId })
       : await convex.mutation(convexApi.unpublishEvent, { eventId });
     revalidatePath(`/pro/weddings/${eventId}`);
+    if (publish) {
+      await captureServer({
+        distinctId: session.userId,
+        event: EVENTS.eventPublished,
+        properties: { event_id: eventId, surface: 'pro' },
+      });
+    }
     return { ok: true, status: r.status };
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : 'UNKNOWN' };
+    const message = e instanceof Error ? e.message : 'UNKNOWN';
+    if (publish) {
+      await captureServer({
+        distinctId: session.userId,
+        event: EVENTS.eventPublishBlocked,
+        properties: { event_id: eventId, surface: 'pro', reason: publishBlockReason(message) },
+      });
+    }
+    return { ok: false, error: message };
   }
 }
