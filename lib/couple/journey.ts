@@ -13,7 +13,7 @@
 
 export type JourneyStepId = 'details' | 'guests' | 'plan' | 'publish' | 'send';
 
-export type JourneyStepState = 'done' | 'current' | 'todo';
+type JourneyStepState = 'done' | 'current' | 'todo';
 
 export interface JourneyInput {
   /** Le lieu est renseigné (nom non vide). */

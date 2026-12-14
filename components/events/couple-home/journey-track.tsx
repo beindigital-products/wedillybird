@@ -3,7 +3,7 @@ import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
 import type { Journey, JourneyStepId } from '@/lib/couple/journey';
 
-export interface JourneyCopy {
+interface JourneyCopy {
   title: string;
   progress: string;
   labels: Record<JourneyStepId, string>;

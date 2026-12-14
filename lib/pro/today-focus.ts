@@ -20,7 +20,7 @@ export interface FocusWedding {
   status: 'draft' | 'active' | 'archived' | 'cancelled';
 }
 
-export interface FocusDeadline {
+interface FocusDeadline {
   _id: string;
   title: string;
   daysUntil: number;
@@ -28,7 +28,7 @@ export interface FocusDeadline {
   coupleLabel: string;
 }
 
-export interface FocusInput {
+interface FocusInput {
   overdueTasks: number;
   draftEvents: number;
   upcoming: ReadonlyArray<FocusWedding>;
@@ -43,11 +43,11 @@ export type FocusItem =
   | { kind: 'drafts'; count: number; href: string };
 
 /** Fenêtre « jour J imminent ». */
-export const DAY_OF_WINDOW = 14;
+const DAY_OF_WINDOW = 14;
 /** Fenêtre où les réponses manquantes deviennent une relance à faire. */
-export const REPLIES_WINDOW = 60;
+const REPLIES_WINDOW = 60;
 /** Fenêtre d'une échéance à signaler. */
-export const DEADLINE_WINDOW = 7;
+const DEADLINE_WINDOW = 7;
 
 function couple(w: FocusWedding): string {
   return `${w.partnerA} & ${w.partnerB}`;
