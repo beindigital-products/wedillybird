@@ -5,7 +5,8 @@
 // Zustand (stores/mon-mariage.ts), les écrans lisent le store et mutent en
 // optimiste via les server actions.
 
-import { useState, type CSSProperties } from 'react';
+import { useCallback, useState, type CSSProperties } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import './mc.css';
 import './seating.css';
@@ -20,6 +21,8 @@ import { SeatingScreen } from './screen-seating';
 import { mcInitials, mcJ } from './data';
 import type { MmBundle } from '@/lib/mon-mariage/types';
 import { guestsView, useMonMariage } from '@/stores/mon-mariage';
+import { CoupleSidebar, CoupleTabbar } from '@/components/couple/couple-nav';
+import { ORGANISE_KEYS } from '@/lib/couple/nav-keys';
 
 export type McScreenKey =
   | 'home'
@@ -66,6 +69,7 @@ export function MonMariageApp({
   loading = false,
   initialScreen = 'home',
   forfaitViewOverride,
+  unified = false,
 }: {
   /** Snapshot Convex de l'espace couple (null = aucun mariage self-serve). */
   bundle: MmBundle | null;
@@ -76,8 +80,28 @@ export function MonMariageApp({
   initialScreen?: McScreenKey;
   /** Force la vue forfait (utilisé par /capture-mm). */
   forfaitViewOverride?: 'choix' | 'actif';
+  /**
+   * Espace couple unifié (`/mon-mariage`) : la navigation est celle de tout le
+   * mariage (`CoupleSidebar`), et l'écran courant vit dans l'URL (`?s=`) — il
+   * se partage, survit au rechargement et répond au bouton Retour.
+   */
+  unified?: boolean;
 }) {
-  const [screen, setScreen] = useState<McScreenKey>(initialScreen);
+  const [localScreen, setLocalScreen] = useState<McScreenKey>(initialScreen);
+  const param = useSearchParams().get('s');
+  const screen: McScreenKey =
+    unified && (ORGANISE_KEYS as readonly string[]).includes(param ?? '')
+      ? (param as McScreenKey)
+      : localScreen;
+  const setScreen = useCallback(
+    (k: McScreenKey) => {
+      setLocalScreen(k);
+      // `pushState` natif : Next synchronise `useSearchParams` sans repasser
+      // par le serveur (le snapshot Convex est déjà dans le store).
+      if (unified) window.history.pushState(null, '', `?s=${k}`);
+    },
+    [unified],
+  );
   const t = useTranslations('MonMariage.nav');
   const tc = useTranslations('MonMariage.common');
 
@@ -103,6 +127,8 @@ export function MonMariageApp({
         ? tc('jBefore', { n: j.n })
         : tc('jAfter', { n: j.n });
 
+  const unifiedEventId = unified && store.event ? store.event.id : null;
+
   const render = () => {
     if (loading || !store.hydrated) return <DashSkeleton />;
     switch (screen) {
@@ -127,9 +153,17 @@ export function MonMariageApp({
 
   return (
     <div className="mc-app paper-grain">
-      <div className="mc-shell">
-        {/* sidebar desktop */}
-        <aside className="mc-side" aria-label={tc('navLabel')}>
+      <div className={'mc-shell' + (unifiedEventId ? ' unified' : '')}>
+        {unifiedEventId ? (
+          <CoupleSidebar
+            eventId={unifiedEventId}
+            coupleLabel={couple?.names}
+            countdown={jLabel}
+            onOrganise={setScreen}
+          />
+        ) : null}
+        {/* sidebar desktop (mode autonome : /capture-mm) */}
+        <aside className="mc-side" aria-label={tc('navLabel')} hidden={Boolean(unifiedEventId)}>
           <div className="mc-side-brand">
             <span className="mk">
               <Mark size={26} />
@@ -200,8 +234,9 @@ export function MonMariageApp({
         </div>
       </div>
 
-      {/* bottom tab bar mobile */}
-      <nav className="mc-tabbar" aria-label={tc('mainNavLabel')}>
+      {unifiedEventId ? <CoupleTabbar eventId={unifiedEventId} onOrganise={setScreen} /> : null}
+      {/* bottom tab bar mobile (mode autonome) */}
+      <nav className="mc-tabbar" aria-label={tc('mainNavLabel')} hidden={Boolean(unifiedEventId)}>
         {MC_TABS.map((k) => {
           const n = MC_NAV.find((x) => x.k === k)!;
           return (

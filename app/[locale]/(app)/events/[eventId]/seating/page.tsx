@@ -5,6 +5,7 @@ import { Link, redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { AppShell } from '@/components/app/app-shell';
+import { coupleNavFor } from '@/lib/couple/nav';
 import { SeatingBoard } from '@/components/seating/seating-board';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
@@ -35,10 +36,11 @@ export default async function SeatingPage({
   // Entitlement par formule : le plan de table est réservé à Premium + Pro.
   // Essentiel voit un upsell (la query/mutations Convex enforce aussi côté
   // serveur — ceci évite juste l'erreur + propose l'upgrade).
-  const canUseSeating = event.planTier === 'premium' || Boolean(event.organizationId);
+  const canUseSeating =
+    event.planTier === 'premium' || event.planTier === 'signature' || Boolean(event.organizationId);
 
   return (
-    <AppShell userName={user?.fullName}>
+    <AppShell userName={user?.fullName} coupleNav={await coupleNavFor(event)}>
       <div className="container-page flex flex-col gap-8 py-12 sm:py-16">
         <header className="flex flex-col gap-3">
           <Link

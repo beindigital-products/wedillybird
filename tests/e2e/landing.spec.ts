@@ -69,13 +69,14 @@ test.describe('Landing page', () => {
     await expect(seating).toHaveAttribute('aria-selected', 'true');
   });
 
-  test('la grille de pricing affiche les deux plans Essentiel et Premium', async ({ page }) => {
+  test('la grille couples affiche Essentiel, Signature et Prestige', async ({ page }) => {
     await page.goto('/');
     const pricing = page.locator('#pricing');
     await expect(pricing).toBeVisible();
 
     await expect(pricing.getByRole('heading', { name: /essentiel/i })).toBeVisible();
-    await expect(pricing.getByRole('heading', { name: /^premium$/i })).toBeVisible();
+    await expect(pricing.getByRole('heading', { name: /^signature$/i })).toBeVisible();
+    await expect(pricing.getByRole('heading', { name: /^prestige$/i })).toBeVisible();
     // L'ancien tier 'free' (Gratuit) ne doit plus apparaître comme heading
     // de plan. Le mot 'gratuit' reste légitime dans la trust line ("Report
     // gratuit en cas d'annulation"), donc on cible un heading exact.

@@ -17,13 +17,14 @@
  * Rétention incluse par forfait, en jours après la date de l'event.
  *
  * `0` = pas de galerie partagée : la grille canonique dit que l'Essentiel est
- * « sans galerie partagée » (FON-011). Seul le Premium (180 jours) ou l'upsell
+ * « sans galerie partagée » (FON-011). Seul le Prestige (`premium`, 365 jours) ou l'upsell
  * HD (5 ans) ouvre la galerie ; le gating serveur (`galleryAccessFor`) lit
  * `galleryExpiresAt`, absent = `locked`.
  */
-export const GALLERY_RETENTION_DAYS: Record<'essential' | 'premium', number> = {
+export const GALLERY_RETENTION_DAYS: Record<'essential' | 'signature' | 'premium', number> = {
   essential: 0,
-  premium: 180,
+  signature: 0,
+  premium: 365,
 };
 
 /**
@@ -48,16 +49,16 @@ export const MS_PER_DAY = 24 * 60 * 60 * 1000;
  * le forfait n'inclut pas de galerie (Essentiel).
  */
 export function galleryExpiresAtFor(
-  plan: 'essential' | 'premium',
+  plan: 'essential' | 'signature' | 'premium',
   eventDate: number,
 ): number | undefined {
   const days = GALLERY_RETENTION_DAYS[plan];
   return days > 0 ? eventDate + days * MS_PER_DAY : undefined;
 }
 
-export type PlanTierName = 'essential' | 'premium';
+export type PlanTierName = 'essential' | 'signature' | 'premium';
 
-const PLAN_RANK: Record<PlanTierName, number> = { essential: 0, premium: 1 };
+const PLAN_RANK: Record<PlanTierName, number> = { essential: 0, signature: 1, premium: 2 };
 
 /** Le plus haut des deux forfaits (un forfait ne régresse jamais). */
 export function maxPlanTier(a: PlanTierName | undefined, b: PlanTierName): PlanTierName {

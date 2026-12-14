@@ -1031,7 +1031,9 @@ export const grantEventPlan = mutation({
   args: {
     eventId: v.id('events'),
     /** Omis ⇒ `DEFAULT_COMPED_EVENT_PLAN` : on offre le palier complet. */
-    planTier: v.optional(v.union(v.literal('essential'), v.literal('premium'))),
+    planTier: v.optional(
+      v.union(v.literal('essential'), v.literal('signature'), v.literal('premium')),
+    ),
     /** Pourquoi (nom du partenariat, ticket support…) — atterrit dans l'audit. */
     reason: v.optional(v.string()),
   },

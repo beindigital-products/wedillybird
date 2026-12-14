@@ -1,6 +1,6 @@
 import { requireUserId } from './lib/identity';
 import { query } from './_generated/server';
-import { proTierAtLeast } from './lib/entitlements';
+import { orgTierAtLeast } from './lib/proOffer';
 
 /**
  * Analytics consolidé multi-mariages (feature Agency). Agrège, sur toute
@@ -22,7 +22,7 @@ export const consolidated = query({
     if (!membership) return null;
     const org = await ctx.db.get(membership.organizationId);
     if (!org) return null;
-    if (!proTierAtLeast(org.subscriptionTier, 'agency')) throw new Error('FEATURE_NOT_IN_PLAN');
+    if (!orgTierAtLeast(org, 'agency', Date.now())) throw new Error('FEATURE_NOT_IN_PLAN');
 
     const orgId = org._id;
 

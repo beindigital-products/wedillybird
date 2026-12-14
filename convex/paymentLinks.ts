@@ -6,7 +6,7 @@ import { assertWebhookSecret } from './lib/webhookSecret';
 import { assertStripeCheckoutUrl } from './lib/checkoutUrl';
 import { assertOrgRead, assertOrgWrite } from './lib/orgAuth';
 import { assertEventAccess } from './lib/eventAuth';
-import { proTierAtLeast } from './lib/entitlements';
+import { orgTierAtLeast } from './lib/proOffer';
 import { decidePaymentTransition } from './budget';
 import { totalMinor } from './quotes';
 
@@ -47,7 +47,7 @@ export const createIntent = mutation({
     await assertOrgWrite(ctx, args.organizationId, requesterId);
     const org = await ctx.db.get(args.organizationId);
     if (!org) throw new Error('NOT_FOUND');
-    if (!proTierAtLeast(org.subscriptionTier, 'business')) throw new Error('FEATURE_NOT_IN_PLAN');
+    if (!orgTierAtLeast(org, 'business', Date.now())) throw new Error('FEATURE_NOT_IN_PLAN');
 
     let amountMinor: number;
     let description: string;

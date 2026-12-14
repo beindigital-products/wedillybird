@@ -14,9 +14,9 @@ afterEach(() => {
 });
 
 describe('PAYG_PRO_PRICE constant', () => {
-  it('matches the canonical pricing grid (79 € for one event)', () => {
-    expect(PAYG_PRO_PRICE.amountMinor).toBe(7900);
-    expect(PAYG_PRO_PRICE.currency).toBe('EUR');
+  it('matches the v3 grid (79 € HT / $89 for one wedding)', () => {
+    expect(PAYG_PRO_PRICE.prices.EUR).toBe(7900);
+    expect(PAYG_PRO_PRICE.prices.USD).toBe(8900);
   });
 
   it('exposes prices for all four supported currencies', () => {

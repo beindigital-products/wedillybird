@@ -128,14 +128,14 @@ describe('splitOrderDiscounts — un seul coupon, jamais de sur-remise', () => {
 });
 
 describe('cas réels de la grille tarifaire', () => {
-  it('Premium EUR avec un code partenaire à -10 %', () => {
+  it('Prestige EUR avec un code partenaire à -10 %', () => {
     const order = PLANS.premium.prices.EUR;
     const s = splitOrderDiscounts({
       orderMinor: order,
       buyerDiscountBps: 1000,
       creditAvailableMinor: 0,
     });
-    expect(order - s.couponMinor).toBe(5310); // 59 € → 53,10 € encaissés
+    expect(order - s.couponMinor).toBe(13410); // 149 € → 134,10 € encaissés
   });
 
   it('Essentiel EUR avec un code partenaire à -10 %', () => {
@@ -145,6 +145,6 @@ describe('cas réels de la grille tarifaire', () => {
       buyerDiscountBps: 1000,
       creditAvailableMinor: 0,
     });
-    expect(order - s.couponMinor).toBe(2610); // 29 € → 26,10 € encaissés
+    expect(order - s.couponMinor).toBe(4410); // 49 € → 44,10 € encaissés
   });
 });

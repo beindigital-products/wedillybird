@@ -12,7 +12,7 @@
  *    (+29 €) débloque l'export HD + l'archive 5 ans, quel que soit son plan.
  */
 export function canDownloadGalleryZip(event: {
-  planTier?: 'essential' | 'premium';
+  planTier?: 'essential' | 'signature' | 'premium';
   organizationId?: string;
   hdUpsellPurchasedAt?: number;
 }): boolean {

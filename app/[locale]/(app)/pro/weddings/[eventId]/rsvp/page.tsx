@@ -7,7 +7,7 @@ import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { RsvpQuestionsEditor } from '@/components/events/rsvp-questions-editor';
 import { loadEventOrNotFound } from '@/lib/events/load-event';
-import { effectiveProTier, eventHasPremiumOnlyFeature } from '@/lib/payments/entitlements';
+import { effectiveProTier, eventHasSignatureFeature } from '@/lib/payments/entitlements';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('ProPages');
@@ -63,7 +63,7 @@ export default async function ProWeddingRsvpPage({
         <RsvpQuestionsEditor
           eventId={eventId}
           initialConfig={event!.rsvpConfig}
-          unlocked={eventHasPremiumOnlyFeature(event!)}
+          unlocked={eventHasSignatureFeature(event!)}
           upgradeHref="/pro"
           showDelegation={event!.ownerId === session.userId}
         />

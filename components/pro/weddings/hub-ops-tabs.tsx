@@ -14,6 +14,7 @@
 
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { buyExtraGuestsAction } from '@/app/[locale]/(app)/pro/billing/actions';
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -224,11 +225,17 @@ export function InvitesTab({
   rsvp,
   guestCap,
   eventHref,
+  eventId,
+  canBuyGuests = false,
+  extraGuestsBlockPrice,
 }: {
   guests: HubGuestRow[];
   rsvp: Rsvp;
   guestCap: number | null;
   eventHref: (sub: string) => string;
+  eventId?: string;
+  canBuyGuests?: boolean;
+  extraGuestsBlockPrice?: string;
 }) {
   const t = useTranslations('Pro.weddings');
   const [query, setQuery] = useState('');
@@ -296,6 +303,37 @@ export function InvitesTab({
           <RsvpMini color={RED} n={rsvp.declined} label={t('rsvp.declinedShort')} />
           <RsvpMini color={AMBER} n={rsvp.pending} label={t('rsvp.pendingShort')} />
         </div>
+        {canBuyGuests && eventId && guestCap != null && extraGuestsBlockPrice ? (
+          <form
+            action={buyExtraGuestsAction}
+            className="flex flex-wrap items-center gap-2 border-t border-[color:var(--color-border)] pt-3 text-xs text-[color:var(--color-muted-foreground)]"
+            data-testid="extra-guests-form"
+          >
+            <input type="hidden" name="eventId" value={eventId} />
+            <span>{t('invites.extraGuestsLabel')}</span>
+            <select
+              name="blocks"
+              defaultValue="1"
+              aria-label={t('invites.extraGuestsSelect')}
+              className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-elevated)] px-2 py-1 text-[color:var(--color-foreground)]"
+            >
+              {[1, 2, 4, 10].map((b) => (
+                <option key={b} value={b}>
+                  {t('invites.extraGuestsOption', { guests: b * 50 })}
+                </option>
+              ))}
+            </select>
+            <button
+              type="submit"
+              className="rounded-md border border-[color:var(--color-border-strong)] px-3 py-1 font-medium text-[color:var(--color-foreground)] hover:bg-[color:var(--color-surface-elevated)]"
+            >
+              {t('invites.extraGuestsCta')}
+            </button>
+            <span className="basis-full text-[11px]">
+              {t('invites.extraGuestsPrice', { price: extraGuestsBlockPrice })}
+            </span>
+          </form>
+        ) : null}
       </div>
 
       {total === 0 ? (

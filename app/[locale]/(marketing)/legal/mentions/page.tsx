@@ -2,7 +2,13 @@ import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/seo/alternates';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { EditorialPage, EditorialSection } from '@/components/marketing/editorial-page';
-import { HOST_PROVIDER, LEGAL_ENTITY, formatSiren, formatSiret } from '@/lib/legal/entity';
+import {
+  HOST_PROVIDER,
+  LEGAL_ENTITY,
+  formatSiren,
+  formatSiret,
+  publisherSignature,
+} from '@/lib/legal/entity';
 
 export async function generateMetadata({
   params,
@@ -41,6 +47,7 @@ export default async function LegalNoticePage({ params }: { params: Promise<{ lo
   const tm = await getTranslations({ locale, namespace: 'Marketing.legal' });
 
   const publisher = [
+    t('publishedBy', { value: publisherSignature() }),
     LEGAL_ENTITY.legalForm
       ? `${LEGAL_ENTITY.legalName} — ${LEGAL_ENTITY.legalForm}`
       : LEGAL_ENTITY.legalName,

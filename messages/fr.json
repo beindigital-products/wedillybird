@@ -167,7 +167,7 @@
       "confirmDelete": "Supprimer l’événement « {title} » ?",
       "compedBadge": "Offert",
       "grantEssential": "Offrir Essentiel",
-      "grantPremium": "Offrir Premium",
+      "grantPremium": "Offrir Prestige",
       "confirmGrantPlan": "Offrir le forfait « {plan} » à cet événement, sans paiement ?",
       "revokePlan": "Retirer l’offert",
       "confirmRevokePlan": "Retirer le forfait offert à cet événement ?",
@@ -359,7 +359,8 @@
     "cookies": "Cookies",
     "mentions": "Mentions légales",
     "faq": "FAQ",
-    "contact": "Contact"
+    "contact": "Contact",
+    "publishedBy": "Un produit {value}"
   },
   "Legal": {
     "terms": {
@@ -372,7 +373,7 @@
       "article3Title": "3. Compte et accès",
       "article3Body": "L'accès au Service nécessite la création d'un compte via vérification d'un numéro WhatsApp. L'Utilisateur est responsable de la confidentialité de son numéro et de toute action effectuée depuis son compte. Tout usage non autorisé doit être signalé immédiatement.",
       "article4Title": "4. Tarification et paiement",
-      "article4Body": "Le Service est proposé sans formule gratuite. Pour les particuliers organisant un mariage, deux formules en paiement unique : Essentiel (29 €, fonctionnalités de base, sans galerie partagée) et Premium (59 €, Essentiel + galerie 6 mois + album PDF). Passer d'Essentiel à Premium coûte la différence de prix (30 €). Un upsell post-mariage, réservé aux événements Premium (+29 €), étend la galerie à 5 ans et ajoute le livre photo HD. Pour les professionnels, abonnement mensuel ou annuel (Starter 99 €/mois, Business 219 €/mois, Agency 449 €/mois, -20 % en annuel) ou paiement à l'événement (79 €). Les paiements sont traités par Stripe. Remboursement intégral sous 7 jours si l'événement n'a pas été envoyé. En cas d'annulation du mariage, report gratuit vers une autre date.",
+      "article4Body": "Le Service est proposé sans formule gratuite : la création d'un mariage est gratuite, le paiement intervient au moment de l'envoi des invitations. Pour les particuliers, trois formules en paiement unique, prix TTC : Essentiel (49 €, jusqu'à 120 invités, sans galerie partagée), Signature (89 €, jusqu'à 250 invités, tous les univers d'invitation, plan de table et questions RSVP personnalisées) et Prestige (149 €, jusqu'à 400 invités, galerie partagée 12 mois et album PDF). Passer à une formule supérieure coûte la différence de prix. Un complément après le mariage, réservé aux événements Prestige (+29 €), étend la galerie à 5 ans et ajoute le livre photo HD. Pour les professionnels, prix hors taxes, TVA française en sus pour un paiement en euros : crédits mariage en paiement unique (1 mariage 79 €, pack de 5 mariages 349 €, pack de 12 mariages 749 € avec marque blanche pendant 24 mois) ou abonnement Studio annuel (1 190 € par an, dans la limite d'un usage raisonnable de 30 mariages par an). Chaque mariage pro inclut jusqu'à 200 invités ; au-delà, 0,20 € HT par invité. Les paiements sont traités par Stripe. Remboursement intégral sous 7 jours si l'événement n'a pas été envoyé. En cas d'annulation du mariage, report gratuit vers une autre date.",
       "article5Title": "5. Propriété intellectuelle",
       "article5Body": "L'Utilisateur conserve la propriété des contenus qu'il téléverse. Il accorde à Wedillybird une licence non-exclusive d'usage de ces contenus aux seules fins du fonctionnement du Service. Wedillybird conserve la propriété de la plateforme, du code et de la marque.",
       "article6Title": "6. Responsabilité",
@@ -431,7 +432,7 @@
       "article4Title": "4. Attribution des ventes",
       "article4Body": "Une vente est attribuée au Partenaire dans deux cas :\n— l’acheteur a cliqué son lien de parrainage au cours des trente jours précédents ; lorsque plusieurs liens de parrainage ont été suivis, le premier reçu emporte l’attribution ;\n— ou l’acheteur a saisi son code au moment du paiement.\nAucune commission n’est due lorsque aucune de ces deux conditions n’est remplie, notamment si l’acheteur a effacé ses cookies ou changé d’appareil sans saisir le code. Le Partenaire ne perçoit pas de commission sur ses propres achats.",
       "article5Title": "5. Commission",
-      "article5Body": "La commission est un pourcentage du montant hors taxes effectivement encaissé par Wedillybird, après application de toute remise. Wedillybird est assujettie à la TVA : pour une vente facturée en euros, la TVA au taux de 20 % est déduite avant le calcul, selon le même décompte que la facture remise au couple. Pour une vente facturée hors de l’Union européenne, aucune TVA française n’est due et le montant hors taxes est alors égal au montant encaissé. La commission s’élève à 20 %, sauf taux différent convenu par écrit avec le Partenaire. À titre d’illustration, un forfait Premium à 59 € TTC correspond à 49,17 € hors taxes, soit une commission de 9,83 €.\nLe cumul de la remise accordée à l’audience et de la commission du Partenaire ne peut excéder 25 % du prix.\nLes commissions sont calculées et versées dans la devise de la transaction, sans conversion.",
+      "article5Body": "La commission est un pourcentage du montant hors taxes effectivement encaissé par Wedillybird, après application de toute remise. Wedillybird est assujettie à la TVA : pour une vente facturée en euros, la TVA au taux de 20 % est déduite avant le calcul, selon le même décompte que la facture remise au couple. Pour une vente facturée hors de l’Union européenne, aucune TVA française n’est due et le montant hors taxes est alors égal au montant encaissé. La commission s’élève à 20 %, sauf taux différent convenu par écrit avec le Partenaire. À titre d’illustration, un forfait Prestige à 149 € TTC correspond à 124,17 € hors taxes, soit une commission de 24,83 €.\nLe cumul de la remise accordée à l’audience et de la commission du Partenaire ne peut excéder 25 % du prix.\nLes commissions sont calculées et versées dans la devise de la transaction, sans conversion.",
       "article6Title": "6. Acquisition et annulation",
       "article6Body": "Une commission est acquise à la date du mariage concerné, et au plus tôt sept jours après l’achat. Ce délai correspond à la période pendant laquelle le couple peut encore obtenir un remboursement.\nAvant son versement, une commission est annulée si l’achat correspondant fait l’objet d’un remboursement, d’un impayé ou d’une contestation bancaire. Après versement, nous pouvons imputer le montant correspondant sur les commissions suivantes.",
       "article7Title": "7. Versement",
@@ -447,8 +448,9 @@
     },
     "mentions": {
       "title": "Mentions légales",
-      "lastUpdated": "Dernière mise à jour : 7 septembre 2026",
+      "lastUpdated": "Dernière mise à jour : 9 décembre 2026",
       "publisherTitle": "Éditeur du site",
+      "publishedBy": "Wedillybird est édité par {value}.",
       "tradeName": "Exploitant le service sous le nom commercial {value}",
       "capital": "Capital social : {value} €",
       "siren": "SIREN {value}",
@@ -586,7 +588,7 @@
       },
       "pricing": {
         "q": "Quels sont les tarifs ?",
-        "a": "Deux formules en paiement unique par mariage : Essentiel (29 €) pour les invitations WhatsApp, le RSVP, le check-in QR et le tableau de bord ; Premium (59 €) qui ajoute la galerie photo partagée pendant 6 mois et l'album PDF final. Un upsell post-mariage à +29 € permet de garder votre galerie 5 ans avec un livre photo HD et l'export haute définition."
+        "a": "Création gratuite, vous payez seulement pour envoyer. Trois formules en paiement unique par mariage : Essentiel (49 €) pour l'invitation, l'envoi WhatsApp, le RSVP, les rappels et le QR d'entrée, jusqu'à 120 invités ; Signature (89 €) qui ajoute tous les univers, votre musique et votre photo, le plan de table et les questions RSVP personnalisées, jusqu'à 250 invités ; Prestige (149 €) qui ajoute la galerie photo partagée 12 mois, la recherche par selfie et l'album PDF, jusqu'à 400 invités. Une extension à +29 € garde votre galerie 5 ans avec un livre photo HD et l'export haute définition."
       },
       "support": {
         "q": "Comment contacter le support ?",
@@ -690,19 +692,18 @@
       "pullquote": "Après le mariage, toutes les photos de vos invités sont au même endroit, et chacun retrouve les siennes."
     },
     "pricing": {
-      "chapter": "CHAPITRE 06 — LES FORMULES",
       "eyebrow": "Tarifs justes",
-      "title": "Un prix juste pour le plus beau jour.",
-      "subtitle": "Pas d'abonnement, pas de frais cachés. Le prix s'ajuste automatiquement selon votre région.",
+      "title": "Créez votre invitation gratuitement.",
+      "subtitle": "Vous ne payez que pour l'envoyer. Sans abonnement, remboursé sous 7 jours si rien n'est parti.",
       "perEvent": "/ mariage",
       "recommended": "Recommandé",
       "essential": {
         "name": "Essentiel",
-        "description": "Le minimum pour digitaliser votre mariage."
+        "description": "L'invitation, l'envoi WhatsApp, les réponses et le QR d'entrée."
       },
       "premium": {
-        "name": "Premium",
-        "description": "L'Essentiel + galerie 6 mois et album PDF final."
+        "name": "Prestige",
+        "description": "Signature + galerie partagée 12 mois, recherche par selfie et album PDF."
       },
       "upsellTitle": "Et après le mariage ?",
       "upsellNote": "Pour {price}, on prolonge votre galerie 5 ans, on imprime un livre photo HD et on vous livre un export ZIP en haute définition.",
@@ -711,13 +712,18 @@
         "noSubscription": "Aucun abonnement",
         "freePostpone": "Report gratuit en cas d'annulation"
       },
-      "prosTitle": "Vous êtes wedding planner ?",
-      "prosSubtitle": "Mensualisez votre stack : un abonnement, plusieurs mariages, votre marque.",
+      "prosTitle": "Payez au rythme de votre saison.",
+      "prosSubtitle": "Payez au mariage, prenez un pack quand la saison se remplit, passez au Studio quand vous enchaînez. Prix HT.",
       "prosCtaSeeAll": "Voir tous les forfaits pros",
       "prosRecommended": "Le plus choisi",
       "prosCheckCta": "Choisir ce plan",
-      "prosChapter": "CHAPITRE 06B — POUR LES PROS",
-      "prosSeeDetail": "Voir le détail"
+      "prosChapter": "Tarifs pros",
+      "prosSeeDetail": "Voir le détail",
+      "kicker": "Vous vous mariez ?",
+      "signature": {
+        "name": "Signature",
+        "description": "Tous les univers, votre musique, plan de table et questions RSVP."
+      }
     },
     "forfaitsPros": {
       "eyebrow": "FORFAITS PROFESSIONNELS",
@@ -747,7 +753,7 @@
         },
         "guestLimit": {
           "q": "Combien d'invités maximum ?",
-          "a": "Le forfait Essentiel inclut jusqu'à 100 invitations par mariage, le Premium jusqu'à 250. Au-delà (grands mariages, 300 invités et plus), contactez-nous : on adapte."
+          "a": "Essentiel inclut jusqu'à 120 invitations par mariage, Signature jusqu'à 250 et Prestige jusqu'à 400. Au-delà, contactez-nous : on adapte."
         },
         "cancellation": {
           "q": "Et si on doit annuler ou reporter le mariage ?",
@@ -755,7 +761,7 @@
         },
         "afterEvent": {
           "q": "Qu'est-ce qu'on garde après le mariage ?",
-          "a": "Avec Premium : galerie modérée pendant 6 mois + album PDF final. Avec l'upsell post-mariage à 29 € : on prolonge la galerie 5 ans, on imprime un livre photo HD et on vous livre un ZIP haute définition de toutes les photos."
+          "a": "Avec Prestige : galerie modérée pendant 12 mois + album PDF final. Avec l'extension post-mariage à 29 € : on prolonge la galerie 5 ans, on imprime un livre photo HD et on vous livre un ZIP haute définition de toutes les photos."
         },
         "africa3g": {
           "q": "Comment ça marche sans 4G stable ?",
@@ -763,7 +769,7 @@
         },
         "branding": {
           "q": "Peut-on personnaliser le design des invitations ?",
-          "a": "Oui. Couleurs principale et accent, photo de couverture, polices de caractères, texte d'introduction. Pour les wedding planners pro, le branding agence (logo, couleurs, sous-domaine) est inclus dans la formule Business."
+          "a": "Oui. Couleurs principale et accent, photo de couverture, polices de caractères, texte d'introduction. Pour les wedding planners pro, le branding agence (logo, couleurs, sous-domaine) est inclus dans toutes les offres pro."
         },
         "data": {
           "q": "Que faites-vous des données de mes invités ?",
@@ -909,7 +915,7 @@
           "title": "Votre photo",
           "desc": "La vôtre, au cœur de la carte."
         },
-        "included": "Inclus avec Premium et toutes les offres Pro."
+        "included": "Inclus avec Signature, Prestige et toutes les offres pro."
       },
       "liveTag": "Animé"
     },
@@ -1215,9 +1221,9 @@
     "draftHint": "Cet événement est en brouillon. Publiez-le pour activer les invitations et la galerie.",
     "planLabel": "Forfait",
     "planEssential": "Essentiel",
-    "planPremium": "Premium",
+    "planPremium": "Prestige",
     "planEssentialPending": "Essentiel · à activer",
-    "planPremiumPending": "Premium · à activer",
+    "planPremiumPending": "Prestige · à activer",
     "planNone": "Aucun forfait",
     "planUpsellSuffix": "· Rétention 5 ans",
     "activatePlan": "Activer un forfait",
@@ -1230,7 +1236,9 @@
     "customizeMessage": "Personnaliser le message",
     "editDetails": "Modifier les détails",
     "guestsEyebrow": "Vos invités",
-    "planByOrganization": "Couvert par l’abonnement agence"
+    "planByOrganization": "Couvert par l’abonnement agence",
+    "planSignature": "Signature",
+    "planSignaturePending": "Signature · à activer"
   },
   "Guests": {
     "title": "Liste d'invitations",
@@ -1320,7 +1328,7 @@
     "linkPending": "Le lien sera disponible dans un instant. Rechargez la page.",
     "qrAlt": "QR code d'entrée de {name}",
     "overCap": "{count, plural, one {# invité dépasse} other {# invités dépassent}} la limite de votre formule ({max}). La publication et l'envoi des invitations sont bloqués : retirez des invités ou passez au Premium.",
-    "premiumNeeded": "Au-delà de {cap} invités, il faut choisir le Premium pour publier."
+    "premiumNeeded": "Au-delà de {cap} invités, il faut choisir la formule Signature ou Prestige pour publier."
   },
   "Invitation": {
     "qrEyebrow": "Votre accès",
@@ -1413,7 +1421,10 @@
     "maybe": "Peut-être",
     "export": "Exporter CSV",
     "capacity": "{total} sur {max} invitations",
-    "attendingShort": "{count, plural, =0 {confirmé} =1 {confirmé} other {confirmés}}"
+    "attendingShort": "{count, plural, =0 {confirmé} =1 {confirmé} other {confirmés}}",
+    "liveEyebrow": "En direct",
+    "attendingOf": "{total, plural, =0 {aucun invité pour le moment} one {confirmé sur # invité} other {confirmés sur # invités}}",
+    "responseRate": "{rate} % de réponses"
   },
   "Gallery": {
     "biometricNoticeBody": "Ce mariage utilise la reconnaissance faciale pour aider les invités à retrouver leurs photos. En ajoutant des photos, les visages qui y figurent peuvent être analysés (Amazon Rekognition).",
@@ -1456,7 +1467,7 @@
       "generic": "Une erreur est survenue"
     },
     "lockedTitle": "Galerie verrouillée",
-    "lockedHint": "Activez un forfait Premium pour ouvrir la galerie photo et la modération.",
+    "lockedHint": "Activez la formule Prestige pour ouvrir la galerie photo et la modération.",
     "lockedCta": "Voir les forfaits",
     "expiredTitle": "Galerie expirée",
     "expiredHint": "La période de rétention de votre forfait est terminée. Étendez l'accès à 5 ans avec l'upsell post-mariage.",
@@ -1484,7 +1495,7 @@
         "notIndexed": "L'indexation des visages n'est pas encore terminée. Réessayez dans quelques minutes.",
         "forbidden": "Vous n'avez pas accès à cette galerie.",
         "rateLimited": "Trop de recherches récentes. Patientez quelques instants avant de réessayer.",
-        "notInPlan": "Réservé à la formule Premium. Passez en Premium pour activer la recherche par visage.",
+        "notInPlan": "Réservé à la formule Prestige. Passez en Prestige pour activer la recherche par visage.",
         "unknown": "Une erreur est survenue. Réessayez.",
         "disabled": "La recherche par visage n'est pas activée pour ce mariage."
       },
@@ -1494,9 +1505,9 @@
     "orgExpiredHint": "La couverture de votre agence n'est plus active. Reprenez votre abonnement pour rouvrir les galeries de vos mariages.",
     "orgExpiredCta": "Voir la facturation",
     "graceNotice": "La couverture de votre agence a pris fin. Ces photos restent consultables et téléchargeables pendant encore {days} jours — le dépôt de nouvelles photos est clos. Reprenez un abonnement pour rouvrir la galerie.",
-    "essentialTitle": "La galerie partagée est incluse dans Premium",
-    "essentialHint": "La formule Essentiel n'inclut pas de galerie photo partagée. Passez à Premium pour que vos invités déposent leurs photos et que vous puissiez les modérer.",
-    "essentialCta": "Passer à Premium",
+    "essentialTitle": "La galerie partagée est incluse dans Prestige",
+    "essentialHint": "Votre formule n'inclut pas de galerie photo partagée. Passez à Prestige pour que vos invités déposent leurs photos et que vous puissiez les modérer.",
+    "essentialCta": "Passer à Prestige",
     "guestUnavailable": "Les mariés n'ont pas de galerie partagée pour ce mariage."
   },
   "Checkin": {
@@ -1804,7 +1815,50 @@
         "rsvpCount": "RSVP {attending}/{total}",
         "noGuests": "aucun invité",
         "past": "passé",
-        "emptyUpcoming": "Aucun mariage pour l’instant. Créez le premier pour démarrer."
+        "emptyUpcoming": "Aucun mariage pour l’instant. Créez le premier pour démarrer.",
+        "nextStepLabel": "À faire",
+        "step": {
+          "door": "Préparer l'entrée",
+          "publish": "Mettre en ligne",
+          "guests": "Ajouter les invités",
+          "follow": "Suivre les réponses"
+        },
+        "quickGuests": "Invités",
+        "quickSend": "Envoi",
+        "quickDoor": "Jour J",
+        "focus": {
+          "eyebrow": "À traiter aujourd'hui",
+          "title": "{count, plural, one {Une chose attend votre attention.} other {# choses attendent votre attention.}}",
+          "body": "Classées de la plus urgente à la plus tranquille. Un clic vous amène au bon endroit.",
+          "clearTitle": "Tout est à jour.",
+          "clearBody": "Aucune échéance en retard, aucun mariage en attente d'une action de votre part.",
+          "clearHint": "Profitez-en pour créer votre prochain mariage ou relancer un devis.",
+          "door": {
+            "title": "{couple} : préparez l'entrée",
+            "hint": "{days, plural, =0 {C'est aujourd'hui.} one {Le mariage est demain.} other {Le mariage est dans # jours.}} Ouvrez le scan sur le téléphone d'accueil.",
+            "cta": "Ouvrir le scan"
+          },
+          "overdue": {
+            "title": "{count, plural, one {# tâche en retard} other {# tâches en retard}}",
+            "hint": "Terminez-les ou décalez leur date dans le rétroplanning.",
+            "cta": "Voir les tâches"
+          },
+          "publish": {
+            "title": "{couple} : invitation en brouillon",
+            "hint": "Mettez-la en ligne pour pouvoir envoyer les liens aux invités.",
+            "cta": "Mettre en ligne"
+          },
+          "guests": {
+            "title": "{couple} : aucun invité",
+            "hint": "Importez la liste du couple, ou collez-la depuis un tableur.",
+            "cta": "Ajouter les invités"
+          },
+          "replies": {
+            "title": "{count, plural, one {# réponse en attente} other {# réponses en attente}}",
+            "hint": "Les rappels partent seuls sept jours avant, puis la veille.",
+            "cta": "Voir les mariages"
+          }
+        }
       },
       "team": {
         "errors": {
@@ -1963,7 +2017,7 @@
         "navSecurity": "Sécurité",
         "navDanger": "Zone de danger",
         "sectionsNavAria": "Sections des réglages",
-        "agencyOptionsAria": "Options Agency",
+        "agencyOptionsAria": "Options Studio",
         "linkedModules": "Modules liés",
         "teamAndRoles": "Équipe & rôles",
         "billingAndPlan": "Facturation & plan",
@@ -2025,7 +2079,7 @@
       "whiteLabel": {
         "errorInvalidDomain": "Domaine invalide (ex. mariages.monagence.fr).",
         "errorInvalidEmail": "Adresse e-mail expéditeur invalide.",
-        "errorFeatureNotInPlan": "La marque blanche totale nécessite le forfait Agency.",
+        "errorFeatureNotInPlan": "La marque blanche totale est incluse dans le Studio et le pack 12 mariages.",
         "errorGeneric": "Une erreur est survenue. Réessayez.",
         "title": "Domaine & marque blanche",
         "description": "Diffusez vos invitations sous votre propre domaine et e-mail, sans mention Wedillybird.",
@@ -2038,8 +2092,8 @@
         "removeBadgeTitle": "Retirer la mention « Propulsé par Wedillybird »",
         "removeBadgeSub": "Sur les pages d’invitation et e-mails.",
         "removeBadgeAria": "Retirer le badge Wedillybird",
-        "agencyUpsell": "Marque blanche totale incluse dans le forfait Agency.",
-        "upgradeToAgency": "Passer à Agency",
+        "agencyUpsell": "Marque blanche totale incluse dans le Studio et le pack 12 mariages.",
+        "upgradeToAgency": "Voir le Studio et les packs",
         "saving": "Enregistrement…",
         "save": "Enregistrer",
         "saved": "Enregistré"
@@ -3317,7 +3371,10 @@
         "viewBudget": "Voir le budget",
         "kpiTasks": "Tâches",
         "tasksDueSoon": "à échéance proche",
-        "backlog": "Backlog"
+        "backlog": "Backlog",
+        "creditRequired": "Plus de crédit mariage : achetez-en dans Facturation pour publier.",
+        "studioFairUseReached": "Vous avez publié 30 mariages cette année avec le Studio. Ajoutez un crédit pour continuer.",
+        "guestCapExceeded": "Ce mariage dépasse son nombre d’invités. Ajoutez des invités ou retirez-en avant de publier."
       },
       "launcher": {
         "newWedding": "Nouveau mariage",
@@ -3355,7 +3412,12 @@
         "colCategory": "Catégorie",
         "colPlusOnes": "Accompagnants",
         "colRsvp": "Réponse",
-        "noMatch": "Aucun invité ne correspond."
+        "noMatch": "Aucun invité ne correspond.",
+        "extraGuestsLabel": "Besoin de plus de place ?",
+        "extraGuestsSelect": "Nombre d’invités à ajouter",
+        "extraGuestsOption": "+{guests} invités",
+        "extraGuestsCta": "Ajouter",
+        "extraGuestsPrice": "{price} HT les 50 invités, payés une fois pour ce mariage."
       },
       "messaging": {
         "notPublishedTitle": "Événement non publié",
@@ -3551,7 +3613,7 @@
         "paygTitle": "Paiement à l'événement",
         "paygDesc": "Cet événement a été réglé à l'unité, hors abonnement. Les dépassements sont facturés séparément.",
         "paygLineLabel": "Crédit événement",
-        "paygLineNote": "Forfait à l'unité · 150 invités",
+        "paygLineNote": "Crédit mariage · 200 invités",
         "included": "Inclus",
         "payActivation": "Activation de l'événement",
         "payMessageOverage": "Dépassement messages ({count} × {rate})",
@@ -3668,7 +3730,7 @@
         }
       },
       "overagesNote": "Aucun frais caché : les dépassements ne sont facturés qu'à l'usage, au-delà de ce qui est inclus.",
-      "compareNote": "Le détail de chaque formule : <link>voir le comparatif complet</link>."
+      "compareNote": "Vous organisez votre propre mariage ? <link>Voir les formules couples</link>."
     },
     "hero": {
       "eyebrow": "Pour les wedding planners",
@@ -3696,7 +3758,7 @@
       "eyebrow": "Ce que voient vos couples",
       "title": "Vos couples voient votre nom en premier.",
       "subtitle": "Vos couples et leurs invités voient votre nom, vos couleurs et un lien à votre nom. Touchez une pastille pour essayer.",
-      "note": "Starter : votre logo, vos couleurs et votre lien. Business : en plus, l'espace du couple et l'invitation à votre image. Agency : plus aucune mention de Wedillybird.",
+      "note": "Sur chaque mariage : votre logo, vos couleurs et votre lien. Avec le pack 12 mariages ou le Studio, la mention « Propulsé par Wedillybird » disparaît.",
       "couple": {
         "space": "Espace mariage",
         "hello": "Bonjour Camille et Hugo",
@@ -3817,7 +3879,7 @@
       "items": {
         "brand": {
           "q": "Mes couples voient-ils Wedillybird ?",
-          "a": "Ils voient d'abord votre nom. Avec Starter : votre logo, vos couleurs et un lien à votre nom. Avec Business : en plus, l'espace du couple et l'invitation à votre image. Avec Agency : plus aucune mention de Wedillybird, et les e-mails partent de votre propre adresse."
+          "a": "Ils voient d'abord votre nom : votre logo, vos couleurs et un lien à votre nom, sur l'espace du couple comme sur l'invitation. Une petite mention « Propulsé par Wedillybird » reste en bas de page, sauf avec le pack 12 mariages ou le Studio : là, plus aucune mention."
         },
         "money": {
           "q": "Où va l'argent que j'encaisse ?",
@@ -3832,12 +3894,16 @@
           "a": "À vous. Vos couples, leurs invités et vos documents restent les vôtres, et vous pouvez tout exporter en fichier CSV, lisible dans Excel, quand vous voulez. Les données sont hébergées en Europe."
         },
         "cancel": {
-          "q": "Puis-je arrêter quand je veux ?",
-          "a": "Oui, sans engagement. Votre formule reste active jusqu'à la fin de la période payée, puis s'arrête. Pas de pénalité, pas de préavis."
+          "q": "Suis-je engagé ?",
+          "a": "Non. Les crédits mariage se paient une fois, sans abonnement. Le Studio est annuel : vous pouvez le résilier quand vous voulez, il reste actif jusqu’à la fin de l’année payée."
         },
         "beginner": {
           "q": "Je débute, est-ce trop pour moi ?",
-          "a": "Non. La formule Starter suit 5 mariages en même temps, avec l'essentiel des outils. Vous changez de formule quand votre activité grandit."
+          "a": "Non. Commencez avec un seul mariage à 79 € HT, sans abonnement. Vous prendrez un pack quand votre saison se remplira."
+        },
+        "overage": {
+          "q": "Et si un mariage dépasse 200 invités ?",
+          "a": "Rien ne bloque. Chaque invité au-delà de 200 est facturé 0,20 € HT, et vous le voyez avant d’envoyer."
         }
       }
     },
@@ -3851,7 +3917,8 @@
   "Plans": {
     "tiers": {
       "essential": "Essentiel",
-      "premium": "Premium"
+      "premium": "Prestige",
+      "signature": "Signature"
     },
     "retentionShort": "Galerie {days, plural, =0 {Sans galerie partagée} =1 {# jour} other {# jours}} après le mariage",
     "features": {
@@ -3860,7 +3927,7 @@
       "rsvpRealtime": "Suivi RSVP en temps réel",
       "checkinOffline": "Check-in offline le jour J",
       "basicDashboard": "Tableau de bord couple (suivi des réponses, statistiques)",
-      "gallerySharedExtended": "Galerie partagée (active jusqu'à 6 mois après le mariage)",
+      "gallerySharedExtended": "Galerie partagée (active jusqu'à 12 mois après le mariage)",
       "pdfAlbumFinal": "Album PDF final imprimable de la galerie",
       "galleryRetention5y": "Galerie conservée 5 ans après le mariage",
       "photoBookHd": "Livre photo HD imprimé livré à domicile",
@@ -3870,7 +3937,7 @@
       "multiCurrency": "Prix justes selon votre région",
       "aiModeration": "Modération automatique des photos par IA (rejet auto + révision manuelle)",
       "faceSearch": "Recherche par visage : chaque invité retrouve ses photos avec un selfie",
-      "cinematicInvitation": "Cinématique d'invitation : enveloppe qui s'ouvre, sceau qui se brise",
+      "cinematicInvitation": "Les univers d'ouverture filmés : l'Éclosion, le Faire-part, l'Invitation royale, les Lanternes",
       "photoVariants": "Photos optimisées en 3 résolutions WebP pour un affichage fluide même en 3G",
       "galleryZipDownload": "Téléchargement de toute la galerie en ZIP en un clic",
       "seatingPlan": "Plan de table en glisser-déposer : placez vos invités confirmés sur les tables",
@@ -3881,7 +3948,7 @@
       "tiers": {
         "starter": "Starter",
         "business": "Business",
-        "agency": "Agency",
+        "agency": "Studio",
         "payg": "Pay-as-you-go"
       },
       "billing": {
@@ -3937,7 +4004,7 @@
         "a_brand": "Marque blanche totale : domaine et emails à votre nom",
         "a_am": "Account manager dédié, réponse sous 4 h",
         "p_exec": "1 mariage en mode exécution",
-        "p_quota": "150 invités, 25 Go, galerie 12 mois",
+        "p_quota": "200 invités, 25 Go, galerie 12 mois",
         "p_nosub": "Sans abonnement, facturé à l’event",
         "s_guests": "150 invités par mariage",
         "s_messages": "3 000 messages WhatsApp/SMS par mois",
@@ -3953,16 +4020,55 @@
         "whatsapp": "Message WhatsApp/SMS au-delà du bundle : {price}/message",
         "storage": "Stockage au-delà du quota : {price}/Go/mois",
         "title": "Dépassements",
-        "guests": "Invité au-delà du cap de 150 : {price}/invité",
+        "guests": "Au-delà de 200 invités : {price} HT par invité",
         "event": "Event simultané supplémentaire : {price}/mois (prorata)"
       },
-      "addons": "Options : paiements via votre propre compte Stripe, mariage supplémentaire +{amount}/mois."
+      "addons": "Options : paiements via votre propre compte Stripe, mariage supplémentaire +{amount}/mois.",
+      "offers": {
+        "ht": "HT",
+        "perYearHt": "HT / an",
+        "perWedding": "soit {price} HT par mariage",
+        "vatNote": "Prix hors taxes. La TVA française de 20 % s’ajoute au paiement en euros.",
+        "single": {
+          "title": "1 mariage",
+          "description": "Pour tester sur un vrai mariage, sans engagement.",
+          "cta": "Commencer avec 1 mariage"
+        },
+        "pack5": {
+          "title": "Pack 5",
+          "description": "La saison d’un planner indépendant.",
+          "cta": "Prendre le pack 5"
+        },
+        "pack12": {
+          "title": "Pack 12",
+          "description": "Pour les agences qui enchaînent, à leurs couleurs.",
+          "cta": "Prendre le pack 12"
+        },
+        "studio": {
+          "title": "Studio",
+          "description": "L’abonnement annuel des agences à fort volume.",
+          "cta": "Passer au Studio",
+          "billedYearly": "Facturé une fois par an"
+        },
+        "features": {
+          "guests": "200 invités par mariage, puis 0,20 € HT l’invité",
+          "allPrestige": "Tout Prestige pour vos couples : cinématiques, plan de table, galerie HD",
+          "plannerTools": "Vos outils : rétroplanning, budget, devis, contrats, CRM",
+          "noExpiry": "Crédits valables 24 mois, sans abonnement",
+          "poweredBy": "Votre logo et vos couleurs, mention « Propulsé par Wedillybird »",
+          "whiteLabel": "Sans la mention Wedillybird pendant 24 mois",
+          "fairUse": "Jusqu’à {count} mariages par an",
+          "studioTeam": "Équipe illimitée, statistiques et intégrations",
+          "whiteLabelYear": "Sans la mention Wedillybird, toute l’année"
+        }
+      }
     },
-    "usTaxNote": "Prix hors taxes. La taxe locale éventuelle s'ajoute au paiement."
+    "usTaxNote": "Prix hors taxes. La taxe locale éventuelle s'ajoute au paiement.",
+    "allSignatureIncluded": "Tout Signature inclus"
   },
   "Upgrade": {
     "title": "Activer votre forfait",
-    "subtitle": "Paiement unique, pas d'abonnement. Passer d'Essentiel à Premium ne coûte que la différence.",
+    "subtitle": "Paiement unique, pas d'abonnement. Monter de formule ne coûte que la différence.",
     "selectPlan": "Choisir cette formule",
     "redirecting": "Redirection…",
     "alreadyPremium": "Vous êtes déjà sur la formule la plus complète.",
@@ -3970,7 +4076,8 @@
     "galleryRetention": "Galerie active {days, plural, =0 {Sans galerie partagée} =1 {# jour} other {# jours}} après le mariage",
     "plans": {
       "essential": "Essentiel",
-      "premium": "Premium"
+      "premium": "Prestige",
+      "signature": "Signature"
     },
     "successTitle": "Paiement confirmé",
     "successBody": "Votre événement est désormais en formule {plan}.{days, plural, =0 {} other { Galerie active jusqu'à J+#.}}",
@@ -3993,14 +4100,14 @@
       "event_not_found": "Événement introuvable",
       "mock_payments_disabled": "Le paiement de test n'est pas disponible",
       "unknown": "Une erreur est survenue. Réessayez.",
-      "guest_limit_exceeded": "L'Essentiel accepte 100 invités au maximum. Choisissez le Premium ou retirez des invités."
+      "guest_limit_exceeded": "Votre liste dépasse le plafond de cette formule. Choisissez une formule supérieure ou retirez des invités."
     },
     "upsell": {
       "errors": {
         "invalid_input": "Données invalides",
         "forbidden": "Vous n'avez pas les droits sur cet événement",
         "plan_required": "Activez d'abord un forfait pour cet événement",
-        "premium_required": "L'archive HD est réservée au forfait Premium",
+        "premium_required": "L'archive HD est réservée à la formule Prestige",
         "already_purchased": "L'archive HD est déjà activée",
         "invalid_plan_price": "Offre indisponible pour cette devise",
         "stripe_driver_not_configured": "Le paiement n'est pas disponible pour le moment",
@@ -4038,13 +4145,13 @@
         "cancel": "Annuler"
       }
     },
-    "essentialOverCap": "Cet événement compte {count} invités, et l'Essentiel en accepte {cap} au maximum. Choisissez le Premium ou retirez {excess} invités."
+    "essentialOverCap": "Cet événement compte {count} invités, et cette formule en accepte {cap} au maximum. Choisissez une formule supérieure ou retirez {excess} invités."
   },
   "Invoice": {
     "title": "Facture",
     "brandTagline": "Votre mariage, organisé sans stress",
     "planEssentialFull": "Wedillybird — Essentiel",
-    "planPremiumFull": "Wedillybird — Premium",
+    "planPremiumFull": "Wedillybird — Prestige",
     "number": "N° {value}",
     "issuedOn": "Émise le {date}",
     "paidOn": "Réglée le {date}",
@@ -4073,7 +4180,8 @@
       "notPaid": "La facture sera disponible dès que le paiement sera confirmé.",
       "unknown": "Impossible de générer la facture pour le moment."
     },
-    "lineUpsellHd": "Archive HD post-mariage"
+    "lineUpsellHd": "Archive HD post-mariage",
+    "planSignatureFull": "Wedillybird — Signature"
   },
   "InvoicePage": {
     "eyebrow": "Comptabilité",
@@ -4092,8 +4200,9 @@
     "statusFailed": "Échoué",
     "statusCancelled": "Annulé",
     "planEssential": "Essentiel",
-    "planPremium": "Premium",
-    "lineUpsellHd": "Archive HD post-mariage"
+    "planPremium": "Prestige",
+    "lineUpsellHd": "Archive HD post-mariage",
+    "planSignature": "Signature"
   },
   "EventCreate": {
     "title": "Créer votre mariage",
@@ -4196,7 +4305,52 @@
       "invalid_tier": "Formule inconnue. Choisissez une formule dans la liste.",
       "email_required": "Ajoutez une adresse e-mail à votre compte avant de payer.",
       "no_customer": "Aucun abonnement à gérer : aucun client de paiement n'est rattaché à cette agence."
-    }
+    },
+    "offer": {
+      "eyebrow": "Offre pro",
+      "title": "Payez au mariage, ou passez au Studio",
+      "subtitle": "Chaque crédit publie un mariage complet. Pas d’abonnement : vos crédits restent valables 24 mois.",
+      "recommended": "Le plus choisi",
+      "current": "Votre formule",
+      "studioBadge": "Annuel",
+      "priceHt": "{price} HT",
+      "perYear": "{price} / an",
+      "perWedding": "soit {price} HT par mariage",
+      "buy": "Acheter",
+      "packs": {
+        "single": {
+          "title": "1 mariage"
+        },
+        "pack5": {
+          "title": "Pack 5 mariages"
+        },
+        "pack12": {
+          "title": "Pack 12 mariages"
+        }
+      },
+      "points": {
+        "credits": "{count, plural, one {# mariage à publier} other {# mariages à publier}}",
+        "validity": "Crédits valables 24 mois",
+        "guests": "200 invités par mariage, puis 0,20 € HT l’invité",
+        "allTools": "Tout Prestige pour vos couples et tous vos outils de planner",
+        "seats": "{count} personnes dans l’équipe",
+        "signature": "Votre logo et vos couleurs, avec la mention « Propulsé par Wedillybird »",
+        "whiteLabel": "Sans la mention Wedillybird pendant 24 mois"
+      },
+      "studio": {
+        "title": "Studio",
+        "note": "Facturé une fois par an",
+        "points": {
+          "fairUse": "Jusqu’à {count} mariages par an",
+          "team": "Équipe illimitée, statistiques et intégrations",
+          "whiteLabel": "Sans la mention Wedillybird, toute l’année"
+        },
+        "cta": "Passer au Studio",
+        "active": "Studio actif. Gérez-le depuis le portail de paiement."
+      },
+      "footnote": "Prix hors taxes. TVA française de 20 % ajoutée au paiement en euros. Au-delà de 200 invités : 0,20 € HT par invité."
+    },
+    "paygCreditsExpiry": "{count, plural, =1 {1 crédit expire} other {# crédits expirent}} le {date}"
   },
   "Validation": {
     "phoneTooShort": "Numéro trop court",
@@ -4414,9 +4568,9 @@
     },
     "forfaitsPros": {
       "title": "Forfaits pros wedding planners — Wedillybird",
-      "description": "Starter, Business, Agency ou Pay-as-you-go : la stack complète pour les wedding planners et agences. Branding agence, sous-domaine, multi-événements, -20 % en annuel.",
+      "description": "Wedding planners : 79 € HT par mariage sans abonnement, packs 5 et 12 mariages, ou Studio annuel. Invitations, RSVP WhatsApp, QR et check-in à vos couleurs.",
       "eyebrow": "FORFAITS PROFESSIONNELS",
-      "subtitle": "Choisissez le forfait qui correspond à votre rythme. Bascule vers l'annuel pour économiser 20 %."
+      "subtitle": "Payez au mariage, ou prenez un pack. Tous les prix sont HT."
     },
     "contact": {
       "title": "Contact — Wedillybird",
@@ -4490,9 +4644,9 @@
     "backToEvent": "Retour à l'événement",
     "title": "Plan de table",
     "subtitle": "Glissez-déposez vos invités confirmés sur les tables. Les accompagnants confirmés comptent dans la capacité.",
-    "upsellTitle": "Plan de table — formule Premium",
-    "upsellHint": "La gestion des tables en glisser-déposer est incluse dans la formule Premium et les offres Pro. Passez en Premium pour l'activer.",
-    "upsellCta": "Passer en Premium",
+    "upsellTitle": "Plan de table — dès la formule Signature",
+    "upsellHint": "La gestion des tables en glisser-déposer est incluse dès la formule Signature et dans les offres Pro. Passez en Signature pour l'activer.",
+    "upsellCta": "Passer en Signature",
     "error": "Une action a échoué. Réessayez.",
     "defaultTableName": "Table {n}",
     "addTable": "Ajouter une table",
@@ -5262,7 +5416,7 @@
       "eyebrow": "Votre formule",
       "choixTitle": "Choisissez votre forfait",
       "choixSubtitle": "Un paiement unique, jamais d’abonnement. Tout est inclus pour votre grand jour.",
-      "oneTimeNote": "Paiement unique · galerie Premium active 6 mois après le mariage.",
+      "oneTimeNote": "Paiement unique · galerie Prestige active 12 mois après le mariage.",
       "recommended": "Recommandé",
       "once": "une fois",
       "onceShort": "une fois",
@@ -5279,9 +5433,9 @@
       "quotaStorageSub": "Stockage utilisé",
       "galleryActiveUntil": "Galerie active jusqu’au <b>{date}</b>",
       "upgradeEyebrow": "Surclassement",
-      "upgradeTitle": "Passez à Premium",
+      "upgradeTitle": "Passez à Prestige",
       "upgradeDesc": "Plus d’invités, plus de stockage HD et la recherche par visage. Un seul paiement, pas d’abonnement.",
-      "upgradeToPremium": "Passer à Premium",
+      "upgradeToPremium": "Passer à Prestige",
       "upsellEyebrow": "Après le mariage",
       "upsellTitle": "Conservez vos photos en HD pour toujours",
       "upsellDesc": "Téléchargez l’intégralité en haute définition et archivez votre galerie sans limite de temps.",
@@ -5418,8 +5572,8 @@
       "honorHint": "Réservée aux mariés et à leurs proches.",
       "inspectElementAria": "Détails de {label}",
       "locked": {
-        "title": "Le plan de table est inclus dans Premium",
-        "body": "Placez vos invités table par table, en 2D ou en 3D. Passez à Premium pour l'activer.",
+        "title": "Le plan de table est inclus dès Signature",
+        "body": "Placez vos invités table par table, en 2D ou en 3D. Passez à Signature pour l'activer.",
         "cta": "Voir mon forfait"
       },
       "recenter": "Recentrer la vue",
@@ -5511,7 +5665,8 @@
       "invoices": {
         "essentielPlan": "Forfait Essentiel",
         "hdUpsell": "Option HD après-mariage",
-        "premiumPlan": "Forfait Premium"
+        "premiumPlan": "Forfait Prestige",
+        "signaturePlan": "Forfait Signature"
       },
       "overages": {
         "guest": {
@@ -5539,21 +5694,32 @@
           "name": "Essentiel",
           "tagline": "L'essentiel pour inviter et suivre les réponses",
           "feats": {
-            "guests": "100 invitations",
-            "invitations": "Invitation animée, WhatsApp et e-mail",
+            "guests": "120 invitations",
+            "invitations": "Invitation animée (univers Sceau), WhatsApp et e-mail",
             "rsvp": "Suivi des réponses en direct",
             "qr": "QR code d'entrée pour chaque invité"
           }
         },
         "premium": {
-          "name": "Premium",
+          "name": "Prestige",
           "tagline": "Pour partager et garder tous vos souvenirs",
           "feats": {
-            "guests": "250 invitations",
-            "gallery": "Galerie partagée HD, 6 mois",
-            "essential": "Tout l'Essentiel",
+            "guests": "400 invitations",
+            "gallery": "Galerie partagée HD, 12 mois",
+            "essential": "Tout Signature",
             "albums": "Album PDF de la journée",
             "faceSearch": "Recherche de photos par visage"
+          }
+        },
+        "signature": {
+          "name": "Signature",
+          "tagline": "Votre univers, vos invités, votre plan de table",
+          "feats": {
+            "guests": "250 invitations",
+            "universes": "Tous les univers, votre musique et votre photo",
+            "essential": "Tout l'Essentiel",
+            "seating": "Plan de table en glisser-déposer",
+            "questions": "Questions RSVP personnalisées"
           }
         }
       },
@@ -5561,7 +5727,7 @@
         "s1": {
           "label": "Forfait activé",
           "when": "18 mai",
-          "note": "Votre forfait Premium est actif."
+          "note": "Votre forfait Prestige est actif."
         },
         "s2": {
           "label": "Invitation personnalisée",
@@ -5754,8 +5920,8 @@
   "RsvpEditor": {
     "title": "Questions du RSVP",
     "subtitle": "Choisissez ce que vous demandez à vos invités au moment de leur réponse.",
-    "lockedBody": "La personnalisation du formulaire RSVP est incluse dans le forfait Premium (et tous les forfaits pro).",
-    "lockedCta": "Passer au Premium",
+    "lockedBody": "La personnalisation du formulaire RSVP est incluse dès la formule Signature (et dans toutes les offres pro).",
+    "lockedCta": "Passer en Signature",
     "builtinSectionTitle": "Champs standard",
     "fieldPlusOnes": "Accompagnants",
     "fieldPlusOnesHint": "Proposer d'indiquer le nom des accompagnants (selon le quota par invité).",
@@ -5813,8 +5979,8 @@
   "FaceSearchPrivacy": {
     "title": "Confidentialité & reco-faciale",
     "subtitle": "Décidez si les invités peuvent retrouver leurs photos par reconnaissance faciale — désactivé par défaut, à vous de choisir.",
-    "lockedBody": "La reco-faciale est incluse dans la formule Premium (et toutes les formules pro).",
-    "lockedCta": "Passer à Premium",
+    "lockedBody": "La reco-faciale est incluse dans la formule Prestige (et toutes les offres pro).",
+    "lockedCta": "Passer à Prestige",
     "stateLabel": "État / province du mariage",
     "stateHint": "Obligatoire pour activer la reco-faciale si votre mariage a lieu aux États-Unis ou au Canada — certains États encadrent strictement les données biométriques.",
     "stateNotApplicable": "Hors États-Unis / Canada",
@@ -5831,7 +5997,7 @@
     "errorStateBanned": "La reco-faciale ne peut pas être activée pour cet État.",
     "errorStateRequired": "Choisissez d'abord l'État ou la province du mariage. C'est obligatoire pour activer la reco-faciale.",
     "statePlaceholder": "Choisissez le lieu du mariage…",
-    "errorFeatureNotInPlan": "La reco-faciale est réservée à la formule Premium (ou aux formules pro).",
+    "errorFeatureNotInPlan": "La reco-faciale est réservée à la formule Prestige (ou aux offres pro).",
     "errorForbidden": "Vous n'avez pas la permission de modifier ce réglage."
   },
   "InvitationDesign": {
@@ -5875,15 +6041,15 @@
     "pickerCount": "Univers {n} sur {total}",
     "pickerChosen": "Sur votre invitation",
     "pickerChoose": "Choisir cet univers",
-    "pickerPremium": "Inclus avec Premium",
+    "pickerPremium": "Inclus dès Signature",
     "pickerFull": "Voir l’invitation complète",
     "cinematicSection": "Cinématique d'ouverture",
     "customMusic": "Votre musique",
-    "customMusicLocked": "Importer votre musique : inclus avec Premium",
+    "customMusicLocked": "Importer votre musique : inclus dès Signature",
     "customMusicHint": "MP3 ou M4A, 10 Mo max",
     "done": "Terminé",
     "eyebrow": "Invitation",
-    "lockedBody": "Les autres cinématiques, l’import de votre propre musique et la photo du couple sont inclus avec Premium. La papeterie et les morceaux de la bibliothèque sont ouverts à tous.",
+    "lockedBody": "Les autres univers, l’import de votre propre musique et la photo du couple sont inclus dès la formule Signature. La papeterie, l'univers Sceau et les morceaux de la bibliothèque sont ouverts à tous.",
     "musicNone": "Sans musique",
     "musicNoneDesc": "L'invitation s'ouvre en silence",
     "musicSection": "Musique",
@@ -6205,7 +6371,9 @@
         "title": "Envoyez les invitations",
         "body": "Chaque invité reçoit son invitation personnelle par WhatsApp, avec son lien pour répondre.",
         "cta": "Envoyer les invitations"
-      }
+      },
+      "replies": "Réponses",
+      "day": "Jour J"
     },
     "allDone": {
       "title": "Vos invitations sont parties",
@@ -6242,6 +6410,98 @@
         "title": "Date et lieu",
         "line": "Modifiez les informations du mariage"
       }
+    },
+    "eyebrow": "Votre prochaine étape",
+    "seeInvitation": "Voir mon invitation",
+    "addVenue": "Ajouter le lieu",
+    "countdown": {
+      "before": "jours avant le mariage",
+      "today": "C'est aujourd'hui",
+      "after": "jours depuis le mariage"
+    },
+    "guests": {
+      "title": "Ajoutez vos premiers invités.",
+      "body": "Un par un, ou d'un coup en important votre fichier. Vous pourrez compléter la liste jusqu'au dernier moment.",
+      "cta": "Ajouter des invités"
+    },
+    "publish": {
+      "title": "Mettez votre invitation en ligne.",
+      "body": "Votre page devient accessible à vos invités. Vous envoyez les invitations juste après, quand vous êtes prêts.",
+      "blockedTitle": "La mise en ligne est bloquée.",
+      "billingCta": "Ouvrir la facturation"
+    },
+    "plan": {
+      "title": "Choisissez votre forfait pour publier.",
+      "body": "La création est gratuite. Vous payez une seule fois, au moment de mettre votre invitation en ligne, et vous êtes remboursés sous 7 jours si rien n'est parti.",
+      "cta": "Voir les forfaits"
+    },
+    "send": {
+      "title": "Envoyez vos invitations.",
+      "body": "{count, plural, one {# invité attend} other {# invités attendent}} leur lien personnel sur WhatsApp. Vous confirmez avant l'envoi.",
+      "cta": "Passer à l'envoi",
+      "secondary": "Relire le message"
+    },
+    "numbers": {
+      "title": "Ajoutez les numéros de vos invités.",
+      "body": "Sans numéro, impossible de leur envoyer leur invitation sur WhatsApp. Complétez la liste, l'envoi se débloque aussitôt.",
+      "cta": "Compléter la liste"
+    },
+    "replies": {
+      "title": "Les réponses arrivent.",
+      "body": "{count, plural, one {# invité n'a} other {# invités n'ont}} pas encore répondu. Un rappel part tout seul sept jours avant, puis la veille.",
+      "cta": "Voir les réponses",
+      "secondary": "Commencer le plan de table"
+    },
+    "seating": {
+      "title": "Placez vos invités.",
+      "body": "Tout le monde a répondu. Composez vos tables tranquillement : chaque invité retrouvera sa place sur son invitation et à l'entrée.",
+      "cta": "Ouvrir le plan de table",
+      "secondary": "Voir les réponses"
+    },
+    "day": {
+      "title": "Préparez l'entrée.",
+      "body": "Ouvrez le scan sur le téléphone de la personne à l'accueil. Chaque invité présente son QR code, et cela fonctionne même sans réseau.",
+      "cta": "Ouvrir le scan",
+      "secondary": "Revoir le plan de table"
+    },
+    "after": {
+      "title": "Retrouvez vos photos.",
+      "body": "Vos invités ont partagé leurs photos dans la galerie. Parcourez-les, validez-les et téléchargez-les.",
+      "cta": "Ouvrir la galerie"
+    },
+    "quick": {
+      "guests": "Ajouter, modifier, suivre les réponses",
+      "seating": "Placer les confirmés, table par table",
+      "checkin": "Scanner les QR codes le jour J",
+      "gallery": "Les photos de vos invités"
+    }
+  },
+  "CoupleNav": {
+    "label": "Navigation de votre mariage",
+    "space": "Espace couple",
+    "organise": "Organiser",
+    "backOffice": "Retour au back-office",
+    "signOut": "Se déconnecter",
+    "more": "Plus",
+    "close": "Fermer",
+    "items": {
+      "home": "Accueil",
+      "guests": "Invités",
+      "invitation": "Invitation",
+      "message": "Message WhatsApp",
+      "seating": "Plan de table",
+      "checkin": "Jour J",
+      "gallery": "Galerie",
+      "planning": "Rétroplanning",
+      "vendors": "Prestataires",
+      "budget": "Budget",
+      "forfait": "Forfait et factures"
+    },
+    "short": {
+      "home": "Accueil",
+      "guests": "Invités",
+      "invitation": "Invitation",
+      "seating": "Tables"
     }
   }
 }

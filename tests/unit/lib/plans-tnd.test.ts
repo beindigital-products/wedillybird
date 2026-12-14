@@ -14,12 +14,12 @@ import { SUBSCRIPTION_TIER_PRICES } from '@/lib/payments/subscriptions';
  * conversion vers les millimes).
  */
 describe('lib/payments/plans — prix TND particuliers (millimes)', () => {
-  it('essential : 29 € → 98 600 millimes (= 98,6 TND)', () => {
-    expect(getPlanPrice('essential', 'TND')).toBe(98600);
+  it('essential : 49 € → 166 600 millimes (= 166,6 TND)', () => {
+    expect(getPlanPrice('essential', 'TND')).toBe(166600);
   });
 
-  it('premium : 59 € → 200 600 millimes (= 200,6 TND)', () => {
-    expect(getPlanPrice('premium', 'TND')).toBe(200600);
+  it('premium : 149 € → 506 600 millimes (= 506,6 TND)', () => {
+    expect(getPlanPrice('premium', 'TND')).toBe(506600);
   });
 
   it('post-event upsell : +29 € → 98 600 millimes (= 98,6 TND)', () => {

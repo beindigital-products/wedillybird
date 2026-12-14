@@ -5,6 +5,7 @@ import { LocaleSwitcher } from '@/components/layout/locale-switcher';
 import { CurrencySwitcher } from '@/components/layout/currency-switcher';
 import { FooterSwitch } from '@/components/layout/footer-switch';
 import { NewsletterForm } from '@/components/landing/newsletter-form';
+import { publisherSignature } from '@/lib/legal/entity';
 
 // Un lien = une page qui existe et qui tient sa promesse. Les entrées « API &
 // intégrations », « Lieux de réception », « Agences » (toutes vers /pros) et le
@@ -62,6 +63,7 @@ function InvitationMinimalFooter() {
 function FooterRichFull() {
   const t = useTranslations('Landing.footer');
   const tCommon = useTranslations('Common');
+  const tFooter = useTranslations('Footer');
   const year = new Date().getFullYear();
 
   return (
@@ -147,7 +149,8 @@ function FooterRichFull() {
 
         {/* Copyright */}
         <div className="mt-10 border-t border-[color:var(--color-border)] pt-8 font-mono text-[10px] tracking-[0.24em] text-[color:var(--color-ink-500)] uppercase">
-          © {year} Wedillybird · {t('rights')}
+          © {year} Wedillybird · {t('rights')} ·{' '}
+          {tFooter('publishedBy', { value: publisherSignature() })}
         </div>
       </div>
     </footer>

@@ -13,7 +13,7 @@ import {
  */
 const NOW = Date.parse('2026-04-27T10:00:00Z');
 const EVENT_DATE = Date.parse('2026-06-15T12:00:00Z');
-const PREMIUM_EXPIRES = EVENT_DATE + 180 * MS_PER_DAY;
+const PREMIUM_EXPIRES = EVENT_DATE + 365 * MS_PER_DAY;
 const HD_EXPIRES = EVENT_DATE + POST_EVENT_UPSELL_RETENTION_DAYS * MS_PER_DAY;
 
 describe('computeEventReconciliation', () => {
@@ -27,7 +27,7 @@ describe('computeEventReconciliation', () => {
     expect(GALLERY_RETENTION_DAYS.essential).toBe(0);
   });
 
-  it('Premium : galerie = date de l’événement + 180 jours', () => {
+  it('Prestige : galerie = date de l’événement + 365 jours', () => {
     const patch = computeEventReconciliation({
       event: { eventDate: EVENT_DATE },
       payment: { plan: 'premium' },

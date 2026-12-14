@@ -10,6 +10,7 @@ import { Icon } from './icons';
 import { McBtn, Fleuron, Ornament, QuotaGauge } from './parts';
 import {
   MC_PLANS,
+  MC_PLAN_TIER,
   MC_OVERAGES,
   mcEUR,
   mcDateLongNoWeekday,
@@ -48,7 +49,7 @@ function useCheckout() {
   const [pendingKind, setPendingKind] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
-  const launch = (kind: 'essential' | 'premium' | 'upsell') => {
+  const launch = (kind: 'essential' | 'signature' | 'premium' | 'upsell') => {
     if (!event || pendingKind) return;
     setError(null);
     setPendingKind(kind);
@@ -81,7 +82,7 @@ function useCheckout() {
   return { launch, pendingKind, error };
 }
 
-/* ---------- (a) CHOIX — deux cartes premium ---------- */
+/* ---------- (a) CHOIX — trois cartes (grille v3) ---------- */
 function PlanCardBuy({ plan, currentId }: { plan: McPlan; currentId: McPlanId | null }) {
   const t = useTranslations('MonMariage.forfait');
   const tRoot = useTranslations('MonMariage');
@@ -90,7 +91,7 @@ function PlanCardBuy({ plan, currentId }: { plan: McPlan; currentId: McPlanId | 
   const { launch, pendingKind, error } = useCheckout();
   const tUpgrade = useTranslations('Upgrade');
   const currency = useEffectiveCurrency('EUR');
-  const planKind = plan.id === 'premium' ? 'premium' : 'essential';
+  const planKind = MC_PLAN_TIER[plan.id];
   const isCurrent = plan.id === currentId;
   const planName = tr(plan.name);
   return (
@@ -162,6 +163,7 @@ function ForfaitChoix({ currentId }: { currentId: McPlanId | null }) {
       <p className="mc-plans-note">{t('oneTimeNote')}</p>
       <div className="mc-plans">
         <PlanCardBuy plan={MC_PLANS.essentiel} currentId={currentId} />
+        <PlanCardBuy plan={MC_PLANS.signature} currentId={currentId} />
         <PlanCardBuy plan={MC_PLANS.premium} currentId={currentId} />
       </div>
       <div className="mc-reassure">
@@ -331,7 +333,9 @@ function ForfaitActif({ active, usage }: { active: McActive; usage: McUsage }) {
                 ? 'MonMariage.data.invoices.hdUpsell'
                 : inv.plan === 'premium'
                   ? 'MonMariage.data.invoices.premiumPlan'
-                  : 'MonMariage.data.invoices.essentielPlan';
+                  : inv.plan === 'signature'
+                    ? 'MonMariage.data.invoices.signaturePlan'
+                    : 'MonMariage.data.invoices.essentielPlan';
             const ref = `WB-${inv.id.slice(-8).toUpperCase()}`;
             const dateIso = event ? toIsoDate(inv.paidAt, event.timezone) : '';
             return (

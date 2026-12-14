@@ -11,7 +11,7 @@ import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
 import { BUDGET_CURRENCY } from './lib/currency';
 import { pickUniqueSlug, slugifyOrgName } from './lib/uniqueSlug';
-import { seatLimitForTier } from './lib/entitlements';
+import { orgHasWhiteLabel, seatLimitForOrg, whiteLabelApplied } from './lib/proOffer';
 import { newPurge, purgeOrganization } from './lib/purge';
 import { optionalUserId, requireUser, requireUserId } from './lib/identity';
 import { assertWebhookSecret } from './lib/webhookSecret';
@@ -280,7 +280,8 @@ export const deleteOrganization = mutation({
 
 /**
  * Marque blanche totale (Agency) : domaine sur mesure, e-mail expéditeur,
- * retrait du badge Wedillybird. Réservé aux owners/admins d'une org Agency.
+ * retrait du badge Wedillybird. Réservé aux owners/admins d'une org Studio
+ * (tier `agency`) ou ayant acheté un pack 12 mariages encore actif.
  */
 export const updateWhiteLabel = mutation({
   args: {
@@ -293,7 +294,7 @@ export const updateWhiteLabel = mutation({
     await assertCanManage(ctx, args.organizationId, await requireUserId(ctx));
     const org = await ctx.db.get(args.organizationId);
     if (!org) throw new Error('NOT_FOUND');
-    if (org.subscriptionTier !== 'agency') throw new Error('FEATURE_NOT_IN_PLAN');
+    if (!orgHasWhiteLabel(org, Date.now())) throw new Error('FEATURE_NOT_IN_PLAN');
     const patch: Partial<Doc<'organizations'>> = { updatedAt: Date.now() };
     if (args.customDomain !== undefined) {
       const d = args.customDomain
@@ -422,6 +423,7 @@ export const myOrganization = query({
       customDomain: org.customDomain,
       senderEmail: org.senderEmail,
       whiteLabelFull: org.whiteLabelFull ?? false,
+      whiteLabelUntil: org.whiteLabelUntil ?? null,
       notificationPrefs: org.notificationPrefs ?? null,
       messagingDefaults: org.messagingDefaults ?? null,
       paymentsMode: org.paymentsMode ?? null,
@@ -437,6 +439,9 @@ export const myOrganization = query({
       // Crédits Pay-as-you-go : nécessaires côté UI pour décider de l'accès
       // back-office (une agence sans abonnement mais avec crédit PAYG a accès).
       paygCredits: org.paygCredits ?? 0,
+      // Accès gagné en publiant un mariage sur crédit : sans lui, le dernier
+      // crédit dépensé ferait afficher « choisissez un forfait ».
+      creditAccessUntil: org.creditAccessUntil ?? null,
       // Le cadeau décide de l'accès au back-office : sans lui côté client, une
       // agence à qui l'on a ouvert un compte verrait la bannière « choisissez
       // un forfait » alors que le serveur la laisse entrer.
@@ -525,6 +530,8 @@ export const findBySlug = query({
       primaryColor: org.primaryColor,
       accentColor: org.accentColor,
       logoUrl,
+      /** Mention « Propulsé par Wedillybird » retirée (droit en cours + choix). */
+      hideBranding: whiteLabelApplied(org, Date.now()),
     };
   },
 });
@@ -638,9 +645,9 @@ export const invite = mutation({
 
     const org = await ctx.db.get(args.organizationId);
 
-    // Limite de sièges (grille v3 : 2 / 8 / illimité). Les membres actifs ET
+    // Limite de sièges (grille v3 : crédits 3, pack 12 6, Studio illimité). Les membres actifs ET
     // les invitations en attente occupent un siège (l'owner inclus).
-    const seatLimit = seatLimitForTier(org?.subscriptionTier);
+    const seatLimit = seatLimitForOrg(org, Date.now());
     if (seatLimit !== null) {
       const all = await ctx.db
         .query('organizationMemberships')
@@ -848,7 +855,7 @@ export const reactivateMember = mutation({
     await assertCanManage(ctx, m.organizationId, requesterId);
     if (m.status !== 'revoked') throw new Error('NOT_REVOKED');
     const org = await ctx.db.get(m.organizationId);
-    const seatLimit = seatLimitForTier(org?.subscriptionTier);
+    const seatLimit = seatLimitForOrg(org, Date.now());
     if (seatLimit !== null) {
       const all = await ctx.db
         .query('organizationMemberships')

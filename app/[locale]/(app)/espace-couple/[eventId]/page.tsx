@@ -8,7 +8,7 @@ import { AppShell } from '@/components/app/app-shell';
 import { GuestsManager } from '@/components/guests/guests-manager';
 import { NotificationsPanel } from '@/components/notifications/notifications-panel';
 import { RsvpQuestionsEditor } from '@/components/events/rsvp-questions-editor';
-import { eventHasPremiumOnlyFeature } from '@/lib/payments/entitlements';
+import { eventHasSignatureFeature } from '@/lib/payments/entitlements';
 import { nowMs } from '@/lib/pro/format';
 import { pageTitle } from '@/lib/seo/page-title';
 
@@ -167,7 +167,7 @@ export default async function CoupleEventPage({
             <RsvpQuestionsEditor
               eventId={eventId}
               initialConfig={event.rsvpConfig}
-              unlocked={eventHasPremiumOnlyFeature(event)}
+              unlocked={eventHasSignatureFeature(event)}
               upgradeHref={`/espace-couple/${eventId}`}
               canEdit={event.rsvpConfig?.coupleCanEdit ?? false}
             />

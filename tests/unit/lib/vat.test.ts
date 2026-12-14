@@ -64,8 +64,8 @@ describe('vatBreakdownFor — décomposition HT / TVA', () => {
 
 describe('taxExclusiveMinor — assiette de commission', () => {
   it('retranche la TVA des prix EUR, qui sont TTC', () => {
-    expect(taxExclusiveMinor(PLANS.premium.prices.EUR, 'EUR')).toBe(4917);
-    expect(taxExclusiveMinor(PLANS.essential.prices.EUR, 'EUR')).toBe(2417);
+    expect(taxExclusiveMinor(PLANS.premium.prices.EUR, 'EUR')).toBe(12417);
+    expect(taxExclusiveMinor(PLANS.essential.prices.EUR, 'EUR')).toBe(4083);
   });
 
   it('laisse l’USD intact (prix HT)', () => {
@@ -86,12 +86,12 @@ describe('taxExclusiveMinor — assiette de commission', () => {
 });
 
 describe('effet réel sur la commission partenaire', () => {
-  it('un Premium EUR : commission sur les 49,17 € HT, pas sur les 59 € encaissés', () => {
+  it('un Prestige EUR : commission sur les 124,17 € HT, pas sur les 149 € encaissés', () => {
     const collected = PLANS.premium.prices.EUR;
-    expect(rewardMinor(taxExclusiveMinor(collected, 'EUR'), DEFAULT_RATE_BPS)).toBe(983);
+    expect(rewardMinor(taxExclusiveMinor(collected, 'EUR'), DEFAULT_RATE_BPS)).toBe(2483);
     // Ce que la commission aurait coûté sur le TTC — l'écart est la raison
     // d'être de ce module.
-    expect(rewardMinor(collected, DEFAULT_RATE_BPS)).toBe(1180);
+    expect(rewardMinor(collected, DEFAULT_RATE_BPS)).toBe(2980);
   });
 
   it('un Premium EUR remisé à -10 % : l’assiette suit la remise ET la TVA', () => {

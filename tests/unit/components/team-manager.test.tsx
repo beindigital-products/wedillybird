@@ -44,7 +44,7 @@ const BASE = {
   organizationId: ORG_ID,
   currentUserId: 'u_owner',
   myRole: 'owner' as const,
-  tier: 'business' as const,
+  seatLimit: 8,
 };
 
 const ownerMember: MemberItem = {

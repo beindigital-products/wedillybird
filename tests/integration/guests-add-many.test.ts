@@ -105,15 +105,15 @@ describe('guests.addMany', () => {
 
   it('refuse TOUT le lot quand il dépasse le quota restant', async () => {
     await t.run(async (ctx) => ctx.db.patch(eventId, { planTier: 'essential' }));
-    await fillTo(98);
+    await fillTo(118);
 
     await expect(
       asOwner().mutation(api.guests.addMany, {
         eventId,
-        guests: [guest('A'), guest('B'), guest('C')], // 98 + 3 > 100
+        guests: [guest('A'), guest('B'), guest('C')], // 118 + 3 > 120
       }),
     ).rejects.toThrow('INVITATION_LIMIT_REACHED');
-    expect(await countGuests()).toBe(98);
+    expect(await countGuests()).toBe(118);
 
     // Pile au quota : accepté.
     const ok = await asOwner().mutation(api.guests.addMany, {
@@ -121,7 +121,7 @@ describe('guests.addMany', () => {
       guests: [guest('A'), guest('B')],
     });
     expect(ok.created).toBe(2);
-    expect(await countGuests()).toBe(100);
+    expect(await countGuests()).toBe(120);
   });
 
   it('une ligne invalide fait échouer le lot entier, sans insertion partielle', async () => {

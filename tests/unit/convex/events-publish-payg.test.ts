@@ -42,7 +42,7 @@ describe('publish gating PAYG — chemin subscription active (no decrement)', ()
       event: { planTier: undefined, organizationId: orgId },
       organization: orgState.snapshot(),
     });
-    expect(decision).toEqual({ ok: true, consumeCredit: false });
+    expect(decision).toMatchObject({ ok: true, consumeCredit: false });
     // Crédits inchangés : on ne les a pas patchés.
     expect(orgState.current).toBe(0);
   });
@@ -53,7 +53,7 @@ describe('publish gating PAYG — chemin subscription active (no decrement)', ()
       event: { planTier: undefined, organizationId: orgId },
       organization: orgState.snapshot(),
     });
-    expect(decision).toEqual({ ok: true, consumeCredit: false });
+    expect(decision).toMatchObject({ ok: true, consumeCredit: false });
     expect(orgState.current).toBe(7);
   });
 });

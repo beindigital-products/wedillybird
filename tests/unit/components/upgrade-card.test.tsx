@@ -39,21 +39,32 @@ describe('UpgradeCard', () => {
     expect(screen.getByTestId('upgrade-plan-premium')).toBeInTheDocument();
   });
 
-  it('shows only premium upgrade when current tier is essential', () => {
+  it('shows signature and premium upgrades when current tier is essential', () => {
     render(<UpgradeCard eventId="evt_1" currentTier="essential" currency="EUR" />);
     expect(screen.queryByTestId('upgrade-plan-essential')).not.toBeInTheDocument();
+    expect(screen.getByTestId('upgrade-plan-signature')).toBeInTheDocument();
+    expect(screen.getByTestId('upgrade-plan-premium')).toBeInTheDocument();
+  });
+
+  it('shows only premium upgrade when current tier is signature', () => {
+    render(<UpgradeCard eventId="evt_1" currentTier="signature" currency="EUR" />);
+    expect(screen.queryByTestId('upgrade-plan-signature')).not.toBeInTheDocument();
     expect(screen.getByTestId('upgrade-plan-premium')).toBeInTheDocument();
   });
 
   it('lays a single upgrade card out full width, without an empty column (VIS-018)', () => {
     const { rerender } = render(
-      <UpgradeCard eventId="evt_1" currentTier="essential" currency="EUR" />,
+      <UpgradeCard eventId="evt_1" currentTier="signature" currency="EUR" />,
     );
     const grid = screen.getByTestId('upgrade-plan-premium').parentElement!;
     expect(grid.className).not.toContain('sm:grid-cols-2');
+    rerender(<UpgradeCard eventId="evt_1" currentTier="essential" currency="EUR" />);
+    expect(screen.getByTestId('upgrade-plan-premium').parentElement!.className).toContain(
+      'sm:grid-cols-2',
+    );
     rerender(<UpgradeCard eventId="evt_1" currentTier={undefined} currency="EUR" />);
     expect(screen.getByTestId('upgrade-plan-essential').parentElement!.className).toContain(
-      'sm:grid-cols-2',
+      'sm:grid-cols-3',
     );
   });
 
@@ -63,7 +74,7 @@ describe('UpgradeCard', () => {
       'galleryRetention(days=0)',
     );
     expect(screen.getByTestId('upgrade-plan-premium')).toHaveTextContent(
-      'galleryRetention(days=180)',
+      'galleryRetention(days=365)',
     );
   });
 
@@ -106,14 +117,14 @@ describe('UpgradeCard', () => {
     expect(assignMock).not.toHaveBeenCalled();
   });
 
-  it('FON-006 : une seule devise, celle du cookie géo (visiteur US = $40, jamais 29 €)', () => {
+  it('FON-006 : une seule devise, celle du cookie géo (visiteur US = $59, jamais 49 €)', () => {
     document.cookie = 'wbb_ccy=USD';
     try {
       render(<UpgradeCard eventId="evt_1" currentTier={undefined} currency="EUR" />);
       const essential = screen.getByTestId('upgrade-plan-essential');
-      expect(essential).toHaveTextContent(/40/);
+      expect(essential).toHaveTextContent(/59/);
       expect(essential).not.toHaveTextContent('€');
-      expect(screen.getByTestId('upgrade-plan-premium')).toHaveTextContent(/80/);
+      expect(screen.getByTestId('upgrade-plan-premium')).toHaveTextContent(/169/);
     } finally {
       document.cookie = 'wbb_ccy=; expires=Thu, 01 Jan 1970 00:00:00 GMT';
     }
@@ -133,14 +144,14 @@ describe('UpgradeCard', () => {
     }
   });
 
-  it('FON-009 : Essentiel → Premium affiche la différence (30 €) et le total (59 €)', () => {
-    render(<UpgradeCard eventId="evt_1" currentTier="essential" currency="EUR" />);
+  it('FON-009 : Signature → Prestige affiche la différence (60 €) et le total (149 €)', () => {
+    render(<UpgradeCard eventId="evt_1" currentTier="signature" currency="EUR" />);
     const premium = screen.getByTestId('upgrade-plan-premium');
-    expect(premium).toHaveTextContent(/30/);
+    expect(premium).toHaveTextContent(/60/);
     // note « déjà réglé / reste à payer / total »
-    expect(screen.getByTestId('upgrade-remaining')).toHaveTextContent(/paid=29/);
-    expect(screen.getByTestId('upgrade-remaining')).toHaveTextContent(/amount=30/);
-    expect(screen.getByTestId('upgrade-remaining')).toHaveTextContent(/total=59/);
+    expect(screen.getByTestId('upgrade-remaining')).toHaveTextContent(/paid=89/);
+    expect(screen.getByTestId('upgrade-remaining')).toHaveTextContent(/amount=60/);
+    expect(screen.getByTestId('upgrade-remaining')).toHaveTextContent(/total=149/);
   });
 
   it('forfait neuf : aucune note de différence', () => {
@@ -158,17 +169,18 @@ describe('UpgradeCard', () => {
 });
 
 describe('UpgradeCard — dépassement du plafond Essentiel (FON2-001)', () => {
-  it('au-delà de 100 invités : alerte claire et CTA Essentiel désactivé, Premium reste actif', () => {
+  it('au-delà de 120 invités : alerte claire et CTA Essentiel désactivé, Signature et Prestige restent actifs', () => {
     render(<UpgradeCard eventId="evt_1" currentTier={undefined} currency="EUR" guestCount={250} />);
     expect(screen.getByTestId('essential-over-cap')).toHaveTextContent(
-      'essentialOverCap(count=250,cap=100,excess=150)',
+      'essentialOverCap(count=250,cap=120,excess=130)',
     );
     expect(screen.getByTestId('upgrade-cta-essential')).toBeDisabled();
+    expect(screen.getByTestId('upgrade-cta-signature')).toBeEnabled();
     expect(screen.getByTestId('upgrade-cta-premium')).toBeEnabled();
   });
 
-  it('à 100 invités ou moins : aucune alerte, CTA actif', () => {
-    render(<UpgradeCard eventId="evt_1" currentTier={undefined} currency="EUR" guestCount={100} />);
+  it('à 120 invités ou moins : aucune alerte, CTA actif', () => {
+    render(<UpgradeCard eventId="evt_1" currentTier={undefined} currency="EUR" guestCount={120} />);
     expect(screen.queryByTestId('essential-over-cap')).not.toBeInTheDocument();
     expect(screen.getByTestId('upgrade-cta-essential')).toBeEnabled();
   });

@@ -7,7 +7,7 @@ import { internal } from './_generated/api';
 import { toIntlTag } from '../lib/i18n/locale-tags';
 import { assertOrgRead } from './lib/orgAuth';
 import { countEventGuests, GUEST_CAP_ESSENTIAL } from './lib/guestCap';
-import { proTierAtLeast } from './lib/entitlements';
+import { orgTierAtLeast } from './lib/proOffer';
 import {
   MS_PER_DAY,
   POST_EVENT_UPSELL_RETENTION_DAYS,
@@ -36,7 +36,7 @@ const CURRENCY = v.union(
   v.literal('MAD'),
   v.literal('TND'),
 );
-const PLAN = v.union(v.literal('essential'), v.literal('premium'));
+const PLAN = v.union(v.literal('essential'), v.literal('signature'), v.literal('premium'));
 
 /**
  * Ouvre un paiement de forfait `pending` (appelé par `/api/checkout` après la
@@ -792,7 +792,8 @@ export const scanOrphanedEntitlements = query({
   handler: async (ctx, { webhookSecret }) => {
     assertWebhookSecret(webhookSecret);
     const events = await ctx.db.query('events').collect();
-    const offenders: Array<{ eventId: string; planTier: 'essential' | 'premium' }> = [];
+    const offenders: Array<{ eventId: string; planTier: 'essential' | 'signature' | 'premium' }> =
+      [];
     let scanned = 0;
 
     for (const event of events) {
@@ -825,7 +826,7 @@ export const overview = query({
     const requesterId = await requireUserId(ctx);
     await assertOrgRead(ctx, organizationId, requesterId);
     const org = await ctx.db.get(organizationId);
-    const allowed = proTierAtLeast(org?.subscriptionTier, 'business');
+    const allowed = orgTierAtLeast(org, 'business', Date.now());
 
     const invoices = await ctx.db
       .query('quoteDocs')

@@ -28,6 +28,7 @@ import { cn } from '@/lib/cn';
 import { loadEventOrNotFound } from '@/lib/events/load-event';
 import { pageTitle } from '@/lib/seo/page-title';
 import { computeJourney, daysUntil } from '@/lib/couple/journey';
+import { coupleNavFor } from '@/lib/couple/nav';
 import { JourneyTrack } from '@/components/events/couple-home/journey-track';
 import { CountdownHero } from '@/components/events/couple-home/countdown-hero';
 import { ToolTiles, type ToolTile } from '@/components/events/couple-home/tool-tiles';
@@ -176,18 +177,25 @@ export default async function EventDetailPage({
   const planTier = event.planTier;
   const pendingPlanTier = event.pendingPlanTier;
   const isPaid = !!planTier;
+  const PAID_LABEL_KEY = {
+    essential: 'planEssential',
+    signature: 'planSignature',
+    premium: 'planPremium',
+  } as const;
+  const PENDING_LABEL_KEY = {
+    essential: 'planEssentialPending',
+    signature: 'planSignaturePending',
+    premium: 'planPremiumPending',
+  } as const;
   const planLabel = planTier
-    ? planTier === 'premium'
-      ? t('planPremium')
-      : t('planEssential')
+    ? t(PAID_LABEL_KEY[planTier])
     : pendingPlanTier
-      ? pendingPlanTier === 'premium'
-        ? t('planPremiumPending')
-        : t('planEssentialPending')
+      ? t(PENDING_LABEL_KEY[pendingPlanTier])
       : t('planNone');
-  const STANDARD_RETENTION_MS: Record<'essential' | 'premium', number> = {
+  const STANDARD_RETENTION_MS: Record<'essential' | 'signature' | 'premium', number> = {
     essential: 30 * 24 * 60 * 60 * 1000,
-    premium: 180 * 24 * 60 * 60 * 1000,
+    signature: 30 * 24 * 60 * 60 * 1000,
+    premium: 365 * 24 * 60 * 60 * 1000,
   };
   const hasUpsell =
     !!planTier &&
@@ -550,7 +558,7 @@ export default async function EventDetailPage({
   const toolsSection = <ToolTiles title={tHome('toolsTitle')} tiles={tiles} />;
 
   return (
-    <AppShell userName={user?.fullName}>
+    <AppShell userName={user?.fullName} coupleNav={await coupleNavFor(event)}>
       <div className="container-page flex flex-col gap-10 py-10 sm:py-14">
         {/* Pour un compte particulier (couple) cette page EST le dashboard
             (redirect depuis /dashboard). Lecture de haut en bas : où j'en
@@ -602,7 +610,7 @@ function PlanBadge({
   activateLabel,
   coveredByOrganization = false,
 }: {
-  tier: 'essential' | 'premium' | undefined;
+  tier: 'essential' | 'signature' | 'premium' | undefined;
   label: string;
   upsellSuffix: string | null;
   activateLabel: string;

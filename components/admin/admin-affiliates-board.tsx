@@ -213,7 +213,7 @@ interface PartnerInvite {
   inviteeName: string | null;
   grantTier: 'starter' | 'business' | 'agency';
   /** Forfait offert quand le lien est de type `couple`. */
-  grantEventTier: 'essential' | 'premium';
+  grantEventTier: 'essential' | 'signature' | 'premium';
   grantMonths: number;
   expiresAt: number;
   consumedAt: number | null;
@@ -237,7 +237,7 @@ interface PartnerInvite {
 interface InviteGrantOptions {
   grantTier?: 'starter' | 'business' | 'agency';
   grantMonths?: number;
-  grantEventTier?: 'essential' | 'premium';
+  grantEventTier?: 'essential' | 'signature' | 'premium';
 }
 
 const TIER_OPTIONS: ReadonlyArray<{ value: 'starter' | 'business' | 'agency'; label: string }> = [
@@ -249,7 +249,10 @@ const TIER_OPTIONS: ReadonlyArray<{ value: 'starter' | 'business' | 'agency'; la
 /** Durées proposées, en mois. Le serveur accepte 1 à 24. */
 const MONTHS_OPTIONS: ReadonlyArray<number> = [3, 6, 12, 18, 24];
 
-const EVENT_TIER_OPTIONS: ReadonlyArray<{ value: 'essential' | 'premium'; label: string }> = [
+const EVENT_TIER_OPTIONS: ReadonlyArray<{
+  value: 'essential' | 'signature' | 'premium';
+  label: string;
+}> = [
   { value: 'premium', label: 'Premium' },
   { value: 'essential', label: 'Essentiel' },
 ];
@@ -1350,7 +1353,9 @@ function InvitePanel({
   // ne change en silence.
   const [tier, setTier] = useState<'starter' | 'business' | 'agency'>(DEFAULT_TIER);
   const [months, setMonths] = useState<number>(DEFAULT_MONTHS);
-  const [eventTier, setEventTier] = useState<'essential' | 'premium'>(DEFAULT_EVENT_TIER);
+  const [eventTier, setEventTier] = useState<'essential' | 'signature' | 'premium'>(
+    DEFAULT_EVENT_TIER,
+  );
   // Le serveur résout le destinataire ; on reproduit la même chaîne ici pour
   // savoir s'il y a une adresse à servir, et laquelle annoncer au survol.
   const recipient = invite?.inviteeEmail ?? fallbackEmail;

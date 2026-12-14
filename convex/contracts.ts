@@ -3,7 +3,7 @@ import { requireUserId } from './lib/identity';
 import { mutation, query, type MutationCtx } from './_generated/server';
 import type { Doc, Id } from './_generated/dataModel';
 import { assertOrgRead, assertOrgWrite } from './lib/orgAuth';
-import { proTierAtLeast } from './lib/entitlements';
+import { orgTierAtLeast } from './lib/proOffer';
 
 /**
  * Contrats — back-office agence (module « Finances »), réservé Business+.
@@ -27,7 +27,7 @@ type Status = Doc<'contracts'>['status'];
 async function assertAllowed(ctx: MutationCtx, organizationId: Id<'organizations'>): Promise<void> {
   const org = await ctx.db.get(organizationId);
   if (!org) throw new Error('NOT_FOUND');
-  if (!proTierAtLeast(org.subscriptionTier, 'business')) throw new Error('FEATURE_NOT_IN_PLAN');
+  if (!orgTierAtLeast(org, 'business', Date.now())) throw new Error('FEATURE_NOT_IN_PLAN');
 }
 
 async function logAudit(

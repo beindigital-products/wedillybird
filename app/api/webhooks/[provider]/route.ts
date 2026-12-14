@@ -114,11 +114,26 @@ export async function POST(
             webhookSecret,
             organizationId: subscriptionEvent.organizationId,
             requesterId: subscriptionEvent.requesterId,
+            pack: subscriptionEvent.pack,
             stripeSessionId: subscriptionEvent.stripeSessionId,
             amountMinor: subscriptionEvent.amountMinor,
             currency: subscriptionEvent.currency,
           });
           return NextResponse.json({ ok: true, kind: 'payg.purchased' });
+        }
+
+        if (subscriptionEvent.kind === 'pro-guests.purchased') {
+          await convex.mutation(convexApi.markProGuestPurchase, {
+            webhookSecret,
+            organizationId: subscriptionEvent.organizationId,
+            requesterId: subscriptionEvent.requesterId,
+            eventId: subscriptionEvent.eventId,
+            blocks: subscriptionEvent.blocks,
+            stripeSessionId: subscriptionEvent.stripeSessionId,
+            amountMinor: subscriptionEvent.amountMinor,
+            currency: subscriptionEvent.currency,
+          });
+          return NextResponse.json({ ok: true, kind: 'pro-guests.purchased' });
         }
 
         if (subscriptionEvent.kind === 'post-event-upsell') {
@@ -362,7 +377,16 @@ export async function POST(
         // retenter Stripe pendant trois jours et lèverait une alerte ops à
         // chaque tentative.
         if (err instanceof Error && err.message.includes('PAYMENT_NOT_FOUND')) {
-          return NextResponse.json({ ok: true, ignored: true });
+          // Achat de crédits pro remboursé ou contesté : on retire les crédits
+          // encore inutilisés (et la marque blanche d'un pack 12). Sans ça, un
+          // remboursement passé par le Dashboard laissait les crédits en place.
+          const revoked = await convex.mutation(convexApi.revokePaygPurchaseBySession, {
+            webhookSecret,
+            stripeSessionId: event.providerSessionId,
+            refundedAmountMinor: event.refundedAmountMinor ?? event.amountMinor,
+            chargedAmountMinor: event.chargedAmountMinor ?? event.amountMinor,
+          });
+          return NextResponse.json({ ok: true, ignored: !revoked.found });
         }
         throw err;
       }

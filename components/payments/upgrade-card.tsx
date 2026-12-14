@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 import { PLANS, formatAmount, type Currency, type PlanTier } from '@/lib/payments/plans';
 import { checkoutAmountMinor } from '@/lib/payments/upgrade-pricing';
-import { GUEST_CAP_ESSENTIAL } from '@/convex/lib/guestCap';
+import { GUEST_CAP_ESSENTIAL, GUEST_CAP_SIGNATURE } from '@/convex/lib/guestCap';
 import { useEffectiveCurrency } from '@/stores/currency-store';
 
 /** Codes d'erreur de `/api/checkout` qui ont un message traduit ; le reste → `unknown`. */
@@ -38,13 +38,19 @@ interface Props {
    * jamais la langue (FON-006).
    */
   currency: Currency;
-  /** Nombre d'invités déjà saisis : l'Essentiel est bloqué au-delà de 100 (FON2-001). */
+  /** Nombre d'invités déjà saisis : l'Essentiel (120) et Signature (250) sont bloqués au-delà de leur plafond (FON2-001). */
   guestCount?: number;
 }
 
-const UPGRADE_TARGETS: Record<'unpaid' | 'essential', PlanTier[]> = {
-  unpaid: ['essential', 'premium'],
-  essential: ['premium'],
+const UPGRADE_TARGETS: Record<'unpaid' | 'essential' | 'signature', PlanTier[]> = {
+  unpaid: ['essential', 'signature', 'premium'],
+  essential: ['signature', 'premium'],
+  signature: ['premium'],
+};
+
+const PLAN_CAP: Partial<Record<PlanTier, number>> = {
+  essential: GUEST_CAP_ESSENTIAL,
+  signature: GUEST_CAP_SIGNATURE,
 };
 
 export function UpgradeCard({
@@ -69,7 +75,7 @@ export function UpgradeCard({
     );
   }
 
-  const upgrades = currentTier === 'essential' ? UPGRADE_TARGETS.essential : UPGRADE_TARGETS.unpaid;
+  const upgrades = UPGRADE_TARGETS[currentTier ?? 'unpaid'];
 
   function handleSelect(plan: PlanTier) {
     setError(null);
@@ -110,7 +116,8 @@ export function UpgradeCard({
           'grid grid-cols-1 gap-3',
           // Une seule carte à proposer (Essentiel → Premium) : pleine largeur,
           // pas une colonne vide à côté (VIS-018).
-          upgrades.length > 1 && 'sm:grid-cols-2',
+          upgrades.length === 2 && 'sm:grid-cols-2',
+          upgrades.length > 2 && 'sm:grid-cols-3',
         )}
       >
         {upgrades.map((plan) => {
@@ -118,7 +125,8 @@ export function UpgradeCard({
           // neuf, la différence pour Essentiel → Premium, FON-009).
           const price = checkoutAmountMinor(plan, currentTier, currency);
           if (!price) return null;
-          const overCap = plan === 'essential' && guestCount > GUEST_CAP_ESSENTIAL;
+          const planCap = PLAN_CAP[plan];
+          const overCap = planCap !== undefined && guestCount > planCap;
           return (
             <li
               key={plan}
@@ -160,13 +168,13 @@ export function UpgradeCard({
               {overCap ? (
                 <p
                   role="alert"
-                  data-testid="essential-over-cap"
+                  data-testid={`${plan}-over-cap`}
                   className="text-sm text-[color:var(--color-danger-text,var(--color-danger))]"
                 >
                   {t('essentialOverCap', {
                     count: guestCount,
-                    cap: GUEST_CAP_ESSENTIAL,
-                    excess: guestCount - GUEST_CAP_ESSENTIAL,
+                    cap: planCap,
+                    excess: guestCount - (planCap ?? 0),
                   })}
                 </p>
               ) : null}

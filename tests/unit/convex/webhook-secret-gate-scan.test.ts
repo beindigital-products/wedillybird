@@ -48,6 +48,12 @@ const GATED_PATTERN = /(assertWebhookSecret\(|INVALID_WEBHOOK_SECRET)/;
 const SENSITIVE_PATTERNS: RegExp[] = [
   /['"]payments['"]/,
   /['"]paygPurchases['"]/,
+  /['"]proGuestPurchases['"]/,
+  /\bextraGuestSlots\b/,
+  /\bcreditAccessUntil\b/,
+  /\bcreditsRemaining\b/,
+  /\bproCoverage\b/,
+  /\bwhiteLabelUntil\b/,
   /['"]paymentLinks['"]/,
   /['"]budgetPayments['"]/,
   /\bamountMinor\b/,
@@ -154,14 +160,10 @@ const ALLOW_LIST = new Set<string>([
   'events.ts:reconcileMaxGuests', // recalcule le cap invités depuis planTier existant
   'events.ts:create', // pose pendingPlanTier (intention pré-paiement), requesterId
   'events.ts:publish', // vérifie planTier/quota avant publication, ownerId
-  'vendors.ts:create', // vérifie le cap "Starter ≤ 25" via org.subscriptionTier
 
   // --- Self-service agence sur SES PROPRES réglages (assertCanManage /
   // ownership), jamais un callback provider ---
   'organizations.ts:setPaymentsSettings',
-  'organizations.ts:updateWhiteLabel', // vérifie subscriptionTier == 'agency'
-  'organizations.ts:invite', // vérifie seatLimitForTier(subscriptionTier)
-  'organizations.ts:reactivateMember', // idem
   'organizations.ts:setConnectAccount',
   'organizations.ts:updateConnectStatus',
   'organizations.ts:disconnectStripeAccount',

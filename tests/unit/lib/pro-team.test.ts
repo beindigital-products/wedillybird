@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
   seatUsage,
-  seatLimitForTier,
   memberInitials,
   memberHue,
   roleCan,
@@ -14,12 +13,6 @@ import {
 } from '../../../lib/pro/team';
 
 describe('sièges', () => {
-  it('seatLimitForTier', () => {
-    expect(seatLimitForTier('starter')).toBe(2);
-    expect(seatLimitForTier('business')).toBe(8);
-    expect(seatLimitForTier('agency')).toBeNull();
-    expect(seatLimitForTier(null)).toBeNull();
-  });
   it('seatUsage compte actifs + en attente (jamais négatif)', () => {
     const m: Array<{ status: MemberStatus }> = [
       { status: 'active' },

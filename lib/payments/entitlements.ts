@@ -19,6 +19,7 @@
  */
 
 import type { SubscriptionTier } from './subscriptions';
+import { effectiveProTierFor, type ProOfferOrg } from '@/convex/lib/proOffer';
 
 /** Octets par Go (décimal, cohérent avec l'affichage marketing « Go »). */
 export const BYTES_PER_GO = 1_000_000_000;
@@ -42,7 +43,7 @@ interface ProTierLimits {
 export const PRO_TIER_LIMITS: Record<SubscriptionTier, ProTierLimits> = {
   starter: {
     activeEvents: 5,
-    guestsPerEvent: 150,
+    guestsPerEvent: 200,
     storageBytes: 50 * BYTES_PER_GO,
     whatsappMessagesPerMonth: 3000,
     seats: 2,
@@ -50,7 +51,7 @@ export const PRO_TIER_LIMITS: Record<SubscriptionTier, ProTierLimits> = {
   },
   business: {
     activeEvents: 20,
-    guestsPerEvent: 150,
+    guestsPerEvent: 200,
     storageBytes: 200 * BYTES_PER_GO,
     whatsappMessagesPerMonth: 10000,
     seats: 8,
@@ -58,7 +59,7 @@ export const PRO_TIER_LIMITS: Record<SubscriptionTier, ProTierLimits> = {
   },
   agency: {
     activeEvents: 50,
-    guestsPerEvent: 150,
+    guestsPerEvent: 200,
     storageBytes: 500 * BYTES_PER_GO,
     whatsappMessagesPerMonth: 25000,
     seats: null,
@@ -70,8 +71,8 @@ export const PRO_TIER_LIMITS: Record<SubscriptionTier, ProTierLimits> = {
 export const PRO_OVERAGE_EUR_MINOR = {
   /** Par message WhatsApp/SMS au-delà du bundle mensuel. */
   whatsappMessage: 6,
-  /** Par invité au-delà du cap de 150/event. */
-  guest: 25,
+  /** Par invité au-delà du cap de 200 par mariage (grille v3, HT). */
+  guest: 20,
   /** Par Go/mois de stockage au-delà du quota. */
   storageGoPerMonth: 3,
   /** Par event simultané au-delà du quota du tier (prorata). */
@@ -139,10 +140,25 @@ export function tierAtLeast(a: SubscriptionTier | null | undefined, b: Subscript
  * Pro (rattaché à une orga, sans planTier) → oui, sinon non.
  */
 export function eventHasPremiumOnlyFeature(event: {
-  planTier?: 'essential' | 'premium' | null;
+  planTier?: 'essential' | 'signature' | 'premium' | null;
   organizationId?: string | null;
 }): boolean {
   if (event.planTier === 'premium') return true;
+  if (event.planTier === 'essential' || event.planTier === 'signature') return false;
+  if (event.organizationId) return true;
+  return false;
+}
+
+/**
+ * Features ouvertes dès Signature (grille v3) : questions RSVP personnalisées,
+ * plan de table, choix de l'univers cinématique. Miroir de `SIGNATURE_UP` dans
+ * `convex/lib/entitlements.ts` ; la mutation Convex reste l'autorité.
+ */
+export function eventHasSignatureFeature(event: {
+  planTier?: 'essential' | 'signature' | 'premium' | null;
+  organizationId?: string | null;
+}): boolean {
+  if (event.planTier === 'premium' || event.planTier === 'signature') return true;
   if (event.planTier === 'essential') return false;
   if (event.organizationId) return true;
   return false;
@@ -160,6 +176,8 @@ interface OrgAccessState {
   paygCredits?: number | null;
   /** Compte offert (partenariat, démo) — actif tant que `expiresAt` est devant. */
   compedSubscription?: { expiresAt: number } | null;
+  /** Accès gagné en publiant un mariage sur crédit (12 mois après la date). */
+  creditAccessUntil?: number | null;
 }
 
 /**
@@ -190,7 +208,10 @@ export function orgHasActiveAccess(
   if (!org) return false;
   if (org.subscriptionStatus === 'active' || org.subscriptionStatus === 'trialing') return true;
   if (org.compedSubscription && org.compedSubscription.expiresAt > now) return true;
-  return (org.paygCredits ?? 0) > 0;
+  if ((org.paygCredits ?? 0) > 0) return true;
+  // Le dernier crédit dépensé ne referme pas le mariage qu'il a payé : le
+  // planner et ses couples gardent l'accès 12 mois après la date du mariage.
+  return (org.creditAccessUntil ?? 0) > now;
 }
 
 /**
@@ -213,11 +234,13 @@ export function orgHasActiveAccess(
  * brut : elle doit montrer le forfait qu'on a eu, même éteint.
  */
 export function effectiveProTier(
-  org: (OrgAccessState & { subscriptionTier?: SubscriptionTier | null }) | null | undefined,
+  org: (OrgAccessState & ProOfferOrg) | null | undefined,
   now: number = Date.now(),
 ): SubscriptionTier | null {
   if (!orgHasActiveAccess(org, now)) return null;
-  return org?.subscriptionTier ?? null;
+  // Grille v3 : les crédits ouvrent les outils du planner (palier `business`),
+  // le Studio actif ouvre `agency`. Règle partagée avec le serveur.
+  return effectiveProTierFor(org, now);
 }
 
 /* -------------------------------------------------------------------------- */

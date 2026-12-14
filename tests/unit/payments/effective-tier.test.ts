@@ -45,7 +45,12 @@ describe('effectiveProTier', () => {
     expect(
       effectiveProTier({ subscriptionTier: 'business', subscriptionStatus: 'active' }, NOW),
     ).toBe('business');
-    expect(effectiveProTier({ subscriptionTier: 'starter', paygCredits: 2 }, NOW)).toBe('starter');
+    expect(
+      effectiveProTier({ subscriptionTier: 'starter', subscriptionStatus: 'active' }, NOW),
+    ).toBe('starter');
+    // Grille v3 : des crédits ouvrent tous les outils du planner (palier business).
+    expect(effectiveProTier({ subscriptionTier: 'starter', paygCredits: 2 }, NOW)).toBe('business');
+    expect(effectiveProTier({ paygCredits: 1 }, NOW)).toBe('business');
   });
 
   it('organisation absente → null', () => {

@@ -5,6 +5,7 @@ import { Link, redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { AppShell } from '@/components/app/app-shell';
+import { coupleNavFor } from '@/lib/couple/nav';
 import { buttonVariants } from '@/components/ui/button';
 import { formatAmount } from '@/lib/payments/plans';
 import { cn } from '@/lib/cn';
@@ -13,7 +14,7 @@ import { pageTitle } from '@/lib/seo/page-title';
 export const generateMetadata = pageTitle('eventInvoice');
 
 type PaymentStatus = 'pending' | 'succeeded' | 'failed' | 'cancelled';
-type PlanTier = 'essential' | 'premium';
+type PlanTier = 'essential' | 'signature' | 'premium';
 
 const STATUS_STYLES: Record<PaymentStatus, { bg: string; fg: string; dot: string }> = {
   succeeded: {
@@ -80,6 +81,7 @@ export default async function EventInvoicePage({
 
   const planLabel: Record<PlanTier, string> = {
     essential: t('planEssential'),
+    signature: t('planSignature'),
     premium: t('planPremium'),
   };
   const statusLabel: Record<PaymentStatus, string> = {
@@ -92,7 +94,7 @@ export default async function EventInvoicePage({
   const eventTitle = `${event.coupleNames.partnerA} & ${event.coupleNames.partnerB}`;
 
   return (
-    <AppShell userName={user?.fullName}>
+    <AppShell userName={user?.fullName} coupleNav={await coupleNavFor(event)}>
       <div className="container-page flex flex-col gap-10 py-12 sm:py-16">
         <header className="flex flex-col gap-4">
           <Link

@@ -35,11 +35,11 @@ describe('PostEventUpsellCard — erreurs lisibles (INT-009)', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('errors.unknown');
   });
 
-  it('la devise suit le pays (cookie wbb_ccy) : $30 pour un visiteur US', () => {
+  it('la devise suit le pays (cookie wbb_ccy) : $35 pour un visiteur US', () => {
     document.cookie = 'wbb_ccy=USD';
     try {
       render(<PostEventUpsellCard eventId="e" currency="EUR" purchased={false} />);
-      expect(screen.getByTestId('upsell-card')).toHaveTextContent(/30/);
+      expect(screen.getByTestId('upsell-card')).toHaveTextContent(/35/);
       expect(screen.getByTestId('upsell-card')).not.toHaveTextContent('€');
     } finally {
       document.cookie = 'wbb_ccy=; expires=Thu, 01 Jan 1970 00:00:00 GMT';

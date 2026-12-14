@@ -106,17 +106,19 @@ describe('buildIssuerLines — mentions d’identification de l’émetteur', ()
   it('imprime le SIREN et la TVA intracommunautaire réels', () => {
     const lines = buildIssuerLines(t);
     expect(lines).toContain('Wedillybird — Tuum Agency');
-    expect(lines).toContain('SIREN 930 817 697');
+    expect(lines).toContain('SIRET 930 817 697 00012');
     expect(lines).toContain('N° TVA intracom. FR31930817697');
   });
 
   it('n’imprime aucun gabarit à la place d’une mention manquante', () => {
-    // Le siège et le RCS ne sont pas encore connus : ils doivent être ABSENTS,
-    // pas remplis d'un « à compléter » qui partirait chez un vrai client.
+    // Une mention inconnue doit être ABSENTE, pas remplie d'un « à compléter »
+    // qui partirait chez un vrai client.
     for (const line of buildIssuerLines(t)) {
       expect(line).not.toMatch(/à compléter|to be completed|TODO/i);
     }
-    expect(buildIssuerLines(t).some((l) => l.startsWith('RCS '))).toBe(false);
+    const unregistered = { ...LEGAL_ENTITY, rcsCity: null, registeredAddress: null };
+    expect(buildIssuerLines(t, unregistered).some((l) => l.startsWith('RCS '))).toBe(false);
+    expect(buildIssuerLines(t)).toContain('RCS Paris 930 817 697');
   });
 
   it('imprime le SIRET plutôt que le SIREN dès qu’il est connu', () => {

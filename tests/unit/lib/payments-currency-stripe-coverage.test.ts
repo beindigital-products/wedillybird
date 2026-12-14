@@ -48,14 +48,14 @@ describe('priceIdForPlan currency coverage', () => {
   });
 
   it('returns a string for EUR', () => {
-    process.env.STRIPE_PRICE_ESSENTIAL = 'price_essential_EUR_TEST';
+    process.env.STRIPE_PRICE_V3_ESSENTIAL_EUR = 'price_essential_EUR_TEST';
     const result = priceIdForPlan('essential', 'EUR');
     expect(typeof result).toBe('string');
     expect(result).toBe('price_essential_EUR_TEST');
   });
 
   it('returns a string for MAD', () => {
-    process.env.STRIPE_PRICE_ESSENTIAL_MAD = 'price_essential_MAD_TEST';
+    process.env.STRIPE_PRICE_V3_ESSENTIAL_MAD = 'price_essential_MAD_TEST';
     const result = priceIdForPlan('essential', 'MAD');
     expect(typeof result).toBe('string');
     expect(result).toBe('price_essential_MAD_TEST');
@@ -108,12 +108,12 @@ describe('priceIdForTier currency coverage', () => {
 });
 
 describe('TND pricing sanity (anti-regression)', () => {
-  it('PLANS.essential.prices.TND === 98600 (~ 29 € × 3.4)', () => {
-    expect(PLANS.essential.prices.TND).toBe(98600);
+  it('PLANS.essential.prices.TND === 166600 (~ 49 € × 3.4)', () => {
+    expect(PLANS.essential.prices.TND).toBe(166600);
   });
 
-  it('PLANS.premium.prices.TND === 200600', () => {
-    expect(PLANS.premium.prices.TND).toBe(200600);
+  it('PLANS.premium.prices.TND === 506600 (~ 149 € × 3.4)', () => {
+    expect(PLANS.premium.prices.TND).toBe(506600);
   });
 
   it('POST_EVENT_UPSELL.prices.TND === 98600', () => {

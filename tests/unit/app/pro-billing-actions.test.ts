@@ -67,8 +67,8 @@ async function run(fn: () => Promise<unknown>): Promise<string> {
 
 function subscribeForm() {
   const f = new FormData();
-  f.set('tier', 'starter');
-  f.set('billing', 'monthly');
+  f.set('tier', 'agency');
+  f.set('billing', 'annual');
   return f;
 }
 
@@ -109,6 +109,19 @@ describe('billing actions — garde de rôle', () => {
     wire('none');
     const a = await import('@/app/[locale]/(app)/pro/billing/actions');
     expect(await run(() => a.subscribeAction(subscribeForm()))).toBe('REDIRECT:/pro/onboarding');
+  });
+});
+
+describe('billing actions — grille v3', () => {
+  it('refuse un abonnement qui n’est plus vendu (Starter mensuel)', async () => {
+    wire('ok');
+    const a = await import('@/app/[locale]/(app)/pro/billing/actions');
+    const f = new FormData();
+    f.set('tier', 'starter');
+    f.set('billing', 'monthly');
+    expect(await run(() => a.subscribeAction(f))).toBe(
+      'REDIRECT:/pro/billing?status=error&code=invalid_tier',
+    );
   });
 });
 

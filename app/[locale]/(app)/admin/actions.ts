@@ -824,7 +824,7 @@ export async function adminCreatePartnerInviteAction(
     /** Durée du compte agence offert, en mois. Omise ⇒ `DEFAULT_PARTNER_COMP_MONTHS`. */
     grantMonths?: number;
     /** Forfait particulier offert. Omis ⇒ `DEFAULT_COMPED_EVENT_PLAN`. */
-    grantEventTier?: 'essential' | 'premium';
+    grantEventTier?: 'essential' | 'signature' | 'premium';
   },
 ): Promise<ActionResult & { token?: string }> {
   try {
@@ -1081,7 +1081,7 @@ export async function adminMarkReferralPaidAction(
 export async function adminGrantEventPlanAction(
   eventId: string,
   /** Omis ⇒ le défaut serveur (`DEFAULT_COMPED_EVENT_PLAN`, soit Premium). */
-  planTier?: 'essential' | 'premium',
+  planTier?: 'essential' | 'signature' | 'premium',
   reason?: string,
 ): Promise<ActionResult> {
   try {

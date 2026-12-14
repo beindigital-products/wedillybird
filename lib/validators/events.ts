@@ -63,7 +63,7 @@ const timezoneSchema = z
     }
   }, 'Validation.timezoneInvalid');
 
-const planTierSchema = z.enum(['essential', 'premium']);
+const planTierSchema = z.enum(['essential', 'signature', 'premium']);
 
 /**
  * État US (2 lettres) ou province canadienne (`CA-` + 2 lettres) — cf.
@@ -141,7 +141,7 @@ interface NormalizedEventInput {
   timezone: string;
   venue?: { name: string; address: string };
   theme?: { primaryColor: string; accentColor: string; fontFamily: string };
-  pendingPlanTier?: 'essential' | 'premium';
+  pendingPlanTier?: 'essential' | 'signature' | 'premium';
   weddingState?: string;
 }
 

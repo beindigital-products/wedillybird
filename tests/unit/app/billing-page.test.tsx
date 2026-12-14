@@ -52,10 +52,15 @@ vi.mock('@/components/pro/pro-sidebar-shell', () => ({
   ),
 }));
 
-// `PlanCards` est un client component (next-intl `useTranslations`) ; on le
+// `ProOfferCards` est un client component (next-intl `useTranslations`) ; on le
 // stube pour ces tests qui ne portent que sur l'historique PAYG.
-vi.mock('@/components/pro/plan-cards', () => ({
-  PlanCards: () => <div data-testid="plan-cards" />,
+vi.mock('@/components/pro/pro-offer-cards', () => ({
+  ProOfferCards: () => <div data-testid="pro-offer" />,
+}));
+
+vi.mock('next/headers', () => ({
+  cookies: async () => ({ get: () => undefined }),
+  headers: async () => new Headers(),
 }));
 
 // L'import des server actions de la page n'est utilisé qu'en `<form action={…}>`,

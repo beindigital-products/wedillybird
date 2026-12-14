@@ -2,12 +2,12 @@
 /**
  * Vérification post-sync des Stripe Prices.
  *
- * Lit les `STRIPE_PRICE_*_*` configurées dans `.env.local`, interroge l'API
+ * Lit les `STRIPE_PRICE_V3_*` configurées dans `.env.local`, interroge l'API
  * Stripe (read-only — `prices.retrieve`) et confirme que chaque Price a :
  *   - le bon `unit_amount`
  *   - la bonne `currency`
  *   - le bon `type` (one-shot vs recurring)
- *   - le bon `recurring.interval` (month / year)
+ *   - le bon `recurring.interval` (year pour le Studio)
  *   - bien `active: true`
  *
  * Usage :
@@ -20,6 +20,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import Stripe from 'stripe';
+import { PLANS_TO_SYNC } from './lib/stripe-v3-catalog';
 
 loadDotEnvLocal();
 
@@ -33,333 +34,28 @@ const stripe = new Stripe(SECRET_KEY);
 
 interface ExpectedPrice {
   envVar: string;
-  /** Identifiant interne (cf. PLANS_TO_SYNC dans sync-stripe-prices.ts). */
   planId: string;
   unitAmount: number;
   currency: string; // lowercase ISO 4217
   type: 'one_time' | 'recurring';
-  interval?: 'month' | 'year';
+  interval?: 'year';
 }
 
 /**
- * Grille canonique attendue côté Stripe — doit rester synchro avec
- * `scripts/sync-stripe-prices.ts:PLANS_TO_SYNC`.
- *
- * USD = americas overlay : Essentiel $39, Premium $99, Upsell +$59 (B2C).
- * Pour les pros = parité 1:1 avec EUR. PAYG = $69.
+ * Prices attendus côté Stripe : la grille v3, dérivée du même catalogue que
+ * `sync-stripe-prices.ts` (`scripts/lib/stripe-v3-catalog.ts`), lui-même lu
+ * dans le catalogue de l'application.
  */
-const EXPECTED: ExpectedPrice[] = [
-  // Essential
-  {
-    envVar: 'STRIPE_PRICE_ESSENTIAL_EUR',
-    planId: 'essential',
-    unitAmount: 2900,
-    currency: 'eur',
-    type: 'one_time',
-  },
-  {
-    envVar: 'STRIPE_PRICE_ESSENTIAL_USD',
-    planId: 'essential',
-    unitAmount: 3900,
-    currency: 'usd',
-    type: 'one_time',
-  },
-  {
-    envVar: 'STRIPE_PRICE_ESSENTIAL_MAD',
-    planId: 'essential',
-    unitAmount: 21000,
-    currency: 'mad',
-    type: 'one_time',
-  },
-  {
-    envVar: 'STRIPE_PRICE_ESSENTIAL_TND',
-    planId: 'essential',
-    unitAmount: 64600,
-    currency: 'tnd',
-    type: 'one_time',
-  },
-  // Premium
-  {
-    envVar: 'STRIPE_PRICE_PREMIUM_EUR',
-    planId: 'premium',
-    unitAmount: 4900,
-    currency: 'eur',
-    type: 'one_time',
-  },
-  {
-    envVar: 'STRIPE_PRICE_PREMIUM_USD',
-    planId: 'premium',
-    unitAmount: 9900,
-    currency: 'usd',
-    type: 'one_time',
-  },
-  {
-    envVar: 'STRIPE_PRICE_PREMIUM_MAD',
-    planId: 'premium',
-    unitAmount: 53000,
-    currency: 'mad',
-    type: 'one_time',
-  },
-  {
-    envVar: 'STRIPE_PRICE_PREMIUM_TND',
-    planId: 'premium',
-    unitAmount: 166600,
-    currency: 'tnd',
-    type: 'one_time',
-  },
-  // Upsell
-  {
-    envVar: 'STRIPE_PRICE_POST_EVENT_UPSELL_EUR',
-    planId: 'post_event_upsell',
-    unitAmount: 2900,
-    currency: 'eur',
-    type: 'one_time',
-  },
-  {
-    envVar: 'STRIPE_PRICE_POST_EVENT_UPSELL_USD',
-    planId: 'post_event_upsell',
-    unitAmount: 5900,
-    currency: 'usd',
-    type: 'one_time',
-  },
-  {
-    envVar: 'STRIPE_PRICE_POST_EVENT_UPSELL_MAD',
-    planId: 'post_event_upsell',
-    unitAmount: 32000,
-    currency: 'mad',
-    type: 'one_time',
-  },
-  {
-    envVar: 'STRIPE_PRICE_POST_EVENT_UPSELL_TND',
-    planId: 'post_event_upsell',
-    unitAmount: 98600,
-    currency: 'tnd',
-    type: 'one_time',
-  },
-  // Pros monthly
-  {
-    envVar: 'STRIPE_PRICE_STARTER_EUR',
-    planId: 'starter_monthly',
-    unitAmount: 8900,
-    currency: 'eur',
-    type: 'recurring',
-    interval: 'month',
-  },
-  {
-    envVar: 'STRIPE_PRICE_STARTER_USD',
-    planId: 'starter_monthly',
-    unitAmount: 8900,
-    currency: 'usd',
-    type: 'recurring',
-    interval: 'month',
-  },
-  {
-    envVar: 'STRIPE_PRICE_STARTER_MAD',
-    planId: 'starter_monthly',
-    unitAmount: 95200,
-    currency: 'mad',
-    type: 'recurring',
-    interval: 'month',
-  },
-  {
-    envVar: 'STRIPE_PRICE_STARTER_TND',
-    planId: 'starter_monthly',
-    unitAmount: 302600,
-    currency: 'tnd',
-    type: 'recurring',
-    interval: 'month',
-  },
-  {
-    envVar: 'STRIPE_PRICE_BUSINESS_EUR',
-    planId: 'business_monthly',
-    unitAmount: 17900,
-    currency: 'eur',
-    type: 'recurring',
-    interval: 'month',
-  },
-  {
-    envVar: 'STRIPE_PRICE_BUSINESS_USD',
-    planId: 'business_monthly',
-    unitAmount: 17900,
-    currency: 'usd',
-    type: 'recurring',
-    interval: 'month',
-  },
-  {
-    envVar: 'STRIPE_PRICE_BUSINESS_MAD',
-    planId: 'business_monthly',
-    unitAmount: 191500,
-    currency: 'mad',
-    type: 'recurring',
-    interval: 'month',
-  },
-  {
-    envVar: 'STRIPE_PRICE_BUSINESS_TND',
-    planId: 'business_monthly',
-    unitAmount: 608600,
-    currency: 'tnd',
-    type: 'recurring',
-    interval: 'month',
-  },
-  {
-    envVar: 'STRIPE_PRICE_AGENCY_EUR',
-    planId: 'agency_monthly',
-    unitAmount: 34900,
-    currency: 'eur',
-    type: 'recurring',
-    interval: 'month',
-  },
-  {
-    envVar: 'STRIPE_PRICE_AGENCY_USD',
-    planId: 'agency_monthly',
-    unitAmount: 34900,
-    currency: 'usd',
-    type: 'recurring',
-    interval: 'month',
-  },
-  {
-    envVar: 'STRIPE_PRICE_AGENCY_MAD',
-    planId: 'agency_monthly',
-    unitAmount: 373400,
-    currency: 'mad',
-    type: 'recurring',
-    interval: 'month',
-  },
-  {
-    envVar: 'STRIPE_PRICE_AGENCY_TND',
-    planId: 'agency_monthly',
-    unitAmount: 1186600,
-    currency: 'tnd',
-    type: 'recurring',
-    interval: 'month',
-  },
-  // Pros annual
-  {
-    envVar: 'STRIPE_PRICE_STARTER_ANNUAL_EUR',
-    planId: 'starter_annual',
-    unitAmount: 85500,
-    currency: 'eur',
-    type: 'recurring',
-    interval: 'year',
-  },
-  {
-    envVar: 'STRIPE_PRICE_STARTER_ANNUAL_USD',
-    planId: 'starter_annual',
-    unitAmount: 85500,
-    currency: 'usd',
-    type: 'recurring',
-    interval: 'year',
-  },
-  {
-    envVar: 'STRIPE_PRICE_STARTER_ANNUAL_MAD',
-    planId: 'starter_annual',
-    unitAmount: 914800,
-    currency: 'mad',
-    type: 'recurring',
-    interval: 'year',
-  },
-  {
-    envVar: 'STRIPE_PRICE_STARTER_ANNUAL_TND',
-    planId: 'starter_annual',
-    unitAmount: 2907000,
-    currency: 'tnd',
-    type: 'recurring',
-    interval: 'year',
-  },
-  {
-    envVar: 'STRIPE_PRICE_BUSINESS_ANNUAL_EUR',
-    planId: 'business_annual',
-    unitAmount: 171900,
-    currency: 'eur',
-    type: 'recurring',
-    interval: 'year',
-  },
-  {
-    envVar: 'STRIPE_PRICE_BUSINESS_ANNUAL_USD',
-    planId: 'business_annual',
-    unitAmount: 171900,
-    currency: 'usd',
-    type: 'recurring',
-    interval: 'year',
-  },
-  {
-    envVar: 'STRIPE_PRICE_BUSINESS_ANNUAL_MAD',
-    planId: 'business_annual',
-    unitAmount: 1839300,
-    currency: 'mad',
-    type: 'recurring',
-    interval: 'year',
-  },
-  {
-    envVar: 'STRIPE_PRICE_BUSINESS_ANNUAL_TND',
-    planId: 'business_annual',
-    unitAmount: 5844600,
-    currency: 'tnd',
-    type: 'recurring',
-    interval: 'year',
-  },
-  {
-    envVar: 'STRIPE_PRICE_AGENCY_ANNUAL_EUR',
-    planId: 'agency_annual',
-    unitAmount: 335100,
-    currency: 'eur',
-    type: 'recurring',
-    interval: 'year',
-  },
-  {
-    envVar: 'STRIPE_PRICE_AGENCY_ANNUAL_USD',
-    planId: 'agency_annual',
-    unitAmount: 335100,
-    currency: 'usd',
-    type: 'recurring',
-    interval: 'year',
-  },
-  {
-    envVar: 'STRIPE_PRICE_AGENCY_ANNUAL_MAD',
-    planId: 'agency_annual',
-    unitAmount: 3585600,
-    currency: 'mad',
-    type: 'recurring',
-    interval: 'year',
-  },
-  {
-    envVar: 'STRIPE_PRICE_AGENCY_ANNUAL_TND',
-    planId: 'agency_annual',
-    unitAmount: 11393400,
-    currency: 'tnd',
-    type: 'recurring',
-    interval: 'year',
-  },
-  // PAYG
-  {
-    envVar: 'STRIPE_PRICE_PAYG_EVENT_EUR',
-    planId: 'payg_event',
-    unitAmount: 6900,
-    currency: 'eur',
-    type: 'one_time',
-  },
-  {
-    envVar: 'STRIPE_PRICE_PAYG_EVENT_USD',
-    planId: 'payg_event',
-    unitAmount: 6900,
-    currency: 'usd',
-    type: 'one_time',
-  },
-  {
-    envVar: 'STRIPE_PRICE_PAYG_EVENT_MAD',
-    planId: 'payg_event',
-    unitAmount: 73800,
-    currency: 'mad',
-    type: 'one_time',
-  },
-  {
-    envVar: 'STRIPE_PRICE_PAYG_EVENT_TND',
-    planId: 'payg_event',
-    unitAmount: 234600,
-    currency: 'tnd',
-    type: 'one_time',
-  },
-];
+const EXPECTED: ExpectedPrice[] = PLANS_TO_SYNC.flatMap((spec) =>
+  (['EUR', 'USD', 'MAD'] as const).map((currency) => ({
+    envVar: `${spec.envVarBase}_${currency}`,
+    planId: spec.id,
+    unitAmount: spec.amountFor(currency),
+    currency: currency.toLowerCase(),
+    type: spec.interval ? ('recurring' as const) : ('one_time' as const),
+    ...(spec.interval ? { interval: spec.interval } : {}),
+  })),
+);
 
 interface CheckResult {
   envVar: string;

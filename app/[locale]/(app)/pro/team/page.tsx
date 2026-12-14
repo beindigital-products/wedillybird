@@ -6,6 +6,8 @@ import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { TeamManager } from '@/components/pro/team-manager';
 import { effectiveProTier } from '@/lib/payments/entitlements';
+import { seatLimitForOrg } from '@/convex/lib/proOffer';
+import { nowMs } from '@/lib/pro/format';
 import { pageTitle } from '@/lib/seo/page-title';
 
 export const generateMetadata = pageTitle('proTeam');
@@ -69,7 +71,7 @@ export default async function ProTeamPage({ params }: { params: Promise<{ locale
           canManage={org!.myRole === 'owner' || org!.myRole === 'admin'}
           currentUserId={session!.userId}
           myRole={org!.myRole}
-          tier={effectiveProTier(org!)}
+          seatLimit={seatLimitForOrg(org!, nowMs())}
           initialMembers={members}
         />
       </div>

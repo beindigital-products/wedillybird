@@ -53,6 +53,10 @@ crons.cron(
   {},
 );
 
+// Hourly: close pro wedding-credit lots that reached their 24-month expiry and
+// take their unused credits off the organization balance. Idempotent.
+crons.cron('expire pro credit lots', '15 * * * *', internal.paygPurchases.expireCreditLots, {});
+
 // Daily at 03:00 UTC: purge biometric face data (Rekognition Face Collection +
 // `photoFaces` rows) for any event whose gallery retention window has expired,
 // even if it was never explicitly archived. Privacy/BIPA requirement (Lane T3,

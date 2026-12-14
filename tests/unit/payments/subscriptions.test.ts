@@ -255,8 +255,9 @@ describe("SUBSCRIPTION_TIER_ANNUAL_PRICES — -20 % arrondi à l'euro supérieur
     expect(SUBSCRIPTION_TIER_ANNUAL_PRICES.business.amountMinor).toBe(210300);
   });
 
-  it('agency annual = 4311 € (449 × 12 × 0.80 = 4310,40 → ceil 4311)', () => {
-    expect(SUBSCRIPTION_TIER_ANNUAL_PRICES.agency.amountMinor).toBe(431100);
+  it('agency annual = Studio v3, 1 190 € HT / $1 329', () => {
+    expect(SUBSCRIPTION_TIER_ANNUAL_PRICES.agency.amountMinor).toBe(119000);
+    expect(SUBSCRIPTION_TIER_ANNUAL_PRICES.agency.prices.USD).toBe(132900);
   });
 
   it('annual is strictly cheaper than 12 × monthly for every tier', () => {
@@ -268,9 +269,9 @@ describe("SUBSCRIPTION_TIER_ANNUAL_PRICES — -20 % arrondi à l'euro supérieur
 });
 
 describe('PAYG_PRO_PRICE', () => {
-  it('is 79 € EUR one-shot', () => {
-    expect(PAYG_PRO_PRICE.amountMinor).toBe(7900);
-    expect(PAYG_PRO_PRICE.currency).toBe('EUR');
+  it('is 79 € HT / $89 per wedding', () => {
+    expect(PAYG_PRO_PRICE.prices.EUR).toBe(7900);
+    expect(PAYG_PRO_PRICE.prices.USD).toBe(8900);
   });
 
   it('exposes per-currency prices for the multi-currency router', () => {

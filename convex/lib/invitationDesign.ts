@@ -141,7 +141,7 @@ export function photoForClient(photo: StoredInvitationPhoto | undefined | null):
 export function assertInvitationDesignAllowed(
   event: {
     _id: unknown;
-    planTier?: 'essential' | 'premium';
+    planTier?: 'essential' | 'signature' | 'premium';
     organizationId?: unknown;
   },
   args: { cinematic?: string; music?: StoredInvitationMusic; photo?: StoredInvitationPhoto },

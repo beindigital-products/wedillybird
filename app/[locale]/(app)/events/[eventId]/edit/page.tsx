@@ -5,10 +5,11 @@ import { getSession } from '@/lib/auth/session';
 import { getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { eventHasFeature } from '@/convex/lib/entitlements';
 import { AppShell } from '@/components/app/app-shell';
+import { coupleNavFor } from '@/lib/couple/nav';
 import { EventEditForm } from '@/components/events/event-edit-form';
 import { RsvpQuestionsEditor } from '@/components/events/rsvp-questions-editor';
 import { FaceSearchPrivacySection } from '@/components/events/face-search-privacy-section';
-import { eventHasPremiumOnlyFeature } from '@/lib/payments/entitlements';
+import { eventHasPremiumOnlyFeature, eventHasSignatureFeature } from '@/lib/payments/entitlements';
 import { utcMsToZonedLocal } from '@/lib/events/zoned-time';
 import { loadEventOrNotFound } from '@/lib/events/load-event';
 import { pageTitle } from '@/lib/seo/page-title';
@@ -48,7 +49,7 @@ export default async function EditEventPage({
   const t = await getTranslations('CoupleSpace');
 
   return (
-    <AppShell>
+    <AppShell coupleNav={await coupleNavFor(event)}>
       <div className="container-page flex flex-col gap-12 py-12 sm:py-16">
         <div className="flex flex-col gap-5">
           <Link
@@ -111,7 +112,7 @@ export default async function EditEventPage({
         <RsvpQuestionsEditor
           eventId={eventId}
           initialConfig={event.rsvpConfig}
-          unlocked={eventHasPremiumOnlyFeature(event)}
+          unlocked={eventHasSignatureFeature(event)}
           upgradeHref={`/events/${eventId}`}
           canEdit={isOwner || (event.rsvpConfig?.coupleCanEdit ?? false)}
           showDelegation={isOwner && !!event.organizationId}

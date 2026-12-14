@@ -2,32 +2,26 @@
 
 # Wedillybird — Règles projet
 
-## Pricing — source de vérité (v2, validée 2026-05-29)
+## Pricing — source de vérité (v3, validée par le fondateur le 2026-12-11)
 
-**La grille tarifaire canonique** est détaillée dans `.context/pricing-v2.md` (économie unitaire complète, marges, scénarios SMS/WhatsApp). Tout autre fichier (`lib/payments/plans.ts`, `messages/fr.json`, `messages/en.json`, Stripe Prices, BACKLOG) doit s'y aligner.
+La grille v3 vient du doc « Wedillybird — Script marketing et tarification 2027 » (options B couples et pros). Le **code** est la source de vérité : `lib/payments/plans.ts` (couples), `lib/payments/subscriptions.ts` (pros), miroirs Convex `convex/lib/guestCap.ts`, `convex/lib/entitlements.ts`, `convex/lib/eventPlan.ts`, `convex/lib/creditPacks.ts`. `.context/pricing-v2.md` n'existe pas et la grille v2 est caduque.
 
-Résumé impératif :
-
-- **Pas de tier `free`** côté particuliers. (Supprimé du code ✅ — `PlanTier = 'essential' | 'premium'`.)
-- **Particuliers (one-shot)** — EUR canonique · **USD posé en valeur marché** (v2.3, 2026-07-06 : plus de conversion ×1,08 pour l'USD consumer ; overrides `usdMinor` dans `plans.ts`) :
-  - Essentiel **29 € / $40** — 100 invitations max — sans galerie partagée
-  - Premium **59 € / $80** — 250 invitations max — galerie partagée HD 6 mois + album PDF
-  - Upsell HD post-event **+29 € / +$30** — rétention galerie 5 ans + export ZIP HD + livre photo
-- **Pros (mensuel · -20 % en annuel)** — USD = **valeur marché ≥ équiv. EUR** (v2.4, 2026-07-12 : fin de l'ex-parité $99 qui bradait le pro US ; `usdMinor` dans `subscriptions.ts`) :
-  - Starter **99 €/mois / $99** (79 €/mois annuel · $951/an) — 5 events × 150 invités — 50 Go
-  - Business **219 €/mois / $219** (175 €/mois annuel · $2 103/an) — 20 events × 150 invités — 200 Go
-  - Agency **449 €/mois / $449** (359 €/mois annuel · $4 311/an) — 50 events × 150 invités — 500 Go
-  - Pay-as-you-go **79 €/event / $79** — 150 invités max — 25 Go
-- **Dépassements** :
-  - SMS / WhatsApp au-delà bundle : **0,06 €/msg**
-  - Invité au-delà du cap : **0,25 €/invité**
-  - Stockage : **0,03 €/Go/mois**
-  - Event simultané supplémentaire (Pro) : **19 €/event/mois prorata**
-- **Règles transverses** : remboursement 100 % sous 7j si event non envoyé, report gratuit en cas d'annulation, galerie Premium active 6 mois post-event (5 ans avec l'upsell HD).
-- **Règle devise (v2.4, impérative)** : la devise suit le **pays de facturation** (géoIP, cookie `wbb_ccy` via `proxy.ts` → `currencyForCountry`), **jamais la langue d'UI** (le sélecteur de langue ne change que la traduction). L'USD est posé en **valeur marché, toujours ≥ l'équivalent EUR converti — le signe de l'écart ne s'inverse jamais** entre segments. Prix US affichés **HT** (`Plans.usTaxNote`). Ne jamais réintroduire de « parité numérique » ni de devise dérivée de la locale.
-- **Bundle interne** : 3,5 × cap invités (couvre invitation + reminders + RSVP + gallery link).
-
-Le code (`lib/payments/plans.ts`, `lib/payments/subscriptions.ts`) est **aligné** sur cette grille. **Consumer USD v2.3 en prod depuis le 2026-07-07** (PR #67, site vérifié à $40/$80). **Pro USD = parité v2.3 `$99/$219/$449/$79` (annuels $951/$2 103/$4 311)** — décision fondateur 2026-07-27 : la hausse pro USD v2.4 ($109/$239/$489/$89) est **ANNULÉE**, code + Stripe (`price_1TqHq*`) + prod restent en v2.3, rien à re-syncer. **Le découplage devise↔langue + le checkout pro géo-aware (points 1/2 de la révision v2.4) sont, eux, retenus** (déployables sans action Stripe). (0 transaction live à ce jour.)
+- **Cible première : wedding planners** (B2B2C). Couples en second sur le même site.
+- **Pas de tier gratuit.** Création gratuite, paiement à l'envoi des invitations.
+- **Couples (one-shot, prix TTC)** :
+  - Essentiel **49 € / $59** — 120 invités — univers Sceau, WhatsApp, RSVP, rappels, QR, check-in — sans galerie
+  - Signature **89 € / $99** (recommandé) — 250 invités — tous les univers, musique et photo, plan de table, questions RSVP
+  - Prestige **149 € / $169** (id technique `premium`) — 400 invités — galerie partagée 12 mois, album PDF, recherche par visage
+  - Complément après le mariage **+29 € / +$35** (Prestige) — galerie 5 ans + archive HD
+- **Pros (prix affichés HT, TVA 20 % ajoutée au paiement en EUR via `proChargeMinor`)** :
+  - Crédits mariage : 1 mariage **79 € / $89**, pack 5 **349 € / $389**, pack 12 **749 € / $829** (marque blanche 24 mois)
+  - Studio annuel **1 190 € / $1 329** par an, usage raisonnable 30 mariages (tier technique `agency`, annuel seulement)
+  - 200 invités par mariage pro, dépassement **0,20 € HT / invité**
+  - Starter / Business / Agency mensuels ne sont plus vendus (types gardés pour les abonnés existants)
+  - Programme « planners fondateurs » **retiré** (décision 2026-12-11) : ne pas le mentionner.
+- **Stripe** : l'app lit uniquement les Prices versionnés `STRIPE_PRICE_V3_*` (créés par `scripts/sync-stripe-prices.ts`, contrôlés par `scripts/verify-stripe-prices.ts`). Sans eux, le checkout facture le montant du catalogue via `price_data`. Ne jamais lancer ces scripts en live sans le fondateur.
+- **Règles transverses** : remboursement 100 % sous 7 j si l'event n'est pas envoyé, report gratuit en cas d'annulation.
+- **Règle devise (impérative)** : la devise suit le **pays de facturation** (géoIP, cookie `wbb_ccy` via `proxy.ts` → `currencyForCountry`), **jamais la langue d'UI**. L'USD est posé en valeur marché, **toujours ≥ l'équivalent EUR converti**. Prix US affichés HT (`Plans.usTaxNote`).
 
 ## Direction de design (V2)
 
@@ -56,7 +50,7 @@ Toute proposition de modification UI doit respecter cette direction ou rouvrir l
 
 Sprints 1-11 livrés (auth WhatsApp, invités, RSVP, check-in offline, galerie, paiements one-shot, dashboard pro, AWS S3+CloudFront+SES+Rekognition+Sharp variants, Stripe Subscriptions, branding org, wildcard subdomain, WhatsApp invite). Voir PRs #12-#16 sur GitHub.
 
-Bloqueurs prod externes (`BACKLOG.md`) : IAM scope-down, DNS wildcard Vercel, Meta template `team_invitation`, **alignement pricing sur la grille canonique** (à programmer comme nouveau sprint).
+Bloqueurs prod externes (`BACKLOG.md`) : IAM scope-down, DNS wildcard Vercel, Meta template `team_invitation`, création des Stripe Prices v3 (`scripts/sync-stripe-prices.ts`, à lancer par le fondateur).
 
 **Levés** (ne plus les traiter comme des blocages) : sortie de sandbox SES ✅ 2026-06-06 — accès production, on peut donc écrire à n'importe quelle adresse — et configuration du Stripe Customer Portal ✅, les deux vérifiés le 2026-06-12.
 

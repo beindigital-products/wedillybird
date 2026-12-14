@@ -22,7 +22,8 @@ export const dynamic = 'force-dynamic';
  *    data-org-theme>`. Les composants enfants peuvent les utiliser via
  *    `color: var(--brand-primary, var(--color-primary))` pour rester
  *    fonctionnels même si l'orga n'override aucune couleur.
- *  - Footer rappelle systématiquement "Propulsé par Wedillybird".
+ *  - Footer « Propulsé par Wedillybird », retiré en marque blanche (pack 12
+ *    en cours ou Studio actif, et choix du planner).
  */
 export default async function PublicOrgLayout({
   children,
@@ -91,20 +92,22 @@ export default async function PublicOrgLayout({
 
       <main className="flex-1">{children}</main>
 
-      <footer className="border-t border-[color:var(--color-border)] bg-[color:var(--color-surface)]/60 py-6">
-        <div className="container-page text-center">
-          <p className="font-mono text-[10px] tracking-[0.32em] text-[color:var(--color-ink-500)] uppercase">
-            {t('poweredBy')} ·{' '}
-            <Link
-              href="/"
-              className="font-display normal-case underline-offset-4 hover:underline"
-              style={{ letterSpacing: 0 }}
-            >
-              Wedillybird
-            </Link>
-          </p>
-        </div>
-      </footer>
+      {org.hideBranding ? null : (
+        <footer className="border-t border-[color:var(--color-border)] bg-[color:var(--color-surface)]/60 py-6">
+          <div className="container-page text-center">
+            <p className="font-mono text-[10px] tracking-[0.32em] text-[color:var(--color-ink-500)] uppercase">
+              {t('poweredBy')} ·{' '}
+              <Link
+                href="/"
+                className="font-display normal-case underline-offset-4 hover:underline"
+                style={{ letterSpacing: 0 }}
+              >
+                Wedillybird
+              </Link>
+            </p>
+          </div>
+        </footer>
+      )}
     </div>
   );
 }

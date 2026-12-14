@@ -10,7 +10,7 @@ import { StatusPill, type StatusTone } from './ui/status-pill';
 type Payment = {
   _id: string;
   kind?: 'plan' | 'post_event_upsell';
-  plan?: 'essential' | 'premium';
+  plan?: 'essential' | 'signature' | 'premium';
   currency: 'EUR' | 'USD' | 'XOF' | 'MAD' | 'TND';
   amountMinor: number;
   status: 'pending' | 'succeeded' | 'failed' | 'cancelled' | 'refunded' | 'partially_refunded';
