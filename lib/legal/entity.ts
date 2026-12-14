@@ -35,8 +35,13 @@ export interface LegalEntity {
    * (clé = (12 + 3 × (SIREN mod 97)) mod 97) — un test vérifie que la valeur
    * écrite ici correspond bien au SIREN, pour qu'une faute de frappe ne parte
    * pas sur une facture.
+   *
+   * `null` tant que le numéro n'est pas actif dans VIES : afficher un numéro
+   * que la Commission européenne déclare invalide induirait les clients
+   * professionnels en erreur. Le numéro calculé (FR31930817697) a été refusé
+   * par VIES le 14 décembre 2026.
    */
-  vatNumber: string;
+  vatNumber: string | null;
   /** SIREN + NIC de l'établissement. `null` tant que le NIC est inconnu. */
   siret: string | null;
   /** Forme juridique immatriculée (SAS, SASU, EURL…). */
@@ -74,7 +79,7 @@ export const LEGAL_ENTITY: LegalEntity = {
   tradeName: 'Wedillybird',
   studio: 'Be in Digital',
   siren: '930817697',
-  vatNumber: 'FR31930817697',
+  vatNumber: null,
   siret: '93081769700012',
   legalForm: 'SAS',
   shareCapitalMinor: 100_000,
@@ -112,6 +117,7 @@ export function pendingLegalFields(entity: LegalEntity = LEGAL_ENTITY): string[]
   if (entity.shareCapitalMinor === null) pending.push('shareCapitalMinor');
   if (!entity.registeredAddress?.length) pending.push('registeredAddress');
   if (!entity.rcsCity) pending.push('rcsCity');
+  if (!entity.vatNumber) pending.push('vatNumber');
   if (!entity.publicationDirector) pending.push('publicationDirector');
   if (!entity.consumerMediator) pending.push('consumerMediator');
   return pending;

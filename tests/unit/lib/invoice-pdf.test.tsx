@@ -103,11 +103,14 @@ describe('InvoicePDF — content validation via element tree', () => {
 describe('buildIssuerLines — mentions d’identification de l’émetteur', () => {
   const t = getServerTranslator('fr');
 
-  it('imprime le SIREN et la TVA intracommunautaire réels', () => {
+  it('imprime le SIRET réel, et la TVA seulement une fois active', () => {
     const lines = buildIssuerLines(t);
     expect(lines).toContain('Wedillybird — Tuum Agency');
     expect(lines).toContain('SIRET 930 817 697 00012');
-    expect(lines).toContain('N° TVA intracom. FR31930817697');
+    expect(lines.some((l) => l.startsWith('N° TVA'))).toBe(false);
+    expect(buildIssuerLines(t, { ...LEGAL_ENTITY, vatNumber: 'FR31930817697' })).toContain(
+      'N° TVA intracom. FR31930817697',
+    );
   });
 
   it('n’imprime aucun gabarit à la place d’une mention manquante', () => {

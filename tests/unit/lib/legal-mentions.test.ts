@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { routing } from '../../../i18n/routing';
-import { LEGAL_ENTITY, pendingLegalFields } from '../../../lib/legal/entity';
+import { LEGAL_ENTITY, frenchVatNumber, pendingLegalFields } from '../../../lib/legal/entity';
 
 /**
  * Mentions légales — la page est publique et engage l'entreprise.
@@ -101,7 +101,7 @@ describe('identité légale — source unique', () => {
     for (const locale of routing.locales) {
       const raw = fs.readFileSync(path.join(MESSAGES_DIR, `${locale}.json`), 'utf-8');
       expect(raw, `${locale}: SIREN recopié`).not.toContain(LEGAL_ENTITY.siren);
-      expect(raw, `${locale}: n° TVA recopié`).not.toContain(LEGAL_ENTITY.vatNumber);
+      expect(raw, `${locale}: n° TVA recopié`).not.toContain(frenchVatNumber(LEGAL_ENTITY.siren));
     }
   });
 
@@ -110,9 +110,10 @@ describe('identité légale — source unique', () => {
     // Elle est donc incomplète — mais jamais fausse, ce qui est la seule
     // propriété qu'on puisse tenir sans les données.
     const pending = pendingLegalFields();
-    expect(pending).toEqual(['consumerMediator']);
+    expect(pending).toEqual(['vatNumber', 'consumerMediator']);
     // Ce qui EST connu doit l'être vraiment.
     expect(LEGAL_ENTITY.siren).toBe('930817697');
-    expect(LEGAL_ENTITY.vatNumber).toBe('FR31930817697');
+    // VIES refuse le numéro calculé (14 décembre 2026) : il n'est pas affiché.
+    expect(LEGAL_ENTITY.vatNumber).toBeNull();
   });
 });

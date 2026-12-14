@@ -5,6 +5,8 @@ import { useTranslations } from 'next-intl';
 import { ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { buttonVariants } from '@/components/ui/button';
+import { SmartLink } from '@/components/ui/smart-link';
+import { DEMO_HREF } from '@/lib/marketing/demo-booking';
 import { cn } from '@/lib/cn';
 import { analytics } from '@/lib/analytics/posthog-client';
 import { EASE_OUT_QUINT } from '@/lib/motion/presets';
@@ -73,12 +75,12 @@ export function ProsHero() {
               transition={{ duration: 0.6, ease: EASE_OUT_QUINT, delay: 0.18 }}
               className="flex flex-wrap items-center gap-3"
             >
-              <Link
-                href="/contact"
+              <SmartLink
+                href={DEMO_HREF}
                 onClick={() =>
                   analytics.ctaClicked({
                     source: 'pros_hero',
-                    destination: '/contact',
+                    destination: DEMO_HREF,
                     audience: 'pro',
                   })
                 }
@@ -89,7 +91,7 @@ export function ProsHero() {
                   className="ml-0.5 h-4 w-4 transition-transform [@media(hover:hover)]:group-hover:translate-x-0.5"
                   aria-hidden
                 />
-              </Link>
+              </SmartLink>
               <Link
                 href={'#tarifs' as never}
                 onClick={() =>

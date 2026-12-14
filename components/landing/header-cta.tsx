@@ -1,6 +1,6 @@
 'use client';
 
-import { Link } from '@/i18n/navigation';
+import { SmartLink } from '@/components/ui/smart-link';
 import { buttonVariants, type ButtonProps } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 import { useSignedIn } from '@/lib/auth/use-signed-in';
@@ -54,8 +54,8 @@ export function HeaderCta({
   const signedIn = useSignedIn(hideWhenSignedIn);
   if (hideWhenSignedIn && signedIn) return null;
   return (
-    <Link
-      href={href as never}
+    <SmartLink
+      href={href}
       onClick={() => analytics.ctaClicked({ source, destination, plan, billing, audience })}
       className={cn(
         buttonVariants({ variant, size: 'sm' }),
@@ -65,6 +65,6 @@ export function HeaderCta({
       )}
     >
       {label}
-    </Link>
+    </SmartLink>
   );
 }
