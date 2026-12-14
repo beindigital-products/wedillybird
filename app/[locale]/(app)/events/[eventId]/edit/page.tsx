@@ -13,6 +13,8 @@ import { eventHasPremiumOnlyFeature, eventHasSignatureFeature } from '@/lib/paym
 import { utcMsToZonedLocal } from '@/lib/events/zoned-time';
 import { loadEventOrNotFound } from '@/lib/events/load-event';
 import { pageTitle } from '@/lib/seo/page-title';
+import { identityEditableUntil, identityLocked } from '@/convex/lib/publishLock';
+import { nowMs } from '@/lib/pro/format';
 
 export const generateMetadata = pageTitle('eventEdit');
 
@@ -47,6 +49,11 @@ export default async function EditEventPage({
   const isOwner = event.ownerId === session!.userId;
 
   const t = await getTranslations('CoupleSpace');
+  const editableUntil = identityEditableUntil(event);
+  const identityLock =
+    editableUntil === null
+      ? null
+      : { locked: identityLocked(event, nowMs()), until: editableUntil };
 
   return (
     <AppShell coupleNav={await coupleNavFor(event)}>
@@ -80,6 +87,7 @@ export default async function EditEventPage({
 
         <EventEditForm
           eventId={eventId}
+          identityLock={identityLock}
           cinematicUnlocked={eventHasFeature(
             { planTier: event.planTier, organizationId: event.organizationId },
             'cinematicInvitation',

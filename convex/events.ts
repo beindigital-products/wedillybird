@@ -32,6 +32,7 @@ import { sanitizeRsvpConfig } from '../lib/rsvp/questions';
 import { notifyEventParties } from './lib/notify';
 import { decideRsvpConfigWrite } from './lib/rsvpAuth';
 import { decideFaceSearchOptIn, FACE_SEARCH_NOTICE_VERSION } from './lib/biometricConsent';
+import { identityLocked } from './lib/publishLock';
 
 function toSlugBase(partnerA: string, partnerB: string): string {
   const raw = `${partnerA}-${partnerB}`
@@ -125,6 +126,24 @@ export const update = mutation({
     });
 
     const patch: Partial<Doc<'events'>> = {};
+
+    // Délai de correction : passé 3 jours après la première publication, le
+    // couple, la date et le fuseau sont figés. Renvoyer la même valeur reste
+    // permis (le formulaire peut renvoyer tous ses champs).
+    if (identityLocked(ev, Date.now())) {
+      const sameText = (next: string | undefined, current: string) =>
+        next === undefined || next.trim() === current;
+      const sameDate =
+        args.eventDate === undefined || Math.abs(args.eventDate - ev.eventDate) < 60_000;
+      if (
+        !sameText(args.partnerA, ev.coupleNames.partnerA) ||
+        !sameText(args.partnerB, ev.coupleNames.partnerB) ||
+        !sameDate ||
+        !sameText(args.timezone, ev.timezone)
+      ) {
+        throw new Error('IDENTITY_LOCKED');
+      }
+    }
 
     if (args.title !== undefined) {
       const title = args.title.trim();
@@ -845,6 +864,7 @@ export const publish = mutation({
     await assertWithinPaidGuestCap(ctx, ev);
 
     const patch: Partial<Doc<'events'>> = { status: 'active' as const, updatedAt: now };
+    if (ev.firstPublishedAt === undefined) patch.firstPublishedAt = now;
     if (decision.consumeCredit && ev.organizationId && org) {
       // Lot le plus proche de son échéance ; throw si tous ont expiré entre-temps.
       await consumeOrgCredit(ctx, ev.organizationId, now);
