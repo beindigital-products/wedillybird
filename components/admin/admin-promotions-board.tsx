@@ -324,7 +324,7 @@ function DiscountSection({
   return (
     <section className="flex flex-col gap-4 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5">
       <div>
-        <h2 className="font-display text-lg italic">Remise sur un abonnement</h2>
+        <h2 className="font-display text-lg">Remise sur un abonnement</h2>
         <p className="text-sm text-[color:var(--color-muted-foreground)]">
           Geste commercial : applique un coupon directement à l&apos;abonnement d&apos;une agence
           (effet sur les prochaines factures selon la durée du coupon).

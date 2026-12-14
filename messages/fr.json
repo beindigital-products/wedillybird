@@ -602,71 +602,94 @@
   },
   "Landing": {
     "hero": {
-      "audience": {
-        "label": "Vous êtes",
-        "couple": "Je me marie",
-        "planner": "J'organise des mariages"
+      "chapter": "CHAPITRE 01 — L'INVITATION",
+      "title": "Vos invitations de mariage,",
+      "titleAccent": "envoyées sur WhatsApp.",
+      "subtitle": "Vos invités répondent en 30 secondes, sans rien installer. Vous suivez les réponses, le plan de table et le budget au même endroit, et vous payez une seule fois.",
+      "ctaPrimary": "Préparer mon mariage",
+      "ctaSecondary": "Voir une invitation",
+      "trust": {
+        "noSubscription": "Paiement unique, sans abonnement",
+        "refund": "Remboursé sous 7 jours",
+        "dataEu": "Données hébergées en Europe"
       },
-      "couple": {
-        "title": "Vos invitations de mariage,",
-        "titleAccent": "envoyées sur WhatsApp.",
-        "subtitle": "Un lien par invité, une invitation qui s'ouvre du doigt comme une vraie enveloppe, toutes les réponses au même endroit et l'entrée par QR code le jour J. Rien à installer pour vos invités.",
-        "ctaPrimary": "Préparer mon mariage",
-        "ctaSecondary": "Voir une invitation",
-        "trust": {
-          "freeToCreate": "Création gratuite, payez à l'envoi",
-          "refund": "Remboursé sous 7 jours",
-          "dataEu": "Données hébergées en Europe"
-        }
+      "proLine": "Vous organisez des mariages pour vos clients ?",
+      "proLink": "Voir l'offre pour les wedding planners"
+    },
+    "channels": {
+      "chapter": "CHAPITRE 03B — CHAQUE CANAL",
+      "title": "Vos invités, où qu'ils soient.",
+      "subtitle": "Un seul lien pour ajouter vos invités. Wedillybird envoie l'invitation sur le canal que chacun utilise déjà — automatiquement.",
+      "sms": {
+        "title": "Aux États-Unis et au Canada — par SMS",
+        "description": "Vos invités aux États-Unis et au Canada reçoivent un SMS. Pas d'appli, pas de WhatsApp — l'invitation arrive directement dans leurs messages."
       },
-      "planner": {
-        "title": "L'invitation qu'on n'oublie pas.",
-        "titleAccent": "Et tout ce qui suit, jusqu'à l'entrée de la salle.",
-        "subtitle": "Vos couples envoient une invitation qui s'ouvre en musique. Les invités répondent en deux touches sur WhatsApp, les relances partent seules, et le jour J ils entrent avec leur QR code, même sans réseau. Vous voyez tout au même endroit.",
-        "ctaPrimary": "Réserver une démo de 15 min",
-        "ctaSecondary": "Voir une invitation",
-        "trust": {
-          "price": "Dès {price} HT par mariage",
-          "noSub": "Sans abonnement",
-          "packs": "Packs 5 et 12 dégressifs"
-        }
+      "whatsapp": {
+        "title": "Partout ailleurs — sur WhatsApp",
+        "description": "Partout ailleurs, l'invitation arrive sur WhatsApp, que vos invités ouvrent déjà chaque jour. Rien à installer."
       },
-      "board": {
-        "eyebrow": "Jour J · Samedi 12 juin",
-        "couple": "Camille & Hugo",
-        "offline": "Hors ligne",
-        "invited": "Invités",
-        "confirmed": "Confirmés",
-        "arrived": "Arrivés",
-        "table": "Table {n}",
-        "scanLabel": "QR code validé",
-        "scan": "{name} · table {table}"
-      },
-      "phone": {
-        "label": "Aperçu : l'invité ouvre son invitation Le Sceau",
-        "kicker": "NOUS NOUS MARIONS",
-        "couple": "Camille & Hugo",
-        "date": "12 JUIN 2027",
-        "tapHint": "Touchez le sceau"
-      },
-      "chips": {
-        "messageApp": "WhatsApp · maintenant",
-        "message": "Camille & Hugo vous invitent",
-        "rsvpLabel": "Réponse reçue",
-        "rsvp": "Léa sera là, avec Tom"
+      "oneLink": {
+        "title": "Un lien, chaque invité",
+        "description": "Vous ajoutez votre liste une fois. Wedillybird choisit SMS ou WhatsApp pour chaque numéro automatiquement — vous n'y pensez jamais."
       }
     },
     "manifesto": {
-      "kicker": "Notre conviction",
-      "quote": "Une invitation n'est pas un fichier joint. C'est le premier moment de votre mariage.",
+      "chapter": "CHAPITRE 02 — LE MANIFESTE",
+      "title": "Un mariage ne se prépare plus dans un PDF.",
       "before": {
         "label": "Hier",
-        "body": "Un PDF envoyé par mail, ouvert une fois. Un tableur partagé qui se désynchronise. Des relances à quarante-sept personnes qui prennent un après-midi. Et le doute : est-ce que mamie a bien reçu ?"
+        "body": "Des mails, un Excel jamais à jour, des messages WhatsApp dans tous les sens. Et toujours la même question : « est-ce que mamie a bien reçu ? »"
       },
       "after": {
-        "label": "Avec Wedillybird",
-        "body": "Une enveloppe que chacun ouvre du doigt, sur l'application qu'il utilise déjà. Des réponses qui arrivent toutes seules. Et le jour J, une entrée qui tient même quand le WiFi du château lâche."
-      }
+        "label": "Désormais",
+        "body": "Une seule liste. Chaque invité répond avec son propre lien, et sa réponse se range toute seule au bon endroit."
+      },
+      "list": {
+        "title": "Liste des invités",
+        "count": "120 invités"
+      },
+      "status": {
+        "yes": "Sera là",
+        "yesMany": "Seront là",
+        "no": "Ne vient pas",
+        "wait": "Pas encore répondu"
+      },
+      "items": {
+        "i1": {
+          "mess": "RE: RE: Fwd: c'est où le lieu ?",
+          "name": "Claire Dubois",
+          "detail": "2 personnes"
+        },
+        "i2": {
+          "mess": "invites_v7_FINAL(2).xlsx",
+          "name": "Famille Benali",
+          "detail": "4 personnes"
+        },
+        "i3": {
+          "mess": "Tu as bien reçu l'invitation ?",
+          "name": "Mamie Odette",
+          "detail": "navette depuis la gare"
+        },
+        "i4": {
+          "mess": "Relancer les 47 !!",
+          "name": "Julien Roche"
+        },
+        "i5": {
+          "mess": "C'est à quelle heure déjà ?",
+          "name": "Hugo Lambert",
+          "detail": "menu végétarien"
+        },
+        "i6": {
+          "mess": "112 messages non lus",
+          "name": "Sofia Martin"
+        },
+        "i7": {
+          "mess": "Menu végé pour Paul ?",
+          "name": "Antoine & Léa",
+          "detail": "2 personnes"
+        }
+      },
+      "pullquote": "Après le mariage, toutes les photos de vos invités sont au même endroit, et chacun retrouve les siennes."
     },
     "pricing": {
       "eyebrow": "Tarifs justes",
@@ -716,6 +739,7 @@
       }
     },
     "faq": {
+      "chapter": "CHAPITRE 07 — VOS QUESTIONS",
       "eyebrow": "Réponses honnêtes",
       "title": "Tout ce que vous voulez savoir.",
       "items": {
@@ -745,22 +769,19 @@
         },
         "branding": {
           "q": "Peut-on personnaliser le design des invitations ?",
-          "a": "Oui. Couleurs principale et accent, photo de couverture, polices de caractères, texte d'introduction. Pour les wedding planners pro, le branding agence (logo, couleurs, sous-domaine) est inclus dans la formule Business."
+          "a": "Oui. Couleurs principale et accent, photo de couverture, polices de caractères, texte d'introduction. Pour les wedding planners pro, le branding agence (logo, couleurs, sous-domaine) est inclus dans toutes les offres pro."
         },
         "data": {
           "q": "Que faites-vous des données de mes invités ?",
           "a": "Stockées en Europe (Convex Frankfurt, Vercel Paris), chiffrées au repos. Aucun partage avec des tiers, aucune publicité. Suppression complète sur demande, conformément au RGPD. Détails dans notre politique de confidentialité."
         }
-      },
-      "kicker": "Vos questions",
-      "contact": "Une autre question ? Écrivez-nous"
+      }
     },
     "ctaFinal": {
-      "eyebrow": "Épilogue",
-      "title": "Le grand jour commence par une enveloppe.",
-      "subtitle": "Créez votre invitation gratuitement : vous ne payez qu'au moment de l'envoyer. Remboursé sous 7 jours si vous changez d'avis.",
+      "eyebrow": "ÉPILOGUE",
+      "title": "Le grand jour mérite mieux qu'un PDF.",
+      "subtitle": "Créez votre première invitation en trois minutes. Sans carte bancaire pour explorer, remboursé sous 7 jours si vous changez d'avis.",
       "cta": "Préparer mon mariage",
-      "ctaSecondary": "Voir une invitation",
       "trust": "Paiement unique · Remboursé sous 7 jours · Report gratuit en cas d'annulation"
     },
     "footer": {
@@ -857,13 +878,10 @@
       }
     },
     "sectionNav": {
-      "universes": "Les univers",
-      "journey": "Le parcours",
       "features": "Fonctionnalités",
-      "pricing": "Couples",
-      "pricingPros": "Tarifs pros",
-      "faq": "Questions",
-      "pros": "Planners"
+      "pricing": "Tarifs",
+      "pricingPros": "Pour les pros",
+      "faq": "Questions"
     },
     "mobileMenu": {
       "pros": "Pour les pros",
@@ -877,173 +895,188 @@
       "languageAriaLabel": "Choisir la langue"
     },
     "universes": {
-      "kicker": "Les univers",
-      "title": "Cinq ouvertures, filmées en vraie matière.",
-      "subtitle": "Cire, papier coton, ruban, lumière. Chaque univers s'ouvre d'un geste de l'invité, puis habille toute la page de votre mariage.",
-      "hint": "Survolez une carte pour la voir s'ouvrir",
-      "hintTouch": "Touchez une carte pour l'essayer",
-      "try": "Ouvrir",
-      "included": "Inclus dans tous les forfaits",
-      "premium": "Signature",
-      "suite": {
-        "heading": "Et la page qui suit",
-        "paper": {
-          "title": "Une suite de papeterie",
-          "desc": "Papier, encre, typographie et vos initiales : la page d'invitation se règle comme un faire-part."
+      "chapter": "CHAPITRE 04B — LES UNIVERS",
+      "title": "Douze ouvertures. Douze mondes.",
+      "subtitle": "Le sceau n'est qu'un début. Choisissez la cinématique — un lever de rideau, un feu d'artifice — et toute la page d'invitation s'habille du même thème : couleurs, décor, compte à rebours, jusqu'au pied de page.",
+      "galleryNote": "La même carte, douze thèmes",
+      "signatureBadge": "Signature",
+      "custom": {
+        "heading": "Et tout se règle",
+        "cinematic": {
+          "title": "La cinématique",
+          "desc": "Douze ouvertures au choix, rejouables à volonté."
         },
         "music": {
-          "title": "En musique",
-          "desc": "Satie, Debussy, Pachelbel ou Bach, joués dès que l'invité ouvre l'enveloppe."
+          "title": "La musique",
+          "desc": "Cinq pistes signées maison, ou votre propre fichier."
         },
+        "musicYours": "+ la vôtre",
         "photo": {
           "title": "Votre photo",
-          "desc": "Glissée dans la suite comme un tirage, au cœur de l'invitation."
+          "desc": "La vôtre, au cœur de la carte."
+        },
+        "included": "Inclus avec Signature, Prestige et toutes les offres pro."
+      },
+      "liveTag": "Animé"
+    },
+    "product": {
+      "window": {
+        "wedding": "Mariage · 12 juin 2027",
+        "countdown": "J − 38",
+        "nav": {
+          "overview": "Vue d'ensemble",
+          "guests": "Invités",
+          "messages": "Messages",
+          "seating": "Plan de table",
+          "planning": "Rétroplanning",
+          "budget": "Budget",
+          "vendors": "Prestataires",
+          "dayOf": "Jour J",
+          "photos": "Photos"
         }
+      },
+      "stats": {
+        "guests": "Invités",
+        "replied": "Ont répondu",
+        "toRemind": "À relancer",
+        "lateTasks": "Tâches en retard"
+      },
+      "replies": {
+        "title": "Réponses",
+        "live": "en direct",
+        "plusOne": "+1",
+        "veg": "végétarien",
+        "status": {
+          "yes": "Présent",
+          "yesPlural": "Présents",
+          "no": "Absente",
+          "pending": "Sans réponse"
+        }
+      },
+      "seating": {
+        "title": "Plan de table",
+        "placed": "{placed} placés sur {total}"
+      },
+      "planning": {
+        "title": "Rétroplanning",
+        "caterer": "Nombre de couverts au traiteur",
+        "florist": "Acompte fleuriste",
+        "dress": "Essayage de la robe",
+        "due": "dans 3 j",
+        "late": "en retard",
+        "done": "fait"
+      },
+      "budget": {
+        "title": "Budget",
+        "spent": "18 400 € sur 24 000 €",
+        "caterer": "Traiteur",
+        "venue": "Lieu",
+        "photographer": "Photographe",
+        "left": "Reste à payer : 5 600 €"
+      },
+      "whatsapp": {
+        "label": "WhatsApp · envoyé",
+        "message": "Bonjour Mamadou, Camille et Hugo attendent votre réponse avant le 20 mai.",
+        "sent": "Rappel envoyé à 24 invités · 09:02"
+      },
+      "dayOf": {
+        "label": "Jour J · sans connexion",
+        "arrived": "arrivés sur {total}"
       }
     },
-    "prosBand": {
-      "kicker": "Pour les wedding planners",
-      "eyebrow": "Au mariage, sans abonnement",
-      "title": "Le jour J, tout est calé au quart d'heure.",
-      "titleAccent": "Et la liste d'invités ?",
-      "body": "Wedillybird gère les invités de vos mariages, de l'invitation jusqu'à l'entrée de la salle. Vos couples envoient leurs invitations sur WhatsApp, vous voyez toutes les réponses au même endroit, et le jour J les invités entrent avec leur QR code, même sans réseau.",
-      "swaps": {
-        "beforeLabel": "Avec un tableur",
-        "afterLabel": "Avec Wedillybird",
-        "list": {
-          "before": "Une liste qui bouge jusqu'à la veille et qui existe en trois versions.",
-          "title": "Une seule liste, à jour",
-          "after": "Chaque réponse met à jour le même tableau, pour vous comme pour le couple."
+    "plannerBand": {
+      "eyebrow": "Vous avez un wedding planner ?",
+      "title": "Préparez votre mariage avec lui, au même endroit.",
+      "body": "S'il utilise Wedillybird, il peut vous inviter dans son espace. Vous y suivez vos réponses, votre plan de table et vos prochaines étapes avec lui, sans rien payer en plus.",
+      "proQuestion": "Il ne connaît pas encore Wedillybird ? Ou vous êtes vous-même wedding planner ?",
+      "proLink": "Voir l'offre pour les wedding planners"
+    },
+    "tour": {
+      "chapter": "CHAPITRE 03 — LES OUTILS",
+      "eyebrow": "Les 8 outils",
+      "title": "Faites le tour des outils.",
+      "subtitle": "Voici le mariage de Camille et Hugo, 120 invités. Cliquez sur un outil pour voir ce qu'il fait.",
+      "tabs": {
+        "guests": {
+          "name": "La liste d'invités",
+          "desc": "Vous ajoutez vos invités une fois. Vous et votre partenaire voyez la même liste, toujours à jour."
+        },
+        "replies": {
+          "name": "Les réponses",
+          "desc": "Chaque invité indique sa présence, ses accompagnants et son régime alimentaire en 30 secondes. Le compte se fait seul."
         },
         "reminders": {
-          "before": "Des relances écrites à la main, invité par invité.",
-          "title": "Les rappels partent seuls",
-          "after": "Ceux qui n'ont pas répondu reçoivent un rappel sept jours avant, puis la veille."
+          "name": "Les rappels WhatsApp",
+          "desc": "Un clic pour relancer tous ceux qui n'ont pas répondu. Un rappel part aussi 7 jours avant le mariage, puis la veille."
         },
-        "door": {
-          "before": "Un témoin à l'entrée, une liste imprimée et un stylo.",
-          "title": "L'entrée au QR code",
-          "after": "Un scan par invité, même sans réseau dans la salle. Vous savez qui est arrivé."
+        "seating": {
+          "name": "Le plan de table",
+          "desc": "Vous placez les invités qui ont dit oui, table par table. Vous voyez tout de suite qui n'a pas encore de place."
+        },
+        "planning": {
+          "name": "Les tâches et les dates",
+          "desc": "Tout ce qu'il reste à faire, avec une date limite. Ce qui est en retard ressort."
+        },
+        "budget": {
+          "name": "Le budget et les prestataires",
+          "desc": "Qui fait quoi, pour combien, et ce qu'il reste à payer."
+        },
+        "dayOf": {
+          "name": "Le jour J",
+          "desc": "Chaque invité a un QR code dans son invitation. À l'entrée, un proche le scanne avec son téléphone, même sans réseau."
+        },
+        "photos": {
+          "name": "Les photos",
+          "desc": "Les invités déposent leurs photos depuis leur invitation. Chacun retrouve celles où il apparaît en envoyant un selfie."
         }
       },
-      "priceLabel": "HT par mariage",
-      "priceNote": "Sans abonnement · jusqu’à 200 invités",
-      "included": {
-        "guests": "Invitations WhatsApp, un lien par invité",
-        "whatsapp": "Réponses et régimes alimentaires au même endroit",
-        "seating": "Plan de table relié aux réponses",
-        "checkin": "Entrée par QR code, même hors ligne"
-      },
-      "ctaDemo": "Réserver une démo de 15 min",
-      "ctaPrimary": "Découvrir l'offre pro",
-      "ctaSecondary": "Voir les tarifs",
-      "packs": {
-        "eyebrow": "Plus de mariages, moins cher",
-        "ht": "{price} HT",
-        "pack5": "Pack 5 mariages",
-        "pack12": "Pack 12 mariages, marque blanche incluse",
-        "studio": "Studio, jusqu’à 30 mariages par an"
+      "panels": {
+        "guestList": "Liste d'invités",
+        "shared": "partagée à deux",
+        "groups": {
+          "bride": "Côté Camille",
+          "groom": "Côté Hugo"
+        },
+        "more": "… et 115 autres",
+        "vegetarian": "Végétariens",
+        "noReply": "Sans réponse",
+        "remindAll": "Relancer tous les invités sans réponse",
+        "remind7": "Rappel 7 jours avant le mariage",
+        "remind1": "Rappel la veille",
+        "tasksDone": "Tâches faites",
+        "lastScans": "Derniers arrivés",
+        "offline": "sans connexion",
+        "table": "Table {n}",
+        "gallery": "Photos des invités",
+        "photoCount": "247 photos",
+        "selfie": "Un selfie suffit pour retrouver ses photos.",
+        "justReplied": "vient de répondre",
+        "yourSelfie": "Votre selfie",
+        "youAppear": "{n, plural, one {Vous êtes sur # photo} other {Vous êtes sur # photos}}",
+        "searching": "Recherche de vos photos…"
       }
     },
-    "ribbon": {
-      "label": "Ce que comprend Wedillybird",
-      "rsvp": "Réponses en 30 secondes",
-      "qr": "Entrée par QR code",
-      "gallery": "Galerie partagée",
-      "music": "En musique",
-      "table": "Plan de table"
-    },
-    "journey": {
-      "kicker": "Le parcours de l'invité",
-      "title": "De la notification à la piste de danse.",
-      "subtitle": "Pas d'appli à installer, pas de compte à créer. Un message, un lien, et tout se passe sur son téléphone.",
-      "steps": {
-        "message": {
-          "label": "Le message",
-          "title": "Il reçoit votre invitation sur WhatsApp.",
-          "body": "Un message à son prénom, avec un lien qui n'appartient qu'à lui. Vos invités aux États-Unis et au Canada la reçoivent par SMS."
+    "heroPhone": {
+      "kicker": "NOUS NOUS MARIONS",
+      "date": "12 JUIN 2027",
+      "counter": "réponses sur {total}",
+      "replies": {
+        "r1": {
+          "name": "Agathe D.",
+          "status": "Sera là"
         },
-        "open": {
-          "label": "L'ouverture",
-          "title": "Il brise le sceau du doigt.",
-          "body": "L'enveloppe s'ouvre en vraie matière, la musique démarre, vos prénoms apparaissent. La carte devient la page de votre mariage : programme, lieux, compte à rebours."
+        "r2": {
+          "name": "Louis T.",
+          "status": "Sera là avec Paul"
         },
-        "rsvp": {
-          "label": "La réponse",
-          "title": "Il répond en trente secondes.",
-          "body": "Présence, accompagnants, régime alimentaire, un mot pour vous. Ceux qui n'ont pas répondu reçoivent un rappel sept jours avant, puis la veille."
+        "r3": {
+          "name": "Mia K.",
+          "status": "Ne pourra pas venir"
         },
-        "day": {
-          "label": "Le jour J",
-          "title": "Il entre avec son QR code.",
-          "body": "Un témoin scanne les invités à l'entrée avec son téléphone, même sans réseau dans la salle. Vous savez qui est arrivé, en direct."
+        "r4": {
+          "name": "Samuel A.",
+          "status": "Sera là · menu végétarien"
         }
-      },
-      "screen": {
-        "chatName": "Camille & Hugo",
-        "chatStatus": "en ligne",
-        "chatMessage": "Bonjour Léa ! Nous avons une grande nouvelle à vous annoncer. Votre invitation vous attend ici :",
-        "chatLinkTitle": "Invitation · Camille & Hugo",
-        "chatLinkHost": "wedillybird.com",
-        "chatTime": "18:42",
-        "rsvpTitle": "Serez-vous des nôtres ?",
-        "rsvpYes": "Avec joie",
-        "rsvpNo": "Hélas non",
-        "rsvpGuests": "Accompagnant",
-        "rsvpGuestName": "Tom",
-        "rsvpDiet": "Régime",
-        "rsvpDietValue": "Végétarien",
-        "rsvpNote": "Un mot pour les mariés",
-        "rsvpNoteValue": "On a hâte !",
-        "rsvpSend": "Envoyer ma réponse",
-        "qrCouple": "Camille & Hugo",
-        "qrGuest": "Léa Martin",
-        "qrTable": "Table 4 · Les Pivoines",
-        "qrHint": "Présentez ce code à l'entrée",
-        "qrScanned": "Bienvenue Léa !",
-        "qrOffline": "Hors ligne"
-      }
-    },
-    "couple": {
-      "kicker": "De votre côté",
-      "title": "Et vous, vous voyez tout arriver.",
-      "subtitle": "Les réponses tombent en direct, le plan de table se remplit, le traiteur reçoit ses chiffres. Sans tableur et sans relance à la main.",
-      "rsvp": {
-        "title": "Les réponses, en direct",
-        "desc": "Confirmés, en attente, déclinés : le compte se tient seul. Régimes alimentaires regroupés et export pour le traiteur."
-      },
-      "table": {
-        "title": "Le plan de table",
-        "desc": "Glissez les invités confirmés à leur table. Chacun retrouve la sienne sur son invitation."
-      },
-      "checkin": {
-        "title": "L'entrée, même hors ligne",
-        "desc": "La liste vit sur le téléphone du témoin. Elle se synchronise dès que le réseau revient."
-      },
-      "gallery": {
-        "title": "La galerie partagée",
-        "desc": "Vos invités y déposent leurs photos et chacun retrouve les siennes avec un selfie."
-      },
-      "premiumTag": "Prestige",
-      "mock": {
-        "confirmed": "Confirmés",
-        "pending": "En attente",
-        "declined": "Déclinés",
-        "of": "sur {total} invités",
-        "diets": "Régimes",
-        "dietVeg": "Végétarien",
-        "dietNoGluten": "Sans gluten",
-        "dietKids": "Menu enfant",
-        "export": "Export traiteur",
-        "table1": "Table 1",
-        "table2": "Les Pivoines",
-        "table3": "Les Roses",
-        "unseated": "À placer",
-        "offline": "Hors ligne",
-        "arrived": "arrivés",
-        "lastArrival": "Léa Martin vient d'arriver",
-        "photos": "photos",
-        "faceSearch": "Retrouver mes photos"
       }
     }
   },
@@ -1381,12 +1414,14 @@
     "homeIntro": "Votre invitation vous attend dans le lien personnel envoyé par les mariés."
   },
   "EventStats": {
-    "liveTitle": "Réponses de vos invités",
+    "liveTitle": "Les réponses",
     "pending": "En attente",
     "attending": "Confirmés",
     "declined": "Déclinés",
     "maybe": "Peut-être",
     "export": "Exporter CSV",
+    "capacity": "{total} sur {max} invitations",
+    "attendingShort": "{count, plural, =0 {confirmé} =1 {confirmé} other {confirmés}}",
     "liveEyebrow": "En direct",
     "attendingOf": "{total, plural, =0 {aucun invité pour le moment} one {confirmé sur # invité} other {confirmés sur # invités}}",
     "responseRate": "{rate} % de réponses"
@@ -2062,6 +2097,41 @@
         "saving": "Enregistrement…",
         "save": "Enregistrer",
         "saved": "Enregistré"
+      },
+      "today": {
+        "greeting": "Bonjour {name}.",
+        "greetingNoName": "Bonjour.",
+        "summary": "{weddings, plural, =0 {Aucun mariage en cours} =1 {1 mariage en cours} other {# mariages en cours}}, {pending, plural, =0 {aucune réponse attendue} =1 {1 réponse attendue} other {# réponses attendues}} et {overdue, plural, =0 {aucune tâche en retard} =1 {1 tâche en retard} other {# tâches en retard}}.",
+        "title": "À faire maintenant",
+        "calm": "Rien d'urgent aujourd'hui. Profitez-en pour avancer sur vos prochains mariages.",
+        "overdue": {
+          "title": "{count, plural, =1 {1 tâche en retard} other {# tâches en retard}}",
+          "line": "À rattraper dans le rétroplanning",
+          "cta": "Voir les tâches"
+        },
+        "dayOf": {
+          "title": "{days, plural, =0 {Jour J aujourd'hui} =1 {Jour J demain} other {Jour J dans # jours}}",
+          "line": "{couple}",
+          "cta": "Ouvrir le mariage"
+        },
+        "replies": {
+          "title": "{pending, plural, =1 {1 réponse attendue} other {# réponses attendues}}",
+          "line": "{couple} · mariage dans {days} jours",
+          "cta": "Relancer les invités"
+        },
+        "deadline": {
+          "title": "{title}",
+          "line": "{couple} · {days, plural, =0 {aujourd'hui} =1 {demain} other {dans # jours}}",
+          "cta": "Voir l'échéance"
+        },
+        "drafts": {
+          "title": "{count, plural, =1 {1 mariage en brouillon} other {# mariages en brouillon}}",
+          "line": "Publiez-les pour ouvrir les réponses",
+          "cta": "Voir les mariages"
+        },
+        "daysShort": "jours",
+        "today": "Jour J",
+        "past": "Passé"
       }
     },
     "payments": {
@@ -3603,448 +3673,6 @@
     }
   },
   "Pros": {
-    "cta": {
-      "title": "Faites passer votre agence à la vitesse supérieure",
-      "subtitle": "Un seul outil pour vos devis, vos mariages, vos invités et votre marque. Démarrez aujourd'hui, sans engagement.",
-      "button": "Démarrer maintenant",
-      "footnote": "Sans carte bancaire pour explorer. Résiliable à tout moment."
-    },
-    "hero": {
-      "eyebrow": "Pour les agences & wedding planners",
-      "title": "Le système d'exploitation de votre agence de mariages",
-      "subtitle": "Pilotez tous vos mariages au même endroit : CRM, devis, budget, prestataires, invités le jour J — sous votre propre marque.",
-      "ctaPrimary": "Démarrer maintenant",
-      "ctaSecondary": "Voir les forfaits",
-      "chips": {
-        "scale": "Plusieurs mariages en parallèle",
-        "rsvp": "RSVP & invités le jour J",
-        "whiteLabel": "Marque blanche",
-        "payments": "Paiements intégrés"
-      }
-    },
-    "journey": {
-      "eyebrow": "De A à Z",
-      "title": "Du premier message au dernier souvenir partagé",
-      "subtitle": "Un fil continu, sans ressaisir une donnée. Le lead devient mariage, le mariage devient souvenir.",
-      "steps": {
-        "01": {
-          "title": "Le lead arrive",
-          "detail": "Une demande tombe par Instagram, votre site ou le bouche-à-oreille. Vous la qualifiez en quelques secondes."
-        },
-        "02": {
-          "title": "Le devis part",
-          "detail": "Devis à votre marque, signature en ligne, acompte encaissé. Le couple est rassuré, vous êtes réservé."
-        },
-        "03": {
-          "title": "Le mariage se prépare",
-          "detail": "Rétroplanning, budget, prestataires : tout converge dans un espace dédié au couple."
-        },
-        "04": {
-          "title": "Les invités répondent",
-          "detail": "Invitation animée envoyée par WhatsApp, RSVP centralisés, relances automatiques."
-        },
-        "05": {
-          "title": "Le jour J se déroule",
-          "detail": "Check-in hors ligne à l'entrée, plan de table, galerie photos en direct. Vous gardez le contrôle."
-        },
-        "06": {
-          "title": "Le souvenir se partage",
-          "detail": "Galerie HD triée par visage, archivée. Le couple revit son mariage, vous récoltez les avis."
-        }
-      }
-    },
-    "wedge": {
-      "eyebrow": "Le différenciateur",
-      "title": "Le jour J, là où les autres outils s'arrêtent",
-      "subtitle": "HoneyBook gère vos contrats. Personne ne gère vos invités le jour du mariage. Nous, si.",
-      "items": {
-        "rsvp": {
-          "title": "RSVP par WhatsApp",
-          "detail": "Vos invités répondent là où ils lisent déjà. Taux de réponse multiplié, zéro relance manuelle."
-        },
-        "gallery": {
-          "title": "Galerie par visage",
-          "detail": "Chaque invité retrouve ses photos automatiquement, reconnaissance faciale à la clé."
-        },
-        "checkin": {
-          "title": "Check-in hors ligne",
-          "detail": "À l'entrée, vous scannez même sans réseau. La salle des fêtes au fond du Lot ne vous arrête pas."
-        },
-        "seating": {
-          "title": "Plan de table",
-          "detail": "Glissez-déposez vos convives, gérez les contraintes, imprimez. Le casse-tête en moins."
-        }
-      },
-      "footnote": "Ces fonctions, vos concurrents ne les ont pas. <strong>C'est ce qui transforme un prestataire en chef d'orchestre.</strong>"
-    },
-    "pillars": {
-      "eyebrow": "Les 11 piliers",
-      "title": "Tout ce qu'une agence de mariages utilise au quotidien",
-      "subtitle": "Onze modules pensés pour le métier, du premier contact au dernier souvenir. Détaillés fonction par fonction, forfait par forfait.",
-      "legend": {
-        "all": "Inclus partout",
-        "business": "Studio",
-        "agency": "Studio",
-        "addon": "Option"
-      },
-      "items": {
-        "cockpit": {
-          "name": "Cockpit",
-          "summary": "Votre tour de contrôle : tous vos mariages, vos KPI et votre activité d'un coup d'œil.",
-          "features": {
-            "aggregated": {
-              "name": "Vue agrégée",
-              "detail": "Tous vos mariages réunis sur un seul tableau de bord."
-            },
-            "trendKpis": {
-              "name": "KPI tendanciels",
-              "detail": "Réservations, RSVP, échéances, revenu — avec leur évolution."
-            },
-            "quotaGauges": {
-              "name": "Jauges de quota",
-              "detail": "Événements, messages, stockage : votre consommation en temps réel."
-            },
-            "globalSearch": {
-              "name": "Recherche globale",
-              "detail": "Retrouvez un couple, un devis ou un prestataire en une frappe."
-            },
-            "activityFeed": {
-              "name": "Flux d'activité",
-              "detail": "Acomptes, RSVP, devis acceptés : le pouls de l'agence en direct."
-            },
-            "multiEventAnalytics": {
-              "name": "Analytics multi-événements",
-              "detail": "Comparez vos mariages et lisez vos performances de saison."
-            }
-          }
-        },
-        "crm": {
-          "name": "CRM",
-          "summary": "Du lead Instagram au mariage signé : un pipeline qui ne perd aucune demande.",
-          "features": {
-            "clientCards": {
-              "name": "Fiches client",
-              "detail": "Coordonnées, historique, documents : tout le couple sur une fiche."
-            },
-            "kanban": {
-              "name": "Pipeline kanban",
-              "detail": "Glissez vos opportunités de « lead » à « réservé »."
-            },
-            "bulkActions": {
-              "name": "Actions groupées",
-              "detail": "Relancez, taguez, déplacez plusieurs leads d'un geste."
-            },
-            "leadSources": {
-              "name": "Sources de lead",
-              "detail": "Sachez d'où viennent vos contacts pour investir au bon endroit."
-            },
-            "leadToWedding": {
-              "name": "Lead → mariage",
-              "detail": "Convertissez une opportunité en mariage sans ressaisir une ligne."
-            },
-            "teamAssignment": {
-              "name": "Attribution équipe",
-              "detail": "Confiez chaque dossier au bon membre de l'équipe."
-            }
-          }
-        },
-        "planning": {
-          "name": "Planning",
-          "summary": "Rétroplanning par phases, trois vues, et vos prestataires à portée de main.",
-          "features": {
-            "phasedPlanning": {
-              "name": "Planning par phases",
-              "detail": "Découpez la préparation du J−12 mois au jour J."
-            },
-            "threeViews": {
-              "name": "Trois vues",
-              "detail": "Liste, kanban ou calendrier — selon votre façon de travailler."
-            },
-            "templates": {
-              "name": "Modèles de tâches",
-              "detail": "Repartez d'un canevas éprouvé à chaque nouveau mariage."
-            },
-            "subtasks": {
-              "name": "Sous-tâches",
-              "detail": "Décomposez une étape complexe en actions concrètes."
-            },
-            "vendorDirectory": {
-              "name": "Annuaire prestataires",
-              "detail": "Votre carnet d'adresses : traiteurs, photographes, lieux."
-            },
-            "vendorLink": {
-              "name": "Lien prestataire",
-              "detail": "Rattachez un prestataire à une tâche ou à un mariage."
-            }
-          }
-        },
-        "budget": {
-          "name": "Budget",
-          "summary": "Le budget du couple, suivi au centime, de l'estimation au paiement.",
-          "features": {
-            "tracking": {
-              "name": "Suivi de budget",
-              "detail": "Estimé, engagé, payé : la marge de manœuvre en un regard."
-            },
-            "lineEditing": {
-              "name": "Édition par ligne",
-              "detail": "Ajustez chaque poste, ajoutez vos catégories sur mesure."
-            },
-            "vendorToBudget": {
-              "name": "Prestataire → budget",
-              "detail": "Reportez un devis prestataire directement dans le budget."
-            },
-            "pdfExport": {
-              "name": "Export PDF",
-              "detail": "Un récapitulatif propre à présenter au couple."
-            },
-            "csvExport": {
-              "name": "Export CSV",
-              "detail": "Sortez vos chiffres pour votre compta ou votre tableur."
-            }
-          }
-        },
-        "finance": {
-          "name": "Devis & factures",
-          "summary": "Devis à votre marque, signature en ligne, échéanciers et encaissement.",
-          "features": {
-            "brandedDocs": {
-              "name": "Documents à votre marque",
-              "detail": "Devis et factures à vos couleurs, votre logo, vos mentions."
-            },
-            "schedules": {
-              "name": "Échéanciers",
-              "detail": "Acompte, soldes : planifiez les paiements dans le temps."
-            },
-            "eSign": {
-              "name": "Signature électronique",
-              "detail": "Le couple signe en ligne, vous êtes réservé sans rendez-vous."
-            },
-            "bookingFile": {
-              "name": "Dossier de réservation",
-              "detail": "Contrat, acompte et conditions réunis au même endroit."
-            },
-            "tracking": {
-              "name": "Suivi des paiements",
-              "detail": "Voyez d'un coup d'œil ce qui est payé, en attente ou en retard."
-            },
-            "stripeCollect": {
-              "name": "Encaissement Stripe",
-              "detail": "Encaissez directement sur votre compte Stripe, sans commission."
-            }
-          }
-        },
-        "execution": {
-          "name": "Exécution jour J",
-          "summary": "Invitation animée, RSVP, check-in, plan de table, galerie : tout le jour J.",
-          "features": {
-            "tabbedHub": {
-              "name": "Hub à onglets",
-              "detail": "Invités, RSVP, table, galerie : le jour J sous un seul écran."
-            },
-            "cinematicInvite": {
-              "name": "Invitation cinématique",
-              "detail": "Une enveloppe qui s'ouvre, une carte qui s'anime. L'effet « waouh »."
-            },
-            "rsvpWhatsApp": {
-              "name": "RSVP par WhatsApp",
-              "detail": "Vos invités répondent là où ils lisent déjà leurs messages."
-            },
-            "offlineCheckin": {
-              "name": "Check-in hors ligne",
-              "detail": "Scannez à l'entrée même sans réseau, données synchronisées ensuite."
-            },
-            "seating": {
-              "name": "Plan de table",
-              "detail": "Placez vos convives en glisser-déposer, gérez les contraintes."
-            },
-            "faceGallery": {
-              "name": "Galerie par visage",
-              "detail": "Chaque invité retrouve ses photos par reconnaissance faciale."
-            }
-          }
-        },
-        "whitelabel": {
-          "name": "Marque blanche",
-          "summary": "Votre marque partout : couleurs, sous-domaine, portail couple, e-mails à votre nom.",
-          "features": {
-            "brandColor": {
-              "name": "Couleur de marque",
-              "detail": "Toute l'interface adopte la teinte de votre identité."
-            },
-            "subdomainLogo": {
-              "name": "Sous-domaine & logo",
-              "detail": "votre-agence.wedillybird.com, votre logo en tête."
-            },
-            "couplePortal": {
-              "name": "Portail couple",
-              "detail": "Un espace marque blanche où le couple suit son mariage."
-            },
-            "coupleSignature": {
-              "name": "Signature couple",
-              "detail": "Le couple cosigne ses documents depuis son portail."
-            },
-            "domainEmail": {
-              "name": "E-mails à votre domaine",
-              "detail": "Les notifications partent depuis votre propre nom de domaine."
-            },
-            "removeBranding": {
-              "name": "Sans mention Wedillybird",
-              "detail": "Retirez toute trace de notre marque. Tout est à vous."
-            }
-          }
-        },
-        "team": {
-          "name": "Équipe & rôles",
-          "summary": "Invitez votre équipe, attribuez des rôles, gardez la main sur les accès.",
-          "features": {
-            "rbac": {
-              "name": "Rôles & permissions",
-              "detail": "Chaque membre voit et fait exactement ce qu'il doit."
-            },
-            "permissionMatrix": {
-              "name": "Matrice de permissions",
-              "detail": "Réglez finement qui accède à quoi, module par module."
-            },
-            "invitations": {
-              "name": "Invitations",
-              "detail": "Ajoutez un collaborateur en un e-mail."
-            },
-            "seats": {
-              "name": "Sièges",
-              "detail": "Gérez vos sièges selon votre forfait, ajoutez à la demande."
-            },
-            "ownershipTransfer": {
-              "name": "Transfert de propriété",
-              "detail": "Passez la main sur un compte ou un mariage en toute sécurité."
-            }
-          }
-        },
-        "integrations": {
-          "name": "Intégrations",
-          "summary": "Importez votre existant, branchez vos outils, automatisez avec l'API.",
-          "features": {
-            "csvImport": {
-              "name": "Import CSV",
-              "detail": "Reprenez vos contacts et vos mariages depuis un fichier."
-            },
-            "honeybook": {
-              "name": "Reprise HoneyBook",
-              "detail": "Migrez vos données sans repartir de zéro."
-            },
-            "zapier": {
-              "name": "Zapier",
-              "detail": "Reliez Wedillybird à des milliers d'applications."
-            },
-            "apiWebhooks": {
-              "name": "API & webhooks",
-              "detail": "Branchez vos systèmes et déclenchez vos automatisations."
-            },
-            "fieldSource": {
-              "name": "Source des champs",
-              "detail": "Tracez l'origine de chaque donnée importée."
-            },
-            "ownCrmMode": {
-              "name": "Mode « mon CRM »",
-              "detail": "Gardez votre CRM, utilisez Wedillybird là où il excelle."
-            }
-          }
-        },
-        "billing": {
-          "name": "Facturation & forfait",
-          "summary": "Gérez votre abonnement, suivez vos dépassements, exportez vos justificatifs.",
-          "features": {
-            "manage": {
-              "name": "Gérer l'abonnement",
-              "detail": "Forfait, moyen de paiement, factures : tout est self-service."
-            },
-            "changePlan": {
-              "name": "Changer de forfait",
-              "detail": "Montez ou descendez de palier quand votre saison l'exige."
-            },
-            "overageTracking": {
-              "name": "Suivi des dépassements",
-              "detail": "Messages, invités, stockage hors bundle : aucune surprise."
-            },
-            "paygCredits": {
-              "name": "Crédits à l'usage",
-              "detail": "Payez un mariage ponctuel sans souscrire d'abonnement."
-            },
-            "monthlyExport": {
-              "name": "Export mensuel",
-              "detail": "Récupérez votre relevé de consommation chaque mois."
-            },
-            "stripePortal": {
-              "name": "Portail Stripe",
-              "detail": "Vos factures et reçus, gérés via le portail sécurisé Stripe."
-            }
-          }
-        },
-        "settings": {
-          "name": "Réglages",
-          "summary": "Profil, identité, messagerie, notifications et sécurité du compte.",
-          "features": {
-            "profile": {
-              "name": "Profil",
-              "detail": "Vos informations d'agence, à jour en un instant."
-            },
-            "branding": {
-              "name": "Identité visuelle",
-              "detail": "Logo, couleurs, sous-domaine : votre marque, centralisée."
-            },
-            "messaging": {
-              "name": "Messagerie",
-              "detail": "Réglez vos modèles d'e-mails et de messages WhatsApp."
-            },
-            "notifications": {
-              "name": "Notifications",
-              "detail": "Choisissez ce qui vous alerte et comment."
-            },
-            "accountSecurity": {
-              "name": "Sécurité du compte",
-              "detail": "Sessions, accès, traçabilité : vous gardez la maîtrise."
-            },
-            "dangerZone": {
-              "name": "Zone sensible",
-              "detail": "Suppression, transfert : les actions critiques, encadrées."
-            }
-          }
-        }
-      }
-    },
-    "whiteLabel": {
-      "eyebrow": "Marque blanche",
-      "title": "Votre marque devant, la nôtre invisible",
-      "subtitle": "Trois niveaux de personnalisation, du sous-domaine à votre nom jusqu’à l’effacement de Wedillybird.",
-      "levelLabel": "Niveau {n}",
-      "fromStarter": "Dès 1 mariage",
-      "levels": {
-        "visible": {
-          "title": "Votre marque visible",
-          "points": {
-            "0": "Sous-domaine à votre nom",
-            "1": "Logo et couleur de marque",
-            "2": "Interface aux couleurs de l'agence"
-          }
-        },
-        "branded": {
-          "title": "Portail couple à votre marque",
-          "points": {
-            "0": "Espace dédié au couple, à votre marque",
-            "1": "Documents et signature cosignés",
-            "2": "Parcours invité à votre image"
-          }
-        },
-        "total": {
-          "title": "Marque blanche totale",
-          "points": {
-            "0": "Aucune mention Wedillybird pour vos couples et leurs invités",
-            "1": "Votre seule marque, de l’invitation à la galerie",
-            "2": "Inclus dans le pack 12 mariages et le Studio"
-          }
-        }
-      }
-    },
     "pricing": {
       "eyebrowChapter": "Tarifs pros",
       "eyebrow": "Capacités & options",
@@ -4055,7 +3683,7 @@
         "guestsPerWedding": "Invités par mariage",
         "messagesPerMonth": "Messages inclus / mois",
         "galleryStorage": "Stockage galerie",
-        "teamSeats": "Sièges équipe"
+        "teamSeats": "Comptes équipe"
       },
       "capacityValues": {
         "unlimited": "Illimités"
@@ -4087,7 +3715,7 @@
       "overages": {
         "message": {
           "label": "SMS / WhatsApp",
-          "detail": "Au-delà du bundle de messages inclus.",
+          "detail": "Au-delà des messages inclus dans votre formule.",
           "price": "{amount} / msg"
         },
         "guest": {
@@ -4104,88 +3732,186 @@
       "overagesNote": "Aucun frais caché : les dépassements ne sont facturés qu'à l'usage, au-delà de ce qui est inclus.",
       "compareNote": "Vous organisez votre propre mariage ? <link>Voir les formules couples</link>."
     },
+    "hero": {
+      "eyebrow": "Pour les wedding planners",
+      "title": "Tous vos mariages au même endroit, à votre nom.",
+      "subtitle": "Invités, réponses, plan de table, budget et jour J pour chaque couple. Vos couples suivent leur mariage dans un espace à votre logo.",
+      "ctaPrimary": "Demander une démo de 20 min",
+      "ctaSecondary": "Voir les tarifs",
+      "chips": {
+        "scale": "Plusieurs mariages en même temps",
+        "rsvp": "Réponses des invités par WhatsApp",
+        "whiteLabel": "Votre logo et vos couleurs",
+        "dayOf": "Pointage des arrivées, même sans réseau"
+      }
+    },
+    "heroWindow": {
+      "agency": "Atelier Lumière",
+      "weddings": {
+        "w1": "J − 38",
+        "w2": "J − 63",
+        "w3": "J − 116",
+        "w4": "J − 151"
+      }
+    },
+    "coupleView": {
+      "eyebrow": "Ce que voient vos couples",
+      "title": "Vos couples voient votre nom en premier.",
+      "subtitle": "Vos couples et leurs invités voient votre nom, vos couleurs et un lien à votre nom. Touchez une pastille pour essayer.",
+      "note": "Sur chaque mariage : votre logo, vos couleurs et votre lien. Avec le pack 12 mariages ou le Studio, la mention « Propulsé par Wedillybird » disparaît.",
+      "couple": {
+        "space": "Espace mariage",
+        "hello": "Bonjour Camille et Hugo",
+        "replies": "Réponses reçues",
+        "nextLabel": "Prochaine étape",
+        "next": "Donner le nombre de couverts au traiteur avant le 20 mai",
+        "planner": "Votre wedding planner : Élise, {agency}"
+      },
+      "invite": {
+        "from": "{agency} présente",
+        "date": "Samedi 12 juin 2027",
+        "yes": "Je serai là",
+        "no": "Je ne pourrai pas venir"
+      }
+    },
+    "journey": {
+      "eyebrow": "Un mariage, du début à la fin",
+      "title": "De la première demande au jour J, sans rien ressaisir.",
+      "steps": {
+        "01": {
+          "title": "La demande arrive",
+          "detail": "Vous créez la fiche du couple en 1 minute."
+        },
+        "02": {
+          "title": "Le devis est signé",
+          "detail": "Le couple signe en ligne et paie l'acompte."
+        },
+        "03": {
+          "title": "Le mariage se prépare",
+          "detail": "Vous et le couple voyez les mêmes informations."
+        },
+        "04": {
+          "title": "Les invités répondent",
+          "detail": "Ils répondent en 30 secondes sur WhatsApp."
+        },
+        "05": {
+          "title": "Le jour J",
+          "detail": "Vous pointez les arrivées, même sans réseau."
+        },
+        "06": {
+          "title": "Après le mariage",
+          "detail": "Toutes les photos des invités au même endroit."
+        }
+      }
+    },
+    "tour": {
+      "eyebrow": "Les 8 outils",
+      "title": "Faites le tour des outils.",
+      "subtitle": "Voici une agence avec 4 mariages en cours. Cliquez sur un outil pour voir ce qu'il fait.",
+      "tabs": {
+        "weddings": {
+          "name": "Tous vos mariages",
+          "desc": "Chaque mariage en cours sur un seul écran : sa date, ses réponses et ce qui demande votre attention."
+        },
+        "replies": {
+          "name": "Les réponses",
+          "desc": "Chaque invité indique sa présence, ses accompagnants et son régime alimentaire en 30 secondes. Le compte se fait seul."
+        },
+        "reminders": {
+          "name": "Les rappels WhatsApp",
+          "desc": "Un clic pour relancer tous ceux qui n'ont pas répondu. Un rappel part aussi 7 jours avant le mariage, puis la veille."
+        },
+        "seating": {
+          "name": "Le plan de table",
+          "desc": "Vous placez les invités confirmés, table par table. Vous voyez tout de suite qui n'a pas encore de place."
+        },
+        "planning": {
+          "name": "Le rétroplanning",
+          "desc": "Toutes les tâches du mariage avec leur date limite. Celles qui sont en retard ressortent."
+        },
+        "budget": {
+          "name": "Le budget et les prestataires",
+          "desc": "Qui fait quoi, pour combien, et ce qu'il reste à payer."
+        },
+        "dayOf": {
+          "name": "Le jour J",
+          "desc": "À l'entrée, vous scannez le QR code de chaque invité avec un téléphone. Le pointage fonctionne même sans connexion."
+        },
+        "photos": {
+          "name": "Les photos",
+          "desc": "Les invités déposent leurs photos depuis leur invitation. Chacun retrouve celles où il apparaît en envoyant un selfie."
+        }
+      },
+      "panels": {
+        "vegetarian": "Végétariens",
+        "noReply": "Sans réponse",
+        "remindAll": "Relancer tous les invités sans réponse",
+        "remind7": "Rappel 7 jours avant le mariage",
+        "remind1": "Rappel la veille",
+        "tasksDone": "Tâches faites",
+        "lastScans": "Derniers arrivés",
+        "offline": "sans connexion",
+        "table": "Table {n}",
+        "gallery": "Photos des invités",
+        "photoCount": "247 photos",
+        "selfie": "Un selfie suffit pour retrouver ses photos.",
+        "inProgress": "Mariages en cours",
+        "needAction": "À traiter",
+        "allWeddings": "Vos mariages",
+        "dates": {
+          "w1": "12 juin",
+          "w2": "7 juillet",
+          "w3": "29 août",
+          "w4": "3 octobre"
+        },
+        "replied": "{replied} réponses sur {guests}",
+        "alerts": {
+          "remind": "24 à relancer",
+          "seating": "Plan de table à finir",
+          "sent": "Invitations envoyées",
+          "draft": "Invitation à préparer"
+        }
+      }
+    },
     "faq": {
       "eyebrow": "Questions fréquentes",
-      "title": "Ce que les agences nous demandent",
+      "title": "Ce que les wedding planners nous demandent",
       "items": {
-        "difference": {
-          "q": "En quoi êtes-vous différents de HoneyBook ?",
-          "a": "HoneyBook gère vos devis et vos contrats. Nous aussi — mais nous allons jusqu'au jour J : invitations animées, RSVP par WhatsApp, check-in à l'entrée, plan de table et galerie photos. Le mariage ne s'arrête pas à la signature, votre outil non plus."
+        "brand": {
+          "q": "Mes couples voient-ils Wedillybird ?",
+          "a": "Ils voient d'abord votre nom : votre logo, vos couleurs et un lien à votre nom, sur l'espace du couple comme sur l'invitation. Une petite mention « Propulsé par Wedillybird » reste en bas de page, sauf avec le pack 12 mariages ou le Studio : là, plus aucune mention."
         },
         "money": {
           "q": "Où va l'argent que j'encaisse ?",
-          "a": "Directement sur votre compte Stripe. Vous connectez le vôtre, les paiements de vos couples arrivent chez vous, sans commission Wedillybird ni intermédiaire."
+          "a": "Sur votre compte bancaire. Les paiements passent par Stripe, un service de paiement en ligne que vous reliez à votre compte. Wedillybird ne prend aucune commission."
+        },
+        "guests": {
+          "q": "Les invités doivent-ils installer quelque chose ?",
+          "a": "Non. L'invitation s'ouvre depuis WhatsApp en 1 clic, sans application ni compte à créer. Aux États-Unis et au Canada, elle arrive par SMS. L'invité répond en 3 boutons."
         },
         "data": {
           "q": "À qui appartiennent mes données ?",
-          "a": "À vous. Vos couples, vos prestataires, vos documents restent les vôtres. Vous pouvez tout exporter en CSV quand vous le souhaitez, sans nous demander la permission."
+          "a": "À vous. Vos couples, leurs invités et vos documents restent les vôtres, et vous pouvez tout exporter en fichier CSV, lisible dans Excel, quand vous voulez. Les données sont hébergées en Europe."
         },
         "cancel": {
           "q": "Suis-je engagé ?",
           "a": "Non. Les crédits mariage se paient une fois, sans abonnement. Le Studio est annuel : vous pouvez le résilier quand vous voulez, il reste actif jusqu’à la fin de l’année payée."
         },
-        "overage": {
-          "q": "Et si un mariage dépasse 200 invités ?",
-          "a": "Rien ne bloque. Chaque invité au-delà de 200 est facturé 0,20 € HT, et vous le voyez avant d’envoyer."
-        },
         "beginner": {
           "q": "Je débute, est-ce trop pour moi ?",
           "a": "Non. Commencez avec un seul mariage à 79 € HT, sans abonnement. Vous prendrez un pack quand votre saison se remplira."
+        },
+        "overage": {
+          "q": "Et si un mariage dépasse 200 invités ?",
+          "a": "Rien ne bloque. Chaque invité au-delà de 200 est facturé 0,20 € HT, et vous le voyez avant d’envoyer."
         }
       }
     },
-    "tierBadge": {
-      "business": "Studio",
-      "agency": "Studio",
-      "addon": "Option"
-    },
-    "preview": {
-      "cockpit": {
-        "title": "Cockpit",
-        "newWedding": "Nouveau mariage",
-        "kpi": {
-          "activeWeddings": "Mariages actifs",
-          "pendingRsvp": "RSVP en attente",
-          "deadlines": "Échéances",
-          "overdue": "{n} en retard",
-          "monthlyRevenue": "Revenu du mois"
-        },
-        "upcomingWeddings": "Prochains mariages",
-        "quota": {
-          "events": "Événements",
-          "messages": "Messages",
-          "storage": "Stockage"
-        },
-        "activity": {
-          "title": "Activité",
-          "deposit": "Acompte reçu",
-          "rsvp": "Nouveau RSVP",
-          "quoteAccepted": "Devis accepté",
-          "newLead": "Nouveau lead",
-          "minutesAgo": "il y a {n} min",
-          "hoursAgo": "il y a {n} h",
-          "yesterday": "hier"
-        }
-      },
-      "crm": {
-        "columns": {
-          "lead": "Lead",
-          "quoteSent": "Devis envoyé",
-          "booked": "Réservé"
-        },
-        "bookedPercent": "{n} % versé"
-      },
-      "budget": {
-        "segments": {
-          "venue": "Lieu",
-          "catering": "Traiteur",
-          "photo": "Photo",
-          "other": "Autres"
-        },
-        "envelope": "Enveloppe",
-        "committed": "Engagé",
-        "paid": "Payé"
-      }
+    "cta": {
+      "title": "Voyez-le sur l'un de vos mariages.",
+      "subtitle": "20 minutes en visio. On prépare ensemble un mariage de test à votre nom, puis vous décidez.",
+      "button": "Demander une démo de 20 min",
+      "footnote": "Gratuit et sans engagement."
     }
   },
   "Plans": {
@@ -5034,16 +4760,17 @@
       }
     },
     "pros": {
-      "metaTitle": "Wedillybird pour les pros — l'OS des agences de mariage",
-      "metaDescription": "Du lead au jour J : CRM, devis, contrats signés, budget, prestataires, RSVP WhatsApp, galerie reconnaissance faciale et check-in — sous votre marque. Forfaits Starter, Business et Agency.",
+      "metaTitle": "Wedillybird pour les wedding planners : tous vos mariages au même endroit",
+      "metaDescription": "Invités, réponses par WhatsApp, plan de table, budget, devis et jour J pour chaque couple, dans un espace à votre logo. Formules Starter, Business et Agency.",
       "logoHome": "Wedillybird — accueil",
       "navAriaLabel": "Navigation page pros",
       "nav": {
         "features": "Fonctionnalités",
         "pricing": "Tarifs",
-        "faq": "FAQ"
+        "faq": "FAQ",
+        "couples": "Pour les couples"
       },
-      "cta": "Créer mon espace"
+      "cta": "Demander une démo"
     },
     "legal": {
       "eyebrow": "DOCUMENT JURIDIQUE"
@@ -5055,7 +4782,8 @@
       "faqEyebrow": "Questions fréquentes"
     },
     "landing": {
-      "navAriaLabel": "Navigation principale"
+      "navAriaLabel": "Navigation principale",
+      "prosLink": "Wedding planner ?"
     }
   },
   "ProPages": {
@@ -6532,45 +6260,160 @@
     "proBilling": "Facturation",
     "proInvite": "Invitation à rejoindre l'équipe"
   },
-  "CoupleNav": {
-    "label": "Navigation de votre mariage",
-    "space": "Espace couple",
-    "organise": "Organiser",
-    "backOffice": "Retour au back-office",
-    "signOut": "Se déconnecter",
-    "more": "Plus",
-    "close": "Fermer",
-    "items": {
-      "home": "Accueil",
-      "guests": "Invités",
-      "invitation": "Invitation",
-      "message": "Message WhatsApp",
-      "seating": "Plan de table",
-      "checkin": "Jour J",
-      "gallery": "Galerie",
-      "planning": "Rétroplanning",
-      "vendors": "Prestataires",
-      "budget": "Budget",
-      "forfait": "Forfait et factures"
+  "Cinema": {
+    "tapHint": "Touchez l'écran du téléphone pour ouvrir l'invitation.",
+    "date": "Samedi 12 juin 2027",
+    "venue": "Domaine des Oliviers",
+    "replay": "Revoir",
+    "pick": "Vidéo {n} sur {total}",
+    "couples": {
+      "eyebrow": "Chapitre 04 — Ce que vos invités reçoivent",
+      "title": "Vos invités ouvrent votre faire-part en vidéo.",
+      "subtitle": "Ils touchent l'écran : l'enveloppe s'ouvre et vos prénoms apparaissent, en musique. Il y a 5 vidéos au choix, essayez-les ici.",
+      "note": "La vidéo « Le Sceau » est incluse dans toutes les formules. Les 4 autres sont incluses avec la formule Premium."
     },
-    "short": {
-      "home": "Accueil",
-      "guests": "Invités",
-      "invitation": "Invitation",
-      "seating": "Tables"
+    "pros": {
+      "eyebrow": "Ce que reçoivent les invités de vos couples",
+      "title": "Le premier contact avec les invités, en vidéo.",
+      "subtitle": "Chaque invité reçoit un lien. Il touche l'écran : l'enveloppe s'ouvre sur les prénoms du couple, en musique. Il y a 5 vidéos au choix, essayez-les ici.",
+      "note": "Le couple choisit sa vidéo. Ensuite, l'invité voit le programme, le lieu et répond en quelques clics."
+    }
+  },
+  "Replies": {
+    "eyebrow": "Pendant que vous préparez le reste",
+    "title": "Les réponses arrivent toutes seules.",
+    "counter": "réponses sur {total} invités",
+    "stats": {
+      "yes": "Seront là",
+      "no": "Ne viennent pas",
+      "wait": "Pas encore répondu"
+    },
+    "caption": "Chaque réponse est rangée dans la liste : qui vient, avec combien de personnes, quel menu. Le plan de table se prépare à partir de là.",
+    "via": "Réponse WhatsApp",
+    "cards": {
+      "c1": {
+        "name": "Claire Dubois",
+        "line": "Sera là · 2 personnes"
+      },
+      "c2": {
+        "name": "Antoine & Léa",
+        "line": "Seront là · 2 personnes"
+      },
+      "c3": {
+        "name": "Jeanne Morel",
+        "line": "Ne pourra pas venir"
+      },
+      "c4": {
+        "name": "Famille Benali",
+        "line": "Seront là · 4 personnes"
+      },
+      "c5": {
+        "name": "Mamie Odette",
+        "line": "Sera là · navette depuis la gare"
+      },
+      "c6": {
+        "name": "Hugo Lambert",
+        "line": "Sera là · menu végétarien"
+      },
+      "c7": {
+        "name": "Julien Roche",
+        "line": "Ne pourra pas venir"
+      },
+      "c8": {
+        "name": "Sofia Martin",
+        "line": "Sera là · sans gluten"
+      }
     }
   },
   "CoupleHome": {
-    "eyebrow": "Votre prochaine étape",
-    "seeInvitation": "Voir mon invitation",
-    "addVenue": "Ajouter le lieu",
+    "greeting": "Bonjour {name}.",
+    "greetingNoName": "Bonjour.",
+    "daysLeft": "{days, plural, =0 {C'est aujourd'hui, profitez de chaque instant.} =1 {Votre mariage, c'est demain.} other {Votre mariage est dans # jours.}}",
+    "past": "Votre mariage a eu lieu. Vos photos vous attendent dans la galerie.",
+    "repliesSummary": "{attending, plural, =0 {Aucun invité n'a encore confirmé.} =1 {1 invité a confirmé.} other {# invités ont confirmé.}} {pending, plural, =0 {} =1 {1 réponse est encore attendue.} other {# réponses sont encore attendues.}}",
+    "noGuestsYet": "Commencez par ajouter vos invités, on s'occupe du reste.",
+    "countdownLabel": "Le grand jour",
+    "countdownValue": "J-{days}",
+    "countdownToday": "Jour J",
+    "countdownPast": "Célébré",
+    "venueTbd": "Lieu à définir",
+    "journeyTitle": "Votre parcours",
+    "journeyProgress": "{done, plural, =0 {Aucune étape faite} =1 {1 étape faite} other {# étapes faites}} sur {total}",
+    "nextEyebrow": "Prochaine étape",
+    "doneEyebrow": "Tout est prêt",
     "steps": {
-      "guests": "Invités",
-      "publish": "Mise en ligne",
-      "send": "Envoi",
+      "details": {
+        "label": "Le lieu",
+        "title": "Indiquez le lieu de votre mariage",
+        "body": "Le lieu et l'heure figurent sur votre invitation et dans les rappels envoyés à vos invités.",
+        "cta": "Renseigner le lieu"
+      },
+      "guests": {
+        "label": "Les invités",
+        "title": "Ajoutez vos premiers invités",
+        "body": "Un par un, ou en important votre fichier Excel. Vous compléterez la liste quand vous voudrez.",
+        "cta": "Ajouter des invités"
+      },
+      "plan": {
+        "label": "Le forfait",
+        "title": "Activez votre forfait",
+        "body": "Un paiement unique, sans abonnement, pour mettre votre invitation en ligne et recevoir les réponses.",
+        "cta": "Choisir mon forfait"
+      },
+      "publish": {
+        "label": "La mise en ligne",
+        "title": "Mettez votre invitation en ligne",
+        "body": "Jetez un œil à l'aperçu, puis publiez : votre page devient accessible à vos invités.",
+        "cta": "Publier mon invitation"
+      },
+      "send": {
+        "label": "L'envoi",
+        "title": "Envoyez les invitations",
+        "body": "Chaque invité reçoit son invitation personnelle par WhatsApp, avec son lien pour répondre.",
+        "cta": "Envoyer les invitations"
+      },
       "replies": "Réponses",
       "day": "Jour J"
     },
+    "allDone": {
+      "title": "Vos invitations sont parties",
+      "body": "Suivez les réponses ici, au fil de l'eau, et préparez votre plan de table.",
+      "cta": "Préparer le plan de table"
+    },
+    "toolsTitle": "Vos outils",
+    "tools": {
+      "guests": {
+        "title": "Invités",
+        "line": "{total, plural, =0 {Votre liste est vide} =1 {1 invitation dans la liste} other {# invitations dans la liste}}"
+      },
+      "seating": {
+        "title": "Plan de table",
+        "line": "Placez vos invités, table par table"
+      },
+      "preview": {
+        "title": "Votre invitation",
+        "line": "Voyez ce que recevront vos invités"
+      },
+      "message": {
+        "title": "Message WhatsApp",
+        "line": "Le texte qui accompagne l'invitation"
+      },
+      "gallery": {
+        "title": "Galerie photos",
+        "line": "Les photos de vos invités, au même endroit"
+      },
+      "checkin": {
+        "title": "Accueil le jour J",
+        "line": "Scannez les QR codes à l'entrée"
+      },
+      "details": {
+        "title": "Date et lieu",
+        "line": "Modifiez les informations du mariage"
+      }
+    },
+    "eyebrow": "Votre prochaine étape",
+    "seeInvitation": "Voir mon invitation",
+    "addVenue": "Ajouter le lieu",
     "countdown": {
       "before": "jours avant le mariage",
       "today": "C'est aujourd'hui",
@@ -6631,6 +6474,34 @@
       "seating": "Placer les confirmés, table par table",
       "checkin": "Scanner les QR codes le jour J",
       "gallery": "Les photos de vos invités"
+    }
+  },
+  "CoupleNav": {
+    "label": "Navigation de votre mariage",
+    "space": "Espace couple",
+    "organise": "Organiser",
+    "backOffice": "Retour au back-office",
+    "signOut": "Se déconnecter",
+    "more": "Plus",
+    "close": "Fermer",
+    "items": {
+      "home": "Accueil",
+      "guests": "Invités",
+      "invitation": "Invitation",
+      "message": "Message WhatsApp",
+      "seating": "Plan de table",
+      "checkin": "Jour J",
+      "gallery": "Galerie",
+      "planning": "Rétroplanning",
+      "vendors": "Prestataires",
+      "budget": "Budget",
+      "forfait": "Forfait et factures"
+    },
+    "short": {
+      "home": "Accueil",
+      "guests": "Invités",
+      "invitation": "Invitation",
+      "seating": "Tables"
     }
   }
 }

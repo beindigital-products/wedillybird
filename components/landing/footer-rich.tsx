@@ -86,7 +86,7 @@ function FooterRichFull() {
 
           <div className="flex flex-col gap-4">
             <h2
-              className="font-display text-2xl italic"
+              className="font-display text-2xl"
               style={{ letterSpacing: '-0.018em', lineHeight: 1.1, color: 'var(--color-ink-900)' }}
             >
               {t('newsletterTitle')}

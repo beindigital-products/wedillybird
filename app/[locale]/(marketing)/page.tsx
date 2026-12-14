@@ -6,13 +6,12 @@ import { Link } from '@/i18n/navigation';
 import { LenisProvider } from '@/components/landing/lenis-provider';
 import { HeaderCta } from '@/components/landing/header-cta';
 import { LandingHero } from '@/components/landing/hero';
-import { LandingPricingPros } from '@/components/landing/pricing-pros';
-import { ProsWhiteLabel } from '@/components/pros/pros-whitelabel';
-import { LandingRibbon } from '@/components/landing/ribbon';
-import { LandingGuestJourney } from '@/components/landing/guest-journey';
-import { LandingCoupleSide } from '@/components/landing/couple-side';
-import { LandingUniversesShowcase } from '@/components/landing/universes-showcase';
-import { LandingProsBand } from '@/components/landing/pros-band';
+import { LandingManifesto } from '@/components/landing/manifesto';
+import { LandingProductTour } from '@/components/landing/product-tour';
+import { LandingPlannerBand } from '@/components/landing/planner-band';
+import { LandingChannels } from '@/components/landing/channels';
+import { CinemaRoom } from '@/components/marketing/cinema-room';
+import { RepliesScene } from '@/components/marketing/replies-scene';
 import { LandingPricingCards } from '@/components/landing/pricing-cards';
 import { MobileMenu } from '@/components/landing/mobile-menu';
 import { LandingFaqAccordion } from '@/components/landing/faq-accordion';
@@ -54,31 +53,29 @@ export async function generateMetadata({
 }
 
 /**
- * Landing page V7 — refonte complète (déc. 2026).
+ * Landing page V5 — direction "mariage éditorial Awwwards-grade".
  *
- * Direction « mise en scène de papeterie » : fond ivoire et grain papier,
- * Bodoni italique monumentale, folios « N° 0x » en or, et partout les vraies
- * plaques filmées des univers (PR #125) au lieu d'illustrations.
- *
- * La page porte la stratégie de lancement
- * (`.context/strategie-marketing-2026-12.md`, §4) : une catégorie — les invités
- * du mariage, de l'invitation à l'entrée de la salle — et deux portes, le
- * couple et le wedding planner indépendant payé au mariage.
+ * V4 = refonte post-audit design (V3 jugée 64/100). V5 = audit trafic &
+ * conversion de sept. 2026 (`docs/landing-audit-2026-09.md`) : promesse
+ * concrète et CTA au-dessus du pli, démo publique `/demo`, et retrait de toute
+ * preuve sociale non mesurée (stats du manifeste, section Témoignages avec
+ * trois voix fictives, « 1 240 mariages » / « 4,9 / 5 »).
  *
  * Structure narrative :
- * Cible première : les wedding planners (décision du 2026-12-10). Trame du
- * doc « Script marketing et tarification 2027 », §4.6 :
- *  01. Hero, onglet « J'organise des mariages » par défaut
- *  —   Ruban défilant (univers + ce que comprend le produit)
- *  02. Le problème : le tableur ligne à ligne, prix au mariage, packs
- *  03. Du message à l'entrée (téléphone collé, 4 écrans au fil du scroll)
- *  04. Les univers (5 tirages qui s'ouvrent → /demo)
- *  05. Votre marque (marque blanche en 3 niveaux)
- *  06. Tarifs pros (1 mariage, packs 5 et 12, Studio, HT)
- *  07. Côté couple (tableau de bord du couple)
- *  08. Tarifs couples (Essentiel, Signature, Prestige)
- *  09. FAQ (deux colonnes)
- *  Épilogue. CTA final + footer
+ *  01. Hero (promesse + carte d'invitation 3D + photo couple Provence)
+ *  02. Manifesto (lede + diptyque + pull-quote)
+ *  03. Visite des outils (8 onglets, écrans de démonstration animés)
+ *  03b. Canaux (SMS US/CA, WhatsApp ailleurs)
+ *  04. Vidéo d'ouverture de l'invitation (une ligne + les 5 vidéos)
+ *  06. Pricing (geoIP auto, sparkle gold Premium hover)
+ *  06b. Encart « Vous avez un wedding planner ? » (porte vers /pros)
+ *  07. FAQ (7 questions accordion)
+ *  Épilogue. CTA final + Footer riche
+ *
+ * Note : la landing est mono-audience "couple". L'offre Pro (features +
+ * pricing agence) vit sur /pros, retirée du scroll couple pour ne pas diluer
+ * le message ni brouiller le signal d'audience côté acquisition. Trois portes
+ * discrètes y mènent : l'en-tête, une ligne sous le hero et l'encart planner.
  *
  * Smooth scroll Lenis sur toute la landing.
  *
@@ -147,6 +144,13 @@ function LandingShell({ defaultCurrency }: { defaultCurrency: Currency }) {
             className="hidden items-center justify-center gap-7 md:flex"
           >
             <SectionNav />
+            {/* Lien vers l'offre pro, distinct des ancres de la page. */}
+            <Link
+              href="/pros"
+              className="font-mono text-[10px] tracking-[0.24em] text-[color:var(--color-ink-500)] uppercase transition-colors hover:text-[color:var(--color-ink-900)]"
+            >
+              {tm('prosLink')}
+            </Link>
           </nav>
 
           {/* Colonne droite — sélecteur de langue, « Se connecter » (ghost) puis
@@ -184,14 +188,13 @@ function LandingShell({ defaultCurrency }: { defaultCurrency: Currency }) {
 
       <main id="main-content" className="flex-1" tabIndex={-1}>
         <LandingHero />
-        <LandingRibbon />
-        <LandingProsBand defaultCurrency={defaultCurrency} />
-        <LandingGuestJourney />
-        <LandingUniversesShowcase />
-        <ProsWhiteLabel folio="05" id="brand" />
-        <LandingPricingPros defaultCurrency={defaultCurrency} folio="06" />
-        <LandingCoupleSide />
+        <RepliesScene />
+        <LandingManifesto />
+        <LandingProductTour />
+        <LandingChannels />
+        <CinemaRoom audience="couples" />
         <LandingPricingCards defaultCurrency={defaultCurrency} />
+        <LandingPlannerBand />
         <LandingFaqAccordion />
         <LandingCtaFinal />
       </main>

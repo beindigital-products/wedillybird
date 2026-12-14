@@ -14,7 +14,14 @@ import { renderNotificationText, relativeTime } from '@/lib/notifications/render
  * Même source que la cloche (`useQuery`, temps réel) mais toujours dépliée.
  * Theme-portable via tokens sémantiques (hérite du `data-theme` du parent).
  */
-export function NotificationsPanel({ limit = 6 }: { limit?: number }) {
+export function NotificationsPanel({
+  limit = 6,
+  hideWhenEmpty = false,
+}: {
+  limit?: number;
+  /** Ne rien rendre tant qu'il n'y a aucune notification (la cloche reste là). */
+  hideWhenEmpty?: boolean;
+}) {
   const t = useTranslations('Notifications');
   const locale = useLocale();
   const data = useQuery(clientApi.notificationsForUser, {});
@@ -27,6 +34,8 @@ export function NotificationsPanel({ limit = 6 }: { limit?: number }) {
   const unread = data?.unread ?? 0;
   const all = data?.items ?? [];
   const items = all.slice(0, limit);
+
+  if (hideWhenEmpty && all.length === 0) return null;
 
   return (
     <section className="flex flex-col overflow-hidden rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-soft)]">

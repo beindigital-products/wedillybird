@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   CREDIT_ACCESS_AFTER_WEDDING_MS,
-  CREDIT_VALIDITY_MS,
   effectiveProTierFor,
   nextCreditAccessUntil,
   orgHasWhiteLabel,

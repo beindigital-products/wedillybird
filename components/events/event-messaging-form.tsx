@@ -145,7 +145,7 @@ export function EventMessagingForm({
                   )}
                 >
                   <span
-                    className="font-display text-lg italic"
+                    className="font-display text-lg"
                     style={{ letterSpacing: '-0.018em', lineHeight: 1.2 }}
                   >
                     {t(`messagingStyles.${id}.label`)}
@@ -183,7 +183,7 @@ export function EventMessagingForm({
                 {t('messagingPremiumBadge')}
               </span>
               <span
-                className="font-display text-lg italic"
+                className="font-display text-lg"
                 style={{ letterSpacing: '-0.018em', lineHeight: 1.2 }}
               >
                 {t('messagingCustomTitle')}
@@ -348,7 +348,7 @@ function Section({
     <section className="flex flex-col gap-5">
       <div className="flex flex-col gap-1.5">
         <h2
-          className="font-display italic"
+          className="font-display"
           style={{
             fontSize: 'clamp(1.25rem, 1.8vw, 1.5rem)',
             lineHeight: 1.2,

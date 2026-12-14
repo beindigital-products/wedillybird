@@ -74,7 +74,7 @@ export default async function ProSettingsPage({ params }: { params: Promise<{ lo
             {t('settingsEyebrow')}
           </span>
           <h1
-            className="font-display text-balance italic"
+            className="font-display text-balance"
             style={{
               fontSize: 'clamp(1.9rem, 4vw, 2.75rem)',
               lineHeight: 1.05,

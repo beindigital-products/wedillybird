@@ -66,9 +66,7 @@ function Card({
           <Icon className="h-[18px] w-[18px]" strokeWidth={1.85} aria-hidden />
         </span>
         <div className="flex flex-col">
-          <h2 className="font-display text-lg text-[color:var(--color-foreground)] italic">
-            {title}
-          </h2>
+          <h2 className="font-display text-lg text-[color:var(--color-foreground)]">{title}</h2>
           <span className="text-xs text-[color:var(--color-muted-foreground)]">{sub}</span>
         </div>
       </div>

@@ -1,39 +1,88 @@
 /**
- * Où en est un mariage dans son parcours — la logique derrière « Votre
- * prochaine étape » de l'accueil couple. Pure : testée sans rendu.
+ * Parcours du couple sur son tableau de bord (`/events/[eventId]`).
+ *
+ * Cinq étapes, dans l'ordre où un couple les franchit. Chaque étape est
+ * calculée à partir de l'état réel de l'événement : rien n'est stocké, rien ne
+ * peut se désynchroniser. L'écran en tire deux choses :
+ *  - la frise « 2 étapes sur 5 » (fait / en cours / à venir) ;
+ *  - UNE seule prochaine action, mise en avant avec son bouton.
+ *
+ * Fonction pure : aucune dépendance React / Convex, testée dans
+ * `tests/unit/couple/journey.test.ts`.
  */
-export const JOURNEY_STEPS = ['guests', 'publish', 'send', 'replies', 'day'] as const;
-type JourneyStepKey = (typeof JOURNEY_STEPS)[number];
 
-/**
- * `numbers` : des invités existent mais aucun n'a de numéro — variante de `send`.
- * `seating` : tout le monde a répondu et le mariage est encore loin — on place
- * les invités avant de parler de l'entrée.
- */
-type JourneyMoment = JourneyStepKey | 'numbers' | 'seating' | 'after' | 'closed';
+export type JourneyStepId = 'details' | 'guests' | 'plan' | 'publish' | 'send';
 
-interface JourneyInput {
+type JourneyStepState = 'done' | 'current' | 'todo';
+
+export interface JourneyInput {
+  /** Le lieu est renseigné (nom non vide). */
+  hasVenue: boolean;
+  /** Nombre total d'invitations (foyers) dans la liste. */
+  guestCount: number;
+  /** Nombre d'invités déjà invités (invitation envoyée au moins une fois). */
+  invitedCount: number;
+  /**
+   * La publication est couverte : forfait particulier payé, ou mariage porté
+   * par une agence (abonnement, crédit, compte offert).
+   */
+  planCovered: boolean;
+  /** Statut de l'événement. */
   status: 'draft' | 'active' | 'archived' | 'cancelled';
-  /** Jours avant le mariage (négatif = passé). */
-  daysUntil: number;
-  counts: { total: number; pending: number; invited: number; withPhone: number };
 }
 
-export function resolveJourney({ status, daysUntil, counts }: JourneyInput): {
-  moment: JourneyMoment;
-  /** Index dans `JOURNEY_STEPS` ; `JOURNEY_STEPS.length` quand tout est derrière. */
-  index: number;
-} {
-  if (status === 'archived' || status === 'cancelled') {
-    return { moment: 'closed', index: JOURNEY_STEPS.length };
+export interface JourneyStep {
+  id: JourneyStepId;
+  state: JourneyStepState;
+}
+
+export interface Journey {
+  steps: JourneyStep[];
+  doneCount: number;
+  total: number;
+  /** Étape à mettre en avant ; `null` quand tout est fait. */
+  next: JourneyStepId | null;
+}
+
+const ORDER: readonly JourneyStepId[] = ['details', 'guests', 'plan', 'publish', 'send'];
+
+function isDone(id: JourneyStepId, input: JourneyInput): boolean {
+  const published = input.status !== 'draft';
+  switch (id) {
+    case 'details':
+      return input.hasVenue;
+    case 'guests':
+      return input.guestCount > 0;
+    case 'plan':
+      // Un événement déjà publié a forcément passé la porte de publication.
+      return input.planCovered || published;
+    case 'publish':
+      return published;
+    case 'send':
+      return input.invitedCount > 0;
   }
-  if (daysUntil < 0 && status === 'active') return { moment: 'after', index: JOURNEY_STEPS.length };
-  if (counts.total === 0) return { moment: 'guests', index: 0 };
-  if (status === 'draft') return { moment: 'publish', index: 1 };
-  if (counts.invited < counts.withPhone) return { moment: 'send', index: 2 };
-  if (counts.withPhone === 0 && counts.pending > 0) return { moment: 'numbers', index: 2 };
-  // À une semaine du mariage, l'entrée passe devant les dernières réponses.
-  if (counts.pending > 0 && daysUntil > 7) return { moment: 'replies', index: 3 };
-  if (daysUntil > 7) return { moment: 'seating', index: 4 };
-  return { moment: 'day', index: 4 };
+}
+
+export function computeJourney(input: JourneyInput): Journey {
+  const done = ORDER.map((id) => isDone(id, input));
+  const nextIndex = done.indexOf(false);
+  const steps = ORDER.map((id, i) => ({
+    id,
+    state: done[i] ? 'done' : i === nextIndex ? 'current' : 'todo',
+  })) satisfies JourneyStep[];
+  return {
+    steps,
+    doneCount: done.filter(Boolean).length,
+    total: ORDER.length,
+    next: nextIndex === -1 ? null : ORDER[nextIndex]!,
+  };
+}
+
+/**
+ * Jours restants avant le mariage, arrondis au jour calendaire supérieur
+ * (J-1 la veille, J-0 le jour même). Négatif une fois passé.
+ */
+export function daysUntil(eventDate: number, now: number): number {
+  const DAY = 24 * 60 * 60 * 1000;
+  return Math.ceil((eventDate - now) / DAY);
 }

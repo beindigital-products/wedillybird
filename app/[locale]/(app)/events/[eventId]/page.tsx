@@ -1,19 +1,13 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import {
   ArrowLeft,
-  ArrowRight,
-  Calendar,
-  MapPin,
   Camera,
   MessageCircle,
   QrCode,
   Users,
-  UserPlus,
   Eye,
-  Send,
   Sparkles,
   Archive,
-  Settings,
   Armchair,
 } from 'lucide-react';
 import { Link, redirect } from '@/i18n/navigation';
@@ -21,9 +15,6 @@ import { getSession } from '@/lib/auth/session';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { AppShell } from '@/components/app/app-shell';
-import { coupleNavFor, daysUntil } from '@/lib/couple/nav';
-import { JOURNEY_STEPS, resolveJourney } from '@/lib/couple/journey';
-import { CoupleJourney } from '@/components/couple/journey';
 import { BroadcastInvitationsCard } from '@/components/events/broadcast-invitations-card';
 import { LiveGuestStats } from '@/components/events/live-guest-stats';
 import { NotificationsPanel } from '@/components/notifications/notifications-panel';
@@ -36,6 +27,11 @@ import { togglePublishAction } from '@/app/[locale]/(app)/events/actions';
 import { cn } from '@/lib/cn';
 import { loadEventOrNotFound } from '@/lib/events/load-event';
 import { pageTitle } from '@/lib/seo/page-title';
+import { computeJourney, daysUntil } from '@/lib/couple/journey';
+import { coupleNavFor } from '@/lib/couple/nav';
+import { JourneyTrack } from '@/components/events/couple-home/journey-track';
+import { CountdownHero } from '@/components/events/couple-home/countdown-hero';
+import { ToolTiles, type ToolTile } from '@/components/events/couple-home/tool-tiles';
 
 export const generateMetadata = pageTitle('eventDashboard');
 
@@ -113,6 +109,7 @@ export default async function EventDetailPage({
     : null;
   const t = await getTranslations('EventDetail');
   const tDash = await getTranslations('Dashboard');
+  const tHome = await getTranslations('CoupleHome');
   const statusCfg = STATUS_CONFIG[event.status];
 
   const dateFormatted = new Intl.DateTimeFormat(locale, {
@@ -206,192 +203,8 @@ export default async function EventDetailPage({
     event.galleryExpiresAt - event.eventDate >
       STANDARD_RETENTION_MS[planTier] + 24 * 60 * 60 * 1000;
 
-  // --- Où en est ce mariage ? ------------------------------------------------
-  // eslint-disable-next-line react-hooks/purity -- Server Component, horloge lue une fois
-  const days = daysUntil(event.eventDate, Date.now());
-  const journey = resolveJourney({ status: event.status, daysUntil: days, counts });
-  const tj = await getTranslations('CoupleHome');
-  const canPublish =
-    isPaid ||
-    proPublishState.kind === 'pro_with_sub' ||
-    proPublishState.kind === 'pro_with_credits';
-  const publishBlockedHint =
-    proPublishState.kind === 'pro_no_credits'
-      ? t('publishLockedHintPayg')
-      : proPublishState.kind === 'pro_at_quota'
-        ? t('publishLockedHintQuota', { quota: proPublishState.quota })
-        : t('publishLockedHint');
-  const remaining = Math.max(0, counts.withPhone - counts.invited);
-
-  // Un seul bouton « Publier » par page : dans « Votre prochaine étape » quand
-  // c'est le moment, sinon dans les réglages de l'invitation.
-  const publishForm = (
-    <form action={togglePublishAction} className="w-full sm:w-auto">
-      <input type="hidden" name="eventId" value={eventId} />
-      <input type="hidden" name="action" value={isDraft ? 'publish' : 'unpublish'} />
-      <Button
-        type="submit"
-        variant={isDraft ? 'primary' : 'outline'}
-        size={isDraft ? 'lg' : 'md'}
-        className="w-full"
-        disabled={isDraft && !canPublish}
-        title={isDraft && !canPublish ? publishBlockedHint : undefined}
-      >
-        {isDraft ? (
-          <>
-            <Sparkles className="h-4 w-4" strokeWidth={2} aria-hidden />
-            {t('publish')}
-          </>
-        ) : (
-          <>
-            <Archive className="h-4 w-4" strokeWidth={2} aria-hidden />
-            {t('unpublish')}
-          </>
-        )}
-      </Button>
-    </form>
-  );
-  const publishInJourney = journey.moment === 'publish';
-
-  const primaryCta = (href: string, label: string, Icon: typeof Users) => (
-    <Link
-      href={href as never}
-      className={cn(buttonVariants({ variant: 'primary', size: 'lg' }), 'group')}
-    >
-      <Icon className="h-4 w-4" strokeWidth={2} aria-hidden />
-      {label}
-      <ArrowRight
-        className="h-4 w-4 transition-transform [@media(hover:hover)]:group-hover:translate-x-0.5"
-        aria-hidden
-      />
-    </Link>
-  );
-  const secondaryCta = (href: string, label: string) => (
-    <Link href={href as never} className={cn(buttonVariants({ variant: 'outline', size: 'lg' }))}>
-      {label}
-    </Link>
-  );
-  const e = `/events/${eventId}`;
-
-  const journeyCopy: { title: string; body: string; actions: React.ReactNode } | null = (() => {
-    switch (journey.moment) {
-      case 'guests':
-        return {
-          title: tj('guests.title'),
-          body: tj('guests.body'),
-          actions: (
-            <>
-              {primaryCta(`${e}/guests`, tj('guests.cta'), UserPlus)}
-              {secondaryCta(`${e}/preview`, tj('seeInvitation'))}
-            </>
-          ),
-        };
-      case 'publish':
-        return canPublish
-          ? {
-              title: tj('publish.title'),
-              body: tj('publish.body'),
-              actions: (
-                <>
-                  {publishForm}
-                  {secondaryCta(`${e}/preview`, tj('seeInvitation'))}
-                </>
-              ),
-            }
-          : {
-              title:
-                proPublishState.kind === 'particulier'
-                  ? tj('plan.title')
-                  : tj('publish.blockedTitle'),
-              body: proPublishState.kind === 'particulier' ? tj('plan.body') : publishBlockedHint,
-              actions: (
-                <>
-                  {publishForm}
-                  {proPublishState.kind === 'particulier' ? (
-                    <a
-                      href="#upgrade"
-                      className={cn(buttonVariants({ variant: 'outline', size: 'lg' }))}
-                    >
-                      {tj('plan.cta')}
-                    </a>
-                  ) : (
-                    secondaryCta('/pro/billing', tj('publish.billingCta'))
-                  )}
-                </>
-              ),
-            };
-      case 'send':
-        return {
-          title: tj('send.title'),
-          body: tj('send.body', { count: remaining }),
-          actions: (
-            <>
-              <a
-                href="#envoi"
-                className={cn(buttonVariants({ variant: 'primary', size: 'lg' }), 'group')}
-              >
-                <Send className="h-4 w-4" strokeWidth={2} aria-hidden />
-                {tj('send.cta')}
-              </a>
-              {secondaryCta(`${e}/messaging`, tj('send.secondary'))}
-            </>
-          ),
-        };
-      case 'numbers':
-        return {
-          title: tj('numbers.title'),
-          body: tj('numbers.body'),
-          actions: primaryCta(`${e}/guests`, tj('numbers.cta'), UserPlus),
-        };
-      case 'replies':
-        return {
-          title: tj('replies.title'),
-          body: tj('replies.body', { count: counts.pending }),
-          actions: (
-            <>
-              {primaryCta(`${e}/guests`, tj('replies.cta'), Users)}
-              {secondaryCta(`${e}/seating`, tj('replies.secondary'))}
-            </>
-          ),
-        };
-      case 'seating':
-        return {
-          title: tj('seating.title'),
-          body: tj('seating.body'),
-          actions: (
-            <>
-              {primaryCta(`${e}/seating`, tj('seating.cta'), Armchair)}
-              {secondaryCta(`${e}/guests`, tj('seating.secondary'))}
-            </>
-          ),
-        };
-      case 'day':
-        return {
-          title: tj('day.title'),
-          body: tj('day.body'),
-          actions: (
-            <>
-              {primaryCta(`${e}/check-in`, tj('day.cta'), QrCode)}
-              {secondaryCta(`${e}/seating`, tj('day.secondary'))}
-            </>
-          ),
-        };
-      case 'after':
-        return {
-          title: tj('after.title'),
-          body: tj('after.body'),
-          actions: primaryCta(`${e}/gallery`, tj('after.cta'), Camera),
-        };
-      default:
-        return null;
-    }
-  })();
-
-  const countdownLabel =
-    days === 0 ? tj('countdown.today') : days > 0 ? tj('countdown.before') : tj('countdown.after');
-
   const headerSection = (
-    <header className="flex flex-col gap-5">
+    <div className="flex flex-col gap-5">
       {user?.role !== 'couple' ? (
         <Link
           href="/dashboard"
@@ -401,35 +214,14 @@ export default async function EventDetailPage({
           {t('backToDashboard')}
         </Link>
       ) : null}
-      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-        <div className="flex min-w-0 flex-col gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <PlanBadge
-              tier={planTier}
-              // Event d'agence : le forfait n'est pas une décision de cet écran.
-              coveredByOrganization={!eventNeedsConsumerPlan(event)}
-              label={eventNeedsConsumerPlan(event) ? planLabel : t('planByOrganization')}
-              upsellSuffix={hasUpsell ? t('planUpsellSuffix') : null}
-              activateLabel={t('activatePlan')}
-            />
-            <span
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[10px] tracking-[0.18em] uppercase"
-              style={{ background: statusCfg.bg, color: statusCfg.fg }}
-            >
-              <span
-                aria-hidden
-                className="inline-block h-1.5 w-1.5 rounded-full"
-                style={{ background: statusCfg.dot }}
-              />
-              {tDash(statusCfg.labelKey)}
-            </span>
-          </div>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-col gap-2">
           <h1
-            className="font-display text-balance italic"
+            className="font-display text-balance"
             style={{
-              fontSize: 'clamp(2.4rem, 5.5vw, 4rem)',
-              lineHeight: 0.98,
-              letterSpacing: '-0.03em',
+              fontSize: 'clamp(2rem, 4.5vw, 3rem)',
+              lineHeight: 1.05,
+              letterSpacing: '-0.022em',
               color: 'var(--color-ink-900)',
             }}
           >
@@ -437,171 +229,143 @@ export default async function EventDetailPage({
             <span style={{ color: 'var(--color-gold-500)' }}>&amp;</span>{' '}
             {event.coupleNames.partnerB}
           </h1>
-          <ul className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-[color:var(--color-ink-700)]">
-            <li className="inline-flex items-center gap-2">
-              <Calendar
-                className="h-4 w-4 text-[color:var(--color-blush-700)]"
-                strokeWidth={1.75}
-                aria-hidden
-              />
-              <span>
-                <span className="sr-only">{t('dateSection')} : </span>
-                {dateFormatted}
-              </span>
-            </li>
-            <li className="inline-flex items-center gap-2">
-              <MapPin
-                className="h-4 w-4 text-[color:var(--color-blush-700)]"
-                strokeWidth={1.75}
-                aria-hidden
-              />
-              {event.venue?.name ? (
-                <span>
-                  <span className="sr-only">{t('venueSection')} : </span>
-                  {event.venue.name}
-                </span>
-              ) : (
-                <Link
-                  href={`${e}/edit` as never}
-                  className="underline decoration-[color:var(--color-border-strong)] underline-offset-4 hover:text-[color:var(--color-ink-900)]"
-                >
-                  {tj('addVenue')}
-                </Link>
-              )}
-            </li>
-          </ul>
-          {event.title ? (
-            <p className="text-xs text-[color:var(--color-ink-500)]">{event.title}</p>
-          ) : null}
+          <p className="text-sm text-[color:var(--color-ink-500)]">{event.title}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <PlanBadge
+            tier={planTier}
+            // Event d'agence : le forfait n'est pas une décision de cet écran.
+            coveredByOrganization={!eventNeedsConsumerPlan(event)}
+            label={eventNeedsConsumerPlan(event) ? planLabel : t('planByOrganization')}
+            upsellSuffix={hasUpsell ? t('planUpsellSuffix') : null}
+            activateLabel={t('activatePlan')}
+          />
+          <span
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[10px] tracking-[0.18em] uppercase"
+            style={{ background: statusCfg.bg, color: statusCfg.fg }}
+          >
+            <span
+              aria-hidden
+              className="inline-block h-1.5 w-1.5 rounded-full"
+              style={{ background: statusCfg.dot }}
+            />
+            {tDash(statusCfg.labelKey)}
+          </span>
         </div>
       </div>
-    </header>
+    </div>
   );
-
-  const countdownAside =
-    journey.moment === 'closed' ? null : (
-      <div className="flex h-40 w-40 flex-col items-center justify-center rounded-full border border-[color:var(--color-blush-200)] bg-white/80 text-center shadow-[var(--shadow-soft)]">
-        <span
-          className="font-display text-[color:var(--color-blush-700)] italic"
-          style={{ fontSize: '3.25rem', lineHeight: 1, letterSpacing: '-0.03em' }}
-        >
-          {Math.abs(days)}
-        </span>
-        <span className="mt-1.5 max-w-[7.5rem] font-mono text-[9px] leading-snug tracking-[0.2em] text-[color:var(--color-ink-500)] uppercase">
-          {countdownLabel}
-        </span>
-      </div>
-    );
-
-  const journeySection = journeyCopy ? (
-    <CoupleJourney
-      eyebrow={tj('eyebrow')}
-      title={journeyCopy.title}
-      body={journeyCopy.body}
-      steps={JOURNEY_STEPS.map((key) => ({ key, label: tj(`steps.${key}`) }))}
-      currentIndex={journey.index}
-      actions={journeyCopy.actions}
-      aside={countdownAside}
-    />
-  ) : null;
-
-  const quickLinks: { href: string; label: string; hint: string; Icon: typeof Users }[] = [
-    { href: `${e}/guests`, label: t('manageGuests'), hint: tj('quick.guests'), Icon: Users },
-    { href: `${e}/seating`, label: t('openSeating'), hint: tj('quick.seating'), Icon: Armchair },
-    { href: `${e}/check-in`, label: t('openCheckIn'), hint: tj('quick.checkin'), Icon: QrCode },
-    { href: `${e}/gallery`, label: t('openGallery'), hint: tj('quick.gallery'), Icon: Camera },
-  ];
-
-  const guestsSection = (
-    <section className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <span className="font-mono text-[10px] tracking-[0.32em] text-[color:var(--color-blush-700)] uppercase">
-          {t('guestsEyebrow')}
-        </span>
-        <h2 className="font-display text-2xl text-[color:var(--color-ink-900)] italic">
-          {t('guestsTitle')}
-        </h2>
-        <p className="text-sm leading-relaxed text-[color:var(--color-ink-500)]">
-          {t('guestsSummary', {
-            total: counts.total,
-            attending: counts.attending,
-            max: event.maxGuests,
-          })}
-        </p>
-      </div>
-      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {quickLinks.map(({ href, label, hint, Icon }) => (
-          <li key={href}>
-            <Link
-              href={href as never}
-              className="focus-ring group flex h-full flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-white p-5 shadow-[var(--shadow-soft)] transition-all hover:-translate-y-0.5 hover:border-[color:var(--color-blush-300)] hover:shadow-[var(--shadow-lifted)]"
-            >
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[color:var(--color-blush-50)] text-[color:var(--color-blush-700)]">
-                <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden />
-              </span>
-              <span className="flex flex-col gap-1">
-                <span className="text-sm font-medium text-[color:var(--color-ink-900)]">
-                  {label}
-                </span>
-                <span className="text-xs leading-relaxed text-[color:var(--color-ink-500)]">
-                  {hint}
-                </span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-
-  const invitationLinks: { href: string; label: string; Icon: typeof Users }[] = [
-    { href: `${e}/preview`, label: t('previewInvitation'), Icon: Eye },
-    { href: `${e}/messaging`, label: t('customizeMessage'), Icon: MessageCircle },
-    { href: `${e}/edit`, label: t('editDetails'), Icon: Settings },
-  ];
 
   const pilotSection = (
-    <section className="flex flex-col gap-4 rounded-3xl border border-[color:var(--color-border)] bg-white p-6 shadow-[var(--shadow-soft)]">
-      <div className="flex flex-col gap-1">
+    <section
+      id="publier"
+      className="flex scroll-mt-24 flex-col gap-5 rounded-3xl border border-[color:var(--color-border)] bg-white p-7 shadow-[var(--shadow-soft)]"
+    >
+      <div className="flex flex-col gap-2">
         <span className="font-mono text-[10px] tracking-[0.32em] text-[color:var(--color-gold-700)] uppercase">
           {t('pilotEyebrow')}
         </span>
-        <h2 className="font-display text-2xl text-[color:var(--color-ink-900)] italic">
+        <h2
+          className="font-display"
+          style={{
+            fontSize: 'clamp(1.5rem, 2.4vw, 2rem)',
+            lineHeight: 1.15,
+            letterSpacing: '-0.018em',
+            color: 'var(--color-ink-900)',
+          }}
+        >
           {t('pilotTitle')}
         </h2>
-        {isDraft && !publishInJourney ? (
-          <p className="text-sm leading-relaxed text-[color:var(--color-ink-500)]">
-            {canPublish ? t('draftHint') : publishBlockedHint}
-          </p>
-        ) : null}
+        {(() => {
+          // Hint à afficher en haut de la section "Pilotez votre mariage".
+          // - Pro avec sub OU credits → message standard `draftHint`
+          // - Pro sans sub ni credits → message PAYG dédié
+          // - Particulier payé → `draftHint`
+          // - Particulier sans plan → `publishLockedHint`
+          if (!isDraft) return null;
+          if (proPublishState.kind === 'pro_no_credits') {
+            return (
+              <p className="text-sm leading-relaxed text-[color:var(--color-ink-500)] sm:text-base">
+                {t('publishLockedHintPayg')}
+              </p>
+            );
+          }
+          if (proPublishState.kind === 'pro_at_quota') {
+            return (
+              <p className="text-sm leading-relaxed text-[color:var(--color-ink-500)] sm:text-base">
+                {t('publishLockedHintQuota', { quota: proPublishState.quota })}
+              </p>
+            );
+          }
+          if (
+            proPublishState.kind === 'pro_with_sub' ||
+            proPublishState.kind === 'pro_with_credits' ||
+            isPaid
+          ) {
+            return (
+              <p className="text-sm leading-relaxed text-[color:var(--color-ink-500)] sm:text-base">
+                {t('draftHint')}
+              </p>
+            );
+          }
+          return (
+            <p className="text-sm leading-relaxed text-[color:var(--color-ink-500)] sm:text-base">
+              {t('publishLockedHint')}
+            </p>
+          );
+        })()}
       </div>
-      <ul className="flex flex-col">
-        {invitationLinks.map(({ href, label, Icon }) => (
-          <li key={href} className="border-t border-[color:var(--color-border)] first:border-t-0">
-            <Link
-              href={href as never}
-              className="focus-ring group flex items-center gap-3 rounded-lg py-3 text-sm text-[color:var(--color-ink-900)] transition-colors hover:text-[color:var(--color-blush-700)]"
-            >
-              <Icon
-                className="h-4 w-4 text-[color:var(--color-ink-500)] group-hover:text-[color:var(--color-blush-700)]"
-                strokeWidth={1.75}
-                aria-hidden
-              />
-              <span className="flex-1">{label}</span>
-              <ArrowRight
-                className="h-3.5 w-3.5 text-[color:var(--color-ink-300)] transition-transform group-hover:translate-x-0.5"
-                aria-hidden
-              />
-            </Link>
-          </li>
-        ))}
-      </ul>
-      {publishInJourney ? null : publishForm}
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
+        <form action={togglePublishAction} className="w-full">
+          <input type="hidden" name="eventId" value={eventId} />
+          <input type="hidden" name="action" value={isDraft ? 'publish' : 'unpublish'} />
+          <Button
+            type="submit"
+            variant={isDraft ? 'primary' : 'outline'}
+            size="md"
+            className="w-full"
+            disabled={
+              isDraft &&
+              !isPaid &&
+              proPublishState.kind !== 'pro_with_sub' &&
+              proPublishState.kind !== 'pro_with_credits'
+            }
+            title={
+              isDraft && proPublishState.kind === 'pro_no_credits'
+                ? t('publishLockedHintPayg')
+                : isDraft && proPublishState.kind === 'pro_at_quota'
+                  ? t('publishLockedHintQuota', { quota: proPublishState.quota })
+                  : isDraft && !isPaid && proPublishState.kind === 'particulier'
+                    ? t('publishLockedHint')
+                    : undefined
+            }
+          >
+            {isDraft ? (
+              <>
+                <Sparkles className="h-4 w-4" strokeWidth={2} aria-hidden />
+                {t('publish')}
+              </>
+            ) : (
+              <>
+                <Archive className="h-4 w-4" strokeWidth={2} aria-hidden />
+                {t('unpublish')}
+              </>
+            )}
+          </Button>
+        </form>
+        <Link
+          href={`/events/${eventId}/preview` as never}
+          className={cn(buttonVariants({ variant: 'outline', size: 'md' }), 'w-full')}
+        >
+          <Eye className="h-4 w-4" strokeWidth={2} aria-hidden />
+          {t('previewInvitation')}
+        </Link>
+      </div>
     </section>
   );
 
   const broadcastSection = (
-    <div id="envoi" className="scroll-mt-24">
+    <div id="envoyer" className="scroll-mt-24">
       <BroadcastInvitationsCard
         eventId={eventId}
         eventStatus={event.status}
@@ -651,30 +415,178 @@ export default async function EventDetailPage({
     </div>
   );
 
+  // ---------- Accueil ludique : phrase, compte à rebours, parcours, outils ----------
+  // Server Component : horloge lue une fois au rendu (même dérogation que
+  // events/[eventId]/gallery/page.tsx).
+  // eslint-disable-next-line react-hooks/purity -- Server Component, no re-render concern
+  const nowMs = Date.now();
+  const days = daysUntil(event.eventDate, nowMs);
+  const firstName = user?.fullName?.trim().split(/\s+/)[0];
+
+  const planCovered =
+    isPaid ||
+    !eventNeedsConsumerPlan(event) ||
+    proPublishState.kind === 'pro_with_sub' ||
+    proPublishState.kind === 'pro_with_credits';
+  const journey = computeJourney({
+    hasVenue: Boolean(event.venue?.name?.trim()),
+    guestCount: counts.total,
+    invitedCount: counts.invited,
+    planCovered,
+    status: event.status,
+  });
+  const NEXT_HREF = {
+    details: `/events/${eventId}/edit`,
+    guests: `/events/${eventId}/guests`,
+    plan: '#upgrade',
+    publish: '#publier',
+    send: '#envoyer',
+  } as const;
+  const nextCopy = journey.next
+    ? {
+        eyebrow: tHome('nextEyebrow'),
+        title: tHome(`steps.${journey.next}.title`),
+        body: tHome(`steps.${journey.next}.body`),
+        cta: tHome(`steps.${journey.next}.cta`),
+        href: NEXT_HREF[journey.next],
+      }
+    : {
+        eyebrow: tHome('doneEyebrow'),
+        title: tHome('allDone.title'),
+        body: tHome('allDone.body'),
+        cta: tHome('allDone.cta'),
+        href: `/events/${eventId}/seating`,
+      };
+
+  const summary =
+    days < 0
+      ? tHome('past')
+      : `${tHome('daysLeft', { days })} ${
+          counts.total > 0
+            ? tHome('repliesSummary', { attending: counts.attending, pending: counts.pending })
+            : tHome('noGuestsYet')
+        }`.trim();
+
+  const dateLong = new Intl.DateTimeFormat(locale, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: event.timezone,
+  }).format(new Date(event.eventDate));
+
+  const heroSection = (
+    <CountdownHero
+      greeting={firstName ? tHome('greeting', { name: firstName }) : tHome('greetingNoName')}
+      summary={summary}
+      countdownLabel={tHome('countdownLabel')}
+      countdownValue={
+        days > 0
+          ? tHome('countdownValue', { days })
+          : days === 0
+            ? tHome('countdownToday')
+            : tHome('countdownPast')
+      }
+      dateLine={dateLong}
+      venueLine={event.venue?.name?.trim() || tHome('venueTbd')}
+    />
+  );
+
+  const journeySection = (
+    <JourneyTrack
+      journey={journey}
+      copy={{
+        title: tHome('journeyTitle'),
+        progress: tHome('journeyProgress', { done: journey.doneCount, total: journey.total }),
+        labels: {
+          details: tHome('steps.details.label'),
+          guests: tHome('steps.guests.label'),
+          plan: tHome('steps.plan.label'),
+          publish: tHome('steps.publish.label'),
+          send: tHome('steps.send.label'),
+        },
+        next: nextCopy,
+      }}
+    />
+  );
+
+  const tiles: ToolTile[] = [
+    {
+      key: 'guests',
+      href: `/events/${eventId}/guests`,
+      Icon: Users,
+      title: tHome('tools.guests.title'),
+      line: tHome('tools.guests.line', { total: counts.total }),
+      figure: String(counts.total),
+    },
+    {
+      key: 'seating',
+      href: `/events/${eventId}/seating`,
+      Icon: Armchair,
+      title: tHome('tools.seating.title'),
+      line: tHome('tools.seating.line'),
+    },
+    {
+      key: 'preview',
+      href: `/events/${eventId}/preview`,
+      Icon: Eye,
+      title: tHome('tools.preview.title'),
+      line: tHome('tools.preview.line'),
+    },
+    {
+      key: 'message',
+      href: `/events/${eventId}/messaging`,
+      Icon: MessageCircle,
+      title: tHome('tools.message.title'),
+      line: tHome('tools.message.line'),
+    },
+    {
+      key: 'gallery',
+      href: `/events/${eventId}/gallery`,
+      Icon: Camera,
+      title: tHome('tools.gallery.title'),
+      line: tHome('tools.gallery.line'),
+    },
+    {
+      key: 'checkin',
+      href: `/events/${eventId}/check-in`,
+      Icon: QrCode,
+      title: tHome('tools.checkin.title'),
+      line: tHome('tools.checkin.line'),
+    },
+  ];
+  const toolsSection = <ToolTiles title={tHome('toolsTitle')} tiles={tiles} />;
+
   return (
     <AppShell userName={user?.fullName} coupleNav={await coupleNavFor(event)}>
-      {/* Pour un compte particulier (couple) cette page EST l'accueil (redirect
-          depuis /dashboard). Lecture de haut en bas :
-            1. qui, quand, où ;
-            2. « Votre prochaine étape » — une seule action mise en avant ;
-            3. le pouls du mariage (réponses, envoi) à gauche, les réglages de
-               l'invitation à droite ;
-            4. les accès du quotidien, puis le forfait. */}
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-5 py-10 sm:px-8 sm:py-12">
+      <div className="container-page flex flex-col gap-10 py-10 sm:py-14">
+        {/* Pour un compte particulier (couple) cette page EST le dashboard
+            (redirect depuis /dashboard). Lecture de haut en bas : où j'en
+            suis (phrase + compte à rebours), quoi faire maintenant (parcours,
+            une seule prochaine action), puis les outils. Brouillon : la
+            publication remonte ; publié : les réponses et l'envoi remontent. */}
         {headerSection}
+        {heroSection}
         {journeySection}
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start">
-          <div className="flex min-w-0 flex-col gap-6">
-            {statsSection}
-            {broadcastSection}
-          </div>
-          <div className="flex min-w-0 flex-col gap-6">
+        {isDraft ? (
+          <>
+            {toolsSection}
             {pilotSection}
-            <NotificationsPanel />
-          </div>
-        </div>
-        {guestsSection}
-        {upgradeSection}
+            {broadcastSection}
+            {upgradeSection}
+          </>
+        ) : (
+          <>
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
+              {statsSection}
+              {broadcastSection}
+            </div>
+            {toolsSection}
+            {pilotSection}
+            {upgradeSection}
+          </>
+        )}
+        <NotificationsPanel hideWhenEmpty />
       </div>
     </AppShell>
   );

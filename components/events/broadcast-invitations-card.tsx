@@ -105,7 +105,7 @@ export function BroadcastInvitationsCard({
           {t('broadcastEyebrow')}
         </span>
         <h2
-          className="font-display italic"
+          className="font-display"
           style={{
             fontSize: 'clamp(1.5rem, 2.4vw, 2rem)',
             lineHeight: 1.15,

@@ -246,6 +246,7 @@ export const cockpit = query({
           daysUntil: Math.ceil((e.eventDate - now) / MS_PER_DAY),
           rsvpAttending: counts.attending,
           rsvpTotal: counts.total,
+          rsvpPending: counts.pending,
           status: e.status,
         };
       });

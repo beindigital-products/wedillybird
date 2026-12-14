@@ -40,7 +40,7 @@ export default async function PaymentSuccessPage({
           <CheckCircle2 className="h-8 w-8" strokeWidth={1.8} />
         </span>
         <h1
-          className="font-display italic"
+          className="font-display"
           style={{
             fontSize: 'clamp(1.8rem, 4vw, 2.4rem)',
             letterSpacing: '-0.02em',

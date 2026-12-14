@@ -116,7 +116,7 @@ export function WeddingSelect({
         >
           <CoupleAvatar a={sel.partnerA} b={sel.partnerB} />
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="font-display truncate text-lg leading-tight text-[color:var(--color-foreground)] italic">
+            <span className="font-display truncate text-lg leading-tight text-[color:var(--color-foreground)]">
               {sel.partnerA} <span style={{ color: 'var(--color-gold-500)' }}>&amp;</span>{' '}
               {sel.partnerB}
             </span>
@@ -171,7 +171,7 @@ export function WeddingSelect({
                     >
                       <CoupleAvatar a={ev.partnerA} b={ev.partnerB} size={34} />
                       <span className="flex min-w-0 flex-1 flex-col">
-                        <span className="font-display truncate text-base leading-tight text-[color:var(--color-foreground)] italic">
+                        <span className="font-display truncate text-base leading-tight text-[color:var(--color-foreground)]">
                           {ev.partnerA}{' '}
                           <span style={{ color: 'var(--color-gold-500)' }}>&amp;</span>{' '}
                           {ev.partnerB}

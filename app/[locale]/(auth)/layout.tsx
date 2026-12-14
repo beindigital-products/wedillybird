@@ -33,7 +33,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
 }
 
 function AuthAside() {
-  const t = useTranslations('Landing.hero.couple');
+  const t = useTranslations('Landing.hero');
   const tAuth = useTranslations('Auth');
   return (
     // Pas d'`aria-hidden` : le lien « accueil » ci-dessous est focalisable, et un
@@ -77,7 +77,7 @@ function AuthAside() {
           {tAuth('tagline')}
         </span>
         <p
-          className="font-display text-balance text-white italic"
+          className="font-display text-balance text-white"
           style={{
             fontSize: 'clamp(1.75rem, 3vw, 2.5rem)',
             lineHeight: 1.05,

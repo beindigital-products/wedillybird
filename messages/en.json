@@ -602,71 +602,94 @@
   },
   "Landing": {
     "hero": {
-      "audience": {
-        "label": "You are",
-        "couple": "I'm getting married",
-        "planner": "I plan weddings"
+      "chapter": "CHAPTER 01 — THE INVITATION",
+      "title": "Your wedding invitations,",
+      "titleAccent": "delivered by text.",
+      "subtitle": "Your guests reply in 30 seconds, with nothing to install. You follow replies, seating plan and budget in one place, and you pay only once.",
+      "ctaPrimary": "Plan my wedding",
+      "ctaSecondary": "See an invitation",
+      "trust": {
+        "noSubscription": "One-time payment, no subscription",
+        "refund": "Full refund within 7 days",
+        "dataEu": "Data hosted in Europe"
       },
-      "couple": {
-        "title": "Your wedding invitations,",
-        "titleAccent": "delivered by text.",
-        "subtitle": "One link per guest, an invitation they open with a tap like a real envelope, every reply in one place and QR-code entry on the day. Nothing for your guests to install.",
-        "ctaPrimary": "Plan my wedding",
-        "ctaSecondary": "See an invitation",
-        "trust": {
-          "freeToCreate": "Free to create, pay when you send",
-          "refund": "Full refund within 7 days",
-          "dataEu": "Data hosted in Europe"
-        }
+      "proLine": "Do you plan weddings for clients?",
+      "proLink": "See the offer for wedding planners"
+    },
+    "channels": {
+      "chapter": "CHAPTER 03B — EVERY CHANNEL",
+      "title": "Your guests, wherever they are.",
+      "subtitle": "One link to add your guests. Wedillybird delivers the invitation on the channel each one already uses — automatically.",
+      "sms": {
+        "title": "In the US & Canada — by text",
+        "description": "Your guests in the US and Canada get an SMS. No app, no WhatsApp — it lands right in the messages they already check every day."
       },
-      "planner": {
-        "title": "The invitation nobody forgets.",
-        "titleAccent": "And everything after, all the way to the venue door.",
-        "subtitle": "Your couples send an invitation that opens to music. Guests reply in two taps on WhatsApp, reminders go out on their own, and on the day they walk in with their QR code, even offline. You see everything in one place.",
-        "ctaPrimary": "Book a 15-min demo",
-        "ctaSecondary": "See an invitation",
-        "trust": {
-          "price": "From {price} per wedding, excl. tax",
-          "noSub": "No subscription",
-          "packs": "Discounted 5 and 12 packs"
-        }
+      "whatsapp": {
+        "title": "Everywhere else — on WhatsApp",
+        "description": "Everywhere else, the invitation arrives on WhatsApp, which your guests already open every day. Nothing to install."
       },
-      "board": {
-        "eyebrow": "Wedding day · Saturday June 12",
-        "couple": "Camille & Hugo",
-        "offline": "Offline",
-        "invited": "Invited",
-        "confirmed": "Confirmed",
-        "arrived": "Arrived",
-        "table": "Table {n}",
-        "scanLabel": "QR code checked",
-        "scan": "{name} · table {table}"
-      },
-      "phone": {
-        "label": "Preview: a guest opens their Seal invitation",
-        "kicker": "WE'RE GETTING MARRIED",
-        "couple": "Camille & Hugo",
-        "date": "JUNE 12, 2027",
-        "tapHint": "Tap the seal"
-      },
-      "chips": {
-        "messageApp": "Messages · now",
-        "message": "Camille & Hugo invite you",
-        "rsvpLabel": "Reply received",
-        "rsvp": "Léa is coming, with Tom"
+      "oneLink": {
+        "title": "One link, every guest",
+        "description": "You add your guest list once. Wedillybird picks SMS or WhatsApp for each number automatically — you never think about it."
       }
     },
     "manifesto": {
-      "kicker": "What we believe",
-      "quote": "An invitation isn't an attachment. It's the first moment of your wedding.",
+      "chapter": "CHAPTER 02 — THE MANIFESTO",
+      "title": "A wedding is no longer planned in a PDF.",
       "before": {
         "label": "Before",
-        "body": "A PDF sent by email, opened once. A shared spreadsheet that drifts out of sync. Chasing forty-seven people takes a whole afternoon. And the doubt: did grandma get it?"
+        "body": "Emails, a spreadsheet that's never up to date, WhatsApp messages everywhere. And always the same question: “did grandma get it?”"
       },
       "after": {
-        "label": "With Wedillybird",
-        "body": "An envelope each guest opens with a tap, in the app they already use. Replies that come in on their own. And on the day, an entry that holds even when the château's WiFi gives up."
-      }
+        "label": "Now",
+        "body": "One single list. Each guest replies with their own link, and the reply files itself in the right place."
+      },
+      "list": {
+        "title": "Guest list",
+        "count": "120 guests"
+      },
+      "status": {
+        "yes": "Attending",
+        "yesMany": "Attending",
+        "no": "Not coming",
+        "wait": "No reply yet"
+      },
+      "items": {
+        "i1": {
+          "mess": "RE: RE: Fwd: where's the venue?",
+          "name": "Claire Dubois",
+          "detail": "2 people"
+        },
+        "i2": {
+          "mess": "guests_v7_FINAL(2).xlsx",
+          "name": "The Benali family",
+          "detail": "4 people"
+        },
+        "i3": {
+          "mess": "Did you get the invitation?",
+          "name": "Grandma Odette",
+          "detail": "shuttle from the station"
+        },
+        "i4": {
+          "mess": "Chase the 47 !!",
+          "name": "Julien Roche"
+        },
+        "i5": {
+          "mess": "What time is it again?",
+          "name": "Hugo Lambert",
+          "detail": "vegetarian menu"
+        },
+        "i6": {
+          "mess": "112 unread messages",
+          "name": "Sofia Martin"
+        },
+        "i7": {
+          "mess": "Veggie menu for Paul?",
+          "name": "Antoine & Léa",
+          "detail": "2 people"
+        }
+      },
+      "pullquote": "After the wedding, all your guests' photos are in one place, and everyone finds their own."
     },
     "pricing": {
       "eyebrow": "Fair pricing",
@@ -716,6 +739,7 @@
       }
     },
     "faq": {
+      "chapter": "CHAPTER 07 — YOUR QUESTIONS",
       "eyebrow": "Honest answers",
       "title": "Everything you want to know.",
       "items": {
@@ -745,22 +769,19 @@
         },
         "branding": {
           "q": "Can the invitation design be customised?",
-          "a": "Yes. Primary and accent colours, cover photo, typefaces, intro text. For pro wedding planners, agency branding (logo, colours, subdomain) is included in the Business plan."
+          "a": "Yes. Primary and accent colours, cover photo, typefaces, intro text. For pro wedding planners, agency branding (logo, colours, subdomain) is included in every pro offer."
         },
         "data": {
           "q": "What do you do with my guests' data?",
           "a": "Stored in Europe (Convex Frankfurt, Vercel Paris), encrypted at rest. No sharing with third parties, no advertising. Full deletion on request, in line with the GDPR. Details in our privacy policy."
         }
-      },
-      "kicker": "Your questions",
-      "contact": "Another question? Write to us"
+      }
     },
     "ctaFinal": {
-      "eyebrow": "Epilogue",
-      "title": "The big day starts with an envelope.",
-      "subtitle": "Create your invitation for free: you only pay when you send it. Full refund within 7 days if you change your mind.",
+      "eyebrow": "EPILOGUE",
+      "title": "The big day deserves better than a PDF.",
+      "subtitle": "Create your first invitation in three minutes. No card needed to explore, full refund within 7 days if you change your mind.",
       "cta": "Plan my wedding",
-      "ctaSecondary": "See an invitation",
       "trust": "One-time payment · Full refund within 7 days · Free postponement if the wedding is cancelled"
     },
     "footer": {
@@ -857,13 +878,10 @@
       }
     },
     "sectionNav": {
-      "universes": "Universes",
-      "journey": "The journey",
       "features": "Features",
-      "pricing": "Couples",
-      "pricingPros": "Pro pricing",
-      "faq": "FAQ",
-      "pros": "Planners"
+      "pricing": "Pricing",
+      "pricingPros": "For pros",
+      "faq": "FAQ"
     },
     "mobileMenu": {
       "pros": "For pros",
@@ -877,173 +895,188 @@
       "languageAriaLabel": "Choose language"
     },
     "universes": {
-      "kicker": "The universes",
-      "title": "Five openings, filmed in real materials.",
-      "subtitle": "Wax, cotton paper, ribbon, light. Each universe opens with a gesture from your guest, then dresses your whole wedding page.",
-      "hint": "Hover a card to watch it open",
-      "hintTouch": "Tap a card to try it",
-      "try": "Open",
-      "included": "Included in every plan",
-      "premium": "Signature",
-      "suite": {
-        "heading": "And the page that follows",
-        "paper": {
-          "title": "A stationery suite",
-          "desc": "Paper, ink, typeface and your initials: the invitation page is set like printed stationery."
+      "chapter": "CHAPTER 04B — THE WORLDS",
+      "title": "Twelve openings. Twelve worlds.",
+      "subtitle": "The seal is only the beginning. Pick the cinematic — a rising curtain, fireworks — and the whole invitation page dresses in the same theme: colors, decor, countdown, right down to the footer.",
+      "galleryNote": "The same card, twelve themes",
+      "signatureBadge": "Signature",
+      "custom": {
+        "heading": "Tune every detail",
+        "cinematic": {
+          "title": "The cinematic",
+          "desc": "Twelve openings to choose from, replay anytime."
         },
         "music": {
-          "title": "With music",
-          "desc": "Satie, Debussy, Pachelbel or Bach, playing as soon as the guest opens the envelope."
+          "title": "The music",
+          "desc": "Five in-house tracks, or your own file."
         },
+        "musicYours": "+ yours",
         "photo": {
           "title": "Your photo",
-          "desc": "Slipped into the suite like a print, at the heart of the invitation."
+          "desc": "Yours, at the heart of the card."
+        },
+        "included": "Included with Signature, Prestige and every pro offer."
+      },
+      "liveTag": "Animated"
+    },
+    "product": {
+      "window": {
+        "wedding": "Wedding · June 12, 2027",
+        "countdown": "38 days to go",
+        "nav": {
+          "overview": "Overview",
+          "guests": "Guests",
+          "messages": "Messages",
+          "seating": "Seating plan",
+          "planning": "Timeline",
+          "budget": "Budget",
+          "vendors": "Vendors",
+          "dayOf": "Wedding day",
+          "photos": "Photos"
         }
+      },
+      "stats": {
+        "guests": "Guests",
+        "replied": "Replied",
+        "toRemind": "To follow up",
+        "lateTasks": "Overdue tasks"
+      },
+      "replies": {
+        "title": "Replies",
+        "live": "live",
+        "plusOne": "+1",
+        "veg": "vegetarian",
+        "status": {
+          "yes": "Attending",
+          "yesPlural": "Attending",
+          "no": "Declined",
+          "pending": "No reply"
+        }
+      },
+      "seating": {
+        "title": "Seating plan",
+        "placed": "{placed} seated out of {total}"
+      },
+      "planning": {
+        "title": "Timeline",
+        "caterer": "Headcount to the caterer",
+        "florist": "Florist deposit",
+        "dress": "Dress fitting",
+        "due": "in 3 days",
+        "late": "overdue",
+        "done": "done"
+      },
+      "budget": {
+        "title": "Budget",
+        "spent": "€18,400 of €24,000",
+        "caterer": "Caterer",
+        "venue": "Venue",
+        "photographer": "Photographer",
+        "left": "Left to pay: €5,600"
+      },
+      "whatsapp": {
+        "label": "WhatsApp · sent",
+        "message": "Hello Mamadou, Camille and Hugo are waiting for your reply before May 20.",
+        "sent": "Reminder sent to 24 guests · 09:02"
+      },
+      "dayOf": {
+        "label": "Wedding day · no connection",
+        "arrived": "arrived out of {total}"
       }
     },
-    "prosBand": {
-      "kicker": "For wedding planners",
-      "eyebrow": "Per wedding, no subscription",
-      "title": "On the day, everything runs to the quarter hour.",
-      "titleAccent": "And the guest list?",
-      "body": "Wedillybird handles the guests of your weddings, from the invitation to the door. Your couples send their invitations on WhatsApp, you see every reply in one place, and on the day guests walk in with their QR code, even with no signal.",
-      "swaps": {
-        "beforeLabel": "With a spreadsheet",
-        "afterLabel": "With Wedillybird",
-        "list": {
-          "before": "A list that keeps changing until the night before, in three versions.",
-          "title": "One list, always current",
-          "after": "Every reply updates the same board, for you and for the couple."
+    "plannerBand": {
+      "eyebrow": "Do you have a wedding planner?",
+      "title": "Plan your wedding with them, in one place.",
+      "body": "If they use Wedillybird, they can invite you into their space. You follow your replies, seating plan and next steps there with them, at no extra cost.",
+      "proQuestion": "They don't know Wedillybird yet? Or are you a wedding planner yourself?",
+      "proLink": "See the offer for wedding planners"
+    },
+    "tour": {
+      "chapter": "CHAPTER 03 — THE TOOLS",
+      "eyebrow": "The 8 tools",
+      "title": "Take the tour of the tools.",
+      "subtitle": "This is Camille and Hugo's wedding, 120 guests. Click a tool to see what it does.",
+      "tabs": {
+        "guests": {
+          "name": "The guest list",
+          "desc": "You add your guests once. You and your partner see the same list, always up to date."
+        },
+        "replies": {
+          "name": "Replies",
+          "desc": "Each guest gives their attendance, plus-ones and dietary needs in 30 seconds. The count takes care of itself."
         },
         "reminders": {
-          "before": "Reminders written by hand, guest by guest.",
-          "title": "Reminders send themselves",
-          "after": "Guests who haven't replied get a reminder seven days before, then the day before."
+          "name": "WhatsApp reminders",
+          "desc": "One click follows up with everyone who has not replied. A reminder also goes out 7 days before the wedding, then the day before."
         },
-        "door": {
-          "before": "A groomsman at the door with a printed list and a pen.",
-          "title": "QR code at the door",
-          "after": "One scan per guest, even with no signal in the venue. You know who has arrived."
+        "seating": {
+          "name": "The seating plan",
+          "desc": "You seat the guests who said yes, table by table. You see right away who has no seat yet."
+        },
+        "planning": {
+          "name": "Tasks and dates",
+          "desc": "Everything left to do, each with a deadline. Overdue items stand out."
+        },
+        "budget": {
+          "name": "Budget and vendors",
+          "desc": "Who does what, for how much, and what is left to pay."
+        },
+        "dayOf": {
+          "name": "The wedding day",
+          "desc": "Each guest has a QR code in their invitation. At the door, a friend scans it with their phone, even without signal."
+        },
+        "photos": {
+          "name": "Photos",
+          "desc": "Guests add their photos from their invitation. Each one finds the photos they appear in by sending a selfie."
         }
       },
-      "priceLabel": "per wedding, excl. tax",
-      "priceNote": "No subscription · up to 200 guests",
-      "included": {
-        "guests": "WhatsApp invitations, one link per guest",
-        "whatsapp": "Replies and dietary needs in one place",
-        "seating": "Seating chart linked to replies",
-        "checkin": "QR code check-in, even offline"
-      },
-      "ctaDemo": "Book a 15-minute demo",
-      "ctaPrimary": "See the pro offer",
-      "ctaSecondary": "See pricing",
-      "packs": {
-        "eyebrow": "More weddings, lower price",
-        "ht": "{price} excl. tax",
-        "pack5": "5-wedding pack",
-        "pack12": "12-wedding pack, white label included",
-        "studio": "Studio, up to 30 weddings a year"
+      "panels": {
+        "guestList": "Guest list",
+        "shared": "shared between you two",
+        "groups": {
+          "bride": "Camille's side",
+          "groom": "Hugo's side"
+        },
+        "more": "… and 115 more",
+        "vegetarian": "Vegetarian",
+        "noReply": "No reply",
+        "remindAll": "Follow up with every guest who has not replied",
+        "remind7": "Reminder 7 days before the wedding",
+        "remind1": "Reminder the day before",
+        "tasksDone": "Tasks done",
+        "lastScans": "Latest arrivals",
+        "offline": "no connection",
+        "table": "Table {n}",
+        "gallery": "Guest photos",
+        "photoCount": "247 photos",
+        "selfie": "One selfie is enough to find your photos.",
+        "justReplied": "just replied",
+        "yourSelfie": "Your selfie",
+        "youAppear": "{n, plural, one {You're in # photo} other {You're in # photos}}",
+        "searching": "Finding your photos…"
       }
     },
-    "ribbon": {
-      "label": "What Wedillybird includes",
-      "rsvp": "Replies in 30 seconds",
-      "qr": "QR-code entry",
-      "gallery": "Shared gallery",
-      "music": "With music",
-      "table": "Seating plan"
-    },
-    "journey": {
-      "kicker": "The guest's journey",
-      "title": "From the notification to the dance floor.",
-      "subtitle": "No app to install, no account to create. One message, one link, and everything happens on their phone.",
-      "steps": {
-        "message": {
-          "label": "The message",
-          "title": "They get your invitation by message.",
-          "body": "A message with their name and a link that belongs to them alone. Guests in the US and Canada get it by text, everyone else on WhatsApp."
+    "heroPhone": {
+      "kicker": "WE'RE GETTING MARRIED",
+      "date": "12 JUNE 2027",
+      "counter": "replies out of {total}",
+      "replies": {
+        "r1": {
+          "name": "Agathe D.",
+          "status": "Attending"
         },
-        "open": {
-          "label": "The opening",
-          "title": "They break the seal with a tap.",
-          "body": "The envelope opens in real materials, the music starts, your names appear. The card becomes your wedding page: schedule, venues, countdown."
+        "r2": {
+          "name": "Louis T.",
+          "status": "Attending with Paul"
         },
-        "rsvp": {
-          "label": "The reply",
-          "title": "They reply in thirty seconds.",
-          "body": "Attendance, plus-ones, dietary needs, a word for you. Those who haven't replied get a reminder seven days before, then the day before."
+        "r3": {
+          "name": "Mia K.",
+          "status": "Can't make it"
         },
-        "day": {
-          "label": "The day",
-          "title": "They walk in with their QR code.",
-          "body": "A friend scans guests at the door with their phone, even with no signal in the venue. You know who has arrived, live."
+        "r4": {
+          "name": "Samuel A.",
+          "status": "Attending · vegetarian"
         }
-      },
-      "screen": {
-        "chatName": "Camille & Hugo",
-        "chatStatus": "online",
-        "chatMessage": "Hi Léa! We have big news to share. Your invitation is waiting for you here:",
-        "chatLinkTitle": "Invitation · Camille & Hugo",
-        "chatLinkHost": "wedillybird.com",
-        "chatTime": "6:42 PM",
-        "rsvpTitle": "Will you join us?",
-        "rsvpYes": "Joyfully",
-        "rsvpNo": "Sadly not",
-        "rsvpGuests": "Plus-one",
-        "rsvpGuestName": "Tom",
-        "rsvpDiet": "Diet",
-        "rsvpDietValue": "Vegetarian",
-        "rsvpNote": "A word for the couple",
-        "rsvpNoteValue": "Can't wait!",
-        "rsvpSend": "Send my reply",
-        "qrCouple": "Camille & Hugo",
-        "qrGuest": "Léa Martin",
-        "qrTable": "Table 4 · The Peonies",
-        "qrHint": "Show this code at the door",
-        "qrScanned": "Welcome, Léa!",
-        "qrOffline": "Offline"
-      }
-    },
-    "couple": {
-      "kicker": "On your side",
-      "title": "And you watch it all come in.",
-      "subtitle": "Replies arrive live, the seating plan fills up, the caterer gets their numbers. No spreadsheet, no chasing by hand.",
-      "rsvp": {
-        "title": "Replies, live",
-        "desc": "Confirmed, pending, declined: the count keeps itself. Dietary needs grouped and an export for the caterer."
-      },
-      "table": {
-        "title": "The seating plan",
-        "desc": "Drag confirmed guests to their table. Each guest finds theirs on their invitation."
-      },
-      "checkin": {
-        "title": "Entry, even offline",
-        "desc": "The list lives on your friend's phone. It syncs as soon as the signal is back."
-      },
-      "gallery": {
-        "title": "The shared gallery",
-        "desc": "Guests drop their photos in and each one finds theirs with a selfie."
-      },
-      "premiumTag": "Prestige",
-      "mock": {
-        "confirmed": "Confirmed",
-        "pending": "Pending",
-        "declined": "Declined",
-        "of": "of {total} guests",
-        "diets": "Diets",
-        "dietVeg": "Vegetarian",
-        "dietNoGluten": "Gluten-free",
-        "dietKids": "Kids' menu",
-        "export": "Caterer export",
-        "table1": "Table 1",
-        "table2": "The Peonies",
-        "table3": "The Roses",
-        "unseated": "To seat",
-        "offline": "Offline",
-        "arrived": "arrived",
-        "lastArrival": "Léa Martin just arrived",
-        "photos": "photos",
-        "faceSearch": "Find my photos"
       }
     }
   },
@@ -1381,12 +1414,14 @@
     "homeIntro": "Your invitation is waiting in the personal link the couple sent you."
   },
   "EventStats": {
-    "liveTitle": "Your guests' replies",
+    "liveTitle": "Replies",
     "pending": "Pending",
     "attending": "Confirmed",
     "declined": "Declined",
     "maybe": "Maybe",
     "export": "Export CSV",
+    "capacity": "{total} of {max} invitations",
+    "attendingShort": "confirmed",
     "liveEyebrow": "Live",
     "attendingOf": "{total, plural, =0 {no guests yet} one {confirmed out of # guest} other {confirmed out of # guests}}",
     "responseRate": "{rate}% replied"
@@ -2062,6 +2097,41 @@
         "saving": "Saving…",
         "save": "Save",
         "saved": "Saved"
+      },
+      "today": {
+        "greeting": "Hello {name}.",
+        "greetingNoName": "Hello.",
+        "summary": "{weddings, plural, =0 {No wedding in progress} =1 {1 wedding in progress} other {# weddings in progress}}, {pending, plural, =0 {no reply expected} =1 {1 reply expected} other {# replies expected}} and {overdue, plural, =0 {no overdue task} =1 {1 overdue task} other {# overdue tasks}}.",
+        "title": "To do now",
+        "calm": "Nothing urgent today. A good moment to move your next weddings forward.",
+        "overdue": {
+          "title": "{count, plural, =1 {1 overdue task} other {# overdue tasks}}",
+          "line": "To catch up in the planning",
+          "cta": "See tasks"
+        },
+        "dayOf": {
+          "title": "{days, plural, =0 {Wedding day today} =1 {Wedding day tomorrow} other {Wedding day in # days}}",
+          "line": "{couple}",
+          "cta": "Open the wedding"
+        },
+        "replies": {
+          "title": "{pending, plural, =1 {1 reply expected} other {# replies expected}}",
+          "line": "{couple} · wedding in {days} days",
+          "cta": "Remind guests"
+        },
+        "deadline": {
+          "title": "{title}",
+          "line": "{couple} · {days, plural, =0 {today} =1 {tomorrow} other {in # days}}",
+          "cta": "See deadline"
+        },
+        "drafts": {
+          "title": "{count, plural, =1 {1 draft wedding} other {# draft weddings}}",
+          "line": "Publish them to open replies",
+          "cta": "See weddings"
+        },
+        "daysShort": "days",
+        "today": "Today",
+        "past": "Past"
       }
     },
     "payments": {
@@ -3603,448 +3673,6 @@
     }
   },
   "Pros": {
-    "cta": {
-      "title": "Take your agency to the next level",
-      "subtitle": "One tool for your quotes, your weddings, your guests and your brand. Start today, no commitment.",
-      "button": "Get started",
-      "footnote": "No card required to explore. Cancel anytime."
-    },
-    "hero": {
-      "eyebrow": "For agencies & wedding planners",
-      "title": "The operating system for your wedding agency",
-      "subtitle": "Run every wedding in one place: CRM, quotes, budget, vendors, guests on the big day — under your own brand.",
-      "ctaPrimary": "Get started",
-      "ctaSecondary": "See plans",
-      "chips": {
-        "scale": "Multiple weddings at once",
-        "rsvp": "RSVP & day-of guests",
-        "whiteLabel": "White label",
-        "payments": "Built-in payments"
-      }
-    },
-    "journey": {
-      "eyebrow": "End to end",
-      "title": "From the first message to the last shared memory",
-      "subtitle": "One continuous thread, without re-entering a single detail. The lead becomes a wedding, the wedding becomes a memory.",
-      "steps": {
-        "01": {
-          "title": "The lead comes in",
-          "detail": "A request lands from Instagram, your website or word of mouth. You qualify it in seconds."
-        },
-        "02": {
-          "title": "The quote goes out",
-          "detail": "Branded quote, online signature, deposit collected. The couple is reassured, you're booked."
-        },
-        "03": {
-          "title": "The wedding takes shape",
-          "detail": "Timeline, budget, vendors: everything converges in a space dedicated to the couple."
-        },
-        "04": {
-          "title": "Guests reply",
-          "detail": "Animated invitation sent via WhatsApp, centralised RSVPs, automatic reminders."
-        },
-        "05": {
-          "title": "The big day runs smoothly",
-          "detail": "Offline check-in at the door, seating plan, live photo gallery. You stay in control."
-        },
-        "06": {
-          "title": "The memory is shared",
-          "detail": "HD gallery sorted by face, archived. The couple relives the day, you collect the reviews."
-        }
-      }
-    },
-    "wedge": {
-      "eyebrow": "The differentiator",
-      "title": "On the day, where other tools stop",
-      "subtitle": "HoneyBook handles your contracts. Nobody handles your guests on the wedding day. We do.",
-      "items": {
-        "rsvp": {
-          "title": "RSVP over WhatsApp",
-          "detail": "Your guests reply where they already read. Response rate up, zero manual chasing."
-        },
-        "gallery": {
-          "title": "Gallery by face",
-          "detail": "Each guest finds their own photos automatically, thanks to facial recognition."
-        },
-        "checkin": {
-          "title": "Offline check-in",
-          "detail": "At the door, you scan even without signal. The remote countryside venue won't stop you."
-        },
-        "seating": {
-          "title": "Seating plan",
-          "detail": "Drag and drop your guests, manage constraints, print. One headache gone."
-        }
-      },
-      "footnote": "Your competitors don't have these. <strong>That's what turns a vendor into a conductor.</strong>"
-    },
-    "pillars": {
-      "eyebrow": "The 11 pillars",
-      "title": "Everything a wedding agency uses every day",
-      "subtitle": "Eleven modules built for the trade, from first contact to the last memory. Detailed feature by feature, plan by plan.",
-      "legend": {
-        "all": "Included everywhere",
-        "business": "Studio",
-        "agency": "Studio",
-        "addon": "Add-on"
-      },
-      "items": {
-        "cockpit": {
-          "name": "Cockpit",
-          "summary": "Your control tower: every wedding, your KPIs and your activity at a glance.",
-          "features": {
-            "aggregated": {
-              "name": "Aggregated view",
-              "detail": "All your weddings together on a single dashboard."
-            },
-            "trendKpis": {
-              "name": "Trend KPIs",
-              "detail": "Bookings, RSVPs, deadlines, revenue — with their evolution."
-            },
-            "quotaGauges": {
-              "name": "Quota gauges",
-              "detail": "Events, messages, storage: your usage in real time."
-            },
-            "globalSearch": {
-              "name": "Global search",
-              "detail": "Find a couple, a quote or a vendor in a single keystroke."
-            },
-            "activityFeed": {
-              "name": "Activity feed",
-              "detail": "Deposits, RSVPs, accepted quotes: the agency's pulse, live."
-            },
-            "multiEventAnalytics": {
-              "name": "Multi-event analytics",
-              "detail": "Compare your weddings and read your season's performance."
-            }
-          }
-        },
-        "crm": {
-          "name": "CRM",
-          "summary": "From the Instagram lead to the signed wedding: a pipeline that loses no request.",
-          "features": {
-            "clientCards": {
-              "name": "Client cards",
-              "detail": "Contacts, history, documents: the whole couple on one card."
-            },
-            "kanban": {
-              "name": "Kanban pipeline",
-              "detail": "Drag your opportunities from “lead” to “booked”."
-            },
-            "bulkActions": {
-              "name": "Bulk actions",
-              "detail": "Follow up, tag, move several leads in one move."
-            },
-            "leadSources": {
-              "name": "Lead sources",
-              "detail": "Know where your contacts come from to invest in the right place."
-            },
-            "leadToWedding": {
-              "name": "Lead → wedding",
-              "detail": "Turn an opportunity into a wedding without re-entering a line."
-            },
-            "teamAssignment": {
-              "name": "Team assignment",
-              "detail": "Hand each file to the right team member."
-            }
-          }
-        },
-        "planning": {
-          "name": "Planning",
-          "summary": "Phased timeline, three views, and your vendors within reach.",
-          "features": {
-            "phasedPlanning": {
-              "name": "Phased planning",
-              "detail": "Break the prep down from 12 months out to the big day."
-            },
-            "threeViews": {
-              "name": "Three views",
-              "detail": "List, kanban or calendar — whichever way you work."
-            },
-            "templates": {
-              "name": "Task templates",
-              "detail": "Start from a proven blueprint for every new wedding."
-            },
-            "subtasks": {
-              "name": "Subtasks",
-              "detail": "Break a complex step into concrete actions."
-            },
-            "vendorDirectory": {
-              "name": "Vendor directory",
-              "detail": "Your address book: caterers, photographers, venues."
-            },
-            "vendorLink": {
-              "name": "Vendor link",
-              "detail": "Attach a vendor to a task or a wedding."
-            }
-          }
-        },
-        "budget": {
-          "name": "Budget",
-          "summary": "The couple's budget, tracked to the penny, from estimate to payment.",
-          "features": {
-            "tracking": {
-              "name": "Budget tracking",
-              "detail": "Estimated, committed, paid: your headroom at a glance."
-            },
-            "lineEditing": {
-              "name": "Line editing",
-              "detail": "Adjust every item, add your own categories."
-            },
-            "vendorToBudget": {
-              "name": "Vendor → budget",
-              "detail": "Push a vendor quote straight into the budget."
-            },
-            "pdfExport": {
-              "name": "PDF export",
-              "detail": "A clean summary to present to the couple."
-            },
-            "csvExport": {
-              "name": "CSV export",
-              "detail": "Pull your figures out for your accountant or spreadsheet."
-            }
-          }
-        },
-        "finance": {
-          "name": "Quotes & invoices",
-          "summary": "Branded quotes, online signature, payment schedules and collection.",
-          "features": {
-            "brandedDocs": {
-              "name": "Branded documents",
-              "detail": "Quotes and invoices in your colours, your logo, your terms."
-            },
-            "schedules": {
-              "name": "Payment schedules",
-              "detail": "Deposit, balances: plan payments over time."
-            },
-            "eSign": {
-              "name": "E-signature",
-              "detail": "The couple signs online, you're booked without a meeting."
-            },
-            "bookingFile": {
-              "name": "Booking file",
-              "detail": "Contract, deposit and terms gathered in one place."
-            },
-            "tracking": {
-              "name": "Payment tracking",
-              "detail": "See at a glance what's paid, pending or overdue."
-            },
-            "stripeCollect": {
-              "name": "Stripe collection",
-              "detail": "Collect straight to your own Stripe account, no commission."
-            }
-          }
-        },
-        "execution": {
-          "name": "Day-of execution",
-          "summary": "Animated invitation, RSVP, check-in, seating, gallery: the whole day.",
-          "features": {
-            "tabbedHub": {
-              "name": "Tabbed hub",
-              "detail": "Guests, RSVP, table, gallery: the big day on a single screen."
-            },
-            "cinematicInvite": {
-              "name": "Cinematic invitation",
-              "detail": "An envelope that opens, a card that comes to life. The wow effect."
-            },
-            "rsvpWhatsApp": {
-              "name": "RSVP over WhatsApp",
-              "detail": "Your guests reply where they already read their messages."
-            },
-            "offlineCheckin": {
-              "name": "Offline check-in",
-              "detail": "Scan at the door even without signal, data synced afterwards."
-            },
-            "seating": {
-              "name": "Seating plan",
-              "detail": "Place your guests by drag and drop, manage constraints."
-            },
-            "faceGallery": {
-              "name": "Gallery by face",
-              "detail": "Each guest finds their photos through facial recognition."
-            }
-          }
-        },
-        "whitelabel": {
-          "name": "White label",
-          "summary": "Your brand everywhere: colours, subdomain, couple portal, emails in your name.",
-          "features": {
-            "brandColor": {
-              "name": "Brand colour",
-              "detail": "The whole interface adopts your identity's hue."
-            },
-            "subdomainLogo": {
-              "name": "Subdomain & logo",
-              "detail": "your-agency.wedillybird.com, your logo up top."
-            },
-            "couplePortal": {
-              "name": "Couple portal",
-              "detail": "A white-label space where the couple follows their wedding."
-            },
-            "coupleSignature": {
-              "name": "Couple signature",
-              "detail": "The couple co-signs documents from their portal."
-            },
-            "domainEmail": {
-              "name": "Emails from your domain",
-              "detail": "Notifications go out from your own domain name."
-            },
-            "removeBranding": {
-              "name": "No Wedillybird mention",
-              "detail": "Remove every trace of our brand. It's all yours."
-            }
-          }
-        },
-        "team": {
-          "name": "Team & roles",
-          "summary": "Invite your team, assign roles, keep control over access.",
-          "features": {
-            "rbac": {
-              "name": "Roles & permissions",
-              "detail": "Each member sees and does exactly what they should."
-            },
-            "permissionMatrix": {
-              "name": "Permission matrix",
-              "detail": "Fine-tune who accesses what, module by module."
-            },
-            "invitations": {
-              "name": "Invitations",
-              "detail": "Add a collaborator with a single email."
-            },
-            "seats": {
-              "name": "Seats",
-              "detail": "Manage your seats by plan, add on demand."
-            },
-            "ownershipTransfer": {
-              "name": "Ownership transfer",
-              "detail": "Hand over an account or a wedding securely."
-            }
-          }
-        },
-        "integrations": {
-          "name": "Integrations",
-          "summary": "Import what you have, connect your tools, automate with the API.",
-          "features": {
-            "csvImport": {
-              "name": "CSV import",
-              "detail": "Bring in your contacts and weddings from a file."
-            },
-            "honeybook": {
-              "name": "HoneyBook import",
-              "detail": "Migrate your data without starting from scratch."
-            },
-            "zapier": {
-              "name": "Zapier",
-              "detail": "Connect Wedillybird to thousands of apps."
-            },
-            "apiWebhooks": {
-              "name": "API & webhooks",
-              "detail": "Plug in your systems and trigger your automations."
-            },
-            "fieldSource": {
-              "name": "Field source",
-              "detail": "Trace the origin of every imported piece of data."
-            },
-            "ownCrmMode": {
-              "name": "“My CRM” mode",
-              "detail": "Keep your CRM, use Wedillybird where it shines."
-            }
-          }
-        },
-        "billing": {
-          "name": "Billing & plan",
-          "summary": "Manage your subscription, track your overages, export your receipts.",
-          "features": {
-            "manage": {
-              "name": "Manage subscription",
-              "detail": "Plan, payment method, invoices: it's all self-service."
-            },
-            "changePlan": {
-              "name": "Change plan",
-              "detail": "Move up or down a tier when your season demands it."
-            },
-            "overageTracking": {
-              "name": "Overage tracking",
-              "detail": "Messages, guests, storage beyond the bundle: no surprises."
-            },
-            "paygCredits": {
-              "name": "Pay-as-you-go credits",
-              "detail": "Pay for a one-off wedding without taking out a subscription."
-            },
-            "monthlyExport": {
-              "name": "Monthly export",
-              "detail": "Get your usage statement every month."
-            },
-            "stripePortal": {
-              "name": "Stripe portal",
-              "detail": "Your invoices and receipts, managed via the secure Stripe portal."
-            }
-          }
-        },
-        "settings": {
-          "name": "Settings",
-          "summary": "Profile, identity, messaging, notifications and account security.",
-          "features": {
-            "profile": {
-              "name": "Profile",
-              "detail": "Your agency details, up to date in an instant."
-            },
-            "branding": {
-              "name": "Visual identity",
-              "detail": "Logo, colours, subdomain: your brand, centralised."
-            },
-            "messaging": {
-              "name": "Messaging",
-              "detail": "Set your email and WhatsApp message templates."
-            },
-            "notifications": {
-              "name": "Notifications",
-              "detail": "Choose what alerts you and how."
-            },
-            "accountSecurity": {
-              "name": "Account security",
-              "detail": "Sessions, access, traceability: you stay in charge."
-            },
-            "dangerZone": {
-              "name": "Danger zone",
-              "detail": "Deletion, transfer: the critical actions, kept in check."
-            }
-          }
-        }
-      }
-    },
-    "whiteLabel": {
-      "eyebrow": "White label",
-      "title": "Your brand up front, ours invisible",
-      "subtitle": "Three levels of customisation, from a simple subdomain to erasing Wedillybird entirely.",
-      "levelLabel": "Level {n}",
-      "fromStarter": "From 1 wedding",
-      "levels": {
-        "visible": {
-          "title": "Your brand visible",
-          "points": {
-            "0": "Subdomain in your name",
-            "1": "Logo and brand colour",
-            "2": "Interface in the agency's colours"
-          }
-        },
-        "branded": {
-          "title": "Couple portal in your brand",
-          "points": {
-            "0": "Dedicated couple space, in your brand",
-            "1": "Co-signed documents and signature",
-            "2": "Guest journey in your image"
-          }
-        },
-        "total": {
-          "title": "Full white label",
-          "points": {
-            "0": "No Wedillybird mention for your couples and their guests",
-            "1": "Only your brand, from invitation to gallery",
-            "2": "Included with the 12-wedding pack and Studio"
-          }
-        }
-      }
-    },
     "pricing": {
       "eyebrowChapter": "Pro pricing",
       "eyebrow": "Capacity & options",
@@ -4055,7 +3683,7 @@
         "guestsPerWedding": "Guests per wedding",
         "messagesPerMonth": "Messages included / month",
         "galleryStorage": "Gallery storage",
-        "teamSeats": "Team seats"
+        "teamSeats": "Team accounts"
       },
       "capacityValues": {
         "unlimited": "Unlimited"
@@ -4087,7 +3715,7 @@
       "overages": {
         "message": {
           "label": "SMS / WhatsApp",
-          "detail": "Beyond the included message bundle.",
+          "detail": "Beyond the messages included in your plan.",
           "price": "{amount} / msg"
         },
         "guest": {
@@ -4104,88 +3732,186 @@
       "overagesNote": "No hidden fees: overages are billed only as used, beyond what's included.",
       "compareNote": "Planning your own wedding? <link>See the couple plans</link>."
     },
+    "hero": {
+      "eyebrow": "For wedding planners",
+      "title": "All your weddings in one place, under your name.",
+      "subtitle": "Guests, replies, seating plan, budget and the big day for every couple. Your couples follow their wedding in a space with your logo.",
+      "ctaPrimary": "Request a 20-min demo",
+      "ctaSecondary": "See pricing",
+      "chips": {
+        "scale": "Several weddings at once",
+        "rsvp": "Guest replies on WhatsApp",
+        "whiteLabel": "Your logo and colours",
+        "dayOf": "Arrival check-in, even without signal"
+      }
+    },
+    "heroWindow": {
+      "agency": "Atelier Lumière",
+      "weddings": {
+        "w1": "D − 38",
+        "w2": "D − 63",
+        "w3": "D − 116",
+        "w4": "D − 151"
+      }
+    },
+    "coupleView": {
+      "eyebrow": "What your couples see",
+      "title": "Your couples see your name first.",
+      "subtitle": "Your couples and their guests see your name, your colours and a link in your name. Tap a swatch to try it.",
+      "note": "On every wedding: your logo, your colours and your link. With the 12-wedding pack or Studio, the \"Powered by Wedillybird\" line goes away.",
+      "couple": {
+        "space": "Wedding space",
+        "hello": "Hello Camille and Hugo",
+        "replies": "Replies received",
+        "nextLabel": "Next step",
+        "next": "Give the caterer the final headcount before 20 May",
+        "planner": "Your wedding planner: Élise, {agency}"
+      },
+      "invite": {
+        "from": "{agency} presents",
+        "date": "Saturday 12 June 2027",
+        "yes": "I'll be there",
+        "no": "I can't make it"
+      }
+    },
+    "journey": {
+      "eyebrow": "One wedding, start to finish",
+      "title": "From the first enquiry to the big day, without typing anything twice.",
+      "steps": {
+        "01": {
+          "title": "The enquiry comes in",
+          "detail": "You create the couple's file in 1 minute."
+        },
+        "02": {
+          "title": "The quote is signed",
+          "detail": "The couple signs online and pays the deposit."
+        },
+        "03": {
+          "title": "The wedding takes shape",
+          "detail": "You and the couple see the same information."
+        },
+        "04": {
+          "title": "Guests reply",
+          "detail": "They reply in 30 seconds on WhatsApp."
+        },
+        "05": {
+          "title": "The big day",
+          "detail": "You check arrivals in, even with no signal."
+        },
+        "06": {
+          "title": "After the wedding",
+          "detail": "All the guests' photos in one place."
+        }
+      }
+    },
+    "tour": {
+      "eyebrow": "The 8 tools",
+      "title": "Take the tour of the tools.",
+      "subtitle": "Here is an agency with 4 weddings in progress. Click a tool to see what it does.",
+      "tabs": {
+        "weddings": {
+          "name": "All your weddings",
+          "desc": "Every wedding in progress on one screen: its date, its replies and what needs your attention."
+        },
+        "replies": {
+          "name": "Replies",
+          "desc": "Each guest gives their attendance, plus-ones and dietary needs in 30 seconds. The count takes care of itself."
+        },
+        "reminders": {
+          "name": "WhatsApp reminders",
+          "desc": "One click follows up with everyone who has not replied. A reminder also goes out 7 days before the wedding, then the day before."
+        },
+        "seating": {
+          "name": "The seating plan",
+          "desc": "You seat confirmed guests, table by table. You see right away who has no seat yet."
+        },
+        "planning": {
+          "name": "The timeline",
+          "desc": "Every task for the wedding with its deadline. Overdue ones stand out."
+        },
+        "budget": {
+          "name": "Budget and vendors",
+          "desc": "Who does what, for how much, and what is left to pay."
+        },
+        "dayOf": {
+          "name": "The wedding day",
+          "desc": "At the door, you scan each guest's QR code with a phone. Check-in works even with no connection."
+        },
+        "photos": {
+          "name": "Photos",
+          "desc": "Guests add their photos from their invitation. Each one finds the photos they appear in by sending a selfie."
+        }
+      },
+      "panels": {
+        "vegetarian": "Vegetarian",
+        "noReply": "No reply",
+        "remindAll": "Follow up with every guest who has not replied",
+        "remind7": "Reminder 7 days before the wedding",
+        "remind1": "Reminder the day before",
+        "tasksDone": "Tasks done",
+        "lastScans": "Latest arrivals",
+        "offline": "no connection",
+        "table": "Table {n}",
+        "gallery": "Guest photos",
+        "photoCount": "247 photos",
+        "selfie": "One selfie is enough to find your photos.",
+        "inProgress": "Weddings in progress",
+        "needAction": "To handle",
+        "allWeddings": "Your weddings",
+        "dates": {
+          "w1": "12 June",
+          "w2": "7 July",
+          "w3": "29 August",
+          "w4": "3 October"
+        },
+        "replied": "{replied} replies out of {guests}",
+        "alerts": {
+          "remind": "24 to follow up",
+          "seating": "Seating to finish",
+          "sent": "Invitations sent",
+          "draft": "Invitation to prepare"
+        }
+      }
+    },
     "faq": {
-      "eyebrow": "Frequently asked",
-      "title": "What agencies ask us",
+      "eyebrow": "Frequently asked questions",
+      "title": "What wedding planners ask us",
       "items": {
-        "difference": {
-          "q": "How are you different from HoneyBook?",
-          "a": "HoneyBook handles your quotes and contracts. So do we — but we go all the way to the big day: animated invitations, RSVP over WhatsApp, check-in at the door, seating plan and photo gallery. The wedding doesn't end at the signature, and neither does your tool."
+        "brand": {
+          "q": "Do my couples see Wedillybird?",
+          "a": "They see your name first: your logo, your colours and a link in your name, on the couple's space and on the invitation. A small \"Powered by Wedillybird\" line stays at the bottom, except with the 12-wedding pack or Studio: then there is no mention at all."
         },
         "money": {
           "q": "Where does the money I collect go?",
-          "a": "Straight to your own Stripe account. You connect yours, your couples' payments land with you, with no Wedillybird commission and no middleman."
+          "a": "Into your bank account. Payments go through Stripe, an online payment service you link to your account. Wedillybird takes no commission."
+        },
+        "guests": {
+          "q": "Do guests need to install anything?",
+          "a": "No. The invitation opens from WhatsApp in 1 click, with no app and no account. In the US and Canada it arrives by text message. Guests reply with 3 buttons."
         },
         "data": {
           "q": "Who owns my data?",
-          "a": "You do. Your couples, your vendors, your documents stay yours. You can export everything to CSV whenever you like, without asking our permission."
+          "a": "You do. Your couples, their guests and your documents stay yours, and you can export everything as a CSV file, readable in Excel, whenever you like. Data is hosted in Europe."
         },
         "cancel": {
           "q": "Am I locked in?",
           "a": "No. Wedding credits are paid once, with no subscription. Studio is yearly: cancel whenever you like and it stays active until the end of the paid year."
         },
-        "overage": {
-          "q": "What if a wedding has more than 200 guests?",
-          "a": "Nothing is blocked. Each guest above 200 costs €0.20 excl. tax, and you see it before sending."
-        },
         "beginner": {
           "q": "I'm just starting out — is this too much for me?",
           "a": "No. Start with a single wedding at €79 excl. tax, with no subscription. Take a pack when your season fills up."
+        },
+        "overage": {
+          "q": "What if a wedding has more than 200 guests?",
+          "a": "Nothing is blocked. Each guest above 200 costs €0.20 excl. tax, and you see it before sending."
         }
       }
     },
-    "tierBadge": {
-      "business": "Studio",
-      "agency": "Studio",
-      "addon": "Add-on"
-    },
-    "preview": {
-      "cockpit": {
-        "title": "Cockpit",
-        "newWedding": "New wedding",
-        "kpi": {
-          "activeWeddings": "Active weddings",
-          "pendingRsvp": "Pending RSVP",
-          "deadlines": "Deadlines",
-          "overdue": "{n} overdue",
-          "monthlyRevenue": "Revenue this month"
-        },
-        "upcomingWeddings": "Upcoming weddings",
-        "quota": {
-          "events": "Events",
-          "messages": "Messages",
-          "storage": "Storage"
-        },
-        "activity": {
-          "title": "Activity",
-          "deposit": "Deposit received",
-          "rsvp": "New RSVP",
-          "quoteAccepted": "Quote accepted",
-          "newLead": "New lead",
-          "minutesAgo": "{n} min ago",
-          "hoursAgo": "{n}h ago",
-          "yesterday": "yesterday"
-        }
-      },
-      "crm": {
-        "columns": {
-          "lead": "Lead",
-          "quoteSent": "Quote sent",
-          "booked": "Booked"
-        },
-        "bookedPercent": "{n}% paid"
-      },
-      "budget": {
-        "segments": {
-          "venue": "Venue",
-          "catering": "Catering",
-          "photo": "Photo",
-          "other": "Other"
-        },
-        "envelope": "Envelope",
-        "committed": "Committed",
-        "paid": "Paid"
-      }
+    "cta": {
+      "title": "See it on one of your weddings.",
+      "subtitle": "20 minutes by video call. We set up a test wedding in your name together, then you decide.",
+      "button": "Request a 20-min demo",
+      "footnote": "Free, no commitment."
     }
   },
   "Plans": {
@@ -5034,16 +4760,17 @@
       }
     },
     "pros": {
-      "metaTitle": "Wedillybird for pros — the OS for wedding agencies",
-      "metaDescription": "From lead to the big day: CRM, quotes, signed contracts, budget, vendors, WhatsApp RSVP, face-recognition gallery and check-in — under your brand. Starter, Business and Agency plans.",
+      "metaTitle": "Wedillybird for wedding planners: all your weddings in one place",
+      "metaDescription": "Guests, WhatsApp replies, seating plan, budget, quotes and the big day for every couple, in a space with your logo. Starter, Business and Agency plans.",
       "logoHome": "Wedillybird — home",
       "navAriaLabel": "Pros page navigation",
       "nav": {
         "features": "Features",
         "pricing": "Pricing",
-        "faq": "FAQ"
+        "faq": "FAQ",
+        "couples": "For couples"
       },
-      "cta": "Create my space"
+      "cta": "Request a demo"
     },
     "legal": {
       "eyebrow": "LEGAL DOCUMENT"
@@ -5055,7 +4782,8 @@
       "faqEyebrow": "Frequently asked questions"
     },
     "landing": {
-      "navAriaLabel": "Main navigation"
+      "navAriaLabel": "Main navigation",
+      "prosLink": "Wedding planner?"
     }
   },
   "ProPages": {
@@ -6532,45 +6260,160 @@
     "proBilling": "Billing",
     "proInvite": "Team invitation"
   },
-  "CoupleNav": {
-    "label": "Your wedding navigation",
-    "space": "Couple space",
-    "organise": "Plan",
-    "backOffice": "Back to back office",
-    "signOut": "Sign out",
-    "more": "More",
-    "close": "Close",
-    "items": {
-      "home": "Home",
-      "guests": "Guests",
-      "invitation": "Invitation",
-      "message": "WhatsApp message",
-      "seating": "Seating chart",
-      "checkin": "Wedding day",
-      "gallery": "Gallery",
-      "planning": "Timeline",
-      "vendors": "Vendors",
-      "budget": "Budget",
-      "forfait": "Plan and invoices"
+  "Cinema": {
+    "tapHint": "Tap the phone screen to open the invitation.",
+    "date": "Saturday 12 June 2027",
+    "venue": "Domaine des Oliviers",
+    "replay": "Watch again",
+    "pick": "Video {n} of {total}",
+    "couples": {
+      "eyebrow": "Chapter 04 — What your guests receive",
+      "title": "Your guests open your invitation as a video.",
+      "subtitle": "They tap the screen: the envelope opens and your names appear, with music. There are 5 videos to choose from, try them here.",
+      "note": "The “Seal” video is included in every plan. The 4 others come with the Premium plan."
     },
-    "short": {
-      "home": "Home",
-      "guests": "Guests",
-      "invitation": "Invitation",
-      "seating": "Tables"
+    "pros": {
+      "eyebrow": "What your couples' guests receive",
+      "title": "The first contact with guests, as a video.",
+      "subtitle": "Each guest gets a link. They tap the screen: the envelope opens on the couple's names, with music. There are 5 videos to choose from, try them here.",
+      "note": "The couple picks the video. Then the guest sees the schedule, the venue, and replies in a few taps."
+    }
+  },
+  "Replies": {
+    "eyebrow": "While you take care of the rest",
+    "title": "Replies come in on their own.",
+    "counter": "replies out of {total} guests",
+    "stats": {
+      "yes": "Attending",
+      "no": "Can't come",
+      "wait": "No reply yet"
+    },
+    "caption": "Every reply lands in the list: who is coming, how many people, which menu. The seating plan is built from there.",
+    "via": "WhatsApp reply",
+    "cards": {
+      "c1": {
+        "name": "Claire Dubois",
+        "line": "Attending · 2 people"
+      },
+      "c2": {
+        "name": "Antoine & Léa",
+        "line": "Attending · 2 people"
+      },
+      "c3": {
+        "name": "Jeanne Morel",
+        "line": "Can't make it"
+      },
+      "c4": {
+        "name": "The Benali family",
+        "line": "Attending · 4 people"
+      },
+      "c5": {
+        "name": "Grandma Odette",
+        "line": "Attending · shuttle from the station"
+      },
+      "c6": {
+        "name": "Hugo Lambert",
+        "line": "Attending · vegetarian menu"
+      },
+      "c7": {
+        "name": "Julien Roche",
+        "line": "Can't make it"
+      },
+      "c8": {
+        "name": "Sofia Martin",
+        "line": "Attending · gluten free"
+      }
     }
   },
   "CoupleHome": {
-    "eyebrow": "Your next step",
-    "seeInvitation": "See my invitation",
-    "addVenue": "Add the venue",
+    "greeting": "Hello {name}.",
+    "greetingNoName": "Hello.",
+    "daysLeft": "{days, plural, =0 {It's today. Enjoy every moment.} =1 {Your wedding is tomorrow.} other {Your wedding is in # days.}}",
+    "past": "Your wedding has taken place. Your photos are waiting in the gallery.",
+    "repliesSummary": "{attending, plural, =0 {No guest has confirmed yet.} =1 {1 guest has confirmed.} other {# guests have confirmed.}} {pending, plural, =0 {} =1 {1 reply is still expected.} other {# replies are still expected.}}",
+    "noGuestsYet": "Start by adding your guests, we'll take care of the rest.",
+    "countdownLabel": "The big day",
+    "countdownValue": "D-{days}",
+    "countdownToday": "Today",
+    "countdownPast": "Celebrated",
+    "venueTbd": "Venue to be set",
+    "journeyTitle": "Your journey",
+    "journeyProgress": "{done, plural, =0 {No step done} =1 {1 step done} other {# steps done}} of {total}",
+    "nextEyebrow": "Next step",
+    "doneEyebrow": "All set",
     "steps": {
-      "guests": "Guests",
-      "publish": "Go live",
-      "send": "Send",
+      "details": {
+        "label": "Venue",
+        "title": "Tell us where you're getting married",
+        "body": "The venue and time appear on your invitation and in the reminders sent to your guests.",
+        "cta": "Add the venue"
+      },
+      "guests": {
+        "label": "Guests",
+        "title": "Add your first guests",
+        "body": "One by one, or by importing your Excel file. You can complete the list whenever you like.",
+        "cta": "Add guests"
+      },
+      "plan": {
+        "label": "Plan",
+        "title": "Activate your plan",
+        "body": "A one-time payment, no subscription, to put your invitation online and receive replies.",
+        "cta": "Choose my plan"
+      },
+      "publish": {
+        "label": "Going live",
+        "title": "Put your invitation online",
+        "body": "Take a look at the preview, then publish: your page becomes available to your guests.",
+        "cta": "Publish my invitation"
+      },
+      "send": {
+        "label": "Sending",
+        "title": "Send the invitations",
+        "body": "Each guest receives their personal invitation on WhatsApp, with their link to reply.",
+        "cta": "Send the invitations"
+      },
       "replies": "Replies",
       "day": "Wedding day"
     },
+    "allDone": {
+      "title": "Your invitations are out",
+      "body": "Follow the replies here as they come in, and prepare your seating plan.",
+      "cta": "Prepare the seating plan"
+    },
+    "toolsTitle": "Your tools",
+    "tools": {
+      "guests": {
+        "title": "Guests",
+        "line": "{total, plural, =0 {Your list is empty} =1 {1 invitation in the list} other {# invitations in the list}}"
+      },
+      "seating": {
+        "title": "Seating plan",
+        "line": "Seat your guests, table by table"
+      },
+      "preview": {
+        "title": "Your invitation",
+        "line": "See what your guests will receive"
+      },
+      "message": {
+        "title": "WhatsApp message",
+        "line": "The text sent with the invitation"
+      },
+      "gallery": {
+        "title": "Photo gallery",
+        "line": "Your guests' photos, all in one place"
+      },
+      "checkin": {
+        "title": "Day-of welcome",
+        "line": "Scan QR codes at the entrance"
+      },
+      "details": {
+        "title": "Date and venue",
+        "line": "Edit the wedding details"
+      }
+    },
+    "eyebrow": "Your next step",
+    "seeInvitation": "See my invitation",
+    "addVenue": "Add the venue",
     "countdown": {
       "before": "days to the wedding",
       "today": "It is today",
@@ -6631,6 +6474,34 @@
       "seating": "Seat confirmed guests, table by table",
       "checkin": "Scan QR codes on the day",
       "gallery": "Your guests' photos"
+    }
+  },
+  "CoupleNav": {
+    "label": "Your wedding navigation",
+    "space": "Couple space",
+    "organise": "Plan",
+    "backOffice": "Back to back office",
+    "signOut": "Sign out",
+    "more": "More",
+    "close": "Close",
+    "items": {
+      "home": "Home",
+      "guests": "Guests",
+      "invitation": "Invitation",
+      "message": "WhatsApp message",
+      "seating": "Seating chart",
+      "checkin": "Wedding day",
+      "gallery": "Gallery",
+      "planning": "Timeline",
+      "vendors": "Vendors",
+      "budget": "Budget",
+      "forfait": "Plan and invoices"
+    },
+    "short": {
+      "home": "Home",
+      "guests": "Guests",
+      "invitation": "Invitation",
+      "seating": "Tables"
     }
   }
 }

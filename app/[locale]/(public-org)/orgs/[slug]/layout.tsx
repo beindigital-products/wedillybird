@@ -77,13 +77,13 @@ export default async function PublicOrgLayout({
               />
             ) : (
               <span
-                className="font-display text-xl italic"
+                className="font-display text-xl"
                 style={{ color: 'var(--brand-primary, var(--color-primary))' }}
               >
                 {org.name}
               </span>
             )}
-            <span className="font-display text-base text-[color:var(--color-ink-700)] italic">
+            <span className="font-display text-base text-[color:var(--color-ink-700)]">
               {org.name}
             </span>
           </Link>
@@ -99,7 +99,7 @@ export default async function PublicOrgLayout({
               {t('poweredBy')} ·{' '}
               <Link
                 href="/"
-                className="font-display normal-case italic underline-offset-4 hover:underline"
+                className="font-display normal-case underline-offset-4 hover:underline"
                 style={{ letterSpacing: 0 }}
               >
                 Wedillybird

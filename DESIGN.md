@@ -20,7 +20,7 @@ Le système a **deux thèmes**. Ne jamais les mélanger sur un même écran.
 
 | Univers | Thème | Où | Ambiance |
 |---|---|---|---|
-| **Mariage éditorial** | **LIGHT** | Landing, auth, onboarding couple, **page d'invitation publique (le WoW)**, RSVP, galerie, pricing, **portail couple marque blanche** | Clair, aéré, chaud, tactile (grain papier), ornements gold, typo Bodoni monumentale |
+| **Mariage éditorial** | **LIGHT** | Landing, auth, onboarding couple, **page d'invitation publique (le WoW)**, RSVP, galerie, pricing, **portail couple marque blanche** | Clair, aéré, chaud, tactile (grain papier), ornements gold, titres Fraunces « soft » (Bodoni réservée à la papeterie d'invitation) |
 | **Linear-grade** | **DARK** (`data-theme="dark"`) | Tout le back-office agence : dashboard pro, CRM, rétroplanning, budget, prestataires, équipe, facturation, analytics, gestion par event | Dense, rigoureux, concentré ; charbon brun-violet (jamais noir pur), accents blush + gold |
 
 Le **portail couple marque blanche** = light éditorial, mais reteinté par la couleur de marque de l'agence (multi-tenant, §3.4).
@@ -125,15 +125,16 @@ Une agence override **`--brand-500`** (sa couleur). Le serveur **contraint la lu
 
 | Rôle | Police | Détails |
 |---|---|---|
-| **Display** (h1, h2, h3, `.font-display`) | **Bodoni Moda** | Didone variable, weights **400/500/600**, **toujours italic**, `letter-spacing: -0.018em`. Signature éditoriale haute en contraste (ADN Vogue Italia). Fallback : Iowan Old Style Italic, Georgia, serif. |
+| **Display** (h1, h2, h3, `.font-display`) | **Fraunces** | Variable (graisse 300-700, taille optique auto), **droite**, axe `SOFT` 100 / `WONK` 0, graisse 540, `letter-spacing: -0.012em`. Cousine du wordmark du logo (empattements doux), lisible en petit et en chiffres. Emphase = couleur primaire, jamais italique. Fallback : Iowan Old Style, Georgia, serif. |
+| **Papeterie** (`--font-stationery`, `.font-stationery`) | **Bodoni Moda Italic** | Réservée à l'invitation (cartes, prénoms, cinématiques, aperçus de carte). Dans `[data-inv-theme]`, `.inv-gate` et `.stationery-scope`, `--font-display` pointe vers elle et les titres repassent en italique. |
 | **Corps / UI** | **Geist Sans** | `font-feature-settings: 'ss01','cv11'`. Tout le texte courant, labels, boutons, tableaux. |
 | **Mono** | **Geist Mono** | Tokens QR, IDs, timestamps, IBAN/numéros de facture. |
 
 Échelle indicative (mobile → desktop, `clamp`) :
-- Display XL (hero invitation) : ~clamp(2.75rem, 6vw, 5rem), Bodoni italic
+- Display XL (hero invitation) : ~clamp(2.75rem, 6vw, 5rem), Bodoni italic (papeterie)
 - H1 : clamp(2rem, 4vw, 3rem) · H2 : clamp(1.5rem, 3vw, 2.25rem) · H3 : 1.25–1.5rem
 - Corps : 1rem (16px) · Small : 0.875rem · Caption : 0.75rem
-Titres = Bodoni italic ; tout le reste = Geist.
+Titres = Fraunces droite « soft » ; papeterie d'invitation = Bodoni italic ; tout le reste = Geist.
 
 ---
 
@@ -228,7 +229,7 @@ initiales). `currencyDivisor` y est **la** table des décimales — XOF est zér
 et TND en millimes, une deuxième copie afficherait un montant faux de deux ordres de
 grandeur.
 
-**Typographie du back-office** : Bodoni italic pour le seul `h1` de page ; titres de
+**Typographie du back-office** : Fraunces pour le seul `h1` de page ; titres de
 section, en-têtes de colonne et micro-libellés en Geist (`0.6875rem`, `tracking-[0.08em]`,
 capitales). Le **mono reste réservé** aux identifiants, montants et horodatages.
 
@@ -264,5 +265,5 @@ camembert** : une part-de-tout se lit en barres triées (`AdminBreakdown`), et u
 ---
 
 ## 12. Do / Don't
-**Do** : ink/ivory chauds, Bodoni italic pour les titres, gold en ornement, halo `shadow-blush` sur le premium, dark dense et rigoureux pour le pro, light aéré pour le couple.
-**Don't** : noir pur (#000) ou blanc pur (#fff) comme texte/fond ; appeler la marque « terracotta » (alias legacy) ; police display autre que Bodoni Moda Italic ; mélanger light et dark sur un même écran ; gold en aplat large ; animations sans fallback reduced-motion.
+**Do** : ink/ivory chauds, Fraunces « soft » pour les titres, gold en ornement, halo `shadow-blush` sur le premium, dark dense et rigoureux pour le pro, light aéré pour le couple.
+**Don't** : noir pur (#000) ou blanc pur (#fff) comme texte/fond ; appeler la marque « terracotta » (alias legacy) ; titres en italique ou police display autre que Fraunces (hors papeterie d'invitation) ; mélanger light et dark sur un même écran ; gold en aplat large ; animations sans fallback reduced-motion.

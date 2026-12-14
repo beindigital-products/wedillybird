@@ -248,7 +248,7 @@ export function SettingsShell({
             {t('settings.eyebrow', { org: org.name })}
           </span>
           <h2
-            className="font-display text-xl text-[color:var(--color-foreground)] italic"
+            className="font-display text-xl text-[color:var(--color-foreground)]"
             style={{ letterSpacing: '-0.018em' }}
           >
             {meta.title}

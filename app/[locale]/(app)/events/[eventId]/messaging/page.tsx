@@ -67,7 +67,7 @@ export default async function MessagingPage({
               {t('messagingEyebrow')}
             </span>
             <h1
-              className="font-display text-balance italic"
+              className="font-display text-balance"
               style={{
                 fontSize: 'clamp(2rem, 4.5vw, 3rem)',
                 lineHeight: 1.05,

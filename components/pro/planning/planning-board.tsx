@@ -1665,7 +1665,7 @@ function FriseView({
       {/* Prochaines échéances */}
       <section className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-lg text-[color:var(--color-foreground)] italic">
+          <h2 className="font-display text-lg text-[color:var(--color-foreground)]">
             {t('frise.upcomingTitle')}
           </h2>
           {eventDate ? (

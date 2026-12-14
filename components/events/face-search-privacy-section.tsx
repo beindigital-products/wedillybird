@@ -241,7 +241,7 @@ function SectionHeader({ title, subtitle }: { title: string; subtitle: string })
   return (
     <div className="flex flex-col gap-1.5">
       <h2
-        className="font-display italic"
+        className="font-display"
         style={{
           fontSize: 'clamp(1.25rem, 1.8vw, 1.5rem)',
           lineHeight: 1.2,

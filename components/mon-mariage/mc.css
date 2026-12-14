@@ -75,7 +75,10 @@
 }
 .mc-wbrand b {
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 0;
   font-size: 19px;
   letter-spacing: -0.02em;
   color: var(--color-ink-900);
@@ -235,7 +238,10 @@
   }
   .mc-side-brand b {
     font-family: var(--font-display);
-    font-style: italic;
+    font-style: normal;
+    font-variation-settings:
+      'SOFT' 100,
+      'WONK' 0;
     font-size: 21px;
     color: var(--color-ink-900);
     letter-spacing: -0.02em;
@@ -322,7 +328,10 @@
     background: var(--brand);
     color: #fff;
     font-family: var(--font-display);
-    font-style: italic;
+    font-style: normal;
+    font-variation-settings:
+      'SOFT' 100,
+      'WONK' 0;
     font-size: 15px;
   }
   .mc-side-mini .nm {
@@ -390,7 +399,10 @@
 }
 .mc-sec-title {
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 0;
   font-size: 23px;
   letter-spacing: -0.02em;
   color: var(--color-ink-900);
@@ -566,7 +578,10 @@
 }
 .mc-hero-names {
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 0;
   font-size: clamp(2.1rem, 8vw, 3.4rem);
   line-height: 1.1;
   letter-spacing: -0.03em;
@@ -643,7 +658,10 @@
 }
 .mc-apx .v {
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 0;
   font-size: clamp(2rem, 7vw, 2.7rem);
   line-height: 0.95;
   color: var(--color-ink-900);
@@ -721,7 +739,10 @@
 }
 .mc-navcard h3 {
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 0;
   font-size: 20px;
   letter-spacing: -0.016em;
   color: var(--color-ink-900);
@@ -769,7 +790,10 @@
 }
 .mc-invmini .prev .nn {
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 0;
   font-size: 12px;
   color: var(--color-ink-900);
   text-align: center;
@@ -803,7 +827,10 @@
 }
 .mc-empty h3 {
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 0;
   font-size: 26px;
   color: var(--color-ink-900);
   margin: 0;
@@ -831,7 +858,10 @@
 }
 .mc-dashhead .names {
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 0;
   font-size: clamp(2rem, 6vw, 2.9rem);
   line-height: 1;
   letter-spacing: -0.028em;
@@ -901,7 +931,10 @@
 }
 .mc-donut-c .v {
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 0;
   font-size: 30px;
   line-height: 1;
   color: var(--color-ink-900);
@@ -1379,7 +1412,10 @@
 }
 .mc-invite-prev .nn {
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 0;
   font-size: 17px;
   line-height: 1.05;
   color: var(--color-ink-900);
@@ -1645,7 +1681,10 @@
 }
 .mc-plan-card .pname {
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 0;
   font-size: 26px;
   letter-spacing: -0.02em;
   color: var(--color-ink-900);
@@ -1662,7 +1701,10 @@
 }
 .mc-plan-price .amt {
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 0;
   font-size: 52px;
   line-height: 0.9;
   color: var(--color-ink-900);
@@ -1772,7 +1814,10 @@
 }
 .mc-active-head .lhs .nm {
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 0;
   font-size: 30px;
   letter-spacing: -0.02em;
   color: var(--color-ink-900);
@@ -1876,7 +1921,10 @@
 .mc-upsell .ub h3,
 .mc-upgrade .ub h3 {
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 0;
   font-size: 21px;
   color: var(--color-ink-900);
   margin: 0;
@@ -1899,7 +1947,10 @@
 .mc-upsell .ua .pr,
 .mc-upgrade .ua .pr {
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 0;
   font-size: 28px;
   color: var(--color-ink-900);
 }
@@ -2136,7 +2187,10 @@
 }
 .mc-pagehead h1 {
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 0;
   font-size: clamp(2rem, 6vw, 2.9rem);
   letter-spacing: -0.026em;
   color: var(--color-ink-900);
@@ -2171,7 +2225,10 @@
 }
 .mc-prog-h .big {
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 0;
   font-size: 38px;
   line-height: 0.9;
   color: var(--color-ink-900);
@@ -2228,7 +2285,10 @@
 }
 .mc-phase-head h2 {
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 0;
   font-size: 21px;
   letter-spacing: -0.018em;
   color: var(--color-ink-900);
@@ -2353,7 +2413,10 @@
 }
 .mc-vstat .v {
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 0;
   font-size: 24px;
   color: var(--color-ink-900);
   line-height: 1;
@@ -2626,7 +2689,10 @@
 }
 .mc-donut-c .v {
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 0;
   font-size: 22px;
   color: var(--color-ink-900);
   line-height: 1.05;
@@ -2928,7 +2994,10 @@
 }
 .mc-modal-head h2 {
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 0;
   font-size: 24px;
   letter-spacing: -0.02em;
   color: var(--color-ink-900);
@@ -3361,7 +3430,10 @@
 }
 .mc-pay-sum .v {
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 0;
   font-size: 24px;
   color: var(--color-ink-900);
 }
@@ -3407,7 +3479,10 @@
 }
 .mc-pool-head h3 {
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 0;
   font-size: 19px;
   color: var(--color-ink-900);
   margin: 0;
@@ -3769,7 +3844,10 @@
 .mc-vit-name {
   margin: 0;
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 0;
   font-weight: 400;
   font-size: 34px;
   line-height: 1.05;

@@ -76,7 +76,7 @@ export default async function ProIntegrationsPage({
             {t('integrationsHeaderEyebrow')}
           </span>
           <h1
-            className="font-display italic"
+            className="font-display"
             style={{
               fontSize: 'clamp(1.9rem, 4vw, 2.75rem)',
               lineHeight: 1.05,

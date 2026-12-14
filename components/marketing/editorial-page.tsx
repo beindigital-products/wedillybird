@@ -22,7 +22,7 @@ export function EditorialPage({ eyebrow, title, lastUpdated, children }: Props) 
           </span>
         )}
         <h1
-          className="font-display text-balance italic"
+          className="font-display text-balance"
           style={{
             fontSize: 'clamp(2rem, 4vw, 3.25rem)',
             lineHeight: 1.05,
@@ -58,7 +58,7 @@ export function EditorialSection({ title, body }: { title: string; body: string 
   return (
     <section className="flex flex-col gap-3">
       <h2
-        className="font-display italic"
+        className="font-display"
         style={{
           fontSize: 'clamp(1.25rem, 1.8vw, 1.625rem)',
           lineHeight: 1.2,

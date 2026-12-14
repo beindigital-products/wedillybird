@@ -80,7 +80,7 @@ function ForfaitsProsShell({
               {t('eyebrow')}
             </span>
             <h1
-              className="font-display text-balance italic"
+              className="font-display text-balance"
               style={{
                 fontSize: 'clamp(2rem, 5vw, 3.5rem)',
                 lineHeight: 1.05,
@@ -114,7 +114,7 @@ function ForfaitsProsShell({
                 ] as const
               ).map(([qKey, aKey]) => (
                 <div key={qKey} className="py-6">
-                  <dt className="font-display text-lg text-[color:var(--color-ink-900)] italic">
+                  <dt className="font-display text-lg text-[color:var(--color-ink-900)]">
                     {t(qKey)}
                   </dt>
                   <dd className="mt-2 text-sm leading-relaxed text-[color:var(--color-ink-500)]">

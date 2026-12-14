@@ -267,7 +267,7 @@ function FeeRow({
 function SectionHead({ title, count }: { title: string; count?: string }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <h2 className="font-display text-lg text-[color:var(--color-foreground)] italic">{title}</h2>
+      <h2 className="font-display text-lg text-[color:var(--color-foreground)]">{title}</h2>
       {count ? (
         <span className="font-mono text-[10px] tracking-[0.16em] text-[color:var(--color-muted-foreground)] uppercase">
           {count}
@@ -759,7 +759,7 @@ function DashboardScreen({
                         onClick={() => onRow(m)}
                         className="cursor-pointer border-b border-[color:var(--color-border)] last:border-0 hover:bg-[color:var(--color-surface-elevated)]"
                       >
-                        <td className="font-display px-4 py-3 text-sm text-[color:var(--color-foreground)] italic">
+                        <td className="font-display px-4 py-3 text-sm text-[color:var(--color-foreground)]">
                           <CoupleName name={m.clientName} />
                         </td>
                         <td className="px-4 py-3 font-mono text-[11px] tracking-[0.08em] text-[color:var(--color-ink-700)] uppercase">
@@ -1130,7 +1130,7 @@ function PlanScreen({
               </span>
               <div className="flex min-w-0 flex-col gap-1.5">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <span className="font-display text-[17px] text-[color:var(--color-foreground)] italic">
+                  <span className="font-display text-[17px] text-[color:var(--color-foreground)]">
                     {m.label}
                   </span>
                   <span className="rounded-full border border-[color:var(--color-gold-300)]/30 bg-[color:var(--color-accent-soft)] px-2 py-0.5 font-mono text-[8px] tracking-[0.14em] text-[color:var(--color-gold-300)] uppercase">
@@ -1180,7 +1180,7 @@ function PlanScreen({
 
       {/* terme localisé */}
       <section className="flex flex-col gap-3.5 rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5">
-        <span className="font-display text-lg text-[color:var(--color-foreground)] italic">
+        <span className="font-display text-lg text-[color:var(--color-foreground)]">
           {t('plan.termTitle')}
         </span>
         <div className="flex flex-wrap gap-2">
@@ -1227,7 +1227,7 @@ function PlanScreen({
 
       {/* prochaine demande */}
       <section className="flex flex-col gap-3.5 rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5">
-        <span className="font-display text-lg text-[color:var(--color-foreground)] italic">
+        <span className="font-display text-lg text-[color:var(--color-foreground)]">
           {t('plan.nextRequestTitle')} · {next ? next.label : t('plan.none')}
         </span>
         {next ? (
@@ -1292,7 +1292,7 @@ function DisputesScreen() {
         <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[color:var(--color-surface-elevated)] text-[color:var(--color-sage-500)]">
           <ShieldCheck className="h-6 w-6" strokeWidth={1.6} aria-hidden />
         </span>
-        <h3 className="font-display text-xl text-[color:var(--color-foreground)] italic">
+        <h3 className="font-display text-xl text-[color:var(--color-foreground)]">
           {t('disputes.emptyTitle')}
         </h3>
         <p className="max-w-md text-[13px] leading-relaxed text-[color:var(--color-muted-foreground)]">
@@ -1348,7 +1348,7 @@ function SettingsScreen({
     <div className="flex max-w-3xl flex-col gap-5">
       {/* mode */}
       <div className="flex flex-col gap-4 rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 sm:p-6">
-        <span className="font-display text-lg text-[color:var(--color-foreground)] italic">
+        <span className="font-display text-lg text-[color:var(--color-foreground)]">
           {t('settings.modeTitle')}
         </span>
         <div
@@ -1415,7 +1415,7 @@ function SettingsScreen({
 
       {/* frais */}
       <div className="flex flex-col gap-3.5 rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 sm:p-6">
-        <span className="font-display text-lg text-[color:var(--color-foreground)] italic">
+        <span className="font-display text-lg text-[color:var(--color-foreground)]">
           {t('settings.feesTitle')}
         </span>
         <FeeBreakdown
@@ -1477,7 +1477,7 @@ function TxDetailSheet({
             <span className="font-mono text-[9px] tracking-[0.18em] text-[color:var(--color-muted-foreground)] uppercase">
               {t('txDetail.eyebrow')} · {TX_TYPE_LABEL[milestoneTypeFor(tx)]}
             </span>
-            <h2 className="font-display text-xl text-[color:var(--color-foreground)] italic">
+            <h2 className="font-display text-xl text-[color:var(--color-foreground)]">
               <CoupleName name={tx.clientName} />
             </h2>
             <div className="flex items-center gap-2.5">
@@ -1641,7 +1641,7 @@ export function PaymentsBoard({
               {t('header.eyebrow')}
             </span>
             <h1
-              className="font-display italic"
+              className="font-display"
               style={{
                 fontSize: 'clamp(1.9rem, 4vw, 2.75rem)',
                 lineHeight: 1.05,

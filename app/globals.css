@@ -134,7 +134,11 @@
   /* ---------- Typo ---------- */
   --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono), ui-monospace, 'SFMono-Regular', monospace;
-  --font-display: var(--font-display), 'Iowan Old Style Italic', Georgia, serif;
+  /* Titres : Fraunces droite « soft » (cousine du wordmark du logo, lisible).
+     Papeterie : Bodoni Moda italique, réservée à l'invitation (cartes,
+     prénoms, cinématiques) — remappée sur --font-display dans ce périmètre. */
+  --font-display: var(--font-fraunces), 'Iowan Old Style', Georgia, serif;
+  --font-stationery: var(--font-bodoni), 'Iowan Old Style Italic', Georgia, serif;
   --font-serif: var(--font-display);
 
   /* ---------- Rayons ---------- */
@@ -262,8 +266,38 @@ h2,
 h3,
 .font-display {
   font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 540;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 0;
+  letter-spacing: -0.012em;
+}
+
+/* Emphase dans un titre : couleur de marque plutôt qu'italique. */
+:is(h1, h2, h3, .font-display) em {
+  font-style: normal;
+  color: var(--color-primary);
+}
+
+/* Périmètre papeterie (invitation, portail, cinématiques, aperçus de carte) :
+   les titres reprennent la police de la papeterie, en italique. Les thèmes
+   cormorant / playfair surchargent --font-stationery sur [data-suite]. */
+[data-inv-theme],
+.inv-gate,
+.stationery-scope {
+  --font-display: var(--font-stationery);
+}
+:is([data-inv-theme], .inv-gate, .stationery-scope) :is(h1, h2, h3, .font-display),
+.font-stationery {
   font-style: italic;
+  font-weight: inherit;
+  font-variation-settings: normal;
   letter-spacing: -0.018em;
+}
+:is([data-inv-theme], .inv-gate, .stationery-scope) :is(h1, h2, h3, .font-display) em {
+  font-style: italic;
+  color: inherit;
 }
 
 /* ---------- Animations keyframes ---------- */

@@ -11,23 +11,10 @@ import { cn } from '@/lib/cn';
 import { analytics } from '@/lib/analytics/posthog-client';
 import { useSignedIn } from '@/lib/auth/use-signed-in';
 
-type NavItem = {
-  href: string;
-  labelKey:
-    | 'journey'
-    | 'universes'
-    | 'features'
-    | 'pricing'
-    | 'pricingPros'
-    | 'faq'
-    | 'pros'
-    | 'couples';
-};
+type NavItem = { href: string; labelKey: 'features' | 'pricing' | 'faq' | 'pros' | 'couples' };
 
 const LANDING_ITEMS: ReadonlyArray<NavItem> = [
-  { href: '/#journey', labelKey: 'journey' },
-  { href: '/#universes', labelKey: 'universes' },
-  { href: '/#pricing-pros', labelKey: 'pricingPros' },
+  { href: '/#features', labelKey: 'features' },
   { href: '/#pricing', labelKey: 'pricing' },
   { href: '/#faq', labelKey: 'faq' },
   { href: '/pros', labelKey: 'pros' },
@@ -36,9 +23,10 @@ const LANDING_ITEMS: ReadonlyArray<NavItem> = [
 // Menu des pages « pros » : sans lui, le seul accès à « Se connecter » et aux
 // tarifs disparaissait sous 768 px (VIS-016).
 const PROS_ITEMS: ReadonlyArray<NavItem> = [
-  { href: '/forfaits-pros', labelKey: 'pricing' },
+  { href: '/pros#fonctionnalites', labelKey: 'features' },
+  { href: '/pros#tarifs', labelKey: 'pricing' },
+  { href: '/pros#faq', labelKey: 'faq' },
   { href: '/', labelKey: 'couples' },
-  { href: '/faq', labelKey: 'faq' },
 ];
 
 /**
@@ -164,7 +152,7 @@ export function MobileMenu({ variant = 'landing' }: { variant?: 'landing' | 'pro
                 });
                 setOpen(false);
               }}
-              className="focus-ring font-display rounded-2xl px-4 py-4 text-2xl text-[color:var(--color-ink-900)] italic [@media(hover:hover)]:hover:bg-[color:var(--color-ivory-200)]"
+              className="focus-ring font-display rounded-2xl px-4 py-4 text-2xl text-[color:var(--color-ink-900)] [@media(hover:hover)]:hover:bg-[color:var(--color-ivory-200)]"
             >
               {labelFor(item.labelKey)}
             </Link>

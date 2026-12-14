@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Bodoni_Moda, Geist, Geist_Mono } from 'next/font/google';
+import { Bodoni_Moda, Fraunces, Geist, Geist_Mono } from 'next/font/google';
 import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -28,16 +28,25 @@ const geistMono = Geist_Mono({
   display: 'swap',
 });
 
-// Display — Bodoni Moda Italic (Google Fonts, OFL).
-// Didone moderne variable, signature éditoriale "magazine de mode" italienne.
-// Sortie de Fraunces (sur-utilisée par tous les SaaS premium 2024-2026) pour
-// une typographie plus rare, plus tranchante, plus haute en contraste —
-// l'ADN visuel de Vogue Italia, Atelier Isabey, des éditoriaux luxe.
-//
-// Variable axes : weight 400-900 + optical sizing automatique.
-// Fallback Iowan Old Style Italic / Georgia gérés dans globals.css.
+// Display — Fraunces (Google Fonts, OFL), droite, axe SOFT au maximum.
+// Choisie (décembre 2026) parce que les titres en Bodoni italique étaient
+// parfois illisibles : Fraunces « soft » reprend le dessin du wordmark du logo
+// (empattements doux, terminaisons en goutte), garde l'élégance éditoriale et
+// se lit sans effort, y compris en petits titres et en chiffres. Variable :
+// graisse 300-700 + taille optique automatique.
+const fraunces = Fraunces({
+  variable: '--font-fraunces',
+  axes: ['SOFT', 'WONK', 'opsz'],
+  style: ['normal'],
+  subsets: ['latin'],
+  display: 'swap',
+});
+
+// Papeterie — Bodoni Moda Italic. Réservée à l'invitation (cartes, prénoms,
+// cinématiques) : c'est la police « bodoni » de la papeterie choisie par le
+// couple, pas celle de l'interface.
 const bodoniModa = Bodoni_Moda({
-  variable: '--font-display',
+  variable: '--font-bodoni',
   weight: ['400', '500', '600'],
   style: ['italic'],
   subsets: ['latin'],
@@ -127,7 +136,7 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
-      className={`${geistSans.variable} ${geistMono.variable} ${bodoniModa.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} ${bodoniModa.variable} h-full antialiased`}
     >
       <body className="bg-background text-foreground flex min-h-full flex-col font-sans">
         <script

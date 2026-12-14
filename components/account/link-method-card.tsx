@@ -150,7 +150,7 @@ export function LinkMethodCard({ method }: { method: Method }) {
               {tShared('eyebrow')}
             </span>
             <h3
-              className="font-display text-lg italic"
+              className="font-display text-lg"
               style={{ letterSpacing: '-0.018em', lineHeight: 1.2 }}
             >
               {t('title')}
@@ -249,7 +249,7 @@ export function LinkMethodCard({ method }: { method: Method }) {
               <CheckCircle2 className="h-7 w-7" strokeWidth={1.75} />
             </motion.span>
             <p
-              className="font-display text-balance italic"
+              className="font-display text-balance"
               style={{
                 fontSize: 'clamp(1.25rem, 2.2vw, 1.5rem)',
                 lineHeight: 1.2,

@@ -101,7 +101,7 @@ export function SheetHeader({ className, children }: { className?: string; child
 export function SheetTitle({ className, children }: ComponentProps<typeof DialogPrimitive.Title>) {
   return (
     <DialogPrimitive.Title
-      className={cn('font-display text-lg text-[color:var(--color-foreground)] italic', className)}
+      className={cn('font-display text-lg text-[color:var(--color-foreground)]', className)}
     >
       {children}
     </DialogPrimitive.Title>

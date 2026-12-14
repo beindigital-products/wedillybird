@@ -72,7 +72,7 @@ export function DialogFooter({ className, children }: { className?: string; chil
 export function DialogTitle({ className, children }: ComponentProps<typeof DialogPrimitive.Title>) {
   return (
     <DialogPrimitive.Title
-      className={cn('font-display text-xl text-[color:var(--color-foreground)] italic', className)}
+      className={cn('font-display text-xl text-[color:var(--color-foreground)]', className)}
     >
       {children}
     </DialogPrimitive.Title>

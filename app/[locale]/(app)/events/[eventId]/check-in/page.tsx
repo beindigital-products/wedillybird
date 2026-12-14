@@ -46,7 +46,7 @@ export default async function CheckInPage({
             {t('backToEvent')}
           </Link>
           <h1
-            className="font-display text-balance italic"
+            className="font-display text-balance"
             style={{
               fontSize: 'clamp(1.75rem, 3.5vw, 2.5rem)',
               lineHeight: 1.05,

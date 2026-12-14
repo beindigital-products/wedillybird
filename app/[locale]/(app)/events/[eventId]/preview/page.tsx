@@ -155,7 +155,7 @@ export default async function EventPreviewPage({
                 {tInv('youreInvited')}
               </span>
               <h1
-                className="font-display text-balance italic"
+                className="font-display text-balance"
                 style={{
                   fontSize: 'clamp(2.75rem, 7vw, 4.5rem)',
                   lineHeight: 1,
@@ -262,7 +262,7 @@ export default async function EventPreviewPage({
                 {t('previewRsvpEyebrow')}
               </span>
               <p
-                className="font-display text-balance italic"
+                className="font-display text-balance"
                 style={{
                   fontSize: 'clamp(1.125rem, 2vw, 1.375rem)',
                   lineHeight: 1.2,

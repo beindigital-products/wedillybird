@@ -2,7 +2,7 @@
  * « À traiter aujourd'hui » du cockpit agence : la courte liste d'actions qui
  * répond à « par quoi je commence ? ». Pure — testée sans rendu.
  */
-export interface FocusWedding {
+interface FocusWedding {
   _id: string;
   partnerA: string;
   partnerB: string;
@@ -12,7 +12,7 @@ export interface FocusWedding {
 }
 
 /** Ce qu'un mariage attend de l'agence, du plus pressant au plus calme. */
-export type WeddingStep = 'door' | 'publish' | 'guests' | 'follow';
+type WeddingStep = 'door' | 'publish' | 'guests' | 'follow';
 
 export function weddingNextStep(w: FocusWedding): WeddingStep {
   if (w.status === 'active' && w.daysUntil >= 0 && w.daysUntil <= 7) return 'door';
@@ -21,7 +21,7 @@ export function weddingNextStep(w: FocusWedding): WeddingStep {
   return 'follow';
 }
 
-export type FocusItem =
+type FocusItem =
   | { kind: 'overdue'; count: number; href: string }
   | { kind: 'door' | 'publish' | 'guests'; wedding: FocusWedding; href: string }
   | { kind: 'replies'; count: number; href: string };

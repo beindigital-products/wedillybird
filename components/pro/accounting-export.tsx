@@ -38,7 +38,7 @@ export function AccountingExport({ months }: { months: { value: string; label: s
           </span>
           <h3
             id="bl-export-h"
-            className="font-display text-lg text-[color:var(--color-foreground)] italic"
+            className="font-display text-lg text-[color:var(--color-foreground)]"
           >
             {t('accountingExport.title')}
           </h3>

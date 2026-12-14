@@ -87,7 +87,7 @@ export function NotificationsForm({
           <Bell className="h-[18px] w-[18px]" strokeWidth={1.85} aria-hidden />
         </span>
         <div className="flex flex-col">
-          <h2 className="font-display text-lg text-[color:var(--color-foreground)] italic">
+          <h2 className="font-display text-lg text-[color:var(--color-foreground)]">
             {t('notifications.title')}
           </h2>
           <span className="text-xs text-[color:var(--color-muted-foreground)]">
@@ -183,7 +183,7 @@ export function SecurityPanel({ deviceLabel }: { deviceLabel: string }) {
             <ShieldCheck className="h-[18px] w-[18px]" strokeWidth={1.85} aria-hidden />
           </span>
           <div className="flex flex-col">
-            <h2 className="font-display text-lg text-[color:var(--color-foreground)] italic">
+            <h2 className="font-display text-lg text-[color:var(--color-foreground)]">
               {t('security.twoFaTitle')}
             </h2>
             <span className="text-xs text-[color:var(--color-muted-foreground)]">
@@ -215,7 +215,7 @@ export function SecurityPanel({ deviceLabel }: { deviceLabel: string }) {
             <Laptop className="h-[18px] w-[18px]" strokeWidth={1.85} aria-hidden />
           </span>
           <div className="flex flex-col">
-            <h2 className="font-display text-lg text-[color:var(--color-foreground)] italic">
+            <h2 className="font-display text-lg text-[color:var(--color-foreground)]">
               {t('security.sessionsTitle')}
             </h2>
             <span className="text-xs text-[color:var(--color-muted-foreground)]">
@@ -248,7 +248,7 @@ export function SecurityPanel({ deviceLabel }: { deviceLabel: string }) {
             <ScrollText className="h-[18px] w-[18px]" strokeWidth={1.85} aria-hidden />
           </span>
           <div className="flex flex-col">
-            <h2 className="font-display text-lg text-[color:var(--color-foreground)] italic">
+            <h2 className="font-display text-lg text-[color:var(--color-foreground)]">
               {t('security.journalTitle')}
             </h2>
             <span className="text-xs text-[color:var(--color-muted-foreground)]">

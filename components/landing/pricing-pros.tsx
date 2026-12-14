@@ -128,7 +128,7 @@ export function LandingPricingPros({
           >
             <motion.h2
               variants={scrollReveal}
-              className="font-display text-balance italic"
+              className="font-display text-balance"
               style={{
                 fontSize: 'clamp(2rem, 5vw, 3.5rem)',
                 lineHeight: 1.05,
@@ -184,7 +184,7 @@ export function LandingPricingPros({
 
                 <div className="flex flex-col gap-1.5">
                   <h3
-                    className="font-display text-2xl italic sm:text-3xl"
+                    className="font-display text-2xl sm:text-3xl"
                     style={{ letterSpacing: '-0.022em', lineHeight: 1.05 }}
                   >
                     {tPlans(`pro.offers.${id}.title` as Parameters<typeof tPlans>[0])}
@@ -200,7 +200,7 @@ export function LandingPricingPros({
                       className="font-display tabular-nums"
                       style={{
                         fontSize: priceFontSizeClamp(price, 'card-compact'),
-                        fontStyle: 'italic',
+                        fontStyle: 'normal',
                         fontWeight: 300,
                         letterSpacing: '-0.025em',
                         lineHeight: 1,

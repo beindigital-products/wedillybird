@@ -4,7 +4,7 @@ import type { CoupleNavProps } from '@/components/couple/couple-nav';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Jours entiers entre maintenant et la date du mariage (négatif = passé). */
-export function daysUntil(eventDate: number, now: number): number {
+function daysUntil(eventDate: number, now: number): number {
   return Math.ceil((eventDate - now) / DAY_MS);
 }
 

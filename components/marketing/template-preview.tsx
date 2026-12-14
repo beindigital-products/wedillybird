@@ -147,7 +147,7 @@ export function TemplatePreview({
       <span aria-hidden className="relative block h-px w-10" style={{ background: theme.accent }} />
       <span
         aria-hidden
-        className="font-display relative text-[1.65rem] leading-[1.05] italic"
+        className="font-stationery relative text-[1.65rem] leading-[1.05] italic"
         style={{ letterSpacing: '-0.02em' }}
       >
         {names}
@@ -162,7 +162,7 @@ export function TemplatePreview({
       </span>
       <span
         aria-hidden
-        className="font-display relative mt-1 flex h-7 w-7 items-center justify-center rounded-full text-[0.8rem] italic"
+        className="font-stationery relative mt-1 flex h-7 w-7 items-center justify-center rounded-full text-[0.8rem] italic"
         style={{ background: theme.accent, color: theme.sealInk }}
       >
         W

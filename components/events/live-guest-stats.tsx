@@ -16,94 +16,106 @@ interface Props {
   maxGuests: number;
 }
 
+const TONES = {
+  attending: 'var(--color-sage-500)',
+  maybe: 'var(--color-gold-500)',
+  declined: 'var(--color-blush-400)',
+  pending: 'var(--color-ivory-200)',
+} as const;
+
+type Segment = keyof typeof TONES;
+const ORDER: readonly Segment[] = ['attending', 'maybe', 'declined', 'pending'];
+
+/**
+ * Réponses en temps réel : un anneau (confirmés / peut-être / déclinés / en
+ * attente) avec le nombre de confirmés au centre, et la légende chiffrée à
+ * côté. Se met à jour seul (`useQuery`) quand un invité répond.
+ */
 export function LiveGuestStats({ eventId, initialCounts, maxGuests }: Props) {
   const t = useTranslations('EventStats');
   const live = useQuery(clientApi.countGuestsByEvent, { eventId });
   const counts = live ?? initialCounts;
 
-  const answered = counts.attending + counts.declined + counts.maybe;
-  const rate = counts.total > 0 ? Math.round((answered / counts.total) * 100) : 0;
-  const segments = [
-    { key: 'attending', value: counts.attending, color: 'var(--color-sage-500)' },
-    { key: 'maybe', value: counts.maybe, color: 'var(--color-champagne-500)' },
-    { key: 'pending', value: counts.pending, color: 'var(--color-ivory-200)' },
-    { key: 'declined', value: counts.declined, color: 'var(--color-blush-400)' },
-  ] as const;
+  const total = Math.max(0, counts.attending + counts.maybe + counts.declined + counts.pending);
+  const R = 52;
+  const C = 2 * Math.PI * R;
+  const arcs = ORDER.map((key, i) => {
+    const before = ORDER.slice(0, i).reduce((sum, k) => sum + counts[k], 0);
+    const len = total === 0 ? 0 : (counts[key] / total) * C;
+    const offset = total === 0 ? 0 : (before / total) * C;
+    return { key, len, offset };
+  });
 
   return (
     <section
-      className="flex flex-col gap-6 rounded-3xl border border-[color:var(--color-border)] bg-white p-6 shadow-[var(--shadow-soft)] sm:p-7"
+      className="flex flex-col gap-6 rounded-3xl border border-[color:var(--color-border)] bg-white p-6 shadow-[var(--shadow-soft)] sm:p-8"
       data-testid="live-guest-stats"
     >
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <span className="inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.32em] text-[color:var(--color-ink-500)] uppercase">
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[color:var(--color-sage-500)] opacity-60 motion-reduce:hidden" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[color:var(--color-sage-500)]" />
-            </span>
-            {t('liveEyebrow')}
-          </span>
-          <h2 className="font-display text-2xl text-[color:var(--color-ink-900)] italic">
-            {t('liveTitle')}
-          </h2>
-        </div>
-        <span className="rounded-full bg-[color:var(--color-ivory-100)] px-3 py-1.5 font-mono text-[11px] text-[color:var(--color-ink-700)] tabular-nums">
-          {counts.total} / {maxGuests}
-        </span>
-      </div>
-
-      <div className="flex items-end gap-4">
-        <span
-          className="font-display text-[color:var(--color-ink-900)] italic tabular-nums"
-          style={{ fontSize: 'clamp(3.25rem, 7vw, 4.5rem)', lineHeight: 0.85 }}
+      <div className="flex items-baseline justify-between gap-3">
+        <h2
+          className="font-display text-[color:var(--color-ink-900)]"
+          style={{ fontSize: 'clamp(1.35rem, 2vw, 1.65rem)', lineHeight: 1.15 }}
         >
-          {counts.attending}
-        </span>
-        <span className="pb-1 text-sm leading-snug text-[color:var(--color-ink-500)]">
-          {t('attendingOf', { total: counts.total })}
-          <br />
-          {t('responseRate', { rate })}
+          {t('liveTitle')}
+        </h2>
+        <span className="text-sm text-[color:var(--color-ink-500)] tabular-nums">
+          {t('capacity', { total: counts.total, max: maxGuests })}
         </span>
       </div>
 
-      <div
-        className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full bg-[color:var(--color-ivory-100)]"
-        aria-hidden
-      >
-        {counts.total > 0
-          ? segments.map((seg) =>
-              seg.value > 0 ? (
-                <span
-                  key={seg.key}
-                  className="h-full transition-[flex-grow] duration-500"
-                  style={{ flexGrow: seg.value, background: seg.color }}
+      <div className="flex flex-col items-center gap-6 sm:flex-row sm:gap-10">
+        <div className="relative h-40 w-40 flex-shrink-0">
+          <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" aria-hidden>
+            <circle cx="60" cy="60" r={R} fill="none" stroke={TONES.pending} strokeWidth="10" />
+            {arcs.map((a) =>
+              a.len > 0 && a.key !== 'pending' ? (
+                <circle
+                  key={a.key}
+                  cx="60"
+                  cy="60"
+                  r={R}
+                  fill="none"
+                  stroke={TONES[a.key]}
+                  strokeWidth="10"
+                  strokeDasharray={`${a.len} ${C - a.len}`}
+                  strokeDashoffset={-a.offset}
+                  className="transition-[stroke-dasharray,stroke-dashoffset] duration-700 ease-out motion-reduce:transition-none"
                 />
               ) : null,
-            )
-          : null}
+            )}
+          </svg>
+          <div className="absolute inset-0 flex flex-col items-center justify-center">
+            <span className="font-display text-4xl leading-none text-[color:var(--color-ink-900)] tabular-nums">
+              {counts.attending}
+            </span>
+            <span className="mt-1 text-xs text-[color:var(--color-ink-500)]">
+              {t('attendingShort', { count: counts.attending })}
+            </span>
+          </div>
+        </div>
+
+        <dl className="grid w-full grid-cols-2 gap-x-6 gap-y-4">
+          {ORDER.map((key) => (
+            <div key={key} className="flex items-start gap-3">
+              <span
+                aria-hidden
+                className="mt-1.5 h-2.5 w-2.5 flex-shrink-0 rounded-full"
+                style={{
+                  background: TONES[key],
+                  boxShadow:
+                    key === 'pending' ? 'inset 0 0 0 1px var(--color-border-strong)' : undefined,
+                }}
+              />
+              <div className="flex flex-col">
+                <dt className="text-sm text-[color:var(--color-ink-500)]">{t(key)}</dt>
+                <dd className="font-display text-2xl leading-tight text-[color:var(--color-ink-900)] tabular-nums">
+                  {counts[key]}
+                </dd>
+              </div>
+            </div>
+          ))}
+        </dl>
       </div>
-
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-4">
-        <Stat label={t('attending')} value={counts.attending} color="var(--color-sage-500)" />
-        <Stat label={t('pending')} value={counts.pending} color="var(--color-ink-300)" />
-        <Stat label={t('maybe')} value={counts.maybe} color="var(--color-champagne-500)" />
-        <Stat label={t('declined')} value={counts.declined} color="var(--color-blush-400)" />
-      </dl>
     </section>
-  );
-}
-
-function Stat({ label, value, color }: { label: string; value: number; color: string }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <dt className="inline-flex items-center gap-2 text-xs text-[color:var(--color-ink-500)]">
-        <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: color }} />
-        {label}
-      </dt>
-      <dd className="font-display text-2xl text-[color:var(--color-ink-900)] italic tabular-nums">
-        {value}
-      </dd>
-    </div>
   );
 }

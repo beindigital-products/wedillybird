@@ -120,9 +120,7 @@ export function BillingDialog({
             <span className="font-mono text-[9px] tracking-[0.18em] text-[color:var(--color-muted-foreground)] uppercase">
               {eyebrow}
             </span>
-            <h2 className="font-display text-lg text-[color:var(--color-foreground)] italic">
-              {title}
-            </h2>
+            <h2 className="font-display text-lg text-[color:var(--color-foreground)]">{title}</h2>
           </div>
           <button
             type="button"

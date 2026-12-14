@@ -711,7 +711,7 @@ function InviteCard({
       data-testid="invite-form"
     >
       <div className="flex items-center justify-between">
-        <h2 className="font-display text-base text-[color:var(--color-foreground)] italic">
+        <h2 className="font-display text-base text-[color:var(--color-foreground)]">
           {t('team.inviteMember')}
         </h2>
         <span className="inline-flex rounded-lg border border-[color:var(--color-border)] p-0.5">
@@ -819,7 +819,7 @@ function RolesTab({ counts }: { counts: MemberItem[] }) {
               >
                 <Icon className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden />
               </span>
-              <span className="font-display text-lg text-[color:var(--color-foreground)] italic">
+              <span className="font-display text-lg text-[color:var(--color-foreground)]">
                 {ROLE_LABEL[r]}
               </span>
               <span className="font-mono text-[9px] tracking-[0.14em] text-[color:var(--color-muted-foreground)] uppercase">
@@ -839,7 +839,7 @@ function RolesTab({ counts }: { counts: MemberItem[] }) {
 
       {/* Permission matrix */}
       <div className="flex items-baseline gap-2.5">
-        <h2 className="font-display text-xl text-[color:var(--color-foreground)] italic">
+        <h2 className="font-display text-xl text-[color:var(--color-foreground)]">
           {t('team.permissionMatrix')}
         </h2>
         <span className="font-mono text-[10px] tracking-[0.16em] text-[color:var(--color-muted-foreground)] uppercase">

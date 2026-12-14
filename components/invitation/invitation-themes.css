@@ -77,10 +77,10 @@
   --st-deckle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600' preserveAspectRatio='none'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.35' numOctaves='2' seed='7'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='4'/%3E%3C/filter%3E%3Crect x='2' y='2' width='596' height='596' fill='%23000' filter='url(%23d)'/%3E%3C/svg%3E");
 }
 [data-suite][data-type='cormorant'] {
-  --font-display: var(--font-st-cormorant), Georgia, serif;
+  --font-stationery: var(--font-st-cormorant), Georgia, serif;
 }
 [data-suite][data-type='playfair'] {
-  --font-display: var(--font-st-playfair), Georgia, serif;
+  --font-stationery: var(--font-st-playfair), Georgia, serif;
 }
 
 /* Nappe de lin : trame fine + lumière rasante venue d'en haut à gauche. */

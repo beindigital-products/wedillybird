@@ -274,9 +274,7 @@ export function ProSidebarShell({
               />
               {!collapsed ? (
                 <span className="flex min-w-0 flex-col">
-                  <span className="font-display truncate text-lg leading-tight italic">
-                    {org.name}
-                  </span>
+                  <span className="font-display truncate text-lg leading-tight">{org.name}</span>
                   <span className="font-mono text-[9px] tracking-[0.18em] text-[color:var(--color-muted-foreground)] uppercase">
                     {tier
                       ? t('sidebar.planLabel', { tier: TIER_LABEL[tier] })

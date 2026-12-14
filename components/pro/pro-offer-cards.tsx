@@ -47,7 +47,7 @@ export function ProOfferCards({
           {t('eyebrow')}
         </span>
         <h2
-          className="font-display italic"
+          className="font-display"
           style={{ fontSize: 'clamp(1.25rem, 2vw, 1.6rem)', letterSpacing: '-0.02em' }}
         >
           {t('title')}
@@ -159,7 +159,7 @@ function OfferCard({
       }}
     >
       <div className="flex items-center justify-between gap-2">
-        <h3 className="font-display text-lg italic" style={{ letterSpacing: '-0.018em' }}>
+        <h3 className="font-display text-lg" style={{ letterSpacing: '-0.018em' }}>
           {title}
         </h3>
         {badge ? (
@@ -169,7 +169,7 @@ function OfferCard({
         ) : null}
       </div>
       <div className="flex flex-col gap-0.5">
-        <span className="font-display text-3xl italic tabular-nums">{price}</span>
+        <span className="font-display text-3xl tabular-nums">{price}</span>
         <span className="text-xs text-[color:var(--color-muted-foreground)]">{note}</span>
       </div>
       <ul className="flex flex-1 flex-col gap-2 text-sm">

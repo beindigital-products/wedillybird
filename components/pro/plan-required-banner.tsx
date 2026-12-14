@@ -31,7 +31,7 @@ export function PlanRequiredBanner({ feature }: { feature?: string }) {
         </span>
         <div className="flex flex-col gap-1">
           <h2
-            className="font-display text-lg text-[color:var(--color-foreground)] italic"
+            className="font-display text-lg text-[color:var(--color-foreground)]"
             style={{ letterSpacing: '-0.018em' }}
           >
             Choisissez un forfait pour activer votre agence

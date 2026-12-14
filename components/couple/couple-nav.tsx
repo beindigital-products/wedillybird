@@ -158,7 +158,7 @@ export function CoupleSidebar({
           <Mark size={30} />
         </span>
         <span className="flex min-w-0 flex-col">
-          <b className="font-display text-[21px] leading-none font-normal tracking-tight text-[color:var(--color-ink-900)] italic">
+          <b className="font-display text-[21px] leading-none font-normal tracking-tight text-[color:var(--color-ink-900)]">
             wedillybird
           </b>
           <span className="mt-1 font-mono text-[8.5px] tracking-[0.18em] text-[color:var(--color-ink-500)] uppercase">
@@ -193,7 +193,7 @@ export function CoupleSidebar({
         <div className="mt-2 flex items-center gap-3 rounded-xl px-3 py-2">
           <span className="flex min-w-0 flex-1 flex-col">
             {coupleLabel ? (
-              <span className="font-display truncate text-base text-[color:var(--color-ink-900)] italic">
+              <span className="font-display truncate text-base text-[color:var(--color-ink-900)]">
                 {coupleLabel}
               </span>
             ) : null}
@@ -264,7 +264,7 @@ export function CoupleTabbar({ eventId, managedByAgency = false, onOrganise }: C
             className="animate-slide-up absolute inset-x-0 bottom-0 rounded-t-3xl border-t border-[color:var(--color-border)] bg-[color:var(--color-ivory-50)] px-5 pt-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] shadow-[var(--shadow-popover)]"
           >
             <div className="mb-3 flex items-center justify-between">
-              <span className="font-display text-xl text-[color:var(--color-ink-900)] italic">
+              <span className="font-display text-xl text-[color:var(--color-ink-900)]">
                 {t('more')}
               </span>
               <button
