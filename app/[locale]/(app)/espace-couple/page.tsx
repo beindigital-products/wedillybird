@@ -40,7 +40,7 @@ export default async function CoupleSpacePage({ params }: { params: Promise<{ lo
             {t('eyebrow')}
           </span>
           <h1
-            className="font-display italic"
+            className="font-display"
             style={{
               fontSize: 'clamp(1.9rem, 4vw, 2.75rem)',
               lineHeight: 1.05,
@@ -69,7 +69,7 @@ export default async function CoupleSpacePage({ params }: { params: Promise<{ lo
                   href={`/espace-couple/${w._id}`}
                   className="focus-ring group flex flex-col gap-3 rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 transition-colors hover:border-[color:var(--color-blush-400)]"
                 >
-                  <span className="font-display text-2xl text-[color:var(--color-ink-900)] italic">
+                  <span className="font-display text-2xl text-[color:var(--color-ink-900)]">
                     {w.coupleNames.partnerA} &amp; {w.coupleNames.partnerB}
                   </span>
                   <span className="inline-flex items-center gap-1.5 text-sm text-[color:var(--color-ink-500)]">

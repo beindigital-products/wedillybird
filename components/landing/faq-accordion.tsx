@@ -48,7 +48,7 @@ export function LandingFaqAccordion({ showHeader = true }: { showHeader?: boolea
           </motion.span>
           <motion.h2
             variants={scrollReveal}
-            className="font-display text-balance italic"
+            className="font-display text-balance"
             style={{
               fontSize: 'clamp(2rem, 5vw, 3.5rem)',
               lineHeight: 1.05,

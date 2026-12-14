@@ -158,7 +158,7 @@
 .rv-name {
   display: block;
   max-width: 330px;
-  font-family: var(--font-display);
+  font-family: var(--font-stationery);
   font-style: italic;
   font-weight: 500;
   font-size: 43px;
@@ -203,7 +203,7 @@
   stroke-dashoffset: 0;
 }
 .rv-swirl text {
-  font-family: var(--font-display);
+  font-family: var(--font-stationery);
   font-style: italic;
   font-size: 15px;
   fill: var(--c-sand-ink);
@@ -506,7 +506,7 @@
   box-shadow:
     3px 5px 8px oklch(55% 0.05 66 / 0.45),
     inset 0 -4px 7px oklch(52% 0.02 80 / 0.4);
-  font-family: var(--font-display);
+  font-family: var(--font-stationery);
   font-style: italic;
   font-weight: 500;
   font-size: 20px;

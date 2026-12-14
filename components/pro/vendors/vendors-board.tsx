@@ -350,7 +350,7 @@ export function VendorsBoard({
               : t('header.eyebrow', { count: vendors.length })}
           </span>
           <h1
-            className="font-display italic"
+            className="font-display"
             style={{
               fontSize: 'clamp(1.9rem, 4vw, 2.75rem)',
               lineHeight: 1.05,
@@ -542,11 +542,11 @@ export function VendorsBoard({
                   <div className="flex items-start gap-3">
                     <VendorAvatar name={v.name} />
                     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <h3 className="font-display truncate text-lg text-[color:var(--color-foreground)] italic">
+                      <h3 className="font-display truncate text-lg text-[color:var(--color-foreground)]">
                         <button
                           type="button"
                           onClick={() => setDetailVendor(v)}
-                          className="focus-ring max-w-full truncate text-left italic after:absolute after:inset-0"
+                          className="focus-ring max-w-full truncate text-left after:absolute after:inset-0"
                         >
                           {v.name}
                         </button>
@@ -794,7 +794,7 @@ export function VendorsBoard({
               <div className="flex items-start gap-3">
                 <VendorAvatar name={detailVendor.name} size={56} />
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <h2 className="font-display text-xl text-[color:var(--color-foreground)] italic">
+                  <h2 className="font-display text-xl text-[color:var(--color-foreground)]">
                     {detailVendor.name}
                   </h2>
                   <span className="flex items-center gap-2">

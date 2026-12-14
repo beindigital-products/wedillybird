@@ -49,7 +49,7 @@ export default async function SeatingPage({
             {t('backToEvent')}
           </Link>
           <h1
-            className="font-display text-balance italic"
+            className="font-display text-balance"
             style={{
               fontSize: 'clamp(2rem, 4.5vw, 3rem)',
               lineHeight: 1.05,
@@ -71,7 +71,7 @@ export default async function SeatingPage({
             <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[color:var(--color-surface)] text-[color:var(--color-accent)]">
               <Lock className="h-6 w-6" strokeWidth={1.75} aria-hidden />
             </span>
-            <h2 className="font-display text-2xl text-[color:var(--color-ink-900)] italic">
+            <h2 className="font-display text-2xl text-[color:var(--color-ink-900)]">
               {t('upsellTitle')}
             </h2>
             <p className="max-w-md text-sm leading-relaxed text-[color:var(--color-ink-500)]">

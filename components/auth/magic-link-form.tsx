@@ -96,7 +96,7 @@ export function MagicLinkForm({ next = null }: { next?: string | null }) {
             {t('magicLinkSentEyebrow')}
           </p>
           <p
-            className="font-display text-balance italic"
+            className="font-display text-balance"
             style={{
               fontSize: 'clamp(1.25rem, 2.2vw, 1.5rem)',
               lineHeight: 1.2,

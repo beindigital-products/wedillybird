@@ -75,7 +75,7 @@ export function DashboardEventsList({ events }: { events: ReadonlyArray<Event> }
 
               {/* Couple name */}
               <h3
-                className="font-display text-balance italic"
+                className="font-display text-balance"
                 style={{
                   fontSize: 'clamp(1.5rem, 2.4vw, 1.875rem)',
                   lineHeight: 1.1,

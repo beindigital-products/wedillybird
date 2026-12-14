@@ -19,6 +19,8 @@ const eslintConfig = defineConfig([
     'infra/node_modules/**',
     // Convex codegen (auto-regenerated, not maintained by hand).
     'convex/_generated/**',
+    // Copies locales du dépôt créées par les outils de développement.
+    '.claude/**',
     // Espace de travail local (gitignored) : prototypes design, scripts jetables.
     '.context/**',
     // Bibliothèque tierce minifiée servie telle quelle (compression photo).

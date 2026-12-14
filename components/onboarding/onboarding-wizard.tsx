@@ -299,7 +299,7 @@ export function OnboardingWizard({
           >
             <header className="flex flex-col gap-3">
               <h2
-                className="font-display italic"
+                className="font-display"
                 style={{
                   fontSize: 'clamp(1.75rem, 2.8vw, 2.25rem)',
                   lineHeight: 1.05,
@@ -404,7 +404,7 @@ export function OnboardingWizard({
                 <ShieldCheck className="h-5 w-5" strokeWidth={1.75} aria-hidden />
               </span>
               <h2
-                className="font-display italic"
+                className="font-display"
                 style={{
                   fontSize: 'clamp(1.75rem, 2.8vw, 2.25rem)',
                   lineHeight: 1.05,
@@ -511,7 +511,7 @@ export function OnboardingWizard({
           >
             <header className="flex flex-col gap-3">
               <h2
-                className="font-display italic"
+                className="font-display"
                 style={{
                   fontSize: 'clamp(1.75rem, 2.8vw, 2.25rem)',
                   lineHeight: 1.05,

@@ -101,13 +101,11 @@ function AdminSidebar({ current, adminName }: { current: AdminSection; adminName
         >
           <span
             aria-hidden
-            className="font-display flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-sm leading-none text-[color:var(--color-primary)] italic"
+            className="font-display flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[color:var(--color-primary-soft)] text-sm leading-none text-[color:var(--color-primary)]"
           >
             W
           </span>
-          <span className="font-display truncate text-base tracking-tight italic">
-            {t('shell.brand')}
-          </span>
+          <span className="font-display truncate text-base tracking-tight">{t('shell.brand')}</span>
         </Link>
         <SidebarToggle
           label={t('shell.toggleNav')}

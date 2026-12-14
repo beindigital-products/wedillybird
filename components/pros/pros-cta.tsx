@@ -51,7 +51,7 @@ export function ProsCta() {
         </div>
 
         <h2
-          className="font-display mx-auto max-w-3xl text-balance italic"
+          className="font-display mx-auto max-w-3xl text-balance"
           style={{
             fontSize: 'clamp(2.25rem, 5.5vw, 4rem)',
             lineHeight: 1.02,
@@ -65,13 +65,11 @@ export function ProsCta() {
           {t('cta.subtitle')}
         </p>
         <Link
-          href={'/sign-up?plan=business&billing=monthly' as never}
+          href="/contact"
           onClick={() =>
             analytics.ctaClicked({
               source: 'pros_cta',
-              destination: '/sign-up',
-              plan: 'business',
-              billing: 'monthly',
+              destination: '/contact',
               audience: 'pro',
             })
           }

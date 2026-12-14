@@ -9,13 +9,13 @@ import type { ReactNode } from 'react';
  * Niveau Motion B (sobre) : fade-in + slide-up à l'entrée, stagger doux entre
  * eyebrow / titre / description / form. Désactivé en prefers-reduced-motion.
  *
- * Eyebrow chapter mono caps + titre Bodoni Moda Italic + description Geist —
+ * Eyebrow chapter mono caps + titre display (Fraunces) + description Geist —
  * cohérent avec la grammaire éditoriale de la landing V4.
  */
 interface Props {
   /** Eyebrow en mono caps tracking large (ex: "ÉTAPE 01 — IDENTITÉ"). Optionnel. */
   eyebrow?: string;
-  /** Titre principal — toujours en Bodoni Moda Italic via font-display. */
+  /** Titre principal — toujours en police display via font-display. */
   title: string;
   /** Description sous-titre (Geist). Optionnelle. */
   description?: string;
@@ -54,7 +54,7 @@ export function AuthCard({ eyebrow, title, description, children, footer }: Prop
           </span>
         )}
         <h1
-          className="font-display text-balance italic"
+          className="font-display text-balance"
           style={{
             fontSize: 'clamp(1.875rem, 3vw, 2.5rem)',
             lineHeight: 1.05,

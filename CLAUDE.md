@@ -38,7 +38,7 @@ Direction « Wedillybird Bloom », **deux univers visuels stricts** :
 - **Light « mariage éditorial »** → couple, invité, public, auth, **page d'invitation publique (= 50 % du WoW, Motion + GSAP)**, portail couple marque blanche. Palette claire blush / champagne / ivoire, accents gold ; ambiance papeterie premium (Aesop / Vogue Italia).
 - **Dark « Linear-grade »** → back-office agence (dashboard pro, CRM, budget, prestataires, etc.), activé via `data-theme="dark"`. Dense, rigoureux ; charbon brun-violet + accents blush/gold conservés.
 
-Typo : **Bodoni Moda Italic** (display, h1-h3, toujours italic) + **Geist Sans** (UI) + **Geist Mono** (QR, IDs, IBAN). Palette **OKLCH** Blush/Champagne/Ivory/Sage/Ink (les alias `terracotta` sont legacy, en cours de suppression — **ne pas** décrire la marque comme « terracotta »). Multi-tenant : override `--brand-500`, luminance contrainte 35-65 % (AA). `prefers-reduced-motion` respecté.
+Typo : **Fraunces droite, axe SOFT 100** (display, h1-h3, jamais italique ; décision fondateur 2026-12-13 : les titres Bodoni italique étaient parfois illisibles ; emphase par la couleur) + **Bodoni Moda Italic** réservée à la papeterie d'invitation (`--font-stationery`, remappée sur `--font-display` dans `[data-inv-theme]`, `.inv-gate`, `.stationery-scope`) + **Geist Sans** (UI) + **Geist Mono** (QR, IDs, IBAN). Palette **OKLCH** Blush/Champagne/Ivory/Sage/Ink (les alias `terracotta` sont legacy, en cours de suppression — **ne pas** décrire la marque comme « terracotta »). Multi-tenant : override `--brand-500`, luminance contrainte 35-65 % (AA). `prefers-reduced-motion` respecté.
 
 Toute proposition de modification UI doit respecter cette direction ou rouvrir le brainstorming.
 

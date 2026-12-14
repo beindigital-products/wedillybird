@@ -8,10 +8,11 @@ import { LandingFooterRich } from '@/components/landing/footer-rich';
 import { MobileMenu } from '@/components/landing/mobile-menu';
 import { HeaderCta } from '@/components/landing/header-cta';
 import { ProsHero } from '@/components/pros/pros-hero';
+import { ProsCoupleView } from '@/components/pros/pros-couple-view';
+import { CinemaRoom } from '@/components/marketing/cinema-room';
+import { RepliesScene } from '@/components/marketing/replies-scene';
 import { ProsJourney } from '@/components/pros/pros-journey';
-import { ProsWedge } from '@/components/pros/pros-wedge';
-import { ProsPillars } from '@/components/pros/pros-pillars';
-import { ProsWhiteLabel } from '@/components/pros/pros-whitelabel';
+import { ProsTour } from '@/components/pros/pros-tour';
 import { ProsPricing } from '@/components/pros/pros-pricing';
 import { ProsFaq } from '@/components/pros/pros-faq';
 import { ProsCta } from '@/components/pros/pros-cta';
@@ -71,6 +72,14 @@ export default async function ProsPage({ params }: { params: Promise<{ locale: s
                 {t(item.labelKey)}
               </a>
             ))}
+            {/* Lien croisé vers la page couples : un couple arrivé ici par
+                erreur retrouve son offre en un clic. */}
+            <Link
+              href="/"
+              className="font-mono text-[10px] tracking-[0.24em] text-[color:var(--color-ink-500)] uppercase transition-colors hover:text-[color:var(--color-ink-900)]"
+            >
+              {t('nav.couples')}
+            </Link>
           </nav>
 
           <div className="flex items-center justify-end gap-2 md:gap-3">
@@ -89,12 +98,10 @@ export default async function ProsPage({ params }: { params: Promise<{ locale: s
               className="hidden sm:inline-flex"
             />
             <HeaderCta
-              href="/sign-up?plan=business&billing=monthly"
+              href="/contact"
               label={t('cta')}
               source="pros_header"
-              destination="/sign-up"
-              plan="business"
-              billing="monthly"
+              destination="/contact"
               audience="pro"
             />
             <div className="md:hidden">
@@ -106,10 +113,11 @@ export default async function ProsPage({ params }: { params: Promise<{ locale: s
 
       <main id="main-content" className="flex-1" tabIndex={-1}>
         <ProsHero />
+        <RepliesScene />
+        <ProsCoupleView />
+        <CinemaRoom audience="pros" />
         <ProsJourney />
-        <ProsWedge />
-        <ProsPillars />
-        <ProsWhiteLabel />
+        <ProsTour />
         <ProsPricing defaultCurrency={defaultCurrency} />
         <ProsFaq />
         <ProsCta />

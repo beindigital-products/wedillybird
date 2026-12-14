@@ -76,7 +76,7 @@ export function CoupleLinkCard({
           <Heart className="h-5 w-5" strokeWidth={1.9} />
         </span>
         <div className="flex flex-col gap-1">
-          <h2 className="font-display text-lg text-[color:var(--color-foreground)] italic">
+          <h2 className="font-display text-lg text-[color:var(--color-foreground)]">
             {t('coupleLink.title')}
           </h2>
           <p className="max-w-prose text-sm text-[color:var(--color-muted-foreground)]">

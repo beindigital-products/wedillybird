@@ -12,8 +12,8 @@ import { inViewOnce, scrollReveal, scrollRevealParent } from '@/lib/motion/prese
  * détail technique : SMS aux US, WhatsApp à l'international, un seul lien qui
  * choisit le bon canal par invité. Inséré après les 4 piliers (features).
  *
- * Style aligné sur features-grid / pricing-pros : eyebrow mono caps, titre
- * Migra italic (font-display), cards blanches arrondies, halo blush au hover,
+ * Style aligné sur product-tour / pricing-pros : eyebrow mono caps, titre
+ * Migra (font-display), cards blanches arrondies, halo blush au hover,
  * reveals Motion via les presets partagés.
  */
 const CHANNELS = [
@@ -46,7 +46,7 @@ export function LandingChannels() {
         >
           <motion.h2
             variants={scrollReveal}
-            className="font-display text-balance italic"
+            className="font-display text-balance"
             style={{
               fontSize: 'clamp(2.25rem, 5vw, 3.75rem)',
               lineHeight: 1.02,

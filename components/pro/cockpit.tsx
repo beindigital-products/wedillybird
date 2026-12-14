@@ -19,6 +19,8 @@ import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
+import { computeTodayFocus } from '@/lib/pro/today-focus';
+import { TodayFocus } from '@/components/pro/today-focus';
 import {
   buildQuotaGauges,
   effectiveProTier,
@@ -88,6 +90,8 @@ export interface CockpitData {
     daysUntil: number;
     rsvpAttending: number;
     rsvpTotal: number;
+    /** Invités sans réponse. */
+    rsvpPending: number;
     status: 'draft' | 'active' | 'archived' | 'cancelled';
   }>;
   pipeline: ReadonlyArray<{
@@ -217,9 +221,20 @@ export async function Cockpit(data: CockpitData) {
     day: 'numeric',
     month: 'long',
   }).format(new Date());
-  const greeting = data.userName
-    ? t('cockpit.greetingWithName', { date: capitalize(today), name: data.userName })
-    : capitalize(today);
+  const tToday = await getTranslations('Pro.main.today');
+  const firstName = data.userName?.trim().split(/\s+/)[0];
+  const greeting = firstName ? tToday('greeting', { name: firstName }) : tToday('greetingNoName');
+  const summary = tToday('summary', {
+    weddings: kpis.activeWeddings,
+    pending: kpis.pendingRsvp,
+    overdue: overdueTasks,
+  });
+  const focus = computeTodayFocus({
+    overdueTasks,
+    draftEvents: kpis.draftEvents,
+    upcoming,
+    deadlines,
+  });
 
   const kpiCards: {
     key: string;
@@ -282,12 +297,12 @@ export async function Cockpit(data: CockpitData) {
       <header className="flex flex-col gap-5">
         <div className="flex flex-col gap-1.5">
           <span className="font-mono text-[10px] tracking-[0.32em] text-[color:var(--color-muted-foreground)] uppercase">
-            {t('cockpit.eyebrow', { org: org.name })}
+            {t('cockpit.eyebrow', { org: org.name })} · {capitalize(today)}
           </span>
           <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
             <div className="flex flex-col gap-1">
               <h1
-                className="font-display text-balance italic"
+                className="font-display text-balance"
                 style={{
                   fontSize: 'clamp(1.9rem, 4vw, 2.75rem)',
                   lineHeight: 1.05,
@@ -295,9 +310,11 @@ export async function Cockpit(data: CockpitData) {
                   color: 'var(--color-foreground)',
                 }}
               >
-                {t('cockpit.heading')}
+                {greeting}
               </h1>
-              <p className="text-sm text-[color:var(--color-muted-foreground)]">{greeting}</p>
+              <p className="max-w-2xl text-base text-pretty text-[color:var(--color-muted-foreground)]">
+                {summary}
+              </p>
             </div>
             <div className="flex flex-shrink-0 flex-wrap items-center gap-2.5">
               {tierHasFeature(tier, 'crmPipeline') ? (
@@ -337,6 +354,9 @@ export async function Cockpit(data: CockpitData) {
         />
       </header>
 
+      {/* À faire maintenant : au plus 3 actions concrètes, cliquables. */}
+      <TodayFocus items={focus} t={tToday} />
+
       {/* KPIs réels (valeur + mini-série + delta) */}
       <section
         aria-label={t('cockpit.kpiSectionAria')}
@@ -355,7 +375,7 @@ export async function Cockpit(data: CockpitData) {
                 {k.label}
               </span>
               <div className="flex flex-wrap items-end justify-between gap-2">
-                <span className="font-mono text-[1.7rem] leading-none font-medium tracking-tight whitespace-nowrap text-[color:var(--color-foreground)] tabular-nums">
+                <span className="font-display text-[1.9rem] leading-none whitespace-nowrap text-[color:var(--color-foreground)] tabular-nums">
                   {k.value}
                 </span>
                 <Sparkline values={k.spark} color={TONE_COLOR[k.tone]} />
@@ -379,7 +399,7 @@ export async function Cockpit(data: CockpitData) {
         <section className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <h2
-              className="font-display text-xl text-[color:var(--color-foreground)] italic"
+              className="font-display text-xl text-[color:var(--color-foreground)]"
               style={{ letterSpacing: '-0.018em' }}
             >
               {t('cockpit.upcomingWeddings')}
@@ -396,7 +416,14 @@ export async function Cockpit(data: CockpitData) {
           ) : (
             <ul className="flex flex-col gap-3">
               {upcoming.map((w) => (
-                <UpcomingRow key={w._id} wedding={w} locale={data.locale} nf={nf} t={t} />
+                <UpcomingRow
+                  key={w._id}
+                  wedding={w}
+                  locale={data.locale}
+                  nf={nf}
+                  t={t}
+                  tToday={tToday}
+                />
               ))}
             </ul>
           )}
@@ -405,7 +432,7 @@ export async function Cockpit(data: CockpitData) {
         {/* Quotas */}
         <section className="flex flex-col gap-4">
           <h2
-            className="font-display text-xl text-[color:var(--color-foreground)] italic"
+            className="font-display text-xl text-[color:var(--color-foreground)]"
             style={{ letterSpacing: '-0.018em' }}
           >
             {t('cockpit.planConsumption')}
@@ -460,7 +487,7 @@ function DeadlinesCard({
   return (
     <section className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5">
       <div className="flex items-center justify-between">
-        <h2 className="font-display text-lg text-[color:var(--color-foreground)] italic">
+        <h2 className="font-display text-lg text-[color:var(--color-foreground)]">
           {t('cockpit.deadlinesTitle')}
         </h2>
         <span
@@ -510,7 +537,7 @@ function DeadlinesCard({
                     {d.title}
                   </span>
                   {d.coupleLabel ? (
-                    <span className="font-display truncate text-xs text-[color:var(--color-muted-foreground)] italic">
+                    <span className="font-display truncate text-xs text-[color:var(--color-muted-foreground)]">
                       {d.coupleLabel}
                     </span>
                   ) : null}
@@ -578,7 +605,7 @@ function PipelineCard({
   return (
     <section className="flex flex-col gap-3.5 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5">
       <div className="flex items-center justify-between">
-        <h2 className="font-display text-lg text-[color:var(--color-foreground)] italic">
+        <h2 className="font-display text-lg text-[color:var(--color-foreground)]">
           {t('cockpit.pipelineTitle')}
         </h2>
         <Link
@@ -666,7 +693,7 @@ function ActivityCard({
 }) {
   return (
     <section className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5">
-      <h2 className="font-display text-lg text-[color:var(--color-foreground)] italic">
+      <h2 className="font-display text-lg text-[color:var(--color-foreground)]">
         {t('cockpit.recentActivity')}
       </h2>
       <ul className="flex flex-col gap-3">
@@ -956,11 +983,13 @@ function UpcomingRow({
   locale,
   nf,
   t,
+  tToday,
 }: {
   wedding: CockpitData['upcoming'][number];
   locale: string;
   nf: Intl.NumberFormat;
   t: T;
+  tToday: Awaited<ReturnType<typeof getTranslations<'Pro.main.today'>>>;
 }) {
   const pill = STATUS_PILL[wedding.status];
   const dateLabel = new Intl.DateTimeFormat(locale, {
@@ -976,59 +1005,81 @@ function UpcomingRow({
     <li>
       <Link
         href={`/events/${wedding._id}` as never}
-        className="focus-ring group flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 transition-colors hover:border-[color:var(--color-border-strong)]"
+        className="focus-ring group flex items-stretch gap-4 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-[color:var(--color-border-strong)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
       >
-        <div className="flex items-start justify-between gap-3">
-          <h3
-            className="font-display italic"
-            style={{
-              fontSize: '1.05rem',
-              letterSpacing: '-0.015em',
-              color: 'var(--color-foreground)',
-            }}
-          >
-            {wedding.partnerA} <span style={{ color: 'var(--color-gold-500)' }}>&amp;</span>{' '}
-            {wedding.partnerB}
-          </h3>
-          <span
-            className="inline-flex flex-shrink-0 items-center rounded-full px-2 py-0.5 font-mono text-[9px] tracking-[0.14em] uppercase"
-            style={{ background: pill.bg, color: pill.fg }}
-          >
-            {t(pill.labelKey as Parameters<typeof t>[0])}
-          </span>
-        </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-[color:var(--color-muted-foreground)]">
-          <span>{dateLabel}</span>
-          {wedding.daysUntil >= 0 ? (
-            <span>{t('cockpit.jUntil', { n: wedding.daysUntil })}</span>
+        {/* Compte à rebours en grand : on lit l'urgence d'un coup d'œil. */}
+        <span
+          className="flex w-16 flex-shrink-0 flex-col items-center justify-center rounded-xl bg-[color:var(--color-surface-elevated)] py-2 text-center"
+          aria-hidden
+        >
+          {wedding.daysUntil > 0 ? (
+            <>
+              <span className="font-display text-2xl leading-none text-[color:var(--color-foreground)] tabular-nums">
+                {nf.format(wedding.daysUntil)}
+              </span>
+              <span className="mt-1 text-[10px] text-[color:var(--color-muted-foreground)]">
+                {tToday('daysShort')}
+              </span>
+            </>
           ) : (
-            <span>{t('cockpit.past')}</span>
-          )}
-          {wedding.venue ? (
-            <span className="inline-flex max-w-[160px] items-center gap-1 truncate">
-              <MapPin className="h-3 w-3 flex-shrink-0" strokeWidth={1.9} aria-hidden />
-              {wedding.venue}
+            <span className="font-display text-sm leading-tight text-[color:var(--color-gold-500)]">
+              {wedding.daysUntil === 0 ? tToday('today') : tToday('past')}
             </span>
-          ) : null}
-          {wedding.rsvpTotal > 0 ? (
-            <span>
-              {t('cockpit.rsvpCount', {
-                attending: nf.format(wedding.rsvpAttending),
-                total: nf.format(wedding.rsvpTotal),
-              })}
-            </span>
-          ) : (
-            <span className="opacity-70">{t('cockpit.noGuests')}</span>
           )}
-        </div>
-        {wedding.rsvpTotal > 0 ? (
-          <div className="h-1 w-full overflow-hidden rounded-full bg-[color:var(--color-surface-elevated)]">
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
+          <div className="flex items-start justify-between gap-3">
+            <h3
+              className="font-display"
+              style={{
+                fontSize: '1.05rem',
+                letterSpacing: '-0.015em',
+                color: 'var(--color-foreground)',
+              }}
+            >
+              {wedding.partnerA} <span style={{ color: 'var(--color-gold-500)' }}>&amp;</span>{' '}
+              {wedding.partnerB}
+            </h3>
             <span
-              className="block h-full rounded-full"
-              style={{ width: `${pct}%`, background: 'var(--color-sage-500)' }}
-            />
+              className="inline-flex flex-shrink-0 items-center rounded-full px-2 py-0.5 font-mono text-[9px] tracking-[0.14em] uppercase"
+              style={{ background: pill.bg, color: pill.fg }}
+            >
+              {t(pill.labelKey as Parameters<typeof t>[0])}
+            </span>
           </div>
-        ) : null}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-[color:var(--color-muted-foreground)]">
+            <span>{dateLabel}</span>
+            {wedding.daysUntil >= 0 ? (
+              <span>{t('cockpit.jUntil', { n: wedding.daysUntil })}</span>
+            ) : (
+              <span>{t('cockpit.past')}</span>
+            )}
+            {wedding.venue ? (
+              <span className="inline-flex max-w-[160px] items-center gap-1 truncate">
+                <MapPin className="h-3 w-3 flex-shrink-0" strokeWidth={1.9} aria-hidden />
+                {wedding.venue}
+              </span>
+            ) : null}
+            {wedding.rsvpTotal > 0 ? (
+              <span>
+                {t('cockpit.rsvpCount', {
+                  attending: nf.format(wedding.rsvpAttending),
+                  total: nf.format(wedding.rsvpTotal),
+                })}
+              </span>
+            ) : (
+              <span className="opacity-70">{t('cockpit.noGuests')}</span>
+            )}
+          </div>
+          {wedding.rsvpTotal > 0 ? (
+            <div className="h-1 w-full overflow-hidden rounded-full bg-[color:var(--color-surface-elevated)]">
+              <span
+                className="block h-full rounded-full"
+                style={{ width: `${pct}%`, background: 'var(--color-sage-500)' }}
+              />
+            </div>
+          ) : null}
+        </div>
       </Link>
     </li>
   );

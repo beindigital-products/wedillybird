@@ -217,7 +217,7 @@ function SmartFile({ contract }: { contract: Contract }) {
   return (
     <div className="rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 sm:p-6">
       <div className="mb-5 flex items-center justify-between gap-3">
-        <span className="font-display text-base text-[color:var(--color-foreground)] italic">
+        <span className="font-display text-base text-[color:var(--color-foreground)]">
           {t('smartFile.title')} · <CoupleName name={contract.clientName} />
         </span>
         <span className="font-mono text-[10px] tracking-[0.06em] text-[color:var(--color-muted-foreground)]">
@@ -325,7 +325,7 @@ function ContractPreview({
       >
         <div className="flex items-center gap-2.5">
           <span
-            className="font-display grid h-8 w-8 place-items-center rounded-lg text-base text-white italic"
+            className="font-display grid h-8 w-8 place-items-center rounded-lg text-base text-white"
             style={{ background: brandColor }}
           >
             {orgName.charAt(0).toUpperCase()}
@@ -356,7 +356,7 @@ function ContractPreview({
         </div>
         {contract.sections.map((s, i) => (
           <div key={i}>
-            <h4 className="font-display mb-1 text-sm italic" style={{ color: brandColor }}>
+            <h4 className="font-display mb-1 text-sm" style={{ color: brandColor }}>
               {i + 1}. {s.title}
             </h4>
             <p className="text-[11px] leading-relaxed text-[oklch(34%_0.02_45)]">
@@ -380,7 +380,7 @@ function SigLine({ label, value }: { label: string; value: string }) {
       <span className="font-mono text-[8px] tracking-[0.1em] text-[oklch(55%_0.02_55)] uppercase">
         {label}
       </span>
-      <span className="font-display flex h-8 items-end border-b border-[oklch(80%_0.02_60)] text-base text-[oklch(28%_0.02_40)] italic">
+      <span className="font-display flex h-8 items-end border-b border-[oklch(80%_0.02_60)] text-base text-[oklch(28%_0.02_40)]">
         {value}
       </span>
     </div>
@@ -484,7 +484,7 @@ export function ContractsBoard({
             {t('eyebrow')}
           </span>
           <h1
-            className="font-display italic"
+            className="font-display"
             style={{
               fontSize: 'clamp(1.9rem, 4vw, 2.75rem)',
               lineHeight: 1.05,
@@ -645,7 +645,7 @@ function ListView({ contracts, onOpen }: { contracts: Contract[]; onOpen: (id: s
                   <td className="px-4 py-3 font-mono text-xs text-[color:var(--color-foreground)]">
                     {c.number}
                   </td>
-                  <td className="font-display px-4 py-3 text-sm text-[color:var(--color-foreground)] italic">
+                  <td className="font-display px-4 py-3 text-sm text-[color:var(--color-foreground)]">
                     <CoupleName name={c.clientName} />
                   </td>
                   <td className="px-4 py-3 text-right font-mono text-xs text-[color:var(--color-foreground)] tabular-nums">
@@ -710,7 +710,7 @@ function TemplatesView({
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-[color:var(--color-blush-500)]/15 text-[color:var(--color-blush-300)]">
               <Stamp className="h-[18px] w-[18px]" strokeWidth={1.7} aria-hidden />
             </span>
-            <span className="font-display text-base text-[color:var(--color-foreground)] italic">
+            <span className="font-display text-base text-[color:var(--color-foreground)]">
               {serviceName(t, svc.id, svc.name)}
             </span>
             <span className="flex-1 text-xs leading-relaxed text-[color:var(--color-muted-foreground)]">
@@ -856,7 +856,7 @@ function BuilderView({
                 <span className="grid h-8 w-8 place-items-center rounded-lg bg-[color:var(--color-blush-500)]/18 text-[color:var(--color-blush-300)]">
                   <Sparkles className="h-4 w-4" strokeWidth={1.9} aria-hidden />
                 </span>
-                <span className="font-display text-[15px] text-[color:var(--color-foreground)] italic">
+                <span className="font-display text-[15px] text-[color:var(--color-foreground)]">
                   {t('builder.assistant')}
                 </span>
                 <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-[color:var(--color-surface-elevated)] px-2 py-0.5 font-mono text-[9px] tracking-[0.08em] text-[color:var(--color-blush-300)] uppercase">
@@ -940,7 +940,7 @@ function BuilderView({
                     <span className="grid h-5 w-5 place-items-center rounded bg-[color:var(--color-blush-500)]/15 font-mono text-[11px] text-[color:var(--color-blush-300)]">
                       {i + 1}
                     </span>
-                    <span className="font-display text-sm text-[color:var(--color-foreground)] italic">
+                    <span className="font-display text-sm text-[color:var(--color-foreground)]">
                       {s.title}
                     </span>
                   </div>
@@ -1056,7 +1056,7 @@ function SigBlock({
       </span>
       <span
         className={cn(
-          'font-display grid h-12 place-items-center rounded-lg text-xl text-[color:var(--color-foreground)] italic',
+          'font-display grid h-12 place-items-center rounded-lg text-xl text-[color:var(--color-foreground)]',
           signed
             ? 'border border-[color:var(--color-sage-500)]'
             : 'border border-dashed border-[color:var(--color-border-strong)]',
@@ -1252,7 +1252,7 @@ function DetailView({
           {/* statut + actions */}
           <div className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5">
             <div className="flex items-center justify-between">
-              <span className="font-display text-base text-[color:var(--color-foreground)] italic">
+              <span className="font-display text-base text-[color:var(--color-foreground)]">
                 {t('detail.statusTitle')}
               </span>
               <StatusPill status={contract.status} />

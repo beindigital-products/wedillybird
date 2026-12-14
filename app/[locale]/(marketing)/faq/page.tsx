@@ -105,7 +105,7 @@ function FaqShell() {
               {tm('eyebrow')}
             </span>
             <h1
-              className="font-display text-balance italic"
+              className="font-display text-balance"
               style={{
                 fontSize: 'clamp(2rem, 5vw, 3.5rem)',
                 lineHeight: 1.05,

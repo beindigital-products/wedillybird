@@ -232,7 +232,7 @@ export function QuotesBoard({
           {t('eyebrow')}
         </span>
         <h1
-          className="font-display italic"
+          className="font-display"
           style={{
             fontSize: 'clamp(1.9rem, 4vw, 2.75rem)',
             lineHeight: 1.05,
@@ -379,7 +379,7 @@ export function QuotesBoard({
                     <td className="px-4 py-3 font-mono text-xs text-[color:var(--color-foreground)]">
                       {d.number}
                     </td>
-                    <td className="font-display px-4 py-3 text-sm text-[color:var(--color-foreground)] italic">
+                    <td className="font-display px-4 py-3 text-sm text-[color:var(--color-foreground)]">
                       <CoupleName name={d.clientName} />
                     </td>
                     {tab === 'quote' ? (
@@ -483,7 +483,7 @@ function Kpi({
         <Icon className="h-3 w-3" strokeWidth={1.9} style={{ color: accent[tone] }} aria-hidden />
         {label}
       </span>
-      <span className="font-display text-2xl text-[color:var(--color-foreground)] italic tabular-nums">
+      <span className="font-display text-2xl text-[color:var(--color-foreground)] tabular-nums">
         {value}
       </span>
     </div>
@@ -738,7 +738,7 @@ function QuoteBuilder({
         <ArrowLeft className="h-4 w-4" strokeWidth={2} aria-hidden />
         {t('back')}
       </button>
-      <h1 className="font-display text-2xl text-[color:var(--color-foreground)] italic">
+      <h1 className="font-display text-2xl text-[color:var(--color-foreground)]">
         {initial
           ? t('builder.editTitle', { number: initial.number })
           : docType === 'quote'
@@ -952,7 +952,7 @@ function QuoteBuilder({
               </b>
             </span>
             <span className="text-right">
-              <span className="font-display block text-base text-[color:var(--color-foreground)] italic">
+              <span className="font-display block text-base text-[color:var(--color-foreground)]">
                 {docType === 'quote' ? t('doc.quote') : t('doc.invoice')}
               </span>
               <span className="block font-mono text-[10px] text-[color:var(--color-muted-foreground)]">
@@ -1006,7 +1006,7 @@ function QuoteBuilder({
           </table>
           <div className="mt-3 flex justify-between border-t border-[color:var(--color-border)] pt-2 text-sm">
             <span className="text-[color:var(--color-muted-foreground)]">{t('builder.total')}</span>
-            <span className="font-display text-[color:var(--color-foreground)] italic">
+            <span className="font-display text-[color:var(--color-foreground)]">
               {formatEurMinor(total)}
             </span>
           </div>
@@ -1083,7 +1083,7 @@ function QuoteDetail({
               <b className="text-[color:var(--color-foreground)]">{t('preview.agencyName')}</b>
             </span>
             <span className="text-right">
-              <span className="font-display block text-lg text-[color:var(--color-foreground)] italic">
+              <span className="font-display block text-lg text-[color:var(--color-foreground)]">
                 {doc.type === 'quote' ? t('doc.quote') : t('doc.invoice')}
               </span>
               <span className="block font-mono text-[11px] text-[color:var(--color-muted-foreground)]">
@@ -1218,7 +1218,7 @@ function QuoteDetail({
         <div className="flex flex-col gap-4">
           <div className="rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5">
             <div className="mb-3 flex items-center justify-between">
-              <span className="font-display text-base text-[color:var(--color-foreground)] italic">
+              <span className="font-display text-base text-[color:var(--color-foreground)]">
                 {t('cols.status')}
               </span>
               <StatusPill type={doc.type} status={doc.status} />

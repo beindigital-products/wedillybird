@@ -74,7 +74,7 @@ export default async function GalleryPage({
             {t('backToEvent')}
           </Link>
           <h1
-            className="font-display text-balance italic"
+            className="font-display text-balance"
             style={{
               fontSize: 'clamp(2rem, 4.5vw, 3rem)',
               lineHeight: 1.05,
@@ -168,7 +168,7 @@ function GalleryGate({
       </span>
       <div className="flex max-w-md flex-col gap-3">
         <h2
-          className="font-display italic"
+          className="font-display"
           style={{
             fontSize: 'clamp(1.5rem, 2.4vw, 2rem)',
             lineHeight: 1.15,

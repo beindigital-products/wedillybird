@@ -34,7 +34,7 @@ export default async function GuestGalleryPage({
         >
           ← {t('backToInvitation')}
         </Link>
-        <h1 className="font-display text-3xl tracking-tight italic">
+        <h1 className="font-display text-3xl tracking-tight">
           {data.event.coupleNames.partnerA} &amp; {data.event.coupleNames.partnerB}
         </h1>
         <p className="text-sm text-[color:var(--color-muted)]">{t('guestUnavailable')}</p>
@@ -55,7 +55,7 @@ export default async function GuestGalleryPage({
         >
           ← {t('backToInvitation')}
         </Link>
-        <h1 className="font-display text-3xl tracking-tight italic">
+        <h1 className="font-display text-3xl tracking-tight">
           {data.event.coupleNames.partnerA} &amp; {data.event.coupleNames.partnerB}
         </h1>
         <p className="text-sm text-[color:var(--color-muted)]">{t('guestHeader')}</p>

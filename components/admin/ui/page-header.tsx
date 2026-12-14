@@ -6,7 +6,7 @@ import { cn } from '@/lib/cn';
  * portaient chacun leur propre `clamp()` inline — les valeurs avaient déjà
  * divergé (2,5 rem sur la vue d'ensemble, 2 rem ailleurs). Une seule échelle ici.
  *
- * Le h1 reste en Bodoni Moda italic : c'est la signature éditoriale de la marque
+ * Le h1 reste en police display (Fraunces) : c'est la signature éditoriale de la marque
  * (DESIGN.md §4), le seul endroit du back-office où elle s'exprime. Tout le reste
  * de l'écran est en Geist, dense et neutre.
  */
@@ -37,7 +37,7 @@ export function AdminPageHeader({
               {eyebrow}
             </p>
           ) : null}
-          <h1 className="font-display text-[clamp(1.5rem,1.1rem+1.6vw,2rem)] leading-[1.15] tracking-[-0.022em] italic">
+          <h1 className="font-display text-[clamp(1.5rem,1.1rem+1.6vw,2rem)] leading-[1.15] tracking-[-0.022em]">
             {title}
           </h1>
           {description ? (

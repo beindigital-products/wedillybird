@@ -58,7 +58,7 @@ export default async function GuidePage({ params }: { params: Promise<{ locale: 
             <span className="mb-4 font-mono text-[11px] tracking-[0.32em] text-[color:var(--color-gold-700)] uppercase">
               {t('guide.eyebrow')}
             </span>
-            <h1 className="font-display text-4xl leading-tight text-[color:var(--color-ink-900)] italic lg:text-5xl">
+            <h1 className="font-display text-4xl leading-tight text-[color:var(--color-ink-900)] lg:text-5xl">
               {t('guide.title')}
             </h1>
             <p className="mt-6 text-lg leading-relaxed text-[color:var(--color-ink-500)]">

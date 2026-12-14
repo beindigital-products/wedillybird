@@ -25,7 +25,7 @@ import { stationeryFontClass } from '@/components/invitation/stationery-fonts';
 import { Icon } from './icons';
 
 const TYPE_FONT: Record<Stationery['type'], string> = {
-  bodoni: 'var(--font-display)',
+  bodoni: 'var(--font-stationery)',
   cormorant: 'var(--font-st-cormorant), Georgia, serif',
   playfair: 'var(--font-st-playfair), Georgia, serif',
 };

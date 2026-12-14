@@ -143,9 +143,7 @@ function Panel({
       {title ? (
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-baseline gap-2.5">
-            <h2 className="font-display text-lg text-[color:var(--color-foreground)] italic">
-              {title}
-            </h2>
+            <h2 className="font-display text-lg text-[color:var(--color-foreground)]">{title}</h2>
             {sub ? (
               <span className="font-mono text-[10px] tracking-[0.14em] text-[color:var(--color-muted-foreground)] uppercase">
                 {sub}
@@ -432,7 +430,7 @@ function EmptyState({
       <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[color:var(--color-surface-elevated)] text-[color:var(--color-blush-300)]">
         <Icon className="h-6 w-6" strokeWidth={1.7} aria-hidden />
       </span>
-      <h3 className="font-display text-lg text-[color:var(--color-foreground)] italic">{title}</h3>
+      <h3 className="font-display text-lg text-[color:var(--color-foreground)]">{title}</h3>
       <p className="max-w-md text-sm text-[color:var(--color-muted-foreground)]">{body}</p>
       {cta ? <div className="mt-1 text-sm">{cta}</div> : null}
     </div>
@@ -538,7 +536,7 @@ function WaPreview({
             <Camera className="h-6 w-6" strokeWidth={1.5} aria-hidden />
           </div>
         ) : null}
-        <div className="font-display mb-1 text-base text-[color:var(--color-foreground)] italic">
+        <div className="font-display mb-1 text-base text-[color:var(--color-foreground)]">
           {t(template.headerKey)}
         </div>
         <p className="text-sm leading-relaxed text-[color:var(--color-foreground)]/90">
@@ -551,7 +549,7 @@ function WaPreview({
           })}
         </p>
         {perso.trim() ? (
-          <p className="mt-2 border-l-2 border-[color:var(--color-gold-500)]/50 pl-2 text-sm text-[color:var(--color-muted-foreground)] italic">
+          <p className="mt-2 border-l-2 border-[color:var(--color-gold-500)]/50 pl-2 text-sm text-[color:var(--color-muted-foreground)]">
             {t('messaging.persoQuote', { text: perso.trim() })}
           </p>
         ) : null}
@@ -1243,9 +1241,7 @@ function ConfirmDialog({
             <span className="font-mono text-[10px] tracking-[0.16em] text-[color:var(--color-muted-foreground)] uppercase">
               {eyebrow}
             </span>
-            <h3 className="font-display text-xl text-[color:var(--color-foreground)] italic">
-              {title}
-            </h3>
+            <h3 className="font-display text-xl text-[color:var(--color-foreground)]">{title}</h3>
           </div>
         </div>
         {children}
@@ -1466,7 +1462,7 @@ export function CheckinTab({ guests, guestTotal }: { guests: HubGuestRow[]; gues
       <div className="flex flex-col gap-5 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 sm:flex-row sm:items-center">
         <ProgressRing value={arrived} total={total} />
         <div className="flex flex-1 flex-col gap-2">
-          <h2 className="font-display text-xl text-[color:var(--color-foreground)] italic">
+          <h2 className="font-display text-xl text-[color:var(--color-foreground)]">
             {t.rich('checkin.arrivedHeading', {
               arrived,
               total,
@@ -1758,7 +1754,7 @@ export function SeatingTab({
           <span className="font-mono text-[10px] tracking-[0.16em] text-[color:var(--color-muted-foreground)] uppercase">
             {t('seating.tablesCount', { count: tables.length })}
           </span>
-          <b className="font-display text-xl text-[color:var(--color-foreground)] italic">
+          <b className="font-display text-xl text-[color:var(--color-foreground)]">
             {t.rich('seating.placedHeading', {
               placed: placedUnits,
               total: totalUnits,
@@ -1835,7 +1831,7 @@ export function SeatingTab({
         {/* non placés */}
         <div className="flex flex-col gap-3 self-start rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4">
           <div className="flex items-center justify-between">
-            <h3 className="font-display text-base text-[color:var(--color-foreground)] italic">
+            <h3 className="font-display text-base text-[color:var(--color-foreground)]">
               {t('seating.unassigned')}
             </h3>
             <span className="font-mono text-[11px] text-[color:var(--color-muted-foreground)] tabular-nums">
@@ -2463,7 +2459,7 @@ export function FactureTab({
           <span className="font-mono text-[10px] tracking-[0.16em] text-[color:var(--color-muted-foreground)] uppercase">
             {t('invoice.eventBilling')}
           </span>
-          <h2 className="font-display text-xl text-[color:var(--color-foreground)] italic">
+          <h2 className="font-display text-xl text-[color:var(--color-foreground)]">
             {data.title}
           </h2>
           <p className="max-w-xl text-sm text-[color:var(--color-muted-foreground)]">{data.desc}</p>

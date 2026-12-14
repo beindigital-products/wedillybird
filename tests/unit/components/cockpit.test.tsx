@@ -67,6 +67,7 @@ const baseData: CockpitData = {
       daysUntil: 99,
       rsvpAttending: 186,
       rsvpTotal: 240,
+      rsvpPending: 30,
       status: 'active',
     },
   ],
@@ -101,9 +102,9 @@ const baseData: CockpitData = {
 describe('Cockpit — rendu agence (Business, abonnement actif)', () => {
   it('rend l’en-tête, les KPIs et les sections', async () => {
     render(await Cockpit(baseData));
-    expect(screen.getByText('Tableau de bord')).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: /Bonjour Camille\./ })).toBeTruthy();
+    expect(screen.getByText('À faire maintenant')).toBeTruthy();
     expect(screen.getByText(/Cockpit · Studio Lumière/)).toBeTruthy();
-    expect(screen.getByText(/Bonjour Camille/)).toBeTruthy();
     // « RSVP en attente » est un label KPI unique (« Mariages actifs » sert
     // aussi de label de jauge, d'où le doublon volontairement évité ici).
     expect(screen.getByText('RSVP en attente')).toBeTruthy();

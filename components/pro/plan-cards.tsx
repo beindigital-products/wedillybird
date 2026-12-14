@@ -134,7 +134,7 @@ export function PlanCards({
 
               <header className="flex flex-col gap-1.5">
                 <h2
-                  className="font-display italic"
+                  className="font-display"
                   style={{
                     fontSize: 'clamp(1.25rem, 1.8vw, 1.5rem)',
                     letterSpacing: '-0.018em',
@@ -155,7 +155,7 @@ export function PlanCards({
                   className="font-display tabular-nums"
                   style={{
                     fontSize: 'clamp(2.25rem, 4vw, 2.75rem)',
-                    fontStyle: 'italic',
+                    fontStyle: '',
                     fontWeight: 300,
                     letterSpacing: '-0.025em',
                     lineHeight: 1,

@@ -125,7 +125,7 @@ export default async function UpgradeSuccessPage({
           <Sparkles className="h-7 w-7" strokeWidth={1.75} />
         </span>
         <h1
-          className="font-display text-balance italic"
+          className="font-display text-balance"
           style={{
             fontSize: 'clamp(2rem, 4.5vw, 3rem)',
             lineHeight: 1.05,

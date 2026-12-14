@@ -45,7 +45,7 @@ export default async function LocaleNotFound() {
           {t('eyebrow')}
         </span>
         <h1
-          className="font-display max-w-xl text-balance italic"
+          className="font-display max-w-xl text-balance"
           style={{
             fontSize: 'clamp(2.25rem, 6vw, 4rem)',
             lineHeight: 1,

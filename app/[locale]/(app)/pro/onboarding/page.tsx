@@ -53,7 +53,7 @@ export default async function ProOnboardingPage({
             {tp('onboardingEyebrow')}
           </span>
           <h1
-            className="font-display text-balance italic"
+            className="font-display text-balance"
             style={{
               fontSize: 'clamp(1.875rem, 3.5vw, 2.5rem)',
               lineHeight: 1.05,

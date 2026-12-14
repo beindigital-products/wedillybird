@@ -128,7 +128,7 @@ export function StripeConnectCard({
             )}
           </span>
           <div className="flex flex-col gap-1">
-            <h2 className="font-display text-lg text-[color:var(--color-foreground)] italic">
+            <h2 className="font-display text-lg text-[color:var(--color-foreground)]">
               {t('stripeConnect.title')}
             </h2>
             <p className="max-w-prose text-sm text-[color:var(--color-muted-foreground)]">

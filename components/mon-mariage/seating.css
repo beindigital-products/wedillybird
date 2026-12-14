@@ -36,7 +36,10 @@
 }
 .seat-bar-ctx .ev {
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 0;
   font-size: 18px;
   letter-spacing: -0.018em;
   color: var(--color-foreground);
@@ -264,7 +267,10 @@
 }
 .seat-pool-title h2 {
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 0;
   font-size: 19px;
   letter-spacing: -0.018em;
   color: var(--color-foreground);
@@ -851,7 +857,10 @@
 }
 .tobj-card .tc-name {
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 0;
   font-size: 13px;
   letter-spacing: -0.01em;
   color: var(--color-foreground);
@@ -1155,7 +1164,10 @@
 }
 .seat-inspect-head h3 {
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 0;
   font-size: 20px;
   color: var(--color-foreground);
   margin: 0 0 2px;
@@ -1714,7 +1726,10 @@
 }
 .seat-empty-inner h2 {
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 0;
   font-size: 24px;
   color: var(--color-foreground);
   margin: 0;
@@ -1769,7 +1784,10 @@
 }
 .seat-list-card .h .nm {
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 0;
   font-size: 18px;
   color: var(--color-foreground);
 }

@@ -413,7 +413,7 @@ function AttachDialog({
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[color:var(--color-surface-elevated)] text-[color:var(--color-blush-300)]">
             <Heart className="h-5 w-5" strokeWidth={1.85} aria-hidden />
           </span>
-          <h3 className="font-display text-xl text-[color:var(--color-foreground)] italic">
+          <h3 className="font-display text-xl text-[color:var(--color-foreground)]">
             {t('engagements.attach')}
           </h3>
         </div>
