@@ -759,6 +759,10 @@
           "q": "What if we have to cancel or postpone the wedding?",
           "a": "Free cancellation within 7 days of purchase. Beyond that, in case of cancellation, postponement of your event is free (up to 24 months). We've seen 2020 — your peace of mind comes first."
         },
+        "editAfterPublish": {
+          "q": "Can I fix my invitation after publishing it?",
+          "a": "Yes. For 3 days after publishing, you can change everything, including your names and the date. After that, the names and the date are locked; the venue, the programme, the design and the music stay editable until the wedding. Need a fix after that? Write to us."
+        },
         "afterEvent": {
           "q": "What do we keep after the wedding?",
           "a": "With Prestige: moderated gallery for 12 months + final PDF album. With the post-wedding extension at $35 (€29): we extend the gallery to 5 years, print an HD photo book and deliver a high-definition ZIP of every photo."
@@ -3897,6 +3901,10 @@
           "q": "Am I locked in?",
           "a": "No. Wedding credits are paid once, with no subscription. Studio is yearly: cancel whenever you like and it stays active until the end of the paid year."
         },
+        "editAfterPublish": {
+          "q": "Can I edit a wedding after publishing it?",
+          "a": "Yes. For 3 days after publishing, everything stays editable, including the couple's names and the date. After that, the names and the date are locked, so that one credit covers one wedding; the venue, the programme, the design and the guests stay editable. Postponing? Write to us, it's free."
+        },
         "beginner": {
           "q": "I'm just starting out — is this too much for me?",
           "a": "No. Start with a single wedding at €79 excl. tax, with no subscription. Take a pack when your season fills up."
@@ -5160,7 +5168,10 @@
     "editInvitationSectionTitle": "Invitation",
     "editInvitationSectionDescription": "Choose the animated opening, the music and the couple's photo.",
     "editCinematicLabel": "Animated opening",
-    "editMusicLabel": "Music"
+    "editMusicLabel": "Music",
+    "editIdentityLocked": "The couple and the date can no longer be changed: the 3-day window after publishing has passed. Write to us if you need to correct them.",
+    "editIdentityWindowNote": "Wedding published: you can still correct the names, the date and the time zone until {date}. After that, they are locked.",
+    "editIdentityLockedNote": "The names, the date and the time zone have been locked since {date}, 3 days after publishing. Write to us if you need to correct them."
   },
   "MonMariage": {
     "common": {

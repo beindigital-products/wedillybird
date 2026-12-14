@@ -460,6 +460,11 @@ export default defineSchema({
         at: v.number(),
       }),
     ),
+    /**
+     * Première publication (jamais remise à zéro). Le couple et la date restent
+     * modifiables 3 jours après, puis sont figés (`convex/lib/publishLock.ts`).
+     */
+    firstPublishedAt: v.optional(v.number()),
     /** Invités achetés au-delà des 200 d'un mariage d'agence (blocs de 50). */
     extraGuestSlots: v.optional(v.number()),
     paidAt: v.optional(v.number()),

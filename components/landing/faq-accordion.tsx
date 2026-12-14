@@ -15,6 +15,7 @@ const FAQ_KEYS = [
   'olderGuests',
   'guestLimit',
   'cancellation',
+  'editAfterPublish',
   'afterEvent',
   'branding',
   'data',

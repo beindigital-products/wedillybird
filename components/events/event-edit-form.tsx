@@ -85,11 +85,17 @@ export function EventEditForm({
   eventId,
   initialValues,
   cinematicUnlocked,
+  identityLock = null,
 }: {
   eventId: string;
   initialValues: InitialValues;
   /** Choix de cinématique + musique (feature `cinematicInvitation`, Premium/Pro). */
   cinematicUnlocked: boolean;
+  /**
+   * Délai de correction après publication : `until` = fin des 3 jours,
+   * `locked` = couple, date et fuseau figés. `null` = jamais publié.
+   */
+  identityLock?: { locked: boolean; until: number } | null;
 }) {
   const tCommon = useTranslations('Common');
   const t = useTranslations('Events');
@@ -102,6 +108,14 @@ export function EventEditForm({
   const [form, setForm] = useState<InitialValues>(initialValues);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string | undefined>>({});
   const [error, setError] = useState<string | null>(null);
+  const identityLocked = identityLock?.locked === true;
+  const identityNote = identityLock
+    ? t(identityLock.locked ? 'editIdentityLockedNote' : 'editIdentityWindowNote', {
+        date: new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeStyle: 'short' }).format(
+          identityLock.until,
+        ),
+      })
+    : null;
   const [pending, startTransition] = useTransition();
   /** Fichier uploadé pendant la session d'édition, persisté au submit. */
   const [pendingMusic, setPendingMusic] = useState<{ s3Key: string; title: string } | null>(null);
@@ -213,10 +227,12 @@ export function EventEditForm({
     setFieldErrors({});
     const fd = new FormData();
     fd.set('title', form.title.trim());
-    fd.set('partnerA', form.partnerA.trim());
-    fd.set('partnerB', form.partnerB.trim());
-    fd.set('eventDate', form.eventDate);
-    fd.set('timezone', form.timezone);
+    if (!identityLocked) {
+      fd.set('partnerA', form.partnerA.trim());
+      fd.set('partnerB', form.partnerB.trim());
+      fd.set('eventDate', form.eventDate);
+      fd.set('timezone', form.timezone);
+    }
     if (form.venueName.trim() && form.venueAddress.trim()) {
       fd.set('venueName', form.venueName.trim());
       fd.set('venueAddress', form.venueAddress.trim());
@@ -265,7 +281,7 @@ export function EventEditForm({
         setFieldErrors(flat);
         return;
       }
-      setError(t('editErrorSave'));
+      setError(result.error === 'IDENTITY_LOCKED' ? t('editIdentityLocked') : t('editErrorSave'));
     });
   }
 
@@ -305,6 +321,7 @@ export function EventEditForm({
           <Field
             label={t('editPartnerALabel')}
             id="partnerA"
+            disabled={identityLocked}
             value={form.partnerA}
             error={fieldErrors.partnerA}
             onChange={(v) => setForm({ ...form, partnerA: v })}
@@ -312,17 +329,24 @@ export function EventEditForm({
           <Field
             label={t('editPartnerBLabel')}
             id="partnerB"
+            disabled={identityLocked}
             value={form.partnerB}
             error={fieldErrors.partnerB}
             onChange={(v) => setForm({ ...form, partnerB: v })}
           />
         </div>
+        {identityNote ? (
+          <p className="text-sm text-[color:var(--color-ink-500)]" data-testid="identity-lock-note">
+            {identityNote}
+          </p>
+        ) : null}
       </Section>
 
       <Section title={t('editDateSectionTitle')}>
         <Field
           label={t('editDateLabel')}
           id="eventDate"
+          disabled={identityLocked}
           type="datetime-local"
           value={form.eventDate}
           error={fieldErrors.eventDate}
@@ -332,6 +356,7 @@ export function EventEditForm({
           <Label htmlFor="timezone">{t('editTimezoneLabel')}</Label>
           <Select
             name="timezone"
+            disabled={identityLocked}
             value={form.timezone}
             onValueChange={(v) => setForm({ ...form, timezone: v })}
           >
@@ -703,6 +728,7 @@ function Field({
   error,
   placeholder,
   type = 'text',
+  disabled = false,
 }: {
   label: string;
   id: string;
@@ -711,6 +737,7 @@ function Field({
   error?: string;
   placeholder?: string;
   type?: string;
+  disabled?: boolean;
 }) {
   return (
     <div className="flex flex-col gap-2">
@@ -721,6 +748,7 @@ function Field({
         type={type}
         value={value}
         placeholder={placeholder}
+        disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
         aria-invalid={!!error}
       />
