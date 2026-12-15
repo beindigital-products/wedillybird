@@ -1,4 +1,5 @@
 import { PLANS, PLAN_GUEST_CAPS, PLAN_ORDER, POST_EVENT_UPSELL } from '@/lib/payments/plans';
+import { GUIDES } from '@/lib/guides/articles';
 import {
   PRO_CREDIT_PACKS,
   PRO_GUESTS_INCLUDED,
@@ -18,6 +19,14 @@ import {
  * grille met ce fichier à jour au prochain build, sans montant écrit en dur.
  */
 const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://wedillybird.com';
+
+/** Titres français des guides (miroir de `Guides.articles.*.title` en fr). */
+const GUIDE_TITLES = {
+  whatsapp: 'Envoyer son faire-part de mariage par WhatsApp',
+  rsvp: 'Gérer les réponses des invités de votre mariage',
+  relance: "Relancer les invités qui n'ont pas répondu",
+  planner: 'Wedding planner : gérer les invités de tous vos mariages',
+} as const;
 
 const PLAN_NAMES = { essential: 'Essentiel', signature: 'Signature', premium: 'Prestige' } as const;
 
@@ -77,6 +86,10 @@ ${couplePlans}
 - [Questions fréquentes](${base}/faq)
 - [Guide](${base}/guide)
 - [Contact](${base}/contact)
+
+## Guides
+
+${GUIDES.map((g) => `- [${GUIDE_TITLES[g.key]}](${base}/guides/${g.slug})`).join('\n')}
 
 ## Informations légales
 

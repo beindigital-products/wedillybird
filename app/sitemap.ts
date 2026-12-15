@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { routing } from '@/i18n/routing';
+import { GUIDES } from '@/lib/guides/articles';
 
 /**
  * Sitemap public — Next.js 16 file-based pattern, multilingue.
@@ -30,6 +31,13 @@ const ROUTES: ReadonlyArray<RouteConfig> = [
   { path: '/forfaits-pros', priority: 0.8, changeFrequency: 'monthly' },
   { path: '/contact', priority: 0.7, changeFrequency: 'monthly' },
   { path: '/faq', priority: 0.6, changeFrequency: 'monthly' },
+  // Guides éditoriaux : réponses aux questions posées à Google et aux IA.
+  { path: '/guides', priority: 0.7, changeFrequency: 'monthly' },
+  ...GUIDES.map((g) => ({
+    path: `/guides/${g.slug}`,
+    priority: 0.7,
+    changeFrequency: 'monthly' as const,
+  })),
   { path: '/legal/terms', priority: 0.5, changeFrequency: 'yearly' },
   { path: '/legal/privacy', priority: 0.5, changeFrequency: 'yearly' },
   { path: '/legal/mentions', priority: 0.5, changeFrequency: 'yearly' },
