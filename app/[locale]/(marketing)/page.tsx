@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { useTranslations } from 'next-intl';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
 import { pageMetadata } from '@/lib/seo/alternates';
+import { coupleSoftwareJsonLd, faqPageJsonLd, jsonLdString } from '@/lib/seo/structured-data';
 import { Link } from '@/i18n/navigation';
 import { LenisProvider } from '@/components/landing/lenis-provider';
 import { HeaderCta } from '@/components/landing/header-cta';
@@ -80,7 +81,8 @@ export async function generateMetadata({
  *
  * Smooth scroll Lenis sur toute la landing.
  *
- * SEO : JSON-LD FAQPage côté server (mêmes clés que l'accordion client).
+ * SEO : JSON-LD côté serveur — offre couples (formules et prix TTC tirés du
+ * catalogue) et FAQPage (mêmes clés que l'accordion client).
  */
 export default async function LandingPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -91,24 +93,25 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
   const defaultCurrency: Currency = 'EUR';
 
   const tFaq = await getTranslations({ locale, namespace: 'Landing.faq.items' });
-  const faqJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: FAQ_KEYS.map((key) => ({
-      '@type': 'Question',
-      name: tFaq(`${key}.q`),
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: tFaq(`${key}.a`),
-      },
-    })),
-  };
+  const tSeo = await getTranslations({ locale, namespace: 'Seo.couple' });
+  const tPlans = await getTranslations({ locale, namespace: 'Plans.tiers' });
+  const pageLd = [
+    coupleSoftwareJsonLd(locale, {
+      name: tSeo('name'),
+      description: tSeo('description'),
+      planName: (tier) => tPlans(tier),
+      planDescription: (tier, guests) => tSeo('planDescription', { plan: tPlans(tier), guests }),
+    }),
+    faqPageJsonLd(
+      FAQ_KEYS.map((key) => ({ question: tFaq(`${key}.q`), answer: tFaq(`${key}.a`) })),
+    ),
+  ];
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdString(pageLd) }}
       />
       <LandingShell defaultCurrency={defaultCurrency} />
     </>

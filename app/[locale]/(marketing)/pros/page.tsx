@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
 import { pageMetadata } from '@/lib/seo/alternates';
+import { faqPageJsonLd, jsonLdString, proSoftwareJsonLd } from '@/lib/seo/structured-data';
+import { FAQ_KEYS as PROS_FAQ_KEYS } from '@/components/pros/content';
 import { Link } from '@/i18n/navigation';
 import { WedillybirdLogo } from '@/components/brand/wedillybird-logo';
 import { LocaleSwitcher } from '@/components/layout/locale-switcher';
@@ -44,8 +46,30 @@ export default async function ProsPage({ params }: { params: Promise<{ locale: s
   // Devise du pays de facturation, lue côté serveur (FON-012), jamais la langue.
   const defaultCurrency = await getRequestBillingCurrency();
 
+  // JSON-LD : offre planners (crédits + Studio, prix HT tirés du catalogue) et
+  // FAQPage (mêmes clés que l'accordéon `ProsFaq`).
+  const tSeo = await getTranslations({ locale, namespace: 'Seo.pro' });
+  const tFaq = await getTranslations({ locale, namespace: 'Pros.faq.items' });
+  const pageLd = [
+    proSoftwareJsonLd(locale, {
+      name: tSeo('name'),
+      description: tSeo('description'),
+      packName: (_pack, credits) => tSeo('pack', { credits }),
+      packDescription: (credits, guests) => tSeo('packDescription', { credits, guests }),
+      studioName: tSeo('studioName'),
+      studioDescription: (weddings) => tSeo('studioDescription', { weddings }),
+    }),
+    faqPageJsonLd(
+      PROS_FAQ_KEYS.map((key) => ({ question: tFaq(`${key}.q`), answer: tFaq(`${key}.a`) })),
+    ),
+  ];
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdString(pageLd) }}
+      />
       {/* Header sticky — logo, ancres (desktop), langue + CTA */}
       <header className="sticky top-0 z-30 border-b border-[color:var(--color-border)] bg-[color:var(--color-ivory-50)]/85 backdrop-blur supports-[backdrop-filter]:bg-[color:var(--color-ivory-50)]/65">
         <div className="container-page flex items-center justify-between gap-4 py-4 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-6">

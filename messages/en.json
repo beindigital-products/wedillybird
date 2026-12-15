@@ -4571,8 +4571,8 @@
   },
   "Metadata": {
     "landing": {
-      "title": "Wedillybird — Wedding invitations by text, RSVP, check-in",
-      "description": "Text invitations, real-time RSVP, offline QR check-in and shared gallery. Wedillybird simplifies your wedding planning, anywhere in the world."
+      "title": "Wedillybird — Digital wedding invitations by text, RSVP and seating plan",
+      "description": "Send your wedding invitation by text or WhatsApp: guests reply in 30 seconds, no app needed. Reminders, seating plan, QR check-in and photo gallery. Free to create, pay when you send."
     },
     "forfaitsPros": {
       "title": "Pro plans for wedding planners — Wedillybird",
@@ -4768,8 +4768,8 @@
       }
     },
     "pros": {
-      "metaTitle": "Wedillybird for wedding planners: all your weddings in one place",
-      "metaDescription": "Guests, WhatsApp replies, seating plan, budget, quotes and the big day for every couple, in a space with your logo. Starter, Business and Agency plans.",
+      "metaTitle": "Wedding planner software: all your weddings in one place",
+      "metaDescription": "Software for wedding planners: invitations by text or WhatsApp under your logo, guest replies, seating plan, budget, quotes and the big day for all your couples. Pay per wedding, no subscription.",
       "logoHome": "Wedillybird — home",
       "navAriaLabel": "Pros page navigation",
       "nav": {
@@ -6513,6 +6513,22 @@
       "guests": "Guests",
       "invitation": "Invitation",
       "seating": "Tables"
+    }
+  },
+  "Seo": {
+    "websiteDescription": "Digital wedding invitations sent by text or WhatsApp, real-time guest replies, seating plan, QR check-in on the day and a shared photo gallery.",
+    "couple": {
+      "name": "Wedillybird for couples",
+      "description": "Digital wedding invitations sent by text in the US and Canada, by WhatsApp elsewhere. Guests reply in 30 seconds with no app, reminders go out on their own, then seating plan, QR check-in and photo gallery. Free to create, one-time payment when you send the invitations.",
+      "planDescription": "{plan} plan: up to {guests} guests, one-time payment, no subscription."
+    },
+    "pro": {
+      "name": "Wedillybird for wedding planners",
+      "description": "Software for wedding planners: wedding invitations sent by text or WhatsApp under your logo, guest replies tracked in real time, follow-ups, seating plan, budget, quotes and check-in on the day, for all your couples in one place. Pay per wedding with no subscription, or take the annual Studio plan.",
+      "pack": "{credits, plural, =1 {1 wedding} other {# weddings pack}}",
+      "packDescription": "{credits, plural, =1 {1 wedding} other {# weddings}} to use whenever you want, up to {guests} guests per wedding. Price excludes VAT, no subscription.",
+      "studioName": "Annual Studio",
+      "studioDescription": "Annual plan for agencies: up to {weddings} weddings a year, under your brand. Price excludes VAT."
     }
   }
 }

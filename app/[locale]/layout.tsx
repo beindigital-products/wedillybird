@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { jsonLdString, organizationJsonLd, websiteJsonLd } from '@/lib/seo/structured-data';
 import { Bodoni_Moda, Fraunces, Geist, Geist_Mono } from 'next/font/google';
 import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -97,24 +98,6 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-/**
- * JSON-LD Organization injecté en `<body>` — schema.org pour permettre à
- * Google de présenter Wedillybird comme entité (knowledge panel, sitelinks).
- * `description` est traduite (Common.meta.organizationDescription) ; les autres
- * champs (nom de marque, URLs) ne sont pas localisés.
- */
-function organizationJsonLd(description: string) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: 'Wedillybird',
-    url: BASE_URL,
-    logo: `${BASE_URL}/wedillybird-logo.png`,
-    description,
-    sameAs: [],
-  };
-}
-
 export default async function LocaleLayout({
   children,
   params,
@@ -131,7 +114,12 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
 
   const tMeta = await getTranslations({ locale, namespace: 'Common.meta' });
-  const organizationLd = organizationJsonLd(tMeta('organizationDescription'));
+  const tSeo = await getTranslations({ locale, namespace: 'Seo' });
+  // Entité de marque + site, présents sur toutes les pages (Google, moteurs IA).
+  const siteLd = [
+    organizationJsonLd(tMeta('organizationDescription')),
+    websiteJsonLd(locale, tSeo('websiteDescription')),
+  ];
 
   return (
     <html
@@ -141,7 +129,7 @@ export default async function LocaleLayout({
       <body className="bg-background text-foreground flex min-h-full flex-col font-sans">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationLd) }}
+          dangerouslySetInnerHTML={{ __html: jsonLdString(siteLd) }}
         />
         <NextIntlClientProvider>
           <ConvexClientProvider convexUrl={process.env.NEXT_PUBLIC_CONVEX_URL}>
