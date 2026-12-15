@@ -4571,8 +4571,8 @@
   },
   "Metadata": {
     "landing": {
-      "title": "Wedillybird — Invitations mariage par WhatsApp, RSVP, check-in",
-      "description": "Invitations WhatsApp, RSVP en temps réel, check-in QR offline et galerie partagée. Wedillybird simplifie l'organisation de votre mariage, partout dans le monde."
+      "title": "Wedillybird — Faire-part de mariage digital par WhatsApp, RSVP et plan de table",
+      "description": "Envoyez votre faire-part de mariage par WhatsApp : vos invités répondent en 30 secondes, sans application. Rappels, plan de table, QR code le jour J et galerie photo. Dès 49 €, création gratuite."
     },
     "forfaitsPros": {
       "title": "Forfaits pros wedding planners — Wedillybird",
@@ -4768,8 +4768,8 @@
       }
     },
     "pros": {
-      "metaTitle": "Wedillybird pour les wedding planners : tous vos mariages au même endroit",
-      "metaDescription": "Invités, réponses par WhatsApp, plan de table, budget, devis et jour J pour chaque couple, dans un espace à votre logo. Formules Starter, Business et Agency.",
+      "metaTitle": "Logiciel pour wedding planners : tous vos mariages au même endroit",
+      "metaDescription": "Logiciel pour wedding planners : invitations par WhatsApp à votre logo, réponses des invités, plan de table, budget, devis et jour J pour tous vos couples. 79 € HT par mariage, sans abonnement.",
       "logoHome": "Wedillybird — accueil",
       "navAriaLabel": "Navigation page pros",
       "nav": {
@@ -6513,6 +6513,22 @@
       "guests": "Invités",
       "invitation": "Invitation",
       "seating": "Tables"
+    }
+  },
+  "Seo": {
+    "websiteDescription": "Faire-part de mariage digital envoyé par WhatsApp, réponses des invités en temps réel, plan de table, QR code le jour J et galerie photo partagée.",
+    "couple": {
+      "name": "Wedillybird pour les mariés",
+      "description": "Faire-part de mariage digital envoyé par WhatsApp (SMS aux États-Unis et au Canada). Les invités répondent en 30 secondes sans application, les rappels partent seuls, puis plan de table, pointage des arrivées par QR code et galerie photo. Création gratuite, paiement unique à l'envoi des invitations.",
+      "planDescription": "Formule {plan} : jusqu'à {guests} invités, paiement unique TTC, sans abonnement."
+    },
+    "pro": {
+      "name": "Wedillybird pour les wedding planners",
+      "description": "Logiciel pour wedding planners : invitations de mariage envoyées par WhatsApp à votre logo, réponses des invités suivies en temps réel, relances, plan de table, budget, devis et pointage le jour J, pour tous vos couples au même endroit. Paiement au mariage, sans abonnement, ou Studio annuel.",
+      "pack": "{credits, plural, =1 {1 mariage} other {Pack # mariages}}",
+      "packDescription": "{credits, plural, =1 {1 mariage} other {# mariages}} à utiliser quand vous voulez, jusqu'à {guests} invités par mariage. Prix HT, sans abonnement.",
+      "studioName": "Studio annuel",
+      "studioDescription": "Abonnement annuel pour les agences : jusqu'à {weddings} mariages par an, à votre marque. Prix HT."
     }
   }
 }
