@@ -21,6 +21,7 @@ const PRODUCT_LINKS = [
 const PROS_LINKS = [{ key: 'planners', href: '/pros' as const }] as const;
 
 const RESOURCES_LINKS = [
+  { key: 'guides', href: '/guides' as const },
   { key: 'guide', href: '/guide' as const },
   { key: 'faq', href: '/faq' as const },
   { key: 'support', href: '/contact' as const },
