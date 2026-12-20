@@ -14,10 +14,10 @@ import 'server-only';
  * TrendsQuery) — on réutilise donc la taxonomie déjà instrumentée.
  */
 
-// L'API Query vit sur le host « app » (us.posthog.com), pas sur l'ingestion
-// (us.i.posthog.com). Configurable pour le cloud EU.
-const POSTHOG_API_HOST = process.env.POSTHOG_API_HOST ?? 'https://us.posthog.com';
-const PROJECT_ID = process.env.POSTHOG_PROJECT_ID ?? '469980';
+// L'API Query vit sur le host « app » (eu.posthog.com), pas sur l'ingestion
+// (eu.i.posthog.com). Configurable pour un autre cloud.
+const POSTHOG_API_HOST = process.env.POSTHOG_API_HOST ?? 'https://eu.posthog.com';
+const PROJECT_ID = process.env.POSTHOG_PROJECT_ID ?? '409934';
 
 type NamedValue = { label: string; value: number };
 

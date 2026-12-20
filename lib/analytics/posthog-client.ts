@@ -80,7 +80,7 @@ function loadPostHog(): Promise<PostHog | null> {
         // Reverse proxy same-origin (cf. next.config.ts) : déjoue les bloqueurs de
         // pub/tracking et reste compatible avec la CSP `connect-src 'self'`.
         api_host: '/ingest',
-        ui_host: 'https://us.posthog.com',
+        ui_host: 'https://eu.posthog.com',
         defaults: '2026-01-30',
         // Pageviews SPA automatiques (history API, gère les préfixes de locale
         // next-intl) + temps passé (pour le taux de rebond / sortie).
