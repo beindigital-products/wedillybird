@@ -820,7 +820,8 @@
             "guide": "Guide du mariage",
             "faq": "FAQ",
             "support": "Support",
-            "contact": "Contact"
+            "contact": "Contact",
+            "guides": "Guides"
           }
         },
         "legal": {
@@ -4571,8 +4572,8 @@
   },
   "Metadata": {
     "landing": {
-      "title": "Wedillybird — Invitations mariage par WhatsApp, RSVP, check-in",
-      "description": "Invitations WhatsApp, RSVP en temps réel, check-in QR offline et galerie partagée. Wedillybird simplifie l'organisation de votre mariage, partout dans le monde."
+      "title": "Wedillybird — Faire-part de mariage digital par WhatsApp, RSVP et plan de table",
+      "description": "Envoyez votre faire-part de mariage par WhatsApp : vos invités répondent en 30 secondes, sans application. Rappels, plan de table, QR code le jour J et galerie photo. Dès 49 €, création gratuite."
     },
     "forfaitsPros": {
       "title": "Forfaits pros wedding planners — Wedillybird",
@@ -4768,8 +4769,8 @@
       }
     },
     "pros": {
-      "metaTitle": "Wedillybird pour les wedding planners : tous vos mariages au même endroit",
-      "metaDescription": "Invités, réponses par WhatsApp, plan de table, budget, devis et jour J pour chaque couple, dans un espace à votre logo. Formules Starter, Business et Agency.",
+      "metaTitle": "Logiciel pour wedding planners : tous vos mariages au même endroit",
+      "metaDescription": "Logiciel pour wedding planners : invitations par WhatsApp à votre logo, réponses des invités, plan de table, budget, devis et jour J pour tous vos couples. 79 € HT par mariage, sans abonnement.",
       "logoHome": "Wedillybird — accueil",
       "navAriaLabel": "Navigation page pros",
       "nav": {
@@ -6513,6 +6514,282 @@
       "guests": "Invités",
       "invitation": "Invitation",
       "seating": "Tables"
+    }
+  },
+  "Seo": {
+    "websiteDescription": "Faire-part de mariage digital envoyé par WhatsApp, réponses des invités en temps réel, plan de table, QR code le jour J et galerie photo partagée.",
+    "couple": {
+      "name": "Wedillybird pour les mariés",
+      "description": "Faire-part de mariage digital envoyé par WhatsApp (SMS aux États-Unis et au Canada). Les invités répondent en 30 secondes sans application, les rappels partent seuls, puis plan de table, pointage des arrivées par QR code et galerie photo. Création gratuite, paiement unique à l'envoi des invitations.",
+      "planDescription": "Formule {plan} : jusqu'à {guests} invités, paiement unique TTC, sans abonnement."
+    },
+    "pro": {
+      "name": "Wedillybird pour les wedding planners",
+      "description": "Logiciel pour wedding planners : invitations de mariage envoyées par WhatsApp à votre logo, réponses des invités suivies en temps réel, relances, plan de table, budget, devis et pointage le jour J, pour tous vos couples au même endroit. Paiement au mariage, sans abonnement, ou Studio annuel.",
+      "pack": "{credits, plural, =1 {1 mariage} other {Pack # mariages}}",
+      "packDescription": "{credits, plural, =1 {1 mariage} other {# mariages}} à utiliser quand vous voulez, jusqu'à {guests} invités par mariage. Prix HT, sans abonnement.",
+      "studioName": "Studio annuel",
+      "studioDescription": "Abonnement annuel pour les agences : jusqu'à {weddings} mariages par an, à votre marque. Prix HT."
+    }
+  },
+  "Guides": {
+    "index": {
+      "metaTitle": "Guides pour organiser les invités de votre mariage",
+      "description": "Conseils simples pour envoyer votre faire-part par WhatsApp, suivre les réponses des invités, relancer ceux qui n'ont pas répondu et gérer plusieurs mariages quand on est wedding planner.",
+      "eyebrow": "Guides",
+      "title": "Les invités de votre mariage, sans prise de tête",
+      "intro": "Des réponses claires aux questions que se posent les mariés et les wedding planners : quand envoyer le faire-part, comment suivre les réponses, comment relancer sans gêner.",
+      "readMore": "Lire le guide",
+      "back": "Tous les guides",
+      "home": "Accueil",
+      "related": "À lire aussi",
+      "faqTitle": "Questions fréquentes",
+      "updatedOn": "Mis à jour le {date}",
+      "readingTime": "{minutes} min de lecture",
+      "audience": {
+        "couples": "Pour les mariés",
+        "pros": "Pour les wedding planners"
+      }
+    },
+    "articles": {
+      "whatsapp": {
+        "metaTitle": "Faire-part de mariage par WhatsApp : comment l'envoyer",
+        "description": "Envoyer son faire-part de mariage par WhatsApp : pourquoi ça marche, quand l'envoyer, quoi écrire et comment suivre les réponses des invités sans tableur.",
+        "title": "Envoyer son faire-part de mariage par WhatsApp",
+        "lede": "Vos invités lisent leurs messages WhatsApp le jour même. Un faire-part envoyé là, avec un bouton pour répondre, revient beaucoup plus vite qu'une enveloppe ou un e-mail. Voici comment faire, étape par étape.",
+        "sections": {
+          "s1": {
+            "title": "Pourquoi envoyer le faire-part par WhatsApp",
+            "paragraphs": [
+              "La plupart de vos invités ont déjà WhatsApp et l'ouvrent chaque jour. Ils n'ont rien à installer et aucun compte à créer.",
+              "Un e-mail finit souvent dans les promotions ou les indésirables. Un faire-part papier demande une adresse postale, un timbre, et une réponse que l'invité doit penser à renvoyer."
+            ],
+            "items": [
+              "Le message arrive sur le téléphone que l'invité a toujours sur lui.",
+              "L'invité répond en un clic, au moment où il lit.",
+              "Vous voyez qui a répondu et qui ne l'a pas encore fait."
+            ]
+          },
+          "s2": {
+            "title": "Quand l'envoyer",
+            "paragraphs": [
+              "Envoyez le faire-part 3 à 4 mois avant le mariage. Si beaucoup d'invités viennent de loin, envoyez d'abord un « save the date » 8 à 12 mois avant.",
+              "Fixez une date limite de réponse 4 à 6 semaines avant le jour J. Votre traiteur et votre lieu demandent souvent le nombre final de convives à ce moment-là."
+            ]
+          },
+          "s3": {
+            "title": "Quoi écrire dans le message",
+            "paragraphs": [
+              "Restez court : le message WhatsApp sert à ouvrir l'invitation, pas à tout dire. Le détail (programme, lieu, plan d'accès, hébergement) va sur la page de l'invitation."
+            ],
+            "items": [
+              "Les prénoms des mariés et la date.",
+              "Une phrase personnelle si vous le souhaitez.",
+              "Le lien vers l'invitation, avec le bouton pour répondre.",
+              "La date limite de réponse."
+            ]
+          },
+          "s4": {
+            "title": "Suivre les réponses sans tableur",
+            "paragraphs": [
+              "Le plus long n'est pas d'envoyer, c'est de compter. Avec Wedillybird, chaque invité indique sa présence, ses accompagnants et son régime alimentaire en 30 secondes. Le total se met à jour tout seul.",
+              "Vous voyez en un coup d'œil qui vient, qui ne vient pas et qui n'a pas encore répondu. Une relance part en un clic vers ceux qui n'ont pas répondu."
+            ]
+          },
+          "s5": {
+            "title": "Et les invités qui n'ont pas WhatsApp ?",
+            "paragraphs": [
+              "Aux États-Unis et au Canada, Wedillybird envoie l'invitation par SMS. Partout, le lien de l'invitation s'ouvre dans n'importe quel navigateur : vous pouvez aussi le partager vous-même par e-mail ou par message."
+            ]
+          }
+        },
+        "faq": {
+          "q1": {
+            "q": "Est-ce que c'est poli d'envoyer son faire-part par WhatsApp ?",
+            "a": "Oui, si le message est personnel et que l'invitation est soignée. Beaucoup de couples envoient le faire-part par WhatsApp et gardent quelques cartes papier pour les grands-parents."
+          },
+          "q2": {
+            "q": "Les invités doivent-ils installer une application ?",
+            "a": "Non. L'invitation s'ouvre depuis WhatsApp en un clic, dans le navigateur du téléphone. Il n'y a ni application ni compte à créer."
+          },
+          "q3": {
+            "q": "Combien coûte un faire-part de mariage par WhatsApp avec Wedillybird ?",
+            "a": "La création est gratuite. Vous payez une seule fois au moment d'envoyer les invitations : {essential} pour 120 invités, {signature} pour 250 invités ou {premium} pour 400 invités, sans abonnement."
+          }
+        },
+        "ctaTitle": "Préparez votre faire-part en quelques minutes",
+        "ctaBody": "Créez votre invitation gratuitement. Vous ne payez qu'au moment de l'envoyer.",
+        "ctaButton": "Créer mon invitation"
+      },
+      "rsvp": {
+        "metaTitle": "Gérer les RSVP de son mariage : la méthode simple",
+        "description": "Comment gérer les réponses des invités (RSVP) de votre mariage : date limite, questions à poser, accompagnants, régimes alimentaires et total à donner au traiteur.",
+        "title": "Gérer les réponses des invités de votre mariage",
+        "lede": "RSVP veut dire « répondez, s'il vous plaît ». C'est la réponse de chaque invité : il vient ou non, avec qui, et ce qu'il mange. Bien organisé, ce suivi vous évite des semaines de messages et de tableurs.",
+        "sections": {
+          "s1": {
+            "title": "Ce qu'il faut demander à chaque invité",
+            "paragraphs": [
+              "Demandez seulement ce dont vous avez besoin pour le traiteur, le lieu et le plan de table. Chaque question en plus retarde la réponse."
+            ],
+            "items": [
+              "Présence : oui ou non.",
+              "Nombre d'accompagnants, et leurs prénoms si vous faites un plan de table.",
+              "Régime alimentaire ou allergies.",
+              "Si besoin : présence au vin d'honneur, au dîner ou au brunch du lendemain."
+            ]
+          },
+          "s2": {
+            "title": "Fixer une date limite claire",
+            "paragraphs": [
+              "Demandez une réponse 4 à 6 semaines avant le mariage. Écrivez la date en toutes lettres dans l'invitation, par exemple « Merci de répondre avant le 15 mai ».",
+              "Cette date vous laisse le temps de relancer les retardataires, puis de donner le nombre final au traiteur."
+            ]
+          },
+          "s3": {
+            "title": "Un seul endroit pour toutes les réponses",
+            "paragraphs": [
+              "Les réponses arrivent par SMS, par e-mail, de vive voix à un repas de famille… et se perdent. Mettez tout au même endroit dès le départ.",
+              "Avec Wedillybird, l'invité répond en 3 boutons depuis l'invitation. Sa réponse s'ajoute à votre liste, avec ses accompagnants et son régime alimentaire. Si quelqu'un vous répond de vive voix, renvoyez-lui simplement le lien : sa réponse sera ainsi enregistrée."
+            ]
+          },
+          "s4": {
+            "title": "Du total des réponses au plan de table",
+            "paragraphs": [
+              "Une fois les réponses reçues, vous avez trois chiffres à donner : le nombre d'adultes, d'enfants et de régimes particuliers. Vos invités confirmés passent ensuite sur le plan de table, où les accompagnants comptent dans la place de chaque table.",
+              "Le jour J, chaque invité a un QR code. Le pointage des arrivées marche même sans connexion, à l'entrée de la salle."
+            ]
+          }
+        },
+        "faq": {
+          "q1": {
+            "q": "Que veut dire RSVP ?",
+            "a": "RSVP vient de « Répondez s'il vous plaît ». Sur un faire-part, c'est la demande de confirmer sa présence avant une date donnée."
+          },
+          "q2": {
+            "q": "Quand demander les réponses des invités ?",
+            "a": "Envoyez le faire-part 3 à 4 mois avant le mariage et demandez une réponse 4 à 6 semaines avant le jour J."
+          },
+          "q3": {
+            "q": "Comment gérer les invités qui viennent accompagnés ?",
+            "a": "Indiquez sur chaque invitation combien d'accompagnants sont prévus. L'invité donne leurs prénoms en répondant, et ils comptent dans le total et sur le plan de table."
+          }
+        },
+        "ctaTitle": "Toutes vos réponses au même endroit",
+        "ctaBody": "Vos invités répondent en 30 secondes, et le total se fait tout seul.",
+        "ctaButton": "Essayer gratuitement"
+      },
+      "relance": {
+        "metaTitle": "Relancer les invités qui n'ont pas répondu au mariage",
+        "description": "Quand et comment relancer les invités de votre mariage qui n'ont pas répondu, avec des exemples de messages, et les rappels à envoyer avant le jour J.",
+        "title": "Relancer les invités qui n'ont pas répondu",
+        "lede": "Il reste toujours des invités qui n'ont pas répondu à la date limite. Ce n'est pas de la mauvaise volonté : ils ont oublié. Une relance courte et aimable suffit presque toujours.",
+        "sections": {
+          "s1": {
+            "title": "Quand relancer",
+            "paragraphs": [
+              "Faites une première relance une semaine avant votre date limite de réponse, puis une seconde le lendemain de la date limite, uniquement pour ceux qui n'ont toujours pas répondu."
+            ],
+            "items": [
+              "Une semaine avant la date limite : un rappel doux.",
+              "Le lendemain de la date limite : un message plus direct.",
+              "Ensuite : un appel, pour les quelques derniers."
+            ]
+          },
+          "s2": {
+            "title": "Exemples de messages",
+            "paragraphs": [
+              "Gardez le même ton que votre faire-part, et remettez toujours le lien pour répondre.",
+              "« Coucou ! Petit rappel : on a besoin de ta réponse pour notre mariage avant le 15 mai. Ça prend 30 secondes avec ce lien. Merci ! »",
+              "« Bonjour, nous finalisons le nombre d'invités avec le traiteur. Pouvez-vous nous dire si vous serez là ? Il suffit de répondre ici. »"
+            ]
+          },
+          "s3": {
+            "title": "Relancer en un clic avec Wedillybird",
+            "paragraphs": [
+              "Wedillybird sait qui n'a pas encore répondu. Vous envoyez la relance à tous ceux-là en un clic, sans rédiger un message par personne et sans relancer par erreur ceux qui ont déjà répondu."
+            ]
+          },
+          "s4": {
+            "title": "Les rappels avant le jour J",
+            "paragraphs": [
+              "Une fois les réponses reçues, un autre rappel est utile : celui qui donne l'heure et l'adresse. Wedillybird envoie un rappel aux invités qui ont dit oui 7 jours avant le mariage, puis la veille."
+            ]
+          }
+        },
+        "faq": {
+          "q1": {
+            "q": "Combien de fois peut-on relancer un invité ?",
+            "a": "Deux messages, puis un appel. Au-delà, comptez l'invité comme absent et prévenez-le gentiment."
+          },
+          "q2": {
+            "q": "Que faire si un invité ne répond jamais ?",
+            "a": "Appelez-le, ou demandez à un proche commun. Le jour où vous donnez le nombre final au traiteur, comptez-le comme absent s'il n'a pas répondu."
+          },
+          "q3": {
+            "q": "Faut-il relancer les invités qui ont dit non ?",
+            "a": "Non. Relancez seulement ceux qui n'ont pas répondu. Les invités qui ont dit oui reçoivent un rappel pratique 7 jours avant, puis la veille."
+          }
+        },
+        "ctaTitle": "Fini les relances une par une",
+        "ctaBody": "Voyez qui n'a pas répondu et relancez-les tous en un clic.",
+        "ctaButton": "Créer mon invitation"
+      },
+      "planner": {
+        "metaTitle": "Wedding planner : gérer les invités de tous vos mariages",
+        "description": "Wedding planners : comment gérer les invitations, les réponses des invités, les relances et le jour J de tous vos mariages au même endroit, à votre logo.",
+        "title": "Wedding planner : gérer les invités de tous vos mariages",
+        "lede": "Pour une wedding planner, la liste des invités est souvent la tâche la plus longue : relancer, compter, refaire le plan de table, répondre aux questions. Voici comment la reprendre en main pour chaque couple.",
+        "sections": {
+          "s1": {
+            "title": "Le problème : une liste par couple, dans des outils différents",
+            "paragraphs": [
+              "Un couple envoie un tableur, un autre une liste dans des notes, un troisième veut des faire-part papier. Les réponses arrivent chez les mariés, qui oublient de vous les transmettre. Vous découvrez le vrai nombre d'invités trop tard."
+            ]
+          },
+          "s2": {
+            "title": "Une méthode commune à tous vos mariages",
+            "paragraphs": [
+              "Utilisez le même outil pour chaque couple. Vous savez où regarder, et vos couples savent comment répondre."
+            ],
+            "items": [
+              "Une invitation envoyée par WhatsApp, à votre logo et à vos couleurs.",
+              "Les réponses des invités suivies en temps réel, avec accompagnants et régimes alimentaires.",
+              "Une relance en un clic pour ceux qui n'ont pas répondu.",
+              "Le plan de table, le budget, les devis et le pointage des arrivées le jour J."
+            ]
+          },
+          "s3": {
+            "title": "Vos couples voient votre marque",
+            "paragraphs": [
+              "Dans Wedillybird, l'espace du couple et l'invitation portent votre logo et vos couleurs. Une petite mention « Propulsé par Wedillybird » reste en bas de page, sauf avec le pack 12 mariages ou le Studio annuel."
+            ]
+          },
+          "s4": {
+            "title": "Combien ça coûte",
+            "paragraphs": [
+              "Vous payez au mariage, sans abonnement : {single} HT pour un mariage, {pack5} HT le pack de 5, {pack12} HT le pack de 12. Pour une agence qui organise beaucoup de mariages, le Studio annuel coûte {studio} HT par an. Chaque mariage inclut 200 invités."
+            ]
+          }
+        },
+        "faq": {
+          "q1": {
+            "q": "Est-ce que mes couples doivent payer quelque chose ?",
+            "a": "Non. Vous achetez les crédits mariage, et vous les refacturez ou non dans votre prestation."
+          },
+          "q2": {
+            "q": "À qui appartiennent les données des invités ?",
+            "a": "À vous et à vos couples. Vous pouvez tout exporter en fichier CSV, lisible dans Excel, quand vous voulez. Les données sont hébergées en Europe."
+          },
+          "q3": {
+            "q": "Je débute, par quoi commencer ?",
+            "a": "Commencez avec un seul mariage, sans abonnement. Vous prendrez un pack quand votre saison se remplira."
+          }
+        },
+        "ctaTitle": "Tous vos mariages au même endroit",
+        "ctaBody": "Découvrez ce que voient vos couples et leurs invités.",
+        "ctaButton": "Voir l'offre wedding planners"
+      }
     }
   }
 }

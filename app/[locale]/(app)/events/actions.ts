@@ -10,6 +10,8 @@ import {
 } from '@/lib/validators/events';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { getSession } from '@/lib/auth/session';
+import { captureServer, EVENTS } from '@/lib/analytics/posthog-server';
+import { publishBlockReason } from '@/lib/analytics/publish-block-reason';
 import { isCinematicId } from '@/components/invitation/cinematics/registry';
 import { isMusicTrackId } from '@/lib/invitation/music';
 import { sanitizeRsvpConfig, type RsvpConfig } from '@/lib/rsvp/questions';
@@ -90,6 +92,12 @@ export async function createEventAction(formData: FormData): Promise<CreateEvent
     return { ok: false, error: err instanceof Error ? err.message : 'UNKNOWN' };
   }
 
+  await captureServer({
+    distinctId: session.userId,
+    event: EVENTS.eventCreated,
+    properties: { audience: org ? 'pro' : 'consumer', source: 'event_form' },
+  });
+
   const locale = await getLocale();
   const dashboardHref = org ? `/pro/dashboard?created=${slug}` : `/dashboard?created=${slug}`;
   redirect({ href: dashboardHref as never, locale });
@@ -129,6 +137,18 @@ export async function broadcastInvitationsAction(
       eventId,
     });
     revalidatePath(`/fr/events/${eventId}`);
+    if (!result.mock && result.sent > 0) {
+      await captureServer({
+        distinctId: session.userId,
+        event: EVENTS.invitationsSent,
+        properties: {
+          event_id: eventId,
+          sent: result.sent,
+          failed: result.failed,
+          total: result.total,
+        },
+      });
+    }
     return {
       ok: true,
       sent: result.sent,
@@ -419,10 +439,24 @@ async function togglePublishActionWithResult(formData: FormData): Promise<EventS
             eventId,
           });
     revalidatePath(`/fr/events/${eventId}`);
+    if (action === 'publish') {
+      await captureServer({
+        distinctId: session.userId,
+        event: EVENTS.eventPublished,
+        properties: { event_id: eventId, surface: 'couple' },
+      });
+    }
     return { ok: true, status: result.status };
   } catch (err) {
     console.error('[togglePublish] failed', err);
     const message = err instanceof Error ? err.message : 'UNKNOWN';
+    if (action === 'publish') {
+      await captureServer({
+        distinctId: session.userId,
+        event: EVENTS.eventPublishBlocked,
+        properties: { event_id: eventId, surface: 'couple', reason: publishBlockReason(message) },
+      });
+    }
     if (message.includes('PAYG_CREDIT_REQUIRED')) {
       return { ok: false, error: 'PAYG_CREDIT_REQUIRED' };
     }

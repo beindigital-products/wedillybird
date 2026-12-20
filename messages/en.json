@@ -820,7 +820,8 @@
             "guide": "Wedding guide",
             "faq": "FAQ",
             "support": "Support",
-            "contact": "Contact"
+            "contact": "Contact",
+            "guides": "Guides"
           }
         },
         "legal": {
@@ -4571,8 +4572,8 @@
   },
   "Metadata": {
     "landing": {
-      "title": "Wedillybird — Wedding invitations by text, RSVP, check-in",
-      "description": "Text invitations, real-time RSVP, offline QR check-in and shared gallery. Wedillybird simplifies your wedding planning, anywhere in the world."
+      "title": "Wedillybird — Digital wedding invitations by text, RSVP and seating plan",
+      "description": "Send your wedding invitation by text or WhatsApp: guests reply in 30 seconds, no app needed. Reminders, seating plan, QR check-in and photo gallery. Free to create, pay when you send."
     },
     "forfaitsPros": {
       "title": "Pro plans for wedding planners — Wedillybird",
@@ -4768,8 +4769,8 @@
       }
     },
     "pros": {
-      "metaTitle": "Wedillybird for wedding planners: all your weddings in one place",
-      "metaDescription": "Guests, WhatsApp replies, seating plan, budget, quotes and the big day for every couple, in a space with your logo. Starter, Business and Agency plans.",
+      "metaTitle": "Wedding planner software: all your weddings in one place",
+      "metaDescription": "Software for wedding planners: invitations by text or WhatsApp under your logo, guest replies, seating plan, budget, quotes and the big day for all your couples. Pay per wedding, no subscription.",
       "logoHome": "Wedillybird — home",
       "navAriaLabel": "Pros page navigation",
       "nav": {
@@ -6513,6 +6514,282 @@
       "guests": "Guests",
       "invitation": "Invitation",
       "seating": "Tables"
+    }
+  },
+  "Seo": {
+    "websiteDescription": "Digital wedding invitations sent by text or WhatsApp, real-time guest replies, seating plan, QR check-in on the day and a shared photo gallery.",
+    "couple": {
+      "name": "Wedillybird for couples",
+      "description": "Digital wedding invitations sent by text in the US and Canada, by WhatsApp elsewhere. Guests reply in 30 seconds with no app, reminders go out on their own, then seating plan, QR check-in and photo gallery. Free to create, one-time payment when you send the invitations.",
+      "planDescription": "{plan} plan: up to {guests} guests, one-time payment, no subscription."
+    },
+    "pro": {
+      "name": "Wedillybird for wedding planners",
+      "description": "Software for wedding planners: wedding invitations sent by text or WhatsApp under your logo, guest replies tracked in real time, follow-ups, seating plan, budget, quotes and check-in on the day, for all your couples in one place. Pay per wedding with no subscription, or take the annual Studio plan.",
+      "pack": "{credits, plural, =1 {1 wedding} other {# weddings pack}}",
+      "packDescription": "{credits, plural, =1 {1 wedding} other {# weddings}} to use whenever you want, up to {guests} guests per wedding. Price excludes VAT, no subscription.",
+      "studioName": "Annual Studio",
+      "studioDescription": "Annual plan for agencies: up to {weddings} weddings a year, under your brand. Price excludes VAT."
+    }
+  },
+  "Guides": {
+    "index": {
+      "metaTitle": "Guides to managing your wedding guests",
+      "description": "Simple advice to send your wedding invitation by text or WhatsApp, track guest replies, follow up with guests who have not replied and manage several weddings as a planner.",
+      "eyebrow": "Guides",
+      "title": "Your wedding guests, without the headache",
+      "intro": "Clear answers to the questions couples and wedding planners ask: when to send the invitation, how to track replies, how to follow up without being pushy.",
+      "readMore": "Read the guide",
+      "back": "All guides",
+      "home": "Home",
+      "related": "Read next",
+      "faqTitle": "Frequently asked questions",
+      "updatedOn": "Updated on {date}",
+      "readingTime": "{minutes} min read",
+      "audience": {
+        "couples": "For couples",
+        "pros": "For wedding planners"
+      }
+    },
+    "articles": {
+      "whatsapp": {
+        "metaTitle": "Wedding invitations by WhatsApp or text: how to send them",
+        "description": "Sending your wedding invitation by WhatsApp or text: why it works, when to send it, what to write and how to track guest replies without a spreadsheet.",
+        "title": "Sending your wedding invitation by WhatsApp or text",
+        "lede": "Your guests read their messages the same day. An invitation sent there, with a button to reply, comes back much faster than an envelope or an email. Here is how to do it, step by step.",
+        "sections": {
+          "s1": {
+            "title": "Why send the invitation by message",
+            "paragraphs": [
+              "Most of your guests already use WhatsApp or text messages every day. They have nothing to install and no account to create.",
+              "An email often ends up in promotions or spam. A paper invitation needs a postal address, a stamp, and a reply the guest has to remember to send back."
+            ],
+            "items": [
+              "The message reaches the phone the guest always carries.",
+              "The guest replies in one tap, while reading.",
+              "You see who has replied and who has not yet."
+            ]
+          },
+          "s2": {
+            "title": "When to send it",
+            "paragraphs": [
+              "Send the invitation 3 to 4 months before the wedding. If many guests travel from far away, send a save the date 8 to 12 months before.",
+              "Set a reply deadline 4 to 6 weeks before the day. Your caterer and venue often ask for the final head count at that point."
+            ]
+          },
+          "s3": {
+            "title": "What to write in the message",
+            "paragraphs": [
+              "Keep it short: the message opens the invitation, it does not need to say everything. The details (schedule, venue, directions, accommodation) go on the invitation page."
+            ],
+            "items": [
+              "The couple's first names and the date.",
+              "A personal line if you like.",
+              "The link to the invitation, with the reply button.",
+              "The reply deadline."
+            ]
+          },
+          "s4": {
+            "title": "Tracking replies without a spreadsheet",
+            "paragraphs": [
+              "Sending is quick; counting takes time. With Wedillybird, each guest gives their answer, their plus-ones and their dietary needs in 30 seconds. The totals update on their own.",
+              "You see at a glance who is coming, who is not, and who has not replied yet. A follow-up goes to everyone who has not replied in one click."
+            ]
+          },
+          "s5": {
+            "title": "What about guests without WhatsApp?",
+            "paragraphs": [
+              "In the US and Canada, Wedillybird sends the invitation by text. Everywhere, the invitation link opens in any browser, so you can also share it yourself by email or message."
+            ]
+          }
+        },
+        "faq": {
+          "q1": {
+            "q": "Is it polite to send a wedding invitation by message?",
+            "a": "Yes, if the message is personal and the invitation looks good. Many couples send the invitation by message and keep a few paper cards for grandparents."
+          },
+          "q2": {
+            "q": "Do guests need to install an app?",
+            "a": "No. The invitation opens from the message in one tap, in the phone's browser. There is no app and no account to create."
+          },
+          "q3": {
+            "q": "How much does a wedding invitation by message cost with Wedillybird?",
+            "a": "Creating it is free. You pay once when you send the invitations: {essential} for 120 guests, {signature} for 250 guests or {premium} for 400 guests, with no subscription."
+          }
+        },
+        "ctaTitle": "Prepare your invitation in a few minutes",
+        "ctaBody": "Create your invitation for free. You only pay when you send it.",
+        "ctaButton": "Create my invitation"
+      },
+      "rsvp": {
+        "metaTitle": "Managing wedding RSVPs: the simple method",
+        "description": "How to manage your wedding RSVPs: reply deadline, questions to ask, plus-ones, dietary needs and the final count for your caterer.",
+        "title": "Managing your wedding guests' replies",
+        "lede": "RSVP comes from the French « répondez s'il vous plaît ». It is each guest's answer: coming or not, with whom, and what they eat. Organised well, it saves you weeks of messages and spreadsheets.",
+        "sections": {
+          "s1": {
+            "title": "What to ask each guest",
+            "paragraphs": [
+              "Ask only what you need for the caterer, the venue and the seating plan. Every extra question delays the answer."
+            ],
+            "items": [
+              "Attendance: yes or no.",
+              "Number of plus-ones, and their names if you do a seating plan.",
+              "Dietary needs or allergies.",
+              "If needed: attendance at the drinks, the dinner or the next-day brunch."
+            ]
+          },
+          "s2": {
+            "title": "Set a clear deadline",
+            "paragraphs": [
+              "Ask for a reply 4 to 6 weeks before the wedding. Write the date in full on the invitation, for example \"Please reply by May 15\".",
+              "This date leaves time to follow up with latecomers, then give the final number to the caterer."
+            ]
+          },
+          "s3": {
+            "title": "One place for every reply",
+            "paragraphs": [
+              "Replies come by text, by email, in person at a family dinner… and get lost. Put everything in one place from the start.",
+              "With Wedillybird, the guest replies with 3 buttons from the invitation. The reply joins your list, with plus-ones and dietary needs. If someone answers you in person, simply send them the link again so their reply is recorded."
+            ]
+          },
+          "s4": {
+            "title": "From the replies to the seating plan",
+            "paragraphs": [
+              "Once replies are in, you have three numbers to give: adults, children and special diets. Confirmed guests then go on the seating plan, where plus-ones count towards each table's seats.",
+              "On the day, each guest has a QR code. Arrival check-in works even without a connection, at the venue entrance."
+            ]
+          }
+        },
+        "faq": {
+          "q1": {
+            "q": "What does RSVP mean?",
+            "a": "RSVP comes from the French « Répondez s'il vous plaît ». On an invitation, it asks guests to confirm whether they will attend before a given date."
+          },
+          "q2": {
+            "q": "When should guests reply?",
+            "a": "Send the invitation 3 to 4 months before the wedding and ask for a reply 4 to 6 weeks before the day."
+          },
+          "q3": {
+            "q": "How do I handle guests who bring someone?",
+            "a": "Set on each invitation how many plus-ones are allowed. The guest gives their names when replying, and they count in the totals and on the seating plan."
+          }
+        },
+        "ctaTitle": "Every reply in one place",
+        "ctaBody": "Your guests reply in 30 seconds, and the count happens on its own.",
+        "ctaButton": "Try it for free"
+      },
+      "relance": {
+        "metaTitle": "Following up with wedding guests who have not replied",
+        "description": "When and how to follow up with wedding guests who have not replied, with message examples, and the reminders to send before the day.",
+        "title": "Following up with guests who have not replied",
+        "lede": "Some guests never reply by the deadline. It is rarely ill will: they forgot. A short, friendly follow-up almost always does it.",
+        "sections": {
+          "s1": {
+            "title": "When to follow up",
+            "paragraphs": [
+              "Send a first follow-up one week before your reply deadline, then a second one the day after the deadline, only to those who still have not replied."
+            ],
+            "items": [
+              "One week before the deadline: a gentle reminder.",
+              "The day after the deadline: a more direct message.",
+              "After that: a phone call for the last few."
+            ]
+          },
+          "s2": {
+            "title": "Message examples",
+            "paragraphs": [
+              "Keep the same tone as your invitation, and always include the reply link.",
+              "\"Hi! Quick reminder: we need your reply for our wedding by May 15. It takes 30 seconds with this link. Thanks!\"",
+              "\"Hello, we are confirming numbers with the caterer. Could you let us know if you can make it? Just reply here.\""
+            ]
+          },
+          "s3": {
+            "title": "Follow up in one click with Wedillybird",
+            "paragraphs": [
+              "Wedillybird knows who has not replied yet. You send the follow-up to all of them in one click, without writing a message per person and without bothering those who already replied."
+            ]
+          },
+          "s4": {
+            "title": "Reminders before the day",
+            "paragraphs": [
+              "Once replies are in, another reminder helps: the one with the time and address. Wedillybird sends a reminder to guests who said yes 7 days before the wedding, then the day before."
+            ]
+          }
+        },
+        "faq": {
+          "q1": {
+            "q": "How many times can I follow up with a guest?",
+            "a": "Two messages, then a call. After that, count the guest as not coming and let them know kindly."
+          },
+          "q2": {
+            "q": "What if a guest never replies?",
+            "a": "Call them, or ask a mutual friend. On the day you give the final number to the caterer, count them as not coming if they have not replied."
+          },
+          "q3": {
+            "q": "Should I follow up with guests who said no?",
+            "a": "No. Follow up only with those who have not replied. Guests who said yes get a practical reminder 7 days before, then the day before."
+          }
+        },
+        "ctaTitle": "No more follow-ups one by one",
+        "ctaBody": "See who has not replied and follow up with all of them in one click.",
+        "ctaButton": "Create my invitation"
+      },
+      "planner": {
+        "metaTitle": "Wedding planners: manage the guests of all your weddings",
+        "description": "Wedding planners: how to manage invitations, guest replies, follow-ups and the big day for all your weddings in one place, under your logo.",
+        "title": "Wedding planners: managing the guests of all your weddings",
+        "lede": "For a wedding planner, the guest list is often the longest job: following up, counting, redoing the seating plan, answering questions. Here is how to take it back in hand for every couple.",
+        "sections": {
+          "s1": {
+            "title": "The problem: one list per couple, in different tools",
+            "paragraphs": [
+              "One couple sends a spreadsheet, another a list in their notes, a third wants paper invitations. Replies reach the couple, who forget to pass them on. You learn the real guest count too late."
+            ]
+          },
+          "s2": {
+            "title": "One method for all your weddings",
+            "paragraphs": [
+              "Use the same tool for every couple. You know where to look, and your couples know how to reply."
+            ],
+            "items": [
+              "An invitation sent by WhatsApp or text, under your logo and colours.",
+              "Guest replies tracked in real time, with plus-ones and dietary needs.",
+              "A one-click follow-up for those who have not replied.",
+              "Seating plan, budget, quotes and arrival check-in on the day."
+            ]
+          },
+          "s3": {
+            "title": "Your couples see your brand",
+            "paragraphs": [
+              "In Wedillybird, the couple's space and the invitation carry your logo and colours. A small \"Powered by Wedillybird\" line stays at the bottom, except with the 12-wedding pack or the annual Studio."
+            ]
+          },
+          "s4": {
+            "title": "What it costs",
+            "paragraphs": [
+              "You pay per wedding, with no subscription: {single} excl. VAT for one wedding, {pack5} excl. VAT for a pack of 5, {pack12} excl. VAT for a pack of 12. For an agency running many weddings, the annual Studio costs {studio} excl. VAT per year. Each wedding includes 200 guests."
+            ]
+          }
+        },
+        "faq": {
+          "q1": {
+            "q": "Do my couples have to pay anything?",
+            "a": "No. You buy the wedding credits, and you choose whether to include them in your fee."
+          },
+          "q2": {
+            "q": "Who owns the guest data?",
+            "a": "You and your couples. You can export everything as a CSV file, readable in Excel, whenever you want. Data is hosted in Europe."
+          },
+          "q3": {
+            "q": "I am just starting out. Where do I begin?",
+            "a": "Start with a single wedding, with no subscription. Take a pack when your season fills up."
+          }
+        },
+        "ctaTitle": "All your weddings in one place",
+        "ctaBody": "See what your couples and their guests see.",
+        "ctaButton": "See the wedding planner offer"
+      }
     }
   }
 }

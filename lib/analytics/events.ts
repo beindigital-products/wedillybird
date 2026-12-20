@@ -7,7 +7,8 @@
  *
  * Funnel marketing (acquisition → activation → monétisation) :
  *   $pageview (auto) → cta_clicked → signup_started → signup_completed
- *   → onboarding_completed → checkout_started → purchase_completed
+ *   → onboarding_completed → event_created → checkout_started
+ *   → purchase_completed → event_published → invitations_sent
  *
  * Boucle virale (invités d'un mariage → prospects) :
  *   invitation_viewed → rsvp_submitted / gallery_photo_uploaded → cta_clicked
@@ -25,6 +26,14 @@ export const EVENTS = {
   signupStarted: 'signup_started',
   signupCompleted: 'signup_completed',
   onboardingCompleted: 'onboarding_completed',
+  // --- Activation produit (serveur, fiables même sans consentement client) :
+  // le cœur du parcours entre l'inscription et l'achat.
+  eventCreated: 'event_created',
+  eventPublished: 'event_published',
+  // Publication refusée par le paywall / un quota : montre OÙ le parcours
+  // bute (propriété `reason` = code d'erreur Convex).
+  eventPublishBlocked: 'event_publish_blocked',
+  invitationsSent: 'invitations_sent',
   // --- Monétisation ---
   checkoutStarted: 'checkout_started',
   purchaseCompleted: 'purchase_completed',

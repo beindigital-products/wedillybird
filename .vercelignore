@@ -1,2 +1,5 @@
 
 .codegraph
+.claude/
+.env*.local
+graphify-out/
