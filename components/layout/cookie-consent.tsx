@@ -17,7 +17,7 @@ import { CONSENT_STORAGE_KEY, setAnalyticsConsent } from '@/lib/analytics/postho
  * - lien vers la politique de cookies ; le choix est réversible.
  *
  * Forme : carte flottante « papeterie » (ivoire, filet champagne, titre
- * Fraunces) centrée en bas, largeur max 64 rem. Sur mobile : résumé court +
+ * Fraunces) centrée en bas, largeur max 72 rem. Sur mobile : résumé court +
  * deux boutons (VIS-004). Le texte complet reste affiché dès `sm`, et la
  * politique de cookies reste à un clic.
  *
@@ -77,19 +77,19 @@ export function CookieConsent() {
   if (!show) return null;
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[45] px-3 pb-3 sm:px-6 sm:pb-5">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[45] px-3 pb-3 sm:px-6 sm:pb-4">
       <div
         role="region"
         aria-label={t('title')}
         data-theme={isBackOfficePath(pathname) ? 'dark' : undefined}
-        className="pointer-events-auto relative mx-auto flex max-w-5xl flex-col gap-3 overflow-hidden rounded-2xl border border-[color:var(--color-champagne-300)] bg-[color:var(--color-ivory-50)] px-4 py-3.5 shadow-[0_18px_50px_-18px_rgba(60,30,30,0.35)] sm:flex-row sm:items-center sm:gap-8 sm:rounded-3xl sm:px-7 sm:py-5"
+        className="pointer-events-auto relative mx-auto flex max-w-6xl flex-col gap-3 overflow-hidden rounded-2xl border border-[color:var(--color-champagne-300)] bg-[color:var(--color-ivory-50)] px-4 py-3.5 shadow-[0_18px_50px_-18px_rgba(60,30,30,0.35)] sm:flex-row sm:items-center sm:gap-6 sm:rounded-3xl sm:px-6 sm:py-3.5"
       >
         <span
           aria-hidden
           className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[color:var(--color-champagne-500)] to-transparent"
         />
         <div className="min-w-0 flex-1">
-          <p className="font-display text-[15px] leading-tight font-medium text-[color:var(--color-ink-900)] sm:text-lg">
+          <p className="font-display text-[15px] leading-tight font-medium text-[color:var(--color-ink-900)] sm:text-base">
             <span
               aria-hidden
               className="mr-2 inline-block size-1.5 -translate-y-0.5 rounded-full bg-[color:var(--color-champagne-500)]"
@@ -105,7 +105,7 @@ export function CookieConsent() {
               {t('policyLink')}
             </Link>
           </p>
-          <p className="mt-1.5 hidden text-[13px] leading-relaxed text-[color:var(--color-ink-500)] sm:block">
+          <p className="mt-1 hidden text-[12.5px] leading-snug text-[color:var(--color-ink-500)] sm:block">
             {t('bodyBefore')}
             <Link
               href="/legal/cookies"
@@ -116,12 +116,12 @@ export function CookieConsent() {
             {t('bodyAfter')}
           </p>
         </div>
-        <div className="flex shrink-0 flex-row items-center gap-2 sm:flex-col sm:items-stretch">
+        <div className="flex shrink-0 flex-row items-center gap-2 sm:items-center">
           <Button
             onClick={handleAccept}
             variant="primary"
             size="sm"
-            className="h-10 flex-1 rounded-full px-5 text-[13px] sm:flex-none sm:text-sm"
+            className="h-10 flex-1 rounded-full px-5 text-[13px] sm:flex-none sm:text-sm sm:whitespace-nowrap"
           >
             {t('accept')}
           </Button>
@@ -129,7 +129,7 @@ export function CookieConsent() {
             onClick={handleDecline}
             variant="outline"
             size="sm"
-            className="h-10 flex-1 rounded-full px-5 text-[13px] sm:flex-none sm:text-sm"
+            className="h-10 flex-1 rounded-full px-5 text-[13px] sm:flex-none sm:text-sm sm:whitespace-nowrap"
           >
             {t('decline')}
           </Button>
