@@ -7,7 +7,7 @@
  * renseigner sur Vercel puis de redéployer. Une valeur qui n'est pas une URL
  * `https://` est ignorée, pour qu'une faute de frappe ne casse pas le bouton.
  */
-export const DEMO_DEFAULT_HREF = 'https://bookself.app/wedillybird';
+export const DEMO_DEFAULT_HREF = 'https://bookself.app/wedillybird/30min';
 
 export function resolveDemoHref(raw: string | undefined): string {
   const value = raw?.trim();

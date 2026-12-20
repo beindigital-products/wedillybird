@@ -6,8 +6,8 @@ import {
 } from '../../../lib/marketing/demo-booking';
 
 describe('resolveDemoHref — cible du bouton « Demander une démo »', () => {
-  it('renvoie vers la page Bookself de Wedillybird par défaut', () => {
-    expect(DEMO_DEFAULT_HREF).toBe('https://bookself.app/wedillybird');
+  it('renvoie vers la réservation Bookself de Wedillybird par défaut', () => {
+    expect(DEMO_DEFAULT_HREF).toBe('https://bookself.app/wedillybird/30min');
     expect(resolveDemoHref(undefined)).toBe(DEMO_DEFAULT_HREF);
     expect(resolveDemoHref('   ')).toBe(DEMO_DEFAULT_HREF);
   });
