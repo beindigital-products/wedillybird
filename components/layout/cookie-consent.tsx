@@ -16,10 +16,10 @@ import { CONSENT_STORAGE_KEY, setAnalyticsConsent } from '@/lib/analytics/postho
  * - « Continuer sans accepter » est au même niveau visuel qu'« Accepter » ;
  * - lien vers la politique de cookies ; le choix est réversible.
  *
- * Forme : une barre compacte collée en bas de l'écran, sur toute la largeur.
- * Sur mobile : un résumé d'une ligne + deux boutons (≈ 110 px au lieu de
- * 380 px, VIS-004). Le texte complet reste affiché dès `sm`, et la politique de
- * cookies reste à un clic.
+ * Forme : carte flottante « papeterie » (ivoire, filet champagne, titre
+ * Fraunces) centrée en bas, largeur max 64 rem. Sur mobile : résumé court +
+ * deux boutons (VIS-004). Le texte complet reste affiché dès `sm`, et la
+ * politique de cookies reste à un clic.
  *
  * Elle passe SOUS la cinématique de l'invitation (z-45 < z-50) : l'enveloppe
  * n'est plus masquée à l'ouverture, la barre apparaît dès que la cinématique
@@ -77,52 +77,61 @@ export function CookieConsent() {
   if (!show) return null;
 
   return (
-    <div
-      role="region"
-      aria-label={t('title')}
-      data-theme={isBackOfficePath(pathname) ? 'dark' : undefined}
-      className="fixed inset-x-0 bottom-0 z-[45] border-t border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[0_-8px_30px_-12px_rgba(0,0,0,0.18)]"
-    >
-      <div className="container-page flex flex-col gap-2 py-2.5 sm:flex-row sm:items-center sm:gap-6 sm:py-3.5">
-        <p className="text-[12px] leading-snug text-[color:var(--color-ink-700)] sm:hidden">
-          <span className="font-semibold text-[color:var(--color-ink-900)]">{t('title')}</span>
-          <span aria-hidden> — </span>
-          {t('short')}{' '}
-          <Link
-            href="/legal/cookies"
-            className="font-medium text-[color:var(--color-ink-900)] underline underline-offset-2"
-          >
-            {t('policyLink')}
-          </Link>
-        </p>
-        <p className="hidden flex-1 text-[13px] leading-snug text-[color:var(--color-ink-700)] sm:block">
-          <span className="font-semibold text-[color:var(--color-ink-900)]">{t('title')}</span>
-          <span aria-hidden> — </span>
-          {t('bodyBefore')}
-          <Link
-            href="/legal/cookies"
-            className="font-medium text-[color:var(--color-ink-900)] underline underline-offset-2 transition-colors hover:text-[color:var(--color-blush-700)]"
-          >
-            {t('policyLink')}
-          </Link>
-          {t('bodyAfter')}
-        </p>
-        <div className="flex shrink-0 flex-row items-center gap-2">
-          <Button
-            onClick={handleDecline}
-            variant="outline"
-            size="sm"
-            className="h-9 flex-1 px-3 text-[12px] sm:h-auto sm:flex-none sm:px-4 sm:text-sm"
-          >
-            {t('decline')}
-          </Button>
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[45] px-3 pb-3 sm:px-6 sm:pb-5">
+      <div
+        role="region"
+        aria-label={t('title')}
+        data-theme={isBackOfficePath(pathname) ? 'dark' : undefined}
+        className="pointer-events-auto relative mx-auto flex max-w-5xl flex-col gap-3 overflow-hidden rounded-2xl border border-[color:var(--color-champagne-300)] bg-[color:var(--color-ivory-50)] px-4 py-3.5 shadow-[0_18px_50px_-18px_rgba(60,30,30,0.35)] sm:flex-row sm:items-center sm:gap-8 sm:rounded-3xl sm:px-7 sm:py-5"
+      >
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[color:var(--color-champagne-500)] to-transparent"
+        />
+        <div className="min-w-0 flex-1">
+          <p className="font-display text-[15px] leading-tight font-medium text-[color:var(--color-ink-900)] sm:text-lg">
+            <span
+              aria-hidden
+              className="mr-2 inline-block size-1.5 -translate-y-0.5 rounded-full bg-[color:var(--color-champagne-500)]"
+            />
+            {t('title')}
+          </p>
+          <p className="mt-1 text-[12px] leading-relaxed text-[color:var(--color-ink-500)] sm:hidden">
+            {t('short')}{' '}
+            <Link
+              href="/legal/cookies"
+              className="font-medium text-[color:var(--color-blush-700)] underline underline-offset-2"
+            >
+              {t('policyLink')}
+            </Link>
+          </p>
+          <p className="mt-1.5 hidden text-[13px] leading-relaxed text-[color:var(--color-ink-500)] sm:block">
+            {t('bodyBefore')}
+            <Link
+              href="/legal/cookies"
+              className="font-medium text-[color:var(--color-blush-700)] underline underline-offset-2 transition-colors hover:text-[color:var(--color-blush-800)]"
+            >
+              {t('policyLink')}
+            </Link>
+            {t('bodyAfter')}
+          </p>
+        </div>
+        <div className="flex shrink-0 flex-row items-center gap-2 sm:flex-col sm:items-stretch">
           <Button
             onClick={handleAccept}
             variant="primary"
             size="sm"
-            className="h-9 flex-1 px-3 text-[12px] sm:h-auto sm:flex-none sm:px-4 sm:text-sm"
+            className="h-10 flex-1 rounded-full px-5 text-[13px] sm:flex-none sm:text-sm"
           >
             {t('accept')}
+          </Button>
+          <Button
+            onClick={handleDecline}
+            variant="outline"
+            size="sm"
+            className="h-10 flex-1 rounded-full px-5 text-[13px] sm:flex-none sm:text-sm"
+          >
+            {t('decline')}
           </Button>
         </div>
       </div>
