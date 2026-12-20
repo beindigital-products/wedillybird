@@ -42,10 +42,14 @@ describe('SIREN', () => {
 });
 
 describe('TVA intracommunautaire', () => {
-  it('le numéro écrit dans le module correspond au SIREN', () => {
+  it('le numéro, une fois renseigné, correspond au SIREN', () => {
     // La clé se DÉDUIT du SIREN : si les deux divergent, l'un des deux a été
-    // recopié à la main de travers.
-    expect(LEGAL_ENTITY.vatNumber).toBe(frenchVatNumber(LEGAL_ENTITY.siren));
+    // recopié à la main de travers. Tant que VIES ne l'a pas activé, il reste
+    // à `null` et n'est imprimé nulle part.
+    if (LEGAL_ENTITY.vatNumber !== null) {
+      expect(LEGAL_ENTITY.vatNumber).toBe(frenchVatNumber(LEGAL_ENTITY.siren));
+    }
+    expect(frenchVatNumber(LEGAL_ENTITY.siren)).toBe('FR31930817697');
   });
 
   it('la clé suit la formule officielle (12 + 3 × SIREN mod 97) mod 97', () => {
@@ -60,9 +64,10 @@ describe('TVA intracommunautaire', () => {
     }
   });
 
-  it('le numéro complet a le format FR + clé + SIREN', () => {
-    expect(LEGAL_ENTITY.vatNumber).toMatch(/^FR\d{11}$/);
-    expect(LEGAL_ENTITY.vatNumber.endsWith(LEGAL_ENTITY.siren)).toBe(true);
+  it('le numéro calculé a le format FR + clé + SIREN', () => {
+    const vat = frenchVatNumber(LEGAL_ENTITY.siren);
+    expect(vat).toMatch(/^FR\d{11}$/);
+    expect(vat.endsWith(LEGAL_ENTITY.siren)).toBe(true);
   });
 });
 
@@ -74,7 +79,7 @@ describe('mentions manquantes', () => {
    * mise à jour de la liste plutôt que de la laisser mentir.
    */
   it('énumère exactement ce qui reste à fournir', () => {
-    expect(pendingLegalFields()).toEqual(['consumerMediator']);
+    expect(pendingLegalFields()).toEqual(['vatNumber', 'consumerMediator']);
   });
 
   it('aucun champ renseigné n’est un gabarit', () => {

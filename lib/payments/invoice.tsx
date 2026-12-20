@@ -71,7 +71,7 @@ export function buildIssuerLines(
     entity.siret
       ? t('Invoice.issuerSiret', { value: formatSiret(entity.siret) })
       : t('Invoice.issuerSiren', { value: formatSiren(entity.siren) }),
-    t('Invoice.issuerVatNumber', { value: entity.vatNumber }),
+    entity.vatNumber ? t('Invoice.issuerVatNumber', { value: entity.vatNumber }) : null,
     entity.rcsCity ? `RCS ${entity.rcsCity} ${formatSiren(entity.siren)}` : null,
   ].filter((line): line is string => Boolean(line));
 }

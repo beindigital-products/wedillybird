@@ -18,6 +18,7 @@ import { ProsTour } from '@/components/pros/pros-tour';
 import { ProsPricing } from '@/components/pros/pros-pricing';
 import { ProsFaq } from '@/components/pros/pros-faq';
 import { ProsCta } from '@/components/pros/pros-cta';
+import { DEMO_HREF } from '@/lib/marketing/demo-booking';
 import { getRequestBillingCurrency } from '@/lib/payments/billing-currency-server';
 
 const NAV_LINKS = [
@@ -122,10 +123,10 @@ export default async function ProsPage({ params }: { params: Promise<{ locale: s
               className="hidden sm:inline-flex"
             />
             <HeaderCta
-              href="/contact"
+              href={DEMO_HREF}
               label={t('cta')}
               source="pros_header"
-              destination="/contact"
+              destination={DEMO_HREF}
               audience="pro"
             />
             <div className="md:hidden">
