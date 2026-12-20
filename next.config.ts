@@ -130,7 +130,7 @@ const nextConfig: NextConfig = {
   // origine) plutôt que par `*.posthog.com`, pour déjouer les bloqueurs de
   // pub/tracking. Reste compatible avec la CSP (`connect-src 'self'`) puisque
   // le navigateur ne contacte que notre domaine. Le SDK serveur (posthog-node),
-  // lui, tape directement `us.i.posthog.com` (pas de proxy nécessaire).
+  // lui, tape directement `eu.i.posthog.com` (pas de proxy nécessaire).
   // Ordre important : `static`/`array` (assets) AVANT le catch-all `:path*`.
   skipTrailingSlashRedirect: true,
   // Langues retirées (décembre 2026 : l'app ne sert plus que fr et en). Les
@@ -146,15 +146,15 @@ const nextConfig: NextConfig = {
     return [
       {
         source: '/ingest/static/:path*',
-        destination: 'https://us-assets.i.posthog.com/static/:path*',
+        destination: 'https://eu-assets.i.posthog.com/static/:path*',
       },
       {
         source: '/ingest/array/:path*',
-        destination: 'https://us-assets.i.posthog.com/array/:path*',
+        destination: 'https://eu-assets.i.posthog.com/array/:path*',
       },
       {
         source: '/ingest/:path*',
-        destination: 'https://us.i.posthog.com/:path*',
+        destination: 'https://eu.i.posthog.com/:path*',
       },
     ];
   },

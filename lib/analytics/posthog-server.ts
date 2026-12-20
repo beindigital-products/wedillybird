@@ -24,7 +24,7 @@ function getClient(): PostHog | null {
       host:
         process.env.POSTHOG_HOST ??
         process.env.NEXT_PUBLIC_POSTHOG_HOST ??
-        'https://us.i.posthog.com',
+        'https://eu.i.posthog.com',
       // Fonctions serverless courtes : flush immédiat, pas de batch.
       flushAt: 1,
       flushInterval: 0,

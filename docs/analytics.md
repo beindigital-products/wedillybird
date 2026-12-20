@@ -2,8 +2,8 @@
 
 Système de suivi des visiteurs pour **décider quoi optimiser dans le marketing** (où le funnel perd des gens, quels CTA/offres/langues convertissent). Conforme RGPD (société FR).
 
-- **Projet PostHog** : `Default project` (id `469980`), org `Wedilly Bird`, **US cloud** (`us.posthog.com`).
-- **Dashboard** : [Funnel Marketing & Conversion](https://us.posthog.com/project/469980/dashboard/1711205) (10 insights, épinglé).
+- **Projet PostHog** : `Wedillybird` (id `409934`), org `Wedilly Bird`, **EU cloud** (`eu.posthog.com`, ingestion `eu.i.posthog.com`). Migré du cloud US le 2026-12-20 (ancien projet US `469980`, historique non repris).
+- **Dashboard** : « Parcours visiteurs (landing) » (id `1231996`, épinglé) : entonnoirs couples et planners, scroll, sections vues, CTA, sources, blocages de publication.
 - **MCP** : le serveur `posthog` est connecté (requêtes, insights, funnels). Skills `posthog-*` installés globalement.
 
 ## Architecture
@@ -76,6 +76,6 @@ Tout est dans **`/admin/acquisition`** (clé `POSTHOG_PERSONAL_API_KEY` requise)
 
 ## Mise en production (à faire)
 
-1. **Vercel env** (Production + Preview) : `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST=https://us.i.posthog.com`, `POSTHOG_KEY`, `POSTHOG_HOST=https://us.i.posthog.com`. Sans ça, aucune capture en prod (le dashboard reste vide).
+1. **Vercel env** (Production + Preview) : `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST=https://eu.i.posthog.com`, `POSTHOG_KEY`, `POSTHOG_HOST=https://eu.i.posthog.com`, plus `POSTHOG_API_HOST=https://eu.posthog.com` et `POSTHOG_PROJECT_ID=409934` pour la page admin. Sans ça, aucune capture en prod (le dashboard reste vide).
 2. **Session Replay** : OFF au niveau projet (`session_recording_opt_in: false`). L'activer dans PostHog → Settings → Replay pour stocker les enregistrements (le client les démarre déjà à l'opt-in).
 3. Vérifier l'ingestion : visiter le site, accepter les cookies, regarder « Activity » dans PostHog.
