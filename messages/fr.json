@@ -6845,5 +6845,12 @@
         "ctaButton": "Voir l'offre wedding planners"
       }
     }
+  },
+  "DemoBooking": {
+    "title": "Réserver une démo",
+    "description": "30 minutes en visio pour voir Wedillybird avec vos mariages.",
+    "openInNewTab": "Ouvrir dans un onglet",
+    "loading": "Chargement de l’agenda…",
+    "frameTitle": "Agenda de réservation de la démo Wedillybird"
   }
 }
