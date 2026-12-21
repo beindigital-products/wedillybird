@@ -4684,9 +4684,9 @@
     "contact": "Contact us"
   },
   "CookieConsent": {
-    "short": "Cookie-free audience measurement. Session replay and Meta pixel only with your consent.",
+    "short": "Anonymous, cookie-free audience measurement. Recording of your browsing and ad measurement only with your consent.",
     "title": "Cookies and analytics",
-    "bodyBefore": "We measure site traffic anonymously, without cookies (PostHog, cookieless mode). With your consent, we also record how you browse (session replay, heatmaps) to improve the site, and enable the Meta pixel. Details in our ",
+    "bodyBefore": "We measure site traffic anonymously, without cookies. With your consent, we also record how you browse (journeys, clicked areas) to improve the site, and we measure the effectiveness of our ads. Details in our ",
     "policyLink": "cookie policy",
     "bodyAfter": ". You can change your mind at any time.",
     "accept": "Accept",

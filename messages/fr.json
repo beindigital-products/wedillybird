@@ -4684,9 +4684,9 @@
     "contact": "Nous écrire"
   },
   "CookieConsent": {
-    "short": "Mesure d'audience sans cookie. Relecture de session et pixel Meta seulement avec votre accord.",
+    "short": "Mesure d'audience anonyme, sans cookie. Enregistrement de votre navigation et mesure publicitaire seulement avec votre accord.",
     "title": "Cookies et mesure d'audience",
-    "bodyBefore": "Nous mesurons l'audience du site de façon anonyme, sans cookie (PostHog, mode sans cookie). Avec votre accord, nous enregistrons aussi votre navigation (relecture de session, cartes de chaleur) pour améliorer le site, et nous activons le pixel Meta. Détails dans notre ",
+    "bodyBefore": "Nous mesurons l'audience du site de façon anonyme, sans cookie. Avec votre accord, nous enregistrons aussi votre navigation (parcours, zones cliquées) pour améliorer le site, et nous mesurons l'efficacité de nos publicités. Détails dans notre ",
     "policyLink": "politique de cookies",
     "bodyAfter": ". Vous pouvez changer d'avis à tout moment.",
     "accept": "Accepter",
