@@ -5,19 +5,10 @@ import { useTranslations } from 'next-intl';
 import { ArrowLeft } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { WedillybirdLogo } from '@/components/brand/wedillybird-logo';
+import { COUPLE_FAQ_KEYS as FAQ_KEYS } from '@/lib/seo/faq-keys';
+import { fillValues, guidePriceValues } from '@/lib/guides/articles';
 import { LandingFaqAccordion } from '@/components/landing/faq-accordion';
 import { LandingFooterRich } from '@/components/landing/footer-rich';
-
-const FAQ_KEYS = [
-  'whyWhatsapp',
-  'olderGuests',
-  'guestLimit',
-  'cancellation',
-  'afterEvent',
-  'africa3g',
-  'branding',
-  'data',
-] as const;
 
 export async function generateMetadata({
   params,
@@ -35,7 +26,7 @@ export async function generateMetadata({
 }
 
 /**
- * Page FAQ dédiée — réutilise `LandingFaqAccordion` (8 Q/R single-expand)
+ * Page FAQ dédiée — réutilise `LandingFaqAccordion` (Q/R single-expand)
  * et expose le même JSON-LD `FAQPage` que la landing pour rich snippets.
  *
  * Liée depuis le footer (`components/landing/footer-rich.tsx`) et la nav
@@ -47,15 +38,16 @@ export default async function FaqPage({ params }: { params: Promise<{ locale: st
   setRequestLocale(locale);
 
   const tFaq = await getTranslations({ locale, namespace: 'Landing.faq.items' });
+  const faqValues = guidePriceValues(locale);
   const faqJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
     mainEntity: FAQ_KEYS.map((key) => ({
       '@type': 'Question',
-      name: tFaq(`${key}.q`),
+      name: fillValues(tFaq.raw(`${key}.q`) as string, faqValues),
       acceptedAnswer: {
         '@type': 'Answer',
-        text: tFaq(`${key}.a`),
+        text: fillValues(tFaq.raw(`${key}.a`) as string, faqValues),
       },
     })),
   };

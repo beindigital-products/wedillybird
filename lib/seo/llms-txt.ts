@@ -1,5 +1,7 @@
 import { PLANS, PLAN_GUEST_CAPS, PLAN_ORDER, POST_EVENT_UPSELL } from '@/lib/payments/plans';
-import { GUIDES } from '@/lib/guides/articles';
+import { GUIDES, fillValues, guidePriceValues } from '@/lib/guides/articles';
+import { COUPLE_FAQ_KEYS, PRO_FAQ_KEYS } from '@/lib/seo/faq-keys';
+import fr from '@/messages/fr.json';
 import {
   PRO_CREDIT_PACKS,
   PRO_GUESTS_INCLUDED,
@@ -37,6 +39,18 @@ function eur(minor: number): string {
   return `${s.replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} €`;
 }
 
+type FaqItems = Record<string, { q: string; a: string }>;
+
+/** Questions/réponses françaises des deux FAQ, prix remplis depuis le catalogue. */
+function faqSection(title: string, items: FaqItems, keys: readonly string[]): string {
+  const values = guidePriceValues('fr');
+  const lines = keys.map((k) => {
+    const item = items[k]!;
+    return `**${fillValues(item.q, values)}**\n${fillValues(item.a, values)}`;
+  });
+  return `### ${title}\n\n${lines.join('\n\n')}`;
+}
+
 export function buildLlmsTxt(base: string = SITE_URL): string {
   const couplePlans = PLAN_ORDER.map(
     (tier) =>
@@ -60,7 +74,7 @@ Ce que fait Wedillybird :
 - Jour J : pointage des arrivées par QR code, qui marche même sans connexion.
 - Galerie photo partagée avec les invités, recherche des photos par visage (formule Prestige).
 - Espace couple et invitations à la marque du wedding planner (logo, couleurs).
-- Données hébergées en Europe, export CSV lisible dans Excel.
+- Export CSV de la liste d'invités, lisible dans Excel.
 
 Langues : français et anglais. Création gratuite : on paie seulement au moment d'envoyer les invitations. Remboursement à 100 % sous 7 jours si les invitations ne sont pas envoyées, report de date gratuit.
 
@@ -86,6 +100,12 @@ ${couplePlans}
 - [Questions fréquentes](${base}/faq)
 - [Guide](${base}/guide)
 - [Contact](${base}/contact)
+
+## Questions fréquentes
+
+${faqSection('Pour les couples', fr.Landing.faq.items as FaqItems, COUPLE_FAQ_KEYS)}
+
+${faqSection('Pour les wedding planners', fr.Pros.faq.items as FaqItems, PRO_FAQ_KEYS)}
 
 ## Guides
 

@@ -18,12 +18,4 @@ export const JOURNEY_STEPS = ['01', '02', '03', '04', '05', '06'] as const;
 /* -------------------------------------------------------------------------- */
 
 /** Identifiants des questions — Q/R via `Pros.faq.items.<key>.{q,a}`. */
-export const FAQ_KEYS = [
-  'brand',
-  'money',
-  'guests',
-  'data',
-  'cancel',
-  'overage',
-  'beginner',
-] as const;
+export { PRO_FAQ_KEYS as FAQ_KEYS } from '@/lib/seo/faq-keys';
