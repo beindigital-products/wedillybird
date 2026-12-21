@@ -1,5 +1,9 @@
-import { formatHeadlineAmount, PLANS } from '@/lib/payments/plans';
-import { PRO_CREDIT_PACKS, SUBSCRIPTION_TIER_ANNUAL_PRICES } from '@/lib/payments/subscriptions';
+import { formatHeadlineAmount, PLANS, POST_EVENT_UPSELL } from '@/lib/payments/plans';
+import {
+  PRO_CREDIT_PACKS,
+  STUDIO_FAIR_USE_WEDDINGS_PER_YEAR,
+  SUBSCRIPTION_TIER_ANNUAL_PRICES,
+} from '@/lib/payments/subscriptions';
 
 /**
  * Guides éditoriaux publics (`/guides/<slug>`).
@@ -97,10 +101,12 @@ export function guidePriceValues(locale: string): Record<string, string> {
     essential: f(PLANS.essential.eurMinor),
     signature: f(PLANS.signature.eurMinor),
     premium: f(PLANS.premium.eurMinor),
+    upsell: f(POST_EVENT_UPSELL.eurMinor),
     single: f(PRO_CREDIT_PACKS.single.prices.EUR),
     pack5: f(PRO_CREDIT_PACKS.pack5.prices.EUR),
     pack12: f(PRO_CREDIT_PACKS.pack12.prices.EUR),
     studio: f(SUBSCRIPTION_TIER_ANNUAL_PRICES.agency.prices.EUR),
+    studioWeddings: String(STUDIO_FAIR_USE_WEDDINGS_PER_YEAR),
   };
 }
 

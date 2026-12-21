@@ -562,44 +562,6 @@
       "errorValidation": "Quelques champs sont à corriger avant l'envoi."
     }
   },
-  "Faq": {
-    "title": "Questions fréquentes",
-    "subtitle": "Tout ce qu'il faut savoir sur Wedillybird.",
-    "questions": {
-      "account": {
-        "q": "Comment créer mon compte ?",
-        "a": "Cliquez sur « Créer un compte », saisissez votre numéro WhatsApp et entrez le code à 6 chiffres reçu sur WhatsApp. Aucun mot de passe n'est nécessaire."
-      },
-      "invitations": {
-        "q": "Comment envoyer les invitations à mes invités ?",
-        "a": "Ajoutez vos invités depuis la page « Gérer les invités », puis envoyez-leur le lien personnalisé que Wedillybird génère pour chacun. Chaque invité a un QR code unique pour le check-in."
-      },
-      "rsvp": {
-        "q": "Comment fonctionne le suivi RSVP ?",
-        "a": "Vos invités répondent directement depuis leur lien personnalisé. Vous voyez les réponses en temps réel sur votre tableau de bord avec le nombre de confirmés, déclinés, en attente."
-      },
-      "checkin": {
-        "q": "Le check-in fonctionne-t-il sans internet ?",
-        "a": "Oui. La page de check-in cache la liste des invités localement. Vous pouvez scanner les QR codes même sans connexion ; les données se synchroniseront dès que la connexion revient."
-      },
-      "gallery": {
-        "q": "Mes invités peuvent-ils ajouter des photos à la galerie ?",
-        "a": "Oui. Depuis leur page d'invitation, ils peuvent uploader des photos qui seront soumises à votre modération avant d'apparaître dans la galerie partagée."
-      },
-      "pricing": {
-        "q": "Quels sont les tarifs ?",
-        "a": "Création gratuite, vous payez seulement pour envoyer. Trois formules en paiement unique par mariage : Essentiel (49 €) pour l'invitation, l'envoi WhatsApp, le RSVP, les rappels et le QR d'entrée, jusqu'à 120 invités ; Signature (89 €) qui ajoute tous les univers, votre musique et votre photo, le plan de table et les questions RSVP personnalisées, jusqu'à 250 invités ; Prestige (149 €) qui ajoute la galerie photo partagée 12 mois, la recherche par selfie et l'album PDF, jusqu'à 400 invités. Une extension à +29 € garde votre galerie 5 ans avec un livre photo HD et l'export haute définition."
-      },
-      "support": {
-        "q": "Comment contacter le support ?",
-        "a": "Écrivez à support@wedillybird.com. Réponse sous 24h ouvrées."
-      },
-      "guestVsInvitation": {
-        "q": "Quelle est la différence entre une invitation et un invité ?",
-        "a": "Une invitation = une fiche dans votre liste qui correspond à une personne principale (ex. votre cousine Aminata) à qui vous envoyez un lien personnalisé avec son QR code. Cette personne peut indiquer dans sa réponse qu'elle viendra accompagnée de N personnes (par exemple son conjoint et ses enfants). Le quota du plan compte le nombre d'invitations envoyées, pas le nombre total de personnes qui viennent. Donc avec la formule Sérénité (150 invitations), vous pouvez accueillir bien plus de 150 personnes physiques le jour J."
-      }
-    }
-  },
   "Landing": {
     "hero": {
       "chapter": "CHAPITRE 01 — L'INVITATION",
@@ -743,41 +705,101 @@
       "eyebrow": "Réponses honnêtes",
       "title": "Tout ce que vous voulez savoir.",
       "items": {
+        "whatIs": {
+          "q": "Qu'est-ce que Wedillybird ?",
+          "a": "Wedillybird est une application pour organiser son mariage. Elle envoie votre faire-part digital par WhatsApp, ou par SMS aux États-Unis et au Canada. Vos invités répondent en 30 secondes, sans application ni compte. Vous suivez les réponses, le plan de table et le jour J au même endroit."
+        },
         "whyWhatsapp": {
           "q": "Pourquoi WhatsApp et pas un mail ou une appli dédiée ?",
           "a": "Parce que vos invités sont déjà là. Ils ouvrent WhatsApp chaque jour, et il n'y a rien à installer ni de compte à créer."
+        },
+        "howSend": {
+          "q": "Comment envoyer un faire-part de mariage par WhatsApp ?",
+          "a": "Créez votre invitation : c'est gratuit. Ajoutez vos invités à la main, ou importez votre liste d'un seul coup. Puis publiez et payez : chaque invité reçoit un message WhatsApp avec son lien personnel. Vous ne payez qu'au moment d'envoyer."
+        },
+        "noApp": {
+          "q": "Les invités doivent-ils installer une application ou créer un compte ?",
+          "a": "Non. L'invitation s'ouvre d'un tap depuis WhatsApp, dans le navigateur du téléphone. Pas d'application, pas de compte, pas de mot de passe."
         },
         "olderGuests": {
           "q": "Mes invités âgés ou peu à l'aise avec le numérique vont-ils s'en sortir ?",
           "a": "Oui. La page d'invitation s'ouvre dans le navigateur de WhatsApp en un tap — pas d'appli, pas de compte à créer, pas de mot de passe. Le RSVP se fait en 3 boutons, comme répondre à un message."
         },
+        "noWhatsapp": {
+          "q": "Et les invités qui n'ont pas WhatsApp ?",
+          "a": "Aux États-Unis et au Canada, l'invitation part par SMS. Ailleurs, le lien s'ouvre dans n'importe quel navigateur : vous pouvez aussi le partager vous-même par e-mail ou par message."
+        },
+        "whenToSend": {
+          "q": "Quand envoyer le faire-part de mariage ?",
+          "a": "Envoyez-le 3 à 4 mois avant le mariage. Si beaucoup d'invités viennent de loin, envoyez d'abord un « save the date » 8 à 12 mois avant. Fixez une date limite de réponse 4 à 6 semaines avant le jour J : votre traiteur demande souvent le nombre final à ce moment-là."
+        },
+        "howRsvp": {
+          "q": "Comment les invités répondent-ils à l'invitation (RSVP) ?",
+          "a": "RSVP veut dire « répondez, s'il vous plaît ». Chaque invité répond en 3 boutons depuis son invitation : il vient ou non, avec combien d'accompagnants, et son régime alimentaire. La réponse prend 30 secondes et s'ajoute seule à votre liste."
+        },
+        "plusOnes": {
+          "q": "Comment gérer les accompagnants et les enfants ?",
+          "a": "Sur chaque invitation, vous indiquez combien d'accompagnants sont prévus. L'invité donne leurs prénoms en répondant. Ils comptent dans le total et sur le plan de table."
+        },
+        "dietary": {
+          "q": "Comment connaître les régimes alimentaires et les allergies ?",
+          "a": "Chaque invité les indique en répondant. Vous voyez le total, par exemple le nombre de végétariens, prêt à donner au traiteur."
+        },
+        "customQuestions": {
+          "q": "Peut-on poser ses propres questions aux invités ?",
+          "a": "Oui, avec les formules Signature et Prestige. Vous ajoutez vos questions au formulaire de réponse, par exemple la présence au vin d'honneur ou au brunch du lendemain."
+        },
+        "noReply": {
+          "q": "Que faire des invités qui ne répondent pas ?",
+          "a": "Wedillybird sait qui n'a pas répondu. Vous les relancez tous en un clic, sans relancer ceux qui ont déjà répondu. Les invités qui ont dit oui reçoivent aussi un rappel 7 jours avant le mariage, puis la veille."
+        },
+        "seating": {
+          "q": "Peut-on faire son plan de table en ligne ?",
+          "a": "Oui, avec les formules Signature et Prestige. Vous placez les invités qui ont dit oui, table par table, et vous voyez tout de suite qui n'a pas encore de place. Les accompagnants comptent dans la place de chaque table."
+        },
+        "dayOf": {
+          "q": "Comment pointer les invités à l'entrée le jour J ?",
+          "a": "Chaque invité a un QR code dans son invitation. À l'entrée, un proche le scanne avec son téléphone. Le pointage marche même sans connexion."
+        },
+        "sharedList": {
+          "q": "Mon ou ma partenaire peut-il gérer la liste d'invités avec moi ?",
+          "a": "Oui. Vous et votre partenaire voyez la même liste, toujours à jour."
+        },
         "guestLimit": {
           "q": "Combien d'invités maximum ?",
           "a": "Essentiel inclut jusqu'à 120 invitations par mariage, Signature jusqu'à 250 et Prestige jusqu'à 400. Au-delà, contactez-nous : on adapte."
         },
+        "cost": {
+          "q": "Combien coûte un faire-part de mariage digital avec Wedillybird ?",
+          "a": "La création est gratuite. Vous payez une seule fois, au moment d'envoyer les invitations, sans abonnement : Essentiel {essential} (jusqu'à 120 invités), Signature {signature} (jusqu'à 250 invités) ou Prestige {premium} (jusqu'à 400 invités). Prix TTC."
+        },
         "cancellation": {
           "q": "Et si on doit annuler ou reporter le mariage ?",
-          "a": "Annulation sans frais sous 7 jours après l'achat. Au-delà, en cas d'annulation, le report de votre événement est gratuit (jusqu'à 24 mois). On a vu 2020 — votre tranquillité passe avant."
+          "a": "Si vos invitations ne sont pas encore envoyées, vous êtes remboursé à 100 % sous 7 jours. Si le mariage est annulé, le report de votre événement est gratuit (jusqu'à 24 mois)."
         },
         "editAfterPublish": {
           "q": "Puis-je corriger mon invitation après l'avoir publiée ?",
           "a": "Oui. Pendant 3 jours après la publication, vous pouvez tout corriger, y compris vos prénoms et la date. Ensuite, les prénoms et la date sont figés ; le lieu, le programme, le design et la musique restent modifiables jusqu'au mariage. Une erreur à corriger après ce délai ? Écrivez-nous."
         },
+        "photos": {
+          "q": "Les invités peuvent-ils partager leurs photos du mariage ?",
+          "a": "Oui, avec la formule Prestige. Les invités déposent leurs photos depuis leur invitation, dans une galerie partagée gardée 12 mois. Chacun retrouve les photos où il apparaît en envoyant un selfie. La recherche par selfie n'est pas disponible pour les mariages en Illinois, au Texas et dans l'État de Washington."
+        },
         "afterEvent": {
           "q": "Qu'est-ce qu'on garde après le mariage ?",
-          "a": "Avec Prestige : galerie modérée pendant 12 mois + album PDF final. Avec l'extension post-mariage à 29 € : on prolonge la galerie 5 ans, on imprime un livre photo HD et on vous livre un ZIP haute définition de toutes les photos."
-        },
-        "africa3g": {
-          "q": "Comment ça marche sans 4G stable ?",
-          "a": "Le check-in jour J fonctionne 100 % offline (cache local IndexedDB chiffré). La galerie compresse les photos avant upload. La page invitation pèse moins de 80 ko — testée en 3G à 2 secondes de chargement."
+          "a": "Avec Prestige : galerie modérée pendant 12 mois et album PDF final. Avec l'extension après le mariage ({upsell}) : on prolonge la galerie 5 ans, on imprime un livre photo HD et on vous livre un ZIP haute définition de toutes les photos."
         },
         "branding": {
           "q": "Peut-on personnaliser le design des invitations ?",
           "a": "Oui. Couleurs principale et accent, photo de couverture, polices de caractères, texte d'introduction. Pour les wedding planners pro, le branding agence (logo, couleurs, sous-domaine) est inclus dans toutes les offres pro."
         },
+        "withPlanner": {
+          "q": "J'ai un wedding planner : peut-il utiliser Wedillybird avec nous ?",
+          "a": "Oui. S'il utilise Wedillybird, il peut vous inviter dans son espace. Vous y suivez vos réponses, votre plan de table et vos prochaines étapes avec lui, sans rien payer en plus."
+        },
         "data": {
           "q": "Que faites-vous des données de mes invités ?",
-          "a": "Vos données sont protégées et chiffrées. Aucun partage avec des tiers, aucune publicité. Suppression complète sur demande, conformément au RGPD. Détails dans notre politique de confidentialité."
+          "a": "Vos données sont protégées et chiffrées. Aucun partage avec des tiers, aucune publicité. Vous pouvez exporter votre liste d'invités en fichier CSV, et tout supprimer sur demande, conformément au RGPD. Détails dans notre politique de confidentialité."
         }
       }
     },
@@ -3882,25 +3904,57 @@
       "eyebrow": "Questions fréquentes",
       "title": "Ce que les wedding planners nous demandent",
       "items": {
+        "whatIs": {
+          "q": "Qu'est-ce que Wedillybird pour un wedding planner ?",
+          "a": "C'est l'outil qui réunit tous vos mariages au même endroit, à votre logo. Vous envoyez les invitations par WhatsApp, suivez les réponses des invités, faites le plan de table et le budget, et pointez les arrivées le jour J. Vos couples suivent leur mariage dans un espace à votre nom."
+        },
         "brand": {
           "q": "Mes couples voient-ils Wedillybird ?",
           "a": "Ils voient d'abord votre nom : votre logo, vos couleurs et un lien à votre nom, sur l'espace du couple comme sur l'invitation. Une petite mention « Propulsé par Wedillybird » reste en bas de page, sauf avec le pack 12 mariages ou le Studio : là, plus aucune mention."
         },
-        "money": {
-          "q": "Où va l'argent que j'encaisse ?",
-          "a": "Sur votre compte bancaire. Les paiements passent par Stripe, un service de paiement en ligne que vous reliez à votre compte. Wedillybird ne prend aucune commission."
+        "couplesPay": {
+          "q": "Mes couples doivent-ils payer quelque chose ?",
+          "a": "Non. Vous achetez les crédits mariage, et vous les refacturez ou non dans votre prestation."
+        },
+        "tools": {
+          "q": "Quels outils pour gérer mes mariages et mon agence ?",
+          "a": "Un tableau de bord avec tous vos mariages, le suivi de vos prospects en kanban, un rétroplanning, le budget de chaque mariage, des devis, factures et contrats avec signature électronique, un annuaire de prestataires et des rôles pour votre équipe. Wedillybird se relie aussi à HoneyBook et Zapier, avec une API et des webhooks."
         },
         "guests": {
           "q": "Les invités doivent-ils installer quelque chose ?",
           "a": "Non. L'invitation s'ouvre depuis WhatsApp en 1 clic, sans application ni compte à créer. Aux États-Unis et au Canada, elle arrive par SMS. L'invité répond en 3 boutons."
         },
-        "data": {
-          "q": "À qui appartiennent mes données ?",
-          "a": "À vous. Vos couples, leurs invités et vos documents restent les vôtres, et vous pouvez tout exporter en fichier CSV, lisible dans Excel, quand vous voulez. Les données sont hébergées en Europe."
+        "importGuests": {
+          "q": "Puis-je importer les listes d'invités de mes couples ?",
+          "a": "Oui. Vous importez une liste d'un seul coup au lieu de saisir chaque invité. Et vous pouvez tout exporter en fichier CSV quand vous voulez."
+        },
+        "vsSpreadsheet": {
+          "q": "Pourquoi utiliser Wedillybird plutôt qu'un tableur ?",
+          "a": "Avec un tableur, les réponses arrivent par SMS, par e-mail et de vive voix, et vous les recopiez. Ici, l'invité répond depuis son invitation et le total se met à jour seul. Vous relancez en un clic ceux qui n'ont pas répondu. Le plan de table, le budget et le jour J sont dans le même outil."
+        },
+        "couplePortal": {
+          "q": "Mes couples ont-ils leur propre espace ?",
+          "a": "Oui. Vos mariés suivent leurs réponses, leur plan de table et leurs prochaines étapes dans un espace à votre nom, avec votre logo et vos couleurs."
+        },
+        "cost": {
+          "q": "Combien coûte Wedillybird pour un wedding planner ?",
+          "a": "Vous payez au mariage, sans abonnement : {single} HT pour un mariage, {pack5} HT le pack de 5, {pack12} HT le pack de 12. Pour une agence qui organise beaucoup de mariages, le Studio annuel coûte {studio} HT par an. Chaque mariage inclut 200 invités. La TVA de 20 % s'ajoute au paiement en euros."
+        },
+        "plans": {
+          "q": "Crédits mariage ou Studio annuel : que choisir ?",
+          "a": "Les crédits mariage conviennent si vous organisez quelques mariages par an : vous ne payez que ceux que vous faites. Le Studio ({studio} HT par an) devient plus avantageux à partir d'une vingtaine de mariages par an, avec un usage raisonnable de {studioWeddings} mariages. Le pack 12 mariages et le Studio retirent la mention Wedillybird."
+        },
+        "money": {
+          "q": "Où va l'argent que j'encaisse ?",
+          "a": "Sur votre compte bancaire. Les paiements passent par un service de paiement en ligne sécurisé que vous reliez à votre compte. Wedillybird ne prend aucune commission."
         },
         "cancel": {
           "q": "Suis-je engagé ?",
           "a": "Non. Les crédits mariage se paient une fois, sans abonnement. Le Studio est annuel : vous pouvez le résilier quand vous voulez, il reste actif jusqu’à la fin de l’année payée."
+        },
+        "overage": {
+          "q": "Et si un mariage dépasse 200 invités ?",
+          "a": "Rien ne bloque. Chaque invité au-delà de 200 est facturé 0,20 € HT, et vous le voyez avant d’envoyer."
         },
         "editAfterPublish": {
           "q": "Puis-je modifier un mariage après l'avoir publié ?",
@@ -3910,9 +3964,9 @@
           "q": "Je débute, est-ce trop pour moi ?",
           "a": "Non. Commencez avec un seul mariage à 79 € HT, sans abonnement. Vous prendrez un pack quand votre saison se remplira."
         },
-        "overage": {
-          "q": "Et si un mariage dépasse 200 invités ?",
-          "a": "Rien ne bloque. Chaque invité au-delà de 200 est facturé 0,20 € HT, et vous le voyez avant d’envoyer."
+        "data": {
+          "q": "À qui appartiennent mes données ?",
+          "a": "À vous. Vos couples, leurs invités et vos documents restent les vôtres, et vous pouvez tout exporter en fichier CSV, lisible dans Excel, quand vous voulez."
         }
       }
     },
@@ -6779,7 +6833,7 @@
           },
           "q2": {
             "q": "À qui appartiennent les données des invités ?",
-            "a": "À vous et à vos couples. Vous pouvez tout exporter en fichier CSV, lisible dans Excel, quand vous voulez. Les données sont hébergées en Europe."
+            "a": "À vous et à vos couples. Vous pouvez tout exporter en fichier CSV, lisible dans Excel, quand vous voulez."
           },
           "q3": {
             "q": "Je débute, par quoi commencer ?",

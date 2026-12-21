@@ -2,9 +2,10 @@
 
 import { useState } from 'react';
 import { motion } from 'motion/react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Plus } from 'lucide-react';
 import { inViewOnce, scrollReveal, scrollRevealParent } from '@/lib/motion/presets';
+import { fillValues, guidePriceValues } from '@/lib/guides/articles';
 import { FAQ_KEYS } from './content';
 
 /**
@@ -14,6 +15,8 @@ import { FAQ_KEYS } from './content';
  */
 export function ProsFaq() {
   const t = useTranslations('Pros');
+  const values = guidePriceValues(useLocale());
+  const text = (key: string) => fillValues(t.raw(key) as string, values);
   const [open, setOpen] = useState<number | null>(0);
 
   return (
@@ -58,7 +61,7 @@ export function ProsFaq() {
                     className="focus-ring flex w-full items-center justify-between gap-4 py-5 text-left"
                   >
                     <span className="font-display text-lg text-[color:var(--color-ink-900)] sm:text-xl">
-                      {t(`faq.items.${key}.q` as Parameters<typeof t>[0])}
+                      {text(`faq.items.${key}.q`)}
                     </span>
                     <Plus
                       className={[
@@ -76,7 +79,7 @@ export function ProsFaq() {
                 >
                   <div className="overflow-hidden">
                     <p className="pb-6 text-sm leading-relaxed text-[color:var(--color-ink-500)] sm:text-base">
-                      {t(`faq.items.${key}.a` as Parameters<typeof t>[0])}
+                      {text(`faq.items.${key}.a`)}
                     </p>
                   </div>
                 </dd>

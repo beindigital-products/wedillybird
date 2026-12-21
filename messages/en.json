@@ -562,44 +562,6 @@
       "errorValidation": "A few fields need fixing before sending."
     }
   },
-  "Faq": {
-    "title": "Frequently asked questions",
-    "subtitle": "Everything you need to know about Wedillybird.",
-    "questions": {
-      "account": {
-        "q": "How do I create my account?",
-        "a": "Click \"Create an account\", enter your phone number and type the 6-digit code received by text. No password needed."
-      },
-      "invitations": {
-        "q": "How do I send invitations to my guests?",
-        "a": "Add your guests from the \"Manage guests\" page, then send them the personalised link Wedillybird generates for each one. Every guest gets a unique QR code for check-in."
-      },
-      "rsvp": {
-        "q": "How does RSVP tracking work?",
-        "a": "Your guests reply directly from their personalised link. You see responses arrive in real time on your dashboard, with the count of confirmed, declined and pending."
-      },
-      "checkin": {
-        "q": "Does check-in work without internet?",
-        "a": "Yes. The check-in page caches the guest list locally. You can scan QR codes even without a connection; data syncs as soon as the connection comes back."
-      },
-      "gallery": {
-        "q": "Can my guests add photos to the gallery?",
-        "a": "Yes. From their invitation page, they can upload photos that go through your moderation before appearing in the shared gallery."
-      },
-      "pricing": {
-        "q": "What are the prices?",
-        "a": "Free to create, you only pay to send. Three one-time plans per wedding: Essential ($59 / €49) for the invitation, WhatsApp sending, RSVP, reminders and QR entry, up to 120 guests; Signature ($99 / €89) which adds every universe, your music and photo, the seating plan and custom RSVP questions, up to 250 guests; Prestige ($169 / €149) which adds the 12-month shared photo gallery, selfie search and the PDF album, up to 400 guests. A +$35 (+€29) extension keeps your gallery for 5 years with an HD photo book and high-definition export."
-      },
-      "support": {
-        "q": "How do I contact support?",
-        "a": "Write to support@wedillybird.com. Reply within 24 business hours."
-      },
-      "guestVsInvitation": {
-        "q": "What's the difference between an invitation and a guest?",
-        "a": "An invitation = one entry in your list corresponding to a primary person (e.g. your cousin Aminata) to whom you send a personalised link with their QR code. That person can indicate in their reply that they will be coming with N additional people (for example their partner and children). The plan quota counts the number of invitations sent, not the total number of people attending. So with the Sérénité plan (150 invitations), you can welcome far more than 150 actual people on the day."
-      }
-    }
-  },
   "Landing": {
     "hero": {
       "chapter": "CHAPTER 01 — THE INVITATION",
@@ -743,41 +705,101 @@
       "eyebrow": "Honest answers",
       "title": "Everything you want to know.",
       "items": {
+        "whatIs": {
+          "q": "What is Wedillybird?",
+          "a": "Wedillybird is an app for organising your wedding. It sends your digital invitation by WhatsApp, or by text message in the US and Canada. Guests reply in 30 seconds, with no app and no account. You follow the replies, the seating plan and the wedding day in one place."
+        },
         "whyWhatsapp": {
           "q": "Why text instead of an email or a dedicated app?",
           "a": "Because your guests are already there. They open their messages every day, with no app to install and no account to create. Guests in the US and Canada receive an SMS; everyone else gets it on WhatsApp."
+        },
+        "howSend": {
+          "q": "How do I send a wedding invitation by WhatsApp?",
+          "a": "Create your invitation: it's free. Add your guests one by one, or import your whole list at once. Then publish and pay: each guest receives a WhatsApp message with a personal link. You only pay when you send."
+        },
+        "noApp": {
+          "q": "Do guests have to install an app or create an account?",
+          "a": "No. The invitation opens in one tap from the message, in the phone's browser. No app, no account, no password."
         },
         "olderGuests": {
           "q": "Will my older or less tech-savvy guests manage?",
           "a": "Yes. The invitation page opens in one tap, straight from the text — no app, no account to create, no password. RSVP takes 3 buttons, like replying to a message."
         },
+        "noWhatsapp": {
+          "q": "What about guests who don't have WhatsApp?",
+          "a": "In the US and Canada, the invitation goes by text message. Elsewhere, the link opens in any browser: you can also share it yourself by email or message."
+        },
+        "whenToSend": {
+          "q": "When should I send wedding invitations?",
+          "a": "Send them 3 to 4 months before the wedding. If many guests travel far, send a save-the-date 8 to 12 months before. Set a reply deadline 4 to 6 weeks before the big day: your caterer often asks for the final headcount then."
+        },
+        "howRsvp": {
+          "q": "How do guests reply to the invitation (RSVP)?",
+          "a": "RSVP means \"please reply\". Each guest replies with 3 buttons from their invitation: whether they come, with how many companions, and their dietary needs. The reply takes 30 seconds and adds itself to your list."
+        },
+        "plusOnes": {
+          "q": "How do I handle plus-ones and children?",
+          "a": "On each invitation, you set how many companions are allowed. The guest gives their names when replying. They count in the total and on the seating plan."
+        },
+        "dietary": {
+          "q": "How do I find out about dietary needs and allergies?",
+          "a": "Each guest gives them when replying. You see the total, for example the number of vegetarians, ready to hand to your caterer."
+        },
+        "customQuestions": {
+          "q": "Can I ask guests my own questions?",
+          "a": "Yes, with the Signature and Prestige plans. You add your questions to the reply form, for example attendance at the cocktail hour or the next-day brunch."
+        },
+        "noReply": {
+          "q": "What should I do about guests who don't reply?",
+          "a": "Wedillybird knows who hasn't replied. You remind them all in one click, without bothering those who already answered. Guests who said yes also get a reminder 7 days before the wedding, then the day before."
+        },
+        "seating": {
+          "q": "Can I build my seating plan online?",
+          "a": "Yes, with the Signature and Prestige plans. You seat the guests who said yes, table by table, and see right away who still has no seat. Companions count toward each table's places."
+        },
+        "dayOf": {
+          "q": "How do I check guests in at the door on the wedding day?",
+          "a": "Each guest has a QR code in their invitation. At the entrance, a friend or relative scans it with their phone. Check-in works even without a connection."
+        },
+        "sharedList": {
+          "q": "Can my partner manage the guest list with me?",
+          "a": "Yes. You and your partner see the same list, always up to date."
+        },
         "guestLimit": {
           "q": "What's the maximum number of guests?",
           "a": "Essential includes up to 120 invitations per wedding, Signature up to 250 and Prestige up to 400. Beyond that, reach out and we'll adapt."
         },
+        "cost": {
+          "q": "How much do digital wedding invitations cost with Wedillybird?",
+          "a": "Creating your invitation is free. You pay once, when you send the invitations, with no subscription: Essential {essential} (up to 120 guests), Signature {signature} (up to 250 guests) or Prestige {premium} (up to 400 guests). Prices include tax."
+        },
         "cancellation": {
           "q": "What if we have to cancel or postpone the wedding?",
-          "a": "Free cancellation within 7 days of purchase. Beyond that, in case of cancellation, postponement of your event is free (up to 24 months). We've seen 2020 — your peace of mind comes first."
+          "a": "If your invitations haven't been sent yet, you get a 100% refund within 7 days. If the wedding is cancelled, postponing your event is free (up to 24 months)."
         },
         "editAfterPublish": {
           "q": "Can I fix my invitation after publishing it?",
           "a": "Yes. For 3 days after publishing, you can change everything, including your names and the date. After that, the names and the date are locked; the venue, the programme, the design and the music stay editable until the wedding. Need a fix after that? Write to us."
         },
+        "photos": {
+          "q": "Can guests share their wedding photos?",
+          "a": "Yes, with the Prestige plan. Guests upload their photos from their invitation to a shared gallery kept for 12 months. Everyone finds the photos they appear in by sending a selfie. Face search isn't available for weddings in Illinois, Texas or Washington."
+        },
         "afterEvent": {
           "q": "What do we keep after the wedding?",
-          "a": "With Prestige: moderated gallery for 12 months + final PDF album. With the post-wedding extension at $35 (€29): we extend the gallery to 5 years, print an HD photo book and deliver a high-definition ZIP of every photo."
-        },
-        "africa3g": {
-          "q": "How does it work without stable 4G?",
-          "a": "Day-of check-in works 100% offline (encrypted local IndexedDB cache). The gallery compresses photos before upload. The invitation page weighs less than 80 KB — tested on 3G with a 2-second load."
+          "a": "With Prestige: a moderated gallery for 12 months and a final PDF album. With the after-wedding extension ({upsell}): we keep the gallery for 5 years, print an HD photo book and deliver a high-definition ZIP of every photo."
         },
         "branding": {
           "q": "Can the invitation design be customised?",
           "a": "Yes. Primary and accent colours, cover photo, typefaces, intro text. For pro wedding planners, agency branding (logo, colours, subdomain) is included in every pro offer."
         },
+        "withPlanner": {
+          "q": "I have a wedding planner: can they use Wedillybird with us?",
+          "a": "Yes. If they use Wedillybird, they can invite you into their space. You follow your replies, your seating plan and your next steps with them, at no extra cost."
+        },
         "data": {
           "q": "What do you do with my guests' data?",
-          "a": "Your data is protected and encrypted. No sharing with third parties, no advertising. Full deletion on request, in line with the GDPR. Details in our privacy policy."
+          "a": "Your data is protected and encrypted. No sharing with third parties, no advertising. You can export your guest list as a CSV file, and have everything deleted on request, in line with the GDPR. Details in our privacy policy."
         }
       }
     },
@@ -3882,25 +3904,57 @@
       "eyebrow": "Frequently asked questions",
       "title": "What wedding planners ask us",
       "items": {
+        "whatIs": {
+          "q": "What is Wedillybird for a wedding planner?",
+          "a": "It is the tool that brings all your weddings together in one place, under your logo. You send invitations by WhatsApp, follow guest replies, build the seating plan and the budget, and check guests in on the wedding day. Your couples follow their wedding in a space under your name."
+        },
         "brand": {
           "q": "Do my couples see Wedillybird?",
           "a": "They see your name first: your logo, your colours and a link in your name, on the couple's space and on the invitation. A small \"Powered by Wedillybird\" line stays at the bottom, except with the 12-wedding pack or Studio: then there is no mention at all."
         },
-        "money": {
-          "q": "Where does the money I collect go?",
-          "a": "Into your bank account. Payments go through Stripe, an online payment service you link to your account. Wedillybird takes no commission."
+        "couplesPay": {
+          "q": "Do my couples have to pay anything?",
+          "a": "No. You buy the wedding credits, and you may or may not re-invoice them within your service."
+        },
+        "tools": {
+          "q": "Which tools can I use to manage my weddings and my agency?",
+          "a": "A dashboard with all your weddings, a kanban pipeline for your leads, a retro-planning, a budget for each wedding, quotes, invoices and contracts with e-signature, a vendor directory and roles for your team. Wedillybird also connects to HoneyBook and Zapier, with an API and webhooks."
         },
         "guests": {
           "q": "Do guests need to install anything?",
           "a": "No. The invitation opens from WhatsApp in 1 click, with no app and no account. In the US and Canada it arrives by text message. Guests reply with 3 buttons."
         },
-        "data": {
-          "q": "Who owns my data?",
-          "a": "You do. Your couples, their guests and your documents stay yours, and you can export everything as a CSV file, readable in Excel, whenever you like. Data is hosted in Europe."
+        "importGuests": {
+          "q": "Can I import my couples' guest lists?",
+          "a": "Yes. You import a list in one go instead of typing each guest. And you can export everything as a CSV file whenever you like."
+        },
+        "vsSpreadsheet": {
+          "q": "Why use Wedillybird instead of a spreadsheet?",
+          "a": "With a spreadsheet, replies arrive by text, by email and in person, and you copy them in. Here, the guest replies from their invitation and the total updates by itself. You remind everyone who hasn't replied in one click. The seating plan, the budget and the wedding day live in the same tool."
+        },
+        "couplePortal": {
+          "q": "Do my couples get their own space?",
+          "a": "Yes. Your couples follow their replies, their seating plan and their next steps in a space under your name, with your logo and your colours."
+        },
+        "cost": {
+          "q": "How much does Wedillybird cost for a wedding planner?",
+          "a": "You pay per wedding, with no subscription: {single} excl. tax for one wedding, {pack5} excl. tax for the pack of 5, {pack12} excl. tax for the pack of 12. For an agency that runs many weddings, the yearly Studio plan costs {studio} excl. tax per year. Each wedding includes 200 guests. 20% VAT is added to payments in euros."
+        },
+        "plans": {
+          "q": "Wedding credits or the yearly Studio plan: which one?",
+          "a": "Wedding credits suit a few weddings a year: you only pay for the ones you run. The Studio plan ({studio} excl. tax per year) pays off from around twenty weddings a year, with fair use of {studioWeddings} weddings. The 12-wedding pack and Studio remove the Wedillybird mention."
+        },
+        "money": {
+          "q": "Where does the money I collect go?",
+          "a": "Into your bank account. Payments go through a secure online payment service that you link to your account. Wedillybird takes no commission."
         },
         "cancel": {
           "q": "Am I locked in?",
           "a": "No. Wedding credits are paid once, with no subscription. Studio is yearly: cancel whenever you like and it stays active until the end of the paid year."
+        },
+        "overage": {
+          "q": "What if a wedding has more than 200 guests?",
+          "a": "Nothing is blocked. Each guest above 200 costs €0.20 excl. tax, and you see it before sending."
         },
         "editAfterPublish": {
           "q": "Can I edit a wedding after publishing it?",
@@ -3910,9 +3964,9 @@
           "q": "I'm just starting out — is this too much for me?",
           "a": "No. Start with a single wedding at €79 excl. tax, with no subscription. Take a pack when your season fills up."
         },
-        "overage": {
-          "q": "What if a wedding has more than 200 guests?",
-          "a": "Nothing is blocked. Each guest above 200 costs €0.20 excl. tax, and you see it before sending."
+        "data": {
+          "q": "Who owns my data?",
+          "a": "You do. Your couples, their guests and your documents stay yours, and you can export everything as a CSV file, readable in Excel, whenever you like."
         }
       }
     },
@@ -6779,7 +6833,7 @@
           },
           "q2": {
             "q": "Who owns the guest data?",
-            "a": "You and your couples. You can export everything as a CSV file, readable in Excel, whenever you want. Data is hosted in Europe."
+            "a": "You and your couples. You can export everything as a CSV file, readable in Excel, whenever you want."
           },
           "q3": {
             "q": "I am just starting out. Where do I begin?",

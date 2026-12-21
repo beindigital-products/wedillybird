@@ -1,35 +1,26 @@
 'use client';
 
 import { useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { useTranslations } from 'next-intl';
+import { motion } from 'motion/react';
+import { useLocale, useTranslations } from 'next-intl';
 import { ChevronDown } from 'lucide-react';
+import { COUPLE_FAQ_KEYS as FAQ_KEYS } from '@/lib/seo/faq-keys';
+import { fillValues, guidePriceValues } from '@/lib/guides/articles';
 import { analytics } from '@/lib/analytics/posthog-client';
 import { inViewOnce, scrollReveal, scrollRevealParent } from '@/lib/motion/presets';
-
-// Note : `africa3g` (invités en zone 3G Afrique) retiré du parcours couple US —
-// hors-sujet pour le marché de lancement. La clé i18n reste dans messages/* pour
-// préserver la parité ; elle n'est simplement plus rendue.
-const FAQ_KEYS = [
-  'whyWhatsapp',
-  'olderGuests',
-  'guestLimit',
-  'cancellation',
-  'editAfterPublish',
-  'afterEvent',
-  'branding',
-  'data',
-] as const;
 
 /**
  * Landing — FAQ accordion V3.
  *
- * 8 questions/réponses, 1 seule ouverte à la fois (single-expand). Animation
- * height fluide via Motion. ARIA expanded + section landmark.
+ * Questions/réponses, 1 seule ouverte à la fois (single-expand). Toutes les
+ * réponses restent dans le HTML (repliées en CSS) pour que Google et les
+ * assistants IA les lisent. ARIA expanded + section landmark.
  */
 export function LandingFaqAccordion({ showHeader = true }: { showHeader?: boolean } = {}) {
   const t = useTranslations('Landing.faq');
-  const [openKey, setOpenKey] = useState<(typeof FAQ_KEYS)[number] | null>('whyWhatsapp');
+  const values = guidePriceValues(useLocale());
+  const text = (key: string) => fillValues(t.raw(key) as string, values);
+  const [openKey, setOpenKey] = useState<(typeof FAQ_KEYS)[number] | null>('whatIs');
 
   return (
     <section id="faq" className={`container-page pb-28 ${showHeader ? 'pt-28' : 'pt-10'}`}>
@@ -88,7 +79,7 @@ export function LandingFaqAccordion({ showHeader = true }: { showHeader?: boolea
                   }}
                 >
                   <span className="text-base font-semibold text-[color:var(--color-ink-900)] sm:text-lg">
-                    {t(`items.${key}.q`)}
+                    {text(`items.${key}.q`)}
                   </span>
                   <ChevronDown
                     className={`h-4 w-4 flex-shrink-0 text-[color:var(--color-blush-700)] transition-transform duration-300 ${
@@ -99,22 +90,17 @@ export function LandingFaqAccordion({ showHeader = true }: { showHeader?: boolea
                   />
                 </button>
               </dt>
-              <AnimatePresence initial={false}>
-                {isOpen && (
-                  <motion.dd
-                    key="content"
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                    className="overflow-hidden"
-                  >
-                    <p className="px-6 pb-6 text-sm leading-relaxed text-[color:var(--color-ink-500)] sm:text-base">
-                      {t(`items.${key}.a`)}
-                    </p>
-                  </motion.dd>
-                )}
-              </AnimatePresence>
+              <dd
+                className="grid transition-[grid-template-rows] duration-300 ease-[cubic-bezier(.22,1,.36,1)]"
+                style={{ gridTemplateRows: isOpen ? '1fr' : '0fr' }}
+                aria-hidden={!isOpen}
+              >
+                <div className="overflow-hidden">
+                  <p className="px-6 pb-6 text-sm leading-relaxed text-[color:var(--color-ink-500)] sm:text-base">
+                    {text(`items.${key}.a`)}
+                  </p>
+                </div>
+              </dd>
             </motion.div>
           );
         })}

@@ -15,6 +15,8 @@ import { CinemaRoom } from '@/components/marketing/cinema-room';
 import { RepliesScene } from '@/components/marketing/replies-scene';
 import { LandingPricingCards } from '@/components/landing/pricing-cards';
 import { MobileMenu } from '@/components/landing/mobile-menu';
+import { COUPLE_FAQ_KEYS as FAQ_KEYS } from '@/lib/seo/faq-keys';
+import { fillValues, guidePriceValues } from '@/lib/guides/articles';
 import { LandingFaqAccordion } from '@/components/landing/faq-accordion';
 import { LandingCtaFinal } from '@/components/landing/cta-final';
 import { LandingFooterRich } from '@/components/landing/footer-rich';
@@ -22,20 +24,6 @@ import { SectionNav } from '@/components/landing/section-nav';
 import { WedillybirdLogo } from '@/components/brand/wedillybird-logo';
 import { LocaleSwitcher } from '@/components/layout/locale-switcher';
 import type { Currency } from '@/lib/payments/plans';
-
-// Mêmes clés que l'accordion client (faq-accordion.tsx). `africa3g` retiré du
-// parcours couple US (hors-sujet marché de lancement) — clé i18n conservée pour
-// la parité, non rendue.
-const FAQ_KEYS = [
-  'whyWhatsapp',
-  'olderGuests',
-  'guestLimit',
-  'cancellation',
-  'editAfterPublish',
-  'afterEvent',
-  'branding',
-  'data',
-] as const;
 
 export async function generateMetadata({
   params,
@@ -93,6 +81,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
   const defaultCurrency: Currency = 'EUR';
 
   const tFaq = await getTranslations({ locale, namespace: 'Landing.faq.items' });
+  const faqValues = guidePriceValues(locale);
   const tSeo = await getTranslations({ locale, namespace: 'Seo.couple' });
   const tPlans = await getTranslations({ locale, namespace: 'Plans.tiers' });
   const pageLd = [
@@ -103,7 +92,10 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
       planDescription: (tier, guests) => tSeo('planDescription', { plan: tPlans(tier), guests }),
     }),
     faqPageJsonLd(
-      FAQ_KEYS.map((key) => ({ question: tFaq(`${key}.q`), answer: tFaq(`${key}.a`) })),
+      FAQ_KEYS.map((key) => ({
+        question: fillValues(tFaq.raw(`${key}.q`) as string, faqValues),
+        answer: fillValues(tFaq.raw(`${key}.a`) as string, faqValues),
+      })),
     ),
   ];
 

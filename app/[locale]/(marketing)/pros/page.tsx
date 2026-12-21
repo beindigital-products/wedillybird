@@ -16,6 +16,7 @@ import { RepliesScene } from '@/components/marketing/replies-scene';
 import { ProsJourney } from '@/components/pros/pros-journey';
 import { ProsTour } from '@/components/pros/pros-tour';
 import { ProsPricing } from '@/components/pros/pros-pricing';
+import { fillValues, guidePriceValues } from '@/lib/guides/articles';
 import { ProsFaq } from '@/components/pros/pros-faq';
 import { ProsCta } from '@/components/pros/pros-cta';
 import { DEMO_HREF } from '@/lib/marketing/demo-booking';
@@ -51,6 +52,7 @@ export default async function ProsPage({ params }: { params: Promise<{ locale: s
   // FAQPage (mêmes clés que l'accordéon `ProsFaq`).
   const tSeo = await getTranslations({ locale, namespace: 'Seo.pro' });
   const tFaq = await getTranslations({ locale, namespace: 'Pros.faq.items' });
+  const faqValues = guidePriceValues(locale);
   const pageLd = [
     proSoftwareJsonLd(locale, {
       name: tSeo('name'),
@@ -61,7 +63,10 @@ export default async function ProsPage({ params }: { params: Promise<{ locale: s
       studioDescription: (weddings) => tSeo('studioDescription', { weddings }),
     }),
     faqPageJsonLd(
-      PROS_FAQ_KEYS.map((key) => ({ question: tFaq(`${key}.q`), answer: tFaq(`${key}.a`) })),
+      PROS_FAQ_KEYS.map((key) => ({
+        question: fillValues(tFaq.raw(`${key}.q`) as string, faqValues),
+        answer: fillValues(tFaq.raw(`${key}.a`) as string, faqValues),
+      })),
     ),
   ];
 
