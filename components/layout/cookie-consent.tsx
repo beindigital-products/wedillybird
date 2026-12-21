@@ -90,10 +90,6 @@ export function CookieConsent() {
         />
         <div className="min-w-0 flex-1">
           <p className="font-display text-[15px] leading-tight font-medium text-[color:var(--color-ink-900)] sm:text-base">
-            <span
-              aria-hidden
-              className="mr-2 inline-block size-1.5 -translate-y-0.5 rounded-full bg-[color:var(--color-champagne-500)]"
-            />
             {t('title')}
           </p>
           <p className="mt-1 text-[12px] leading-relaxed text-[color:var(--color-ink-500)] sm:hidden">
