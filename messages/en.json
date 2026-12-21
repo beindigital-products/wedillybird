@@ -6845,5 +6845,12 @@
         "ctaButton": "See the wedding planner offer"
       }
     }
+  },
+  "DemoBooking": {
+    "title": "Book a demo",
+    "description": "A 30-minute video call to see Wedillybird with your weddings.",
+    "openInNewTab": "Open in a new tab",
+    "loading": "Loading the calendar…",
+    "frameTitle": "Wedillybird demo booking calendar"
   }
 }

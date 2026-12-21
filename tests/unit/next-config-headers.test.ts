@@ -59,6 +59,10 @@ describe('next.config.ts — security headers (F-03)', () => {
     expect(configSrc).toMatch(/\*\.cloudfront\.net/);
   });
 
+  it('CSP autorise la fenêtre de réservation de démo (Bookself) dans frame-src', () => {
+    expect(configSrc).toMatch(/frame-src[^\n]*demoFrameOrigin\(DEMO_HREF\)/);
+  });
+
   it('CSP autorise les PUT presignés vers S3 (galerie upload)', () => {
     // Sans ce host dans `connect-src`, le PUT vers
     // `<bucket>.s3.eu-west-3.amazonaws.com` est bloqué et l'upload galerie

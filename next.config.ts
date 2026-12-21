@@ -1,5 +1,6 @@
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
+import { DEMO_HREF, demoFrameOrigin } from './lib/marketing/demo-booking';
 
 const withNextIntl = createNextIntlPlugin('./i18n/request.ts');
 
@@ -109,7 +110,10 @@ const securityHeaders = [
         "connect-src 'self' https://*.convex.cloud https://*.convex.site wss://*.convex.cloud https://api.stripe.com https://*.s3.eu-west-3.amazonaws.com https://www.facebook.com",
         ...convexConnectSources(),
       ].join(' '),
-      'frame-src https://js.stripe.com https://checkout.stripe.com',
+      // La réservation de démo (Bookself) s'ouvre dans une fenêtre du site.
+      ['frame-src https://js.stripe.com https://checkout.stripe.com', demoFrameOrigin(DEMO_HREF)]
+        .filter(Boolean)
+        .join(' '),
       "style-src 'self' 'unsafe-inline'",
       "font-src 'self' data:",
     ].join('; '),
