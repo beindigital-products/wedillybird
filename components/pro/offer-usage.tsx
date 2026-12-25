@@ -9,7 +9,7 @@ const LEVEL_COLOR: Record<QuotaLevel, string> = {
   danger: 'var(--color-danger)',
 };
 
-export interface OfferUsageProps {
+interface OfferUsageProps {
   /** Offre consommée : crédits mariage (1, pack 5, pack 12) ou Studio annuel. */
   kind: 'credits' | 'studio';
   /** Mariages publiés en ce moment. */
