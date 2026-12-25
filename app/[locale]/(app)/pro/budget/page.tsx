@@ -5,7 +5,7 @@ import { requireProContext } from '@/lib/pro/require-pro-context';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { BudgetBoard } from '@/components/pro/budget/budget-board';
-import { effectiveProTier, tierHasFeature } from '@/lib/payments/entitlements';
+import { effectiveProTier, tierHasFeature, proPlanKind } from '@/lib/payments/entitlements';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('ProPages');
@@ -29,7 +29,13 @@ export default async function ProBudgetPage({
   const tier = effectiveProTier(org);
   const canEdit = tierHasFeature(tier, 'budgetEditing');
 
-  const shellOrg = { name: org.name, primaryColor: org.primaryColor, tier, role: org.myRole };
+  const shellOrg = {
+    name: org.name,
+    primaryColor: org.primaryColor,
+    tier,
+    plan: proPlanKind(org),
+    role: org.myRole,
+  };
 
   const convex = getAuthedConvexClient();
   const events = await convex.query(convexApi.listOrgEvents, {

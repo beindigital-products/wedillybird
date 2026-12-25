@@ -33,7 +33,12 @@ import { signOutAction } from '@/app/[locale]/(auth)/actions';
 import { LocaleSwitcher } from '@/components/layout/locale-switcher';
 import { StoreNotificationBell } from '@/components/notifications/store-notification-bell';
 import { cn } from '@/lib/cn';
-import { PRO_TIER_LIMITS, tierHasFeature, type ProFeature } from '@/lib/payments/entitlements';
+import {
+  PRO_TIER_LIMITS,
+  tierHasFeature,
+  type ProFeature,
+  type ProPlanKind,
+} from '@/lib/payments/entitlements';
 import type { SubscriptionTier } from '@/lib/payments/subscriptions';
 
 /**
@@ -185,6 +190,8 @@ interface ProSidebarShellProps {
     name: string;
     primaryColor?: string | null;
     tier?: SubscriptionTier | null;
+    /** Offre réellement consommée (crédits, Studio, ancien abonnement). */
+    plan?: ProPlanKind;
     role: 'owner' | 'admin' | 'planner' | 'viewer';
   };
   user: { name?: string | null };
@@ -222,7 +229,19 @@ export function ProSidebarShell({
 
   const tier = org.tier ?? null;
   const dot = org.primaryColor || 'var(--color-gold-500)';
-  const eventsCap = tier ? PRO_TIER_LIMITS[tier].activeEvents : null;
+  // Le plafond de mariages simultanés n'existe que pour l'ancien abonnement.
+  const eventsCap =
+    tier && (org.plan === undefined || org.plan === 'legacy')
+      ? PRO_TIER_LIMITS[tier].activeEvents
+      : null;
+  const planLabel =
+    org.plan === 'studio'
+      ? t('sidebar.planStudio')
+      : org.plan === 'credits'
+        ? t('sidebar.planCredits')
+        : tier
+          ? t('sidebar.planLabel', { tier: TIER_LABEL[tier] })
+          : t('sidebar.noPlan');
   const roleLabel = t(ROLE_LABEL_KEY[org.role] as Parameters<typeof t>[0]);
 
   return (
@@ -276,9 +295,7 @@ export function ProSidebarShell({
                 <span className="flex min-w-0 flex-col">
                   <span className="font-display truncate text-lg leading-tight">{org.name}</span>
                   <span className="font-mono text-[9px] tracking-[0.18em] text-[color:var(--color-muted-foreground)] uppercase">
-                    {tier
-                      ? t('sidebar.planLabel', { tier: TIER_LABEL[tier] })
-                      : t('sidebar.noPlan')}
+                    {planLabel}
                   </span>
                 </span>
               ) : null}

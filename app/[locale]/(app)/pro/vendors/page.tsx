@@ -5,7 +5,12 @@ import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { VendorsBoard } from '@/components/pro/vendors/vendors-board';
 import { PlanRequiredBanner } from '@/components/pro/plan-required-banner';
-import { PRO_TIER_LIMITS, effectiveProTier, orgHasActiveAccess } from '@/lib/payments/entitlements';
+import {
+  PRO_TIER_LIMITS,
+  effectiveProTier,
+  orgHasActiveAccess,
+  proPlanKind,
+} from '@/lib/payments/entitlements';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('ProPages');
@@ -41,7 +46,13 @@ export default async function ProVendorsPage({ params }: { params: Promise<{ loc
   return (
     <ProSidebarShell
       current="vendors"
-      org={{ name: org.name, primaryColor: org.primaryColor, tier, role: org.myRole }}
+      org={{
+        name: org.name,
+        primaryColor: org.primaryColor,
+        tier,
+        plan: proPlanKind(org),
+        role: org.myRole,
+      }}
       user={{ name: user?.fullName }}
     >
       {!hasAccess ? (

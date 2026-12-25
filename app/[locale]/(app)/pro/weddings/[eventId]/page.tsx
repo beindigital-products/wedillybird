@@ -8,7 +8,7 @@ import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { WeddingHubClient } from '@/components/pro/weddings/wedding-hub';
 import { CoupleLinkCard } from '@/components/pro/couple-link-card';
-import { PRO_TIER_LIMITS, effectiveProTier } from '@/lib/payments/entitlements';
+import { PRO_TIER_LIMITS, effectiveProTier, proPlanKind } from '@/lib/payments/entitlements';
 import { loadEventOrNotFound } from '@/lib/events/load-event';
 import { subscribedTier } from '@/convex/lib/proOffer';
 import { cookies, headers } from 'next/headers';
@@ -77,12 +77,14 @@ export default async function ProWeddingHubPage({
     guestCurrency,
     locale,
   );
-  const messageQuota: [number, number] | undefined = tier
-    ? [
-        cockpit?.usage.whatsappMessagesThisMonth ?? 0,
-        PRO_TIER_LIMITS[tier].whatsappMessagesPerMonth,
-      ]
-    : undefined;
+  // Quota mensuel de messages : n'existe que pour l'ancien abonnement.
+  const messageQuota: [number, number] | undefined =
+    tier && proPlanKind(org) === 'legacy'
+      ? [
+          cockpit?.usage.whatsappMessagesThisMonth ?? 0,
+          PRO_TIER_LIMITS[tier].whatsappMessagesPerMonth,
+        ]
+      : undefined;
   const plannedMinor = (budget?.lines ?? []).reduce((s, l) => s + l.plannedMinor, 0);
   const paidMinor = (budget?.lines ?? []).reduce((s, l) => s + l.paidMinor, 0);
   const tasksDue = (planning?.tasks ?? []).filter(
@@ -102,7 +104,13 @@ export default async function ProWeddingHubPage({
   return (
     <ProSidebarShell
       current="weddings"
-      org={{ name: org.name, primaryColor: org.primaryColor, tier, role: org.myRole }}
+      org={{
+        name: org.name,
+        primaryColor: org.primaryColor,
+        tier,
+        plan: proPlanKind(org),
+        role: org.myRole,
+      }}
       user={{ name: user?.fullName }}
       eventsUsed={activeCount}
     >

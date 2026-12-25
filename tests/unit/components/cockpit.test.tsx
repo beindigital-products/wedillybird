@@ -152,7 +152,7 @@ describe('Cockpit — rendu agence (Business, abonnement actif)', () => {
 
   it('abonnement actif → pas de bandeau d’alerte', async () => {
     render(await Cockpit(baseData));
-    expect(screen.queryByText('Choisir un forfait')).toBeNull();
+    expect(screen.queryByText('Choisir une formule')).toBeNull();
   });
 });
 
@@ -170,10 +170,10 @@ describe('Cockpit — sans abonnement', () => {
     },
   };
 
-  it('affiche le bandeau « Choisir un forfait » et l’état quotas vide', async () => {
+  it('affiche le bandeau « Choisir une formule » et l’état quotas vide', async () => {
     render(await Cockpit(noSub));
-    expect(screen.getByText('Choisir un forfait')).toBeTruthy();
-    expect(screen.getByText(/vos quotas s['’]afficheront/)).toBeTruthy();
+    expect(screen.getByText('Choisir une formule')).toBeTruthy();
+    expect(screen.getByText(/votre consommation s['’]affichera/)).toBeTruthy();
   });
 
   it('sans CRM : pas de bouton « Nouveau client »', async () => {
@@ -185,7 +185,7 @@ describe('Cockpit — sans abonnement', () => {
     // Le back-office lui est ouvert (`orgHasActiveAccess`) : lui dire de
     // choisir un forfait « pour le débloquer » serait faux.
     render(await Cockpit({ ...noSub, org: { ...noSub.org, paygCredits: 1 } }));
-    expect(screen.queryByText('Choisir un forfait')).toBeNull();
+    expect(screen.queryByText('Choisir une formule')).toBeNull();
   });
 });
 
@@ -210,7 +210,7 @@ describe('Cockpit — compte offert', () => {
 
   it('cadeau en cours → aucun bandeau « choisissez un forfait »', async () => {
     render(await Cockpit(comped(Date.now() + 181 * 24 * 60 * 60 * 1000)));
-    expect(screen.queryByText('Choisir un forfait')).toBeNull();
+    expect(screen.queryByText('Choisir une formule')).toBeNull();
     expect(screen.queryByText(/Aucun abonnement actif/)).toBeNull();
     // Les quotas du tier offert, eux, restent affichés.
     expect(screen.getByText('Consommation du forfait')).toBeTruthy();
@@ -218,7 +218,53 @@ describe('Cockpit — compte offert', () => {
 
   it('cadeau expiré → le bandeau revient', async () => {
     render(await Cockpit(comped(Date.now() - 1)));
-    expect(screen.getByText('Choisir un forfait')).toBeTruthy();
+    expect(screen.getByText('Choisir une formule')).toBeTruthy();
+  });
+});
+
+describe('Cockpit — crédits mariage', () => {
+  // Un planner qui achète des crédits ne doit pas lire les quotas mensuels
+  // (messages, stockage, mariages simultanés) ni les dépassements de l'ancien
+  // abonnement : ils ne s'appliquent pas à son achat.
+  const credits: CockpitData = {
+    ...baseData,
+    org: { ...baseData.org, subscriptionTier: null, subscriptionStatus: null, paygCredits: 4 },
+  };
+
+  it('affiche crédits et sièges, sans quotas ni dépassements d’abonnement', async () => {
+    render(await Cockpit(credits));
+    expect(screen.getByText('Votre offre')).toBeTruthy();
+    expect(screen.getByText('Crédits mariage disponibles')).toBeTruthy();
+    expect(screen.getByText('Sièges équipe')).toBeTruthy();
+    expect(screen.queryByText('Messages ce mois')).toBeNull();
+    expect(screen.queryByText('Stockage')).toBeNull();
+    expect(screen.queryByText(/au-delà : .*\/message/)).toBeNull();
+    expect(screen.queryByText('Consommation du forfait')).toBeNull();
+  });
+
+  it('ancien abonnement résilié + crédits : pas de bandeau « Abonnement résilié »', async () => {
+    render(
+      await Cockpit({
+        ...credits,
+        org: { ...credits.org, subscriptionTier: 'business', subscriptionStatus: 'canceled' },
+      }),
+    );
+    expect(screen.queryByText(/Abonnement résilié/)).toBeNull();
+  });
+});
+
+describe('Cockpit — Studio', () => {
+  it('affiche l’usage raisonnable sur 30 mariages, pas les quotas de l’ancien Agency', async () => {
+    render(
+      await Cockpit({
+        ...baseData,
+        org: { ...baseData.org, subscriptionTier: 'agency', subscriptionStatus: 'active' },
+        usage: { ...baseData.usage, studioWeddingsThisYear: 12 },
+      }),
+    );
+    expect(screen.getByText('Mariages couverts cette année')).toBeTruthy();
+    expect(screen.getByText('12 / 30')).toBeTruthy();
+    expect(screen.queryByText('Messages ce mois')).toBeNull();
   });
 });
 

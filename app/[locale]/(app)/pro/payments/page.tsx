@@ -7,7 +7,7 @@ import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { ModulePlaceholder } from '@/components/pro/module-placeholder';
 import { PaymentsBoard } from '@/components/pro/payments/payments-board';
 import { StripeConnectCard } from '@/components/pro/stripe-connect-card';
-import { effectiveProTier, tierHasFeature } from '@/lib/payments/entitlements';
+import { effectiveProTier, tierHasFeature, proPlanKind } from '@/lib/payments/entitlements';
 import { nowMs } from '@/lib/pro/format';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -24,7 +24,13 @@ export default async function ProPaymentsPage({ params }: { params: Promise<{ lo
   // ouverte, alors que `subscriptionTier` reste écrit sur l'organisation.
   const tier = effectiveProTier(org);
   const locked = !tierHasFeature(tier, 'documentsEsign');
-  const shellOrg = { name: org.name, primaryColor: org.primaryColor, tier, role: org.myRole };
+  const shellOrg = {
+    name: org.name,
+    primaryColor: org.primaryColor,
+    tier,
+    plan: proPlanKind(org),
+    role: org.myRole,
+  };
 
   if (locked) {
     return (

@@ -645,7 +645,8 @@ export function MessagingTab({
   guests: HubGuestRow[];
   rsvp: Rsvp;
   guestTotal: number;
-  messageQuota: [number, number];
+  /** Quota mensuel de messages : seulement pour l'ancien abonnement Starter/Business. */
+  messageQuota?: [number, number];
   coupleA: string;
   coupleB: string;
 }) {
@@ -663,7 +664,7 @@ export function MessagingTab({
   const [rem1, setRem1] = useState(true);
 
   const template = MSG_TEMPLATES.find((tpl) => tpl.id === tplId) ?? MSG_TEMPLATES[0]!;
-  const [used, cap] = messageQuota;
+  const [used, cap] = messageQuota ?? [0, 0];
   const otherCategory = t('messaging.otherCategory');
 
   const catCounts = useMemo(() => {
@@ -682,7 +683,7 @@ export function MessagingTab({
   }, [audience, cats, catCounts, guestTotal, rsvp.pending]);
 
   const afterUse = used + recipients;
-  const overQuota = afterUse > cap;
+  const overQuota = messageQuota != null && afterUse > cap;
 
   if (!published) {
     return (
@@ -747,32 +748,34 @@ export function MessagingTab({
       <Toaster items={items} />
       <div className="flex flex-col gap-5">
         {/* note quota */}
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-3">
-          <MessageCircle
-            className="h-4 w-4 text-[color:var(--color-blush-300)]"
-            strokeWidth={1.9}
-            aria-hidden
-          />
-          <span className="text-sm text-[color:var(--color-muted-foreground)]">
-            {t('messaging.messagesThisMonth')}{' '}
-            <b className="font-mono text-[color:var(--color-foreground)] tabular-nums">
-              {hNum(used)} / {hNum(cap)}
-            </b>
-          </span>
-          <span className="flex h-1.5 min-w-[80px] flex-1 overflow-hidden rounded-full bg-[color:var(--color-surface-elevated)]">
-            <span
-              className="h-full rounded-full bg-[color:var(--color-blush-400)]"
-              style={{ width: `${Math.min(100, (used / cap) * 100)}%` }}
+        {messageQuota ? (
+          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-3">
+            <MessageCircle
+              className="h-4 w-4 text-[color:var(--color-blush-300)]"
+              strokeWidth={1.9}
+              aria-hidden
             />
-          </span>
-          <Link
-            href="/pro/billing"
-            className="inline-flex items-center gap-0.5 font-mono text-[10px] tracking-[0.12em] text-[color:var(--color-blush-300)] uppercase hover:text-[color:var(--color-foreground)]"
-          >
-            {t('messaging.billing')}{' '}
-            <ArrowUpRight className="h-3 w-3" strokeWidth={2} aria-hidden />
-          </Link>
-        </div>
+            <span className="text-sm text-[color:var(--color-muted-foreground)]">
+              {t('messaging.messagesThisMonth')}{' '}
+              <b className="font-mono text-[color:var(--color-foreground)] tabular-nums">
+                {hNum(used)} / {hNum(cap)}
+              </b>
+            </span>
+            <span className="flex h-1.5 min-w-[80px] flex-1 overflow-hidden rounded-full bg-[color:var(--color-surface-elevated)]">
+              <span
+                className="h-full rounded-full bg-[color:var(--color-blush-400)]"
+                style={{ width: `${Math.min(100, (used / cap) * 100)}%` }}
+              />
+            </span>
+            <Link
+              href="/pro/billing"
+              className="inline-flex items-center gap-0.5 font-mono text-[10px] tracking-[0.12em] text-[color:var(--color-blush-300)] uppercase hover:text-[color:var(--color-foreground)]"
+            >
+              {t('messaging.billing')}{' '}
+              <ArrowUpRight className="h-3 w-3" strokeWidth={2} aria-hidden />
+            </Link>
+          </div>
+        ) : null}
 
         {/* templates */}
         <Panel

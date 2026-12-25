@@ -6,7 +6,7 @@ import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { ModulePlaceholder } from '@/components/pro/module-placeholder';
 import { QuotesBoard } from '@/components/pro/quotes/quotes-board';
-import { effectiveProTier, tierHasFeature } from '@/lib/payments/entitlements';
+import { effectiveProTier, tierHasFeature, proPlanKind } from '@/lib/payments/entitlements';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('ProPages');
@@ -23,7 +23,13 @@ export default async function ProQuotesPage({ params }: { params: Promise<{ loca
   const tier = effectiveProTier(org);
   const locked = !tierHasFeature(tier, 'documentsEsign');
 
-  const shellOrg = { name: org.name, primaryColor: org.primaryColor, tier, role: org.myRole };
+  const shellOrg = {
+    name: org.name,
+    primaryColor: org.primaryColor,
+    tier,
+    plan: proPlanKind(org),
+    role: org.myRole,
+  };
 
   if (locked) {
     return (

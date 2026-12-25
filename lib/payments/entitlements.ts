@@ -19,7 +19,14 @@
  */
 
 import type { SubscriptionTier } from './subscriptions';
-import { effectiveProTierFor, type ProOfferOrg } from '@/convex/lib/proOffer';
+import {
+  creditCoverageActive,
+  effectiveProTierFor,
+  pack12WindowActive,
+  seatLimitForOrg,
+  subscribedTier,
+  type ProOfferOrg,
+} from '@/convex/lib/proOffer';
 
 /** Octets par Go (décimal, cohérent avec l'affichage marketing « Go »). */
 export const BYTES_PER_GO = 1_000_000_000;
@@ -243,6 +250,34 @@ export function effectiveProTier(
   return effectiveProTierFor(org, now);
 }
 
+/**
+ * Quelle offre l'organisation consomme-t-elle réellement ?
+ *
+ * - `studio` : Studio actif (abonnement annuel ou compte offert) — usage
+ *   raisonnable de 30 mariages par an, sièges illimités.
+ * - `legacy` : ancien abonnement Starter/Business encore en cours — les seuls
+ *   comptes pour lesquels les quotas mensuels (messages, stockage, mariages
+ *   simultanés) et leurs dépassements existent.
+ * - `credits` : crédits mariage (1, pack 5, pack 12) — aucun quota mensuel ni
+ *   dépassement de messages/stockage ; l'accès suit le solde de crédits.
+ * - `none` : rien ne couvre l'organisation.
+ */
+export type ProPlanKind = 'studio' | 'legacy' | 'credits' | 'none';
+
+export function proPlanKind(
+  org: (OrgAccessState & ProOfferOrg) | null | undefined,
+  now: number = Date.now(),
+): ProPlanKind {
+  const subscribed = subscribedTier(org, now);
+  if (subscribed === 'agency') return 'studio';
+  if (subscribed === 'starter' || subscribed === 'business') return 'legacy';
+  if (pack12WindowActive(org, now) || creditCoverageActive(org, now)) return 'credits';
+  return 'none';
+}
+
+/** Sièges équipe de l'offre en cours (`null` = illimité). */
+export { seatLimitForOrg };
+
 /* -------------------------------------------------------------------------- */
 /*  Bandeau d'abonnement du cockpit agence                                     */
 /* -------------------------------------------------------------------------- */
@@ -275,6 +310,9 @@ export function proSubscriptionBanner(
   const tier = org?.subscriptionTier ?? null;
   const status = org?.subscriptionStatus ?? null;
   if (tier && (status === 'active' || status === 'trialing')) return 'none';
+  // Un ancien abonnement résilié ne doit pas contredire des crédits payés
+  // depuis : la couverture réelle gagne. Un incident de paiement reste annoncé.
+  if (status === 'canceled' && orgHasActiveAccess(org, now)) return 'none';
   if (!tier || !status) {
     return orgHasActiveAccess(org, now) ? 'none' : 'no_plan';
   }

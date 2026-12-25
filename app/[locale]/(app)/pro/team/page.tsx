@@ -5,7 +5,7 @@ import { getSession } from '@/lib/auth/session';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { TeamManager } from '@/components/pro/team-manager';
-import { effectiveProTier } from '@/lib/payments/entitlements';
+import { effectiveProTier, proPlanKind } from '@/lib/payments/entitlements';
 import { seatLimitForOrg } from '@/convex/lib/proOffer';
 import { nowMs } from '@/lib/pro/format';
 import { pageTitle } from '@/lib/seo/page-title';
@@ -37,6 +37,7 @@ export default async function ProTeamPage({ params }: { params: Promise<{ locale
         name: org!.name,
         primaryColor: org!.primaryColor,
         tier: effectiveProTier(org!),
+        plan: proPlanKind(org!),
         role: org!.myRole,
       }}
       user={{ name: user?.fullName }}

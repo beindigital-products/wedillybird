@@ -87,6 +87,8 @@ export function SettingsShell({
     name: string;
     slug: string;
     tier: 'starter' | 'business' | 'agency' | null;
+    /** Offre réellement consommée (crédits, Studio, ancien abonnement). */
+    plan?: 'studio' | 'legacy' | 'credits' | 'none';
     /** Marque blanche ouverte hors Studio (pack 12 mariages actif). */
     whiteLabelActive?: boolean;
     role: 'owner' | 'admin' | 'planner' | 'viewer';
@@ -276,7 +278,15 @@ export function SettingsShell({
           <ProfilPanel
             name={org.name}
             slug={org.slug}
-            tierLabel={org.tier ? TIER_LABEL[org.tier] : t('settings.noPlan')}
+            tierLabel={
+              org.plan === 'studio'
+                ? t('sidebar.planStudio')
+                : org.plan === 'credits'
+                  ? t('sidebar.planCredits')
+                  : org.tier
+                    ? TIER_LABEL[org.tier]
+                    : t('settings.noPlan')
+            }
             roleLabel={t(ROLE_LABEL_KEY[org.role] as Parameters<typeof t>[0])}
             userName={user.name ?? '—'}
             userEmail={user.email ?? '—'}

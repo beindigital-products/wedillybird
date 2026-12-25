@@ -548,7 +548,7 @@ function WeddingHubInner(
           guests={props.guests ?? []}
           rsvp={props.rsvp}
           guestTotal={props.guestTotal}
-          messageQuota={props.messageQuota ?? [0, 1]}
+          messageQuota={props.messageQuota}
           coupleA={props.coupleA}
           coupleB={props.coupleB}
         />

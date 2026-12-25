@@ -1801,7 +1801,7 @@
         "upcomingWeddings": "Upcoming weddings",
         "seeAll": "See all",
         "planConsumption": "Plan usage",
-        "noSubscriptionQuotas": "No active subscription — your quotas will appear here once a plan is chosen.",
+        "noSubscriptionQuotas": "No active plan — your usage will show here once you buy a wedding credit or the Studio plan.",
         "deadlinesTitle": "Deadlines & tasks",
         "overdueCount": "{count} overdue",
         "retroPlanning": "schedule",
@@ -1818,7 +1818,7 @@
         "bookingRate": "Booking rate <b>{rate} %</b>",
         "fileCount": "{count} files",
         "recentActivity": "Recent activity",
-        "bannerNoSubscription": "No active subscription — choose a plan to unlock the back office.",
+        "bannerNoSubscription": "No active plan — buy a wedding credit or move to the Studio plan to unlock the back-office.",
         "bannerChoosePlan": "Choose a plan",
         "bannerPaymentFailed": "Payment failed — update your payment method to avoid suspension.",
         "bannerManage": "Manage the subscription",
@@ -1885,7 +1885,8 @@
             "hint": "Reminders go out on their own seven days before, then the day before.",
             "cta": "See the weddings"
           }
-        }
+        },
+        "offerConsumption": "Your plan"
       },
       "team": {
         "errors": {
@@ -2012,7 +2013,9 @@
         "openMenu": "Open the menu",
         "searchPlaceholder": "Search a wedding, a client…",
         "searchAria": "Global search",
-        "weddingsUnit": "weddings"
+        "weddingsUnit": "weddings",
+        "planStudio": "Studio plan",
+        "planCredits": "Wedding credits"
       },
       "settings": {
         "roleOwner": "Owner",
@@ -2159,6 +2162,20 @@
         "daysShort": "days",
         "today": "Today",
         "past": "Past"
+      },
+      "offerUsage": {
+        "creditsHeading": "Your wedding credits",
+        "studioHeading": "Your Studio plan",
+        "creditsLeft": "Wedding credits available",
+        "creditsValidity": "Valid for 24 months after purchase",
+        "accessUntil": "Back-office open until {date}",
+        "studioWeddings": "Weddings covered this year",
+        "studioNote": "Fair use over the subscription year",
+        "activeWeddings": "Live weddings",
+        "activeWeddingsNote": "No limit on simultaneous weddings",
+        "seats": "Team seats",
+        "unlimited": "unlimited",
+        "guestsNote": "200 guests included per wedding; beyond that, billed in blocks of 50 guests."
       }
     },
     "payments": {
