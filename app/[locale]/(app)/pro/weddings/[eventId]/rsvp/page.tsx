@@ -7,7 +7,11 @@ import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { RsvpQuestionsEditor } from '@/components/events/rsvp-questions-editor';
 import { loadEventOrNotFound } from '@/lib/events/load-event';
-import { effectiveProTier, eventHasSignatureFeature } from '@/lib/payments/entitlements';
+import {
+  effectiveProTier,
+  eventHasSignatureFeature,
+  proPlanKind,
+} from '@/lib/payments/entitlements';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('ProPages');
@@ -47,6 +51,7 @@ export default async function ProWeddingRsvpPage({
         name: org.name,
         primaryColor: org.primaryColor,
         tier: effectiveProTier(org),
+        plan: proPlanKind(org),
         role: org.myRole,
       }}
       user={{ name: user?.fullName }}

@@ -5,7 +5,7 @@ import { requireProContext } from '@/lib/pro/require-pro-context';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { ModulePlaceholder } from '@/components/pro/module-placeholder';
-import { effectiveProTier, tierHasFeature } from '@/lib/payments/entitlements';
+import { effectiveProTier, tierHasFeature, proPlanKind } from '@/lib/payments/entitlements';
 import { formatEurMinor } from '@/lib/pro/format';
 import { CLIENT_STAGES, CLIENT_STAGE_LABEL } from '@/lib/pro/clients';
 
@@ -29,7 +29,13 @@ export default async function ProAnalyticsPage({
   // Palier EFFECTIF : un cadeau expiré ne doit pas laisser la fonctionnalité
   // ouverte, alors que `subscriptionTier` reste écrit sur l'organisation.
   const tier = effectiveProTier(org);
-  const shellOrg = { name: org.name, primaryColor: org.primaryColor, tier, role: org.myRole };
+  const shellOrg = {
+    name: org.name,
+    primaryColor: org.primaryColor,
+    tier,
+    plan: proPlanKind(org),
+    role: org.myRole,
+  };
 
   if (!tierHasFeature(tier, 'analyticsMulti')) {
     return (

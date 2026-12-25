@@ -7,7 +7,7 @@ import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { NewWeddingLauncher } from '@/components/pro/weddings/new-wedding-launcher';
 import { PlanRequiredBanner } from '@/components/pro/plan-required-banner';
-import { effectiveProTier, orgHasActiveAccess } from '@/lib/payments/entitlements';
+import { effectiveProTier, orgHasActiveAccess, proPlanKind } from '@/lib/payments/entitlements';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('ProPages');
@@ -87,6 +87,7 @@ export default async function ProWeddingsPage({
         name: org!.name,
         primaryColor: org!.primaryColor,
         tier: effectiveProTier(org!),
+        plan: proPlanKind(org!),
         role: org!.myRole,
       }}
       user={{ name: user?.fullName }}

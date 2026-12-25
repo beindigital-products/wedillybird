@@ -278,6 +278,7 @@ export default async function ProBillingPage({
         name: org.name,
         primaryColor: org.primaryColor,
         tier: org.subscriptionTier ?? null,
+        plan: planKind,
         role: org.myRole,
       }}
       user={{ name: user?.fullName }}

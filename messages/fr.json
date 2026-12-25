@@ -2013,7 +2013,9 @@
         "openMenu": "Ouvrir le menu",
         "searchPlaceholder": "Rechercher un mariage, un client…",
         "searchAria": "Recherche globale",
-        "weddingsUnit": "mariages"
+        "weddingsUnit": "mariages",
+        "planStudio": "Offre Studio",
+        "planCredits": "Crédits mariage"
       },
       "settings": {
         "roleOwner": "Propriétaire",

@@ -6,7 +6,7 @@ import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { ModulePlaceholder } from '@/components/pro/module-placeholder';
 import { ClientsBoard } from '@/components/pro/clients/clients-board';
-import { effectiveProTier, tierHasFeature } from '@/lib/payments/entitlements';
+import { effectiveProTier, tierHasFeature, proPlanKind } from '@/lib/payments/entitlements';
 import { nowMs } from '@/lib/pro/format';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -35,6 +35,7 @@ export default async function ProClientsPage({
     name: org.name,
     primaryColor: org.primaryColor,
     tier,
+    plan: proPlanKind(org),
     role: org.myRole,
   };
 

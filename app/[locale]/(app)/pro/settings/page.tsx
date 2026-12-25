@@ -5,7 +5,7 @@ import { getSession } from '@/lib/auth/session';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { SettingsShell } from '@/components/pro/settings-shell';
-import { effectiveProTier } from '@/lib/payments/entitlements';
+import { effectiveProTier, proPlanKind } from '@/lib/payments/entitlements';
 import { orgHasWhiteLabel } from '@/convex/lib/proOffer';
 
 const DEFAULT_PRIMARY = '#2c1a11';
@@ -64,6 +64,7 @@ export default async function ProSettingsPage({ params }: { params: Promise<{ lo
         name: org!.name,
         primaryColor: org!.primaryColor,
         tier: effectiveProTier(org!),
+        plan: proPlanKind(org!),
         role: org!.myRole,
       }}
       user={{ name: user?.fullName }}
@@ -91,6 +92,7 @@ export default async function ProSettingsPage({ params }: { params: Promise<{ lo
             name: org!.name,
             slug: org!.slug,
             tier: effectiveProTier(org!),
+            plan: proPlanKind(org!),
             role: org!.myRole,
             // Marque blanche : Studio actif, ou pack 12 mariages encore en cours.
             // eslint-disable-next-line react-hooks/purity -- page serveur, rendue par requête
