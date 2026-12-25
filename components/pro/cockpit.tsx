@@ -21,9 +21,13 @@ import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 import { computeTodayFocus } from '@/lib/pro/today-focus';
 import { TodayFocus } from '@/components/pro/today-focus';
+import { OfferUsage } from '@/components/pro/offer-usage';
+import { STUDIO_FAIR_USE_PER_YEAR } from '@/convex/lib/proOffer';
 import {
   buildQuotaGauges,
   effectiveProTier,
+  proPlanKind,
+  seatLimitForOrg,
   proSubscriptionBanner,
   tierHasFeature,
   BYTES_PER_GO,
@@ -56,12 +60,18 @@ export interface CockpitData {
      * venait d'en offrir un.
      */
     compedSubscription?: { expiresAt: number } | null;
+    /** Fin de l'accès gagné en publiant un mariage sur crédit. */
+    creditAccessUntil?: number | null;
+    /** Fin de la marque blanche offerte par un pack 12. */
+    whiteLabelUntil?: number | null;
   };
   usage: {
     activeEvents: number;
     storageBytes: number;
     whatsappMessagesThisMonth: number;
     seatsUsed: number;
+    /** Mariages couverts par le Studio sur l'année d'abonnement en cours. */
+    studioWeddingsThisYear?: number;
   };
   kpis: {
     activeWeddings: number;
@@ -213,7 +223,11 @@ export async function Cockpit(data: CockpitData) {
   //    « rien choisi » d'une résiliation : les confondre ferait annoncer
   //    « aucun forfait » à une agence dont l'abonnement vient d'être résilié.
   const tier = effectiveProTier(org);
-  const gauges = tier ? buildQuotaGauges(tier, usage) : null;
+  // Les quotas mensuels (messages, stockage, mariages simultanés) n'existent
+  // que pour l'ancien abonnement Starter/Business. Crédits et Studio ont leur
+  // propre lecture de consommation.
+  const planKind = proPlanKind(org);
+  const gauges = tier && planKind === 'legacy' ? buildQuotaGauges(tier, usage) : null;
   const hasActivity = !!(recentActivity && recentActivity.length > 0);
 
   const today = new Intl.DateTimeFormat(locale, {
@@ -435,10 +449,27 @@ export async function Cockpit(data: CockpitData) {
             className="font-display text-xl text-[color:var(--color-foreground)]"
             style={{ letterSpacing: '-0.018em' }}
           >
-            {t('cockpit.planConsumption')}
+            {t(planKind === 'legacy' ? 'cockpit.planConsumption' : 'cockpit.offerConsumption')}
           </h2>
           {gauges ? (
             <QuotaCard gauges={gauges} usage={usage} locale={locale} nf={nf} t={t} />
+          ) : planKind === 'credits' || planKind === 'studio' ? (
+            <OfferUsage
+              kind={planKind}
+              heading={t(
+                planKind === 'studio' ? 'offerUsage.studioHeading' : 'offerUsage.creditsHeading',
+              )}
+              activeWeddings={usage.activeEvents}
+              seatsUsed={usage.seatsUsed}
+              seatLimit={seatLimitForOrg(org, clockNow())}
+              credits={org.paygCredits}
+              creditAccessUntil={org.creditAccessUntil}
+              studioWeddingsThisYear={usage.studioWeddingsThisYear}
+              studioFairUse={STUDIO_FAIR_USE_PER_YEAR}
+              now={clockNow()}
+              t={t}
+              locale={locale}
+            />
           ) : (
             <div className="rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 text-sm text-[color:var(--color-muted-foreground)]">
               {t('cockpit.noSubscriptionQuotas')}

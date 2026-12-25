@@ -1801,7 +1801,7 @@
         "upcomingWeddings": "Prochains mariages",
         "seeAll": "Tout voir",
         "planConsumption": "Consommation du forfait",
-        "noSubscriptionQuotas": "Aucun abonnement actif — vos quotas s’afficheront ici une fois un forfait choisi.",
+        "noSubscriptionQuotas": "Aucune formule active — votre consommation s’affichera ici après l’achat d’un crédit mariage ou du Studio.",
         "deadlinesTitle": "Deadlines & tâches",
         "overdueCount": "{count} en retard",
         "retroPlanning": "rétroplanning",
@@ -1818,8 +1818,8 @@
         "bookingRate": "Taux de réservation <b>{rate} %</b>",
         "fileCount": "{count} dossiers",
         "recentActivity": "Activité récente",
-        "bannerNoSubscription": "Aucun abonnement actif — choisissez un forfait pour débloquer le back-office.",
-        "bannerChoosePlan": "Choisir un forfait",
+        "bannerNoSubscription": "Aucune formule active — achetez un crédit mariage ou passez au Studio pour débloquer le back-office.",
+        "bannerChoosePlan": "Choisir une formule",
         "bannerPaymentFailed": "Paiement échoué — mettez à jour votre moyen de paiement pour éviter la suspension.",
         "bannerManage": "Gérer l’abonnement",
         "bannerCancelledUntil": "Abonnement résilié — actif jusqu'au {date}.",
@@ -1885,7 +1885,8 @@
             "hint": "Les rappels partent seuls sept jours avant, puis la veille.",
             "cta": "Voir les mariages"
           }
-        }
+        },
+        "offerConsumption": "Votre offre"
       },
       "team": {
         "errors": {
@@ -2159,6 +2160,20 @@
         "daysShort": "jours",
         "today": "Jour J",
         "past": "Passé"
+      },
+      "offerUsage": {
+        "creditsHeading": "Vos crédits mariage",
+        "studioHeading": "Votre Studio",
+        "creditsLeft": "Crédits mariage disponibles",
+        "creditsValidity": "Valables 24 mois après l’achat",
+        "accessUntil": "Back-office ouvert jusqu’au {date}",
+        "studioWeddings": "Mariages couverts cette année",
+        "studioNote": "Usage raisonnable sur l’année d’abonnement",
+        "activeWeddings": "Mariages en ligne",
+        "activeWeddingsNote": "Aucune limite de mariages simultanés",
+        "seats": "Sièges équipe",
+        "unlimited": "illimité",
+        "guestsNote": "200 invités inclus par mariage ; au-delà, facturation par tranche de 50 invités."
       }
     },
     "payments": {

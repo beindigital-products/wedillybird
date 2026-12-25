@@ -1,5 +1,6 @@
 import { requireUserId } from './lib/identity';
 import { query } from './_generated/server';
+import { studioYearStart } from './lib/proOffer';
 
 /**
  * Agrégats du **cockpit agence** (back-office pro).
@@ -272,6 +273,12 @@ export const cockpit = query({
         storageBytes,
         whatsappMessagesThisMonth: messagesThisMonth,
         seatsUsed,
+        // Mariages couverts par le Studio sur l'année d'abonnement en cours
+        // (usage raisonnable), même calcul que la garde de publication.
+        studioWeddingsThisYear: events.filter(
+          (e) =>
+            e.proCoverage?.kind === 'subscription' && e.proCoverage.at >= studioYearStart(org, now),
+        ).length,
       },
       kpis: {
         activeWeddings: activeEvents.length,

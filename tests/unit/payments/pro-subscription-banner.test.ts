@@ -113,3 +113,26 @@ describe('cockpit agence', () => {
     );
   });
 });
+
+describe('proSubscriptionBanner — crédits après un ancien abonnement', () => {
+  it('abonnement résilié mais crédits payés depuis : aucun bandeau', () => {
+    expect(
+      proSubscriptionBanner(
+        { subscriptionTier: 'business', subscriptionStatus: 'canceled', paygCredits: 3 },
+        NOW,
+      ),
+    ).toBe('none');
+    expect(
+      proSubscriptionBanner(
+        { subscriptionTier: 'business', subscriptionStatus: 'canceled', creditAccessUntil: FUTURE },
+        NOW,
+      ),
+    ).toBe('none');
+  });
+
+  it('abonnement résilié sans rien d’autre : le bandeau reste', () => {
+    expect(
+      proSubscriptionBanner({ subscriptionTier: 'business', subscriptionStatus: 'canceled' }, NOW),
+    ).toBe('cancelled');
+  });
+});

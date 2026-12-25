@@ -28,6 +28,8 @@ import { detectCountryFromHeaders } from '@/lib/payments/country';
 import { Button } from '@/components/ui/button';
 import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { QuotaGauges } from '@/components/pro/quota-gauges';
+import { OfferUsage } from '@/components/pro/offer-usage';
+import { proPlanKind, seatLimitForOrg } from '@/lib/payments/entitlements';
 import { ProOfferCards, type ProOfferPack } from '@/components/pro/pro-offer-cards';
 import { CancelSubscriptionButton } from '@/components/pro/billing-dialogs';
 import { AccountingExport } from '@/components/pro/accounting-export';
@@ -185,6 +187,7 @@ export default async function ProBillingPage({
   const locale = await getLocale();
   const tBilling = await getTranslations('Billing');
   const tp = await getTranslations('ProPages');
+  const tMain = await getTranslations('Pro.main');
 
   const convex = getAuthedConvexClient();
   const org = await convex.query(convexApi.myOrganization, {});
@@ -257,8 +260,10 @@ export default async function ProBillingPage({
           : undefined;
 
   // Consommation réelle (réutilise l'agrégat du cockpit) pour les jauges de quotas.
-  const cockpit = currentTier ? await convex.query(convexApi.proCockpit, {}) : null;
+  const cockpit = await convex.query(convexApi.proCockpit, {});
   const usage = cockpit?.usage ?? null;
+  const planKind = cockpit ? proPlanKind(cockpit.org) : 'none';
+  const nowForUsage = nowMs();
   const periodEndLabel = formatPeriodEnd(org.subscriptionPeriodEnd, locale);
   const hasActive =
     org.subscriptionStatus === 'active' ||
@@ -428,7 +433,27 @@ export default async function ProBillingPage({
         )}
 
         {/* Consommation / quotas */}
-        {currentTier && usage ? <QuotaGauges tier={currentTier} usage={usage} /> : null}
+        {usage && cockpit && currentTier && planKind === 'legacy' ? (
+          <QuotaGauges tier={currentTier} usage={usage} />
+        ) : null}
+        {usage && cockpit && (planKind === 'credits' || planKind === 'studio') ? (
+          <OfferUsage
+            kind={planKind}
+            heading={tMain(
+              planKind === 'studio' ? 'offerUsage.studioHeading' : 'offerUsage.creditsHeading',
+            )}
+            activeWeddings={usage.activeEvents}
+            seatsUsed={usage.seatsUsed}
+            seatLimit={seatLimitForOrg(cockpit.org, nowForUsage)}
+            credits={cockpit.org.paygCredits}
+            creditAccessUntil={cockpit.org.creditAccessUntil}
+            studioWeddingsThisYear={usage.studioWeddingsThisYear}
+            studioFairUse={STUDIO_FAIR_USE_WEDDINGS_PER_YEAR}
+            now={nowForUsage}
+            t={tMain}
+            locale={locale}
+          />
+        ) : null}
 
         {!canManageBilling ? (
           <p
