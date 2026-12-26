@@ -205,7 +205,7 @@ export function SidebarContent({ className, ...props }: ComponentProps<'div'>) {
     <div
       className={cn(
         'flex min-h-0 flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto py-4',
-        '[scrollbar-color:var(--color-border-strong)_transparent] [scrollbar-width:thin]',
+        '[scrollbar-width:thin] [scrollbar-color:var(--color-border-strong)_transparent]',
         className,
       )}
       {...props}

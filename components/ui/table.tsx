@@ -14,7 +14,7 @@ export function TableScroll({ className, ...props }: HTMLAttributes<HTMLDivEleme
       className={cn(
         'w-full overflow-x-auto overscroll-x-contain rounded-[inherit]',
         // Barre fine et discrète plutôt que la barre système épaisse.
-        '[scrollbar-color:var(--color-border-strong)_transparent] [scrollbar-width:thin]',
+        '[scrollbar-width:thin] [scrollbar-color:var(--color-border-strong)_transparent]',
         className,
       )}
       {...props}

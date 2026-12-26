@@ -86,7 +86,7 @@ export function ProsJourney() {
           ) : null}
         </div>
 
-        <div className={cn(!pinned && 'overflow-x-auto pb-4 [scrollbar-width:none]')}>
+        <div className={cn(!pinned && '[scrollbar-width:none] overflow-x-auto pb-4')}>
           <motion.ol
             style={pinned ? { x } : undefined}
             className={cn(
