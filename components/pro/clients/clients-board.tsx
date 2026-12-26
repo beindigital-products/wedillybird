@@ -972,7 +972,7 @@ export function ClientsBoard({
           onDragEnd={onDragEnd}
           onDragCancel={() => setActiveId(null)}
         >
-          <div className="grid auto-cols-[minmax(264px,1fr)] grid-flow-col items-start gap-3.5 overflow-x-auto pb-2 [scrollbar-width:thin]">
+          <div className="grid [scrollbar-width:thin] auto-cols-[minmax(264px,1fr)] grid-flow-col items-start gap-3.5 overflow-x-auto pb-2">
             {columns.map((col) => (
               <PipelineColumn
                 key={col.stage}
