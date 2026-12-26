@@ -116,7 +116,8 @@
       "baseline-browser-mapping": "^2.11.42",
       "@babel/core": "^7.29.6",
       "posthog-js>fflate": "0.4.9",
-      "png-js>fflate": "^0.8.3"
+      "png-js>fflate": "^0.8.3",
+      "es-toolkit": "^1.53.1"
     }
   }
 }
