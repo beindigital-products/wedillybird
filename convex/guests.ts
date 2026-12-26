@@ -15,6 +15,7 @@ import { guestCapForEvent } from './lib/guestCap';
 import { eventHasFeature } from './lib/entitlements';
 import { whiteLabelApplied } from './lib/proOffer';
 import { musicForClient, photoForClient } from './lib/invitationDesign';
+import { galleryForClient } from './lib/invitationSections';
 
 const QR_MAX_ATTEMPTS = 6;
 
@@ -299,6 +300,8 @@ export const getByToken = query({
         invitationStationery: event.invitationStationery,
         invitationPhoto: photoForClient(event.invitationPhoto),
         ceremonySchedule: event.ceremonySchedule,
+        invitationGallery: galleryForClient(event.invitationGallery),
+        invitationSections: event.invitationSections,
         rsvpConfig: event.rsvpConfig,
         // Reco-faciale opt-in (Lane T3, F7) : la page galerie invité s'en sert
         // pour masquer le bouton « Find my photos » quand l'event n'a pas

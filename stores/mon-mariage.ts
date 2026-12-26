@@ -17,7 +17,9 @@ import type {
   CeremonyStep,
   MmBundle,
   MmEvent,
+  MmGalleryPhoto,
   MmGuest,
+  MmInvitationSections,
   MmInvoice,
   MmReferral,
   MmRoom,
@@ -57,6 +59,8 @@ import {
   mmSaveRoomAction,
   mmSetBudgetEnvelopeAction,
   mmSetCeremonyScheduleAction,
+  mmSetInvitationGalleryAction,
+  mmSetInvitationSectionsAction,
   mmSetInvitationDesignAction,
   mmSetPaymentPaidAction,
   mmSetTaskStatusAction,
@@ -140,6 +144,11 @@ interface MonMariageState {
 
   /** Déroulé de la journée affiché sur l'invitation (optimiste sur `event`). */
   setCeremonySchedule: (schedule: CeremonyStep[]) => Promise<void>;
+
+  /** Galerie photos du couple (liste complète ordonnée, optimiste sur `event`). */
+  setInvitationGallery: (photos: MmGalleryPhoto[]) => Promise<void>;
+  /** Rubriques optionnelles de la page invité (optimiste sur `event`). */
+  setInvitationSections: (sections: MmInvitationSections | null) => Promise<void>;
 
   ensurePlanning: () => Promise<void>;
   addPhase: (label: string, sub?: string) => Promise<void>;
@@ -494,6 +503,36 @@ export const useMonMariage = create<MonMariageState>()((set, get) => {
       const res = get().demo
         ? ({ ok: true } as { ok: true })
         : await mmSetCeremonyScheduleAction({ eventId: event.id, schedule: cleaned });
+      if (!res.ok) {
+        set({ event });
+        failToast();
+      }
+    },
+
+    setInvitationGallery: async (photos) => {
+      const event = get().event;
+      if (!event) return;
+      const next = photos.slice(0, 12);
+      set({ event: { ...event, invitationGallery: next } });
+      const res = get().demo
+        ? ({ ok: true } as { ok: true })
+        : await mmSetInvitationGalleryAction({
+            eventId: event.id,
+            photos: next.map((p) => ({ s3Key: p.s3Key, width: p.width, height: p.height })),
+          });
+      if (!res.ok) {
+        set({ event });
+        failToast();
+      }
+    },
+
+    setInvitationSections: async (sections) => {
+      const event = get().event;
+      if (!event) return;
+      set({ event: { ...event, invitationSections: sections } });
+      const res = get().demo
+        ? ({ ok: true } as { ok: true })
+        : await mmSetInvitationSectionsAction({ eventId: event.id, sections: sections ?? {} });
       if (!res.ok) {
         set({ event });
         failToast();

@@ -4,6 +4,7 @@
 
 import type { BudgetCurrency } from '@/lib/currency';
 import type { StoredStationery } from '@/lib/invitation/stationery';
+import type { InvitationSections } from '@/convex/lib/invitationSections';
 import type {
   CouplePaymentKind,
   CoupleRoomElementKind,
@@ -44,6 +45,10 @@ export interface MmEvent {
   invitationStationery: StoredStationery | null;
   /** Déroulé de la journée affiché sur l'invitation (vide = non renseigné). */
   ceremonySchedule: CeremonyStep[];
+  /** Galerie photos du couple sur l'invitation (URL résolues côté serveur). */
+  invitationGallery: MmGalleryPhoto[];
+  /** Rubriques optionnelles de la page invité (null = aucune). */
+  invitationSections: MmInvitationSections | null;
   /** Choix de cinématique + musique + photo débloqués (Premium). */
   cinematicUnlocked: boolean;
 }
@@ -62,10 +67,17 @@ export interface MmInvitationMusic {
   customUrl?: string;
 }
 
+export type MmInvitationSections = InvitationSections;
+
 export interface MmInvitationPhoto {
   url: string;
   width?: number;
   height?: number;
+}
+
+/** Photo de galerie côté couple : porte la clé S3 (jamais exposée aux invités). */
+export interface MmGalleryPhoto extends MmInvitationPhoto {
+  s3Key: string;
 }
 
 export type MmRsvpStatus = 'pending' | 'attending' | 'declined' | 'maybe';

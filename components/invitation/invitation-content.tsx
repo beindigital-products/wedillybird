@@ -7,6 +7,9 @@ import { RsvpFormV4 } from './rsvp-form-v4';
 import { GuestQr } from './guest-qr';
 import { InvitationPortrait } from './invitation-portrait';
 import { Reveal } from './reveal';
+import { AddToCalendar } from './add-to-calendar';
+import { InvitationExtras } from './invitation-extras';
+import type { InvitationSections } from '@/convex/lib/invitationSections';
 import { LandingFooterRich } from '@/components/landing/footer-rich';
 import {
   resolveStationery,
@@ -38,7 +41,7 @@ interface InvitationContentProps {
     coupleNames: { partnerA: string; partnerB: string };
     eventDate: number;
     timezone: string;
-    venue?: { name: string; address: string };
+    venue?: { name: string; address: string; lat?: number; lng?: number };
     rsvpConfig?: RsvpConfig | null;
     /** Photo du couple (URL CDN déjà résolue par `photoForClient`) — `null`/absente : monogramme. */
     invitationPhoto?: { url: string; width?: number; height?: number } | null;
@@ -46,6 +49,12 @@ interface InvitationContentProps {
     sharedGallery?: boolean;
     /** Papeterie du couple — ici, les initiales du cachet de cire. */
     invitationStationery?: StoredStationery | null;
+    /** Déroulé de la journée saisi par le couple. */
+    ceremonySchedule?: ReadonlyArray<{ time: string; title: string; note?: string }>;
+    /** Galerie photos du couple (URL CDN résolues). */
+    invitationGallery?: ReadonlyArray<{ url: string; width?: number; height?: number }>;
+    /** Rubriques optionnelles (histoire, tenue, cadeaux, FAQ…). */
+    invitationSections?: InvitationSections | null;
   };
 }
 
@@ -194,14 +203,35 @@ export async function InvitationContent({
                 </div>
               </div>
             ) : null}
+            <AddToCalendar
+              token={token}
+              title={`${event.coupleNames.partnerA} & ${event.coupleNames.partnerB}`}
+              startMs={event.eventDate}
+              location={event.venue ? `${event.venue.name}, ${event.venue.address}` : undefined}
+              mapsUrl={mapsUrl(event.venue)}
+              labels={{
+                heading: t('calendarHeading'),
+                google: t('calendarGoogle'),
+                ics: t('calendarIcs'),
+                directions: t('directions'),
+              }}
+            />
           </section>
         </Reveal>
 
         <Ornament />
 
+        {/* Rubriques au choix du couple : programme, galerie, histoire, tenue,
+            hébergements, cadeaux, FAQ, contacts. */}
+        {await InvitationExtras({
+          sections: event.invitationSections,
+          schedule: event.ceremonySchedule,
+          gallery: event.invitationGallery,
+        })}
+
         {/* RSVP — pièce maîtresse */}
         <Reveal>
-          <section className="inv-suite-rsvp flex flex-col gap-6">
+          <section id="rsvp" className="inv-suite-rsvp flex flex-col gap-6">
             <header className="flex flex-col items-center gap-3 text-center">
               <span className={EYEBROW}>{t('yourReply')}</span>
               <p
@@ -296,6 +326,16 @@ export async function InvitationContent({
       {showFooter ? <LandingFooterRich /> : null}
     </>
   );
+}
+
+/** Lien d'itinéraire : coordonnées si connues, sinon nom + adresse. */
+function mapsUrl(venue?: { name: string; address: string; lat?: number; lng?: number }) {
+  if (!venue) return undefined;
+  const query =
+    venue.lat !== undefined && venue.lng !== undefined
+      ? `${venue.lat},${venue.lng}`
+      : `${venue.name} ${venue.address}`;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 
 /** Filet fleuron gold entre deux sections (cf. DESIGN.md §8). */

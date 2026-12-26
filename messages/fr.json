@@ -1423,6 +1423,30 @@
     "tapRose": "Touchez la fleur",
     "tapSeal": "Appuyez sur le sceau",
     "scheduleTitle": "Le programme de la journée",
+    "calendarHeading": "Ajouter à mon agenda",
+    "calendarGoogle": "Google Agenda",
+    "calendarIcs": "Apple / Outlook (.ics)",
+    "directions": "Itinéraire",
+    "coupleGalleryTitle": "Quelques souvenirs",
+    "galleryOpen": "Agrandir la photo",
+    "galleryClose": "Fermer",
+    "galleryPrev": "Photo précédente",
+    "galleryNext": "Photo suivante",
+    "storyEyebrow": "Un mot des mariés",
+    "storyTitle": "Notre histoire",
+    "attireEyebrow": "Tenue souhaitée",
+    "attireColors": "Couleurs de la journée",
+    "lodgingEyebrow": "Où dormir",
+    "lodgingLink": "Voir l'hébergement",
+    "giftsEyebrow": "Cadeaux",
+    "giftsHolder": "Titulaire",
+    "giftsAccount": "IBAN ou numéro de compte",
+    "giftsLink": "Ouvrir la cagnotte",
+    "copy": "Copier",
+    "copied": "Copié",
+    "faqEyebrow": "Questions fréquentes",
+    "contactsEyebrow": "Une question ? Contactez-nous",
+    "contactCall": "Appeler",
     "actOne": "Acte I",
     "passDate": "Date",
     "passGate": "Porte",
@@ -5371,7 +5395,8 @@
       "qrTitle": "QR code de l’invitation",
       "qrDesc": "À imprimer ou afficher le jour J.",
       "planTitle": "Rétroplanning",
-      "customize": "Personnaliser"
+      "customize": "Personnaliser",
+      "editContent": "Modifier le contenu"
     },
     "planning": {
       "eyebrow": "Organisation",
@@ -6082,6 +6107,79 @@
     "statePlaceholder": "Choisissez le lieu du mariage…",
     "errorFeatureNotInPlan": "La reco-faciale est réservée à la formule Prestige (ou aux offres pro).",
     "errorForbidden": "Vous n'avez pas la permission de modifier ce réglage."
+  },
+  "InvitationContent": {
+    "eyebrow": "Page d'invitation",
+    "title": "Contenu de la page",
+    "intro": "Choisissez ce que vos invités voient sur leur invitation, et dans quel ordre. Une rubrique vide ou masquée n'apparaît pas.",
+    "save": "Enregistrer",
+    "visible": "Affichée",
+    "moveUp": "Monter",
+    "moveDown": "Descendre",
+    "remove": "Supprimer",
+    "count": "{n, plural, =0 {Vide} one {# élément} other {# éléments}}",
+    "filled": "Renseignée",
+    "empty": "Vide",
+    "sections": {
+      "schedule": "Programme de la journée",
+      "gallery": "Galerie photos",
+      "story": "Notre histoire",
+      "attire": "Tenue et couleurs",
+      "lodging": "Hébergements",
+      "gifts": "Cadeaux",
+      "faq": "Questions fréquentes",
+      "contacts": "Contacts"
+    },
+    "galleryHint": "Jusqu'à {max} photos de vous deux. La première est mise en grand.",
+    "addPhotos": "Ajouter des photos",
+    "uploading": "Envoi…",
+    "photoEarlier": "Avancer la photo",
+    "photoLater": "Reculer la photo",
+    "photoRemove": "Retirer la photo",
+    "uploadErrors": {
+      "type": "Format non pris en charge (JPEG, PNG ou WebP).",
+      "size": "Photo trop lourde.",
+      "network": "Envoi impossible, réessayez.",
+      "limit": "Nombre maximum de photos atteint."
+    },
+    "story": {
+      "title": "Titre (optionnel)",
+      "titlePlaceholder": "Notre histoire",
+      "text": "Votre histoire",
+      "textPlaceholder": "Comment vous vous êtes rencontrés, la demande en mariage…"
+    },
+    "attire": {
+      "text": "Code vestimentaire",
+      "textPlaceholder": "Tenue de cocktail, pas de blanc, chaussures confortables pour danser…",
+      "colors": "Couleurs de la journée",
+      "addColor": "Ajouter une couleur",
+      "colorAria": "Couleur {n}"
+    },
+    "lodging": {
+      "add": "Ajouter un hébergement",
+      "name": "Nom de l'hôtel ou du gîte",
+      "note": "Précision (distance, tarif…)",
+      "url": "Lien de réservation (optionnel)"
+    },
+    "gifts": {
+      "hint": "Les invités pourront copier le compte en un geste. Wedillybird n'encaisse rien.",
+      "message": "Message",
+      "messagePlaceholder": "Votre présence est notre plus beau cadeau. Pour ceux qui le souhaitent…",
+      "holder": "Titulaire du compte",
+      "account": "IBAN ou numéro de compte",
+      "url": "Lien de cagnotte (optionnel)"
+    },
+    "faq": {
+      "add": "Ajouter une question",
+      "question": "Question",
+      "answer": "Réponse"
+    },
+    "contacts": {
+      "add": "Ajouter un contact",
+      "name": "Prénom et nom",
+      "role": "Rôle (témoin, maman de la mariée…)",
+      "phone": "Téléphone, ex. +33 6 12 34 56 78"
+    }
   },
   "InvitationDesign": {
     "stationery": {

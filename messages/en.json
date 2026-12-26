@@ -1423,6 +1423,30 @@
     "tapRose": "Touch the flower",
     "tapSeal": "Tap the seal",
     "scheduleTitle": "The day's schedule",
+    "calendarHeading": "Add to my calendar",
+    "calendarGoogle": "Google Calendar",
+    "calendarIcs": "Apple / Outlook (.ics)",
+    "directions": "Directions",
+    "coupleGalleryTitle": "A few memories",
+    "galleryOpen": "Enlarge photo",
+    "galleryClose": "Close",
+    "galleryPrev": "Previous photo",
+    "galleryNext": "Next photo",
+    "storyEyebrow": "A word from the couple",
+    "storyTitle": "Our story",
+    "attireEyebrow": "Dress code",
+    "attireColors": "Colours of the day",
+    "lodgingEyebrow": "Where to stay",
+    "lodgingLink": "See the accommodation",
+    "giftsEyebrow": "Gifts",
+    "giftsHolder": "Account holder",
+    "giftsAccount": "IBAN or account number",
+    "giftsLink": "Open the gift fund",
+    "copy": "Copy",
+    "copied": "Copied",
+    "faqEyebrow": "Frequently asked questions",
+    "contactsEyebrow": "Questions? Get in touch",
+    "contactCall": "Call",
     "actOne": "Act I",
     "passDate": "Date",
     "passGate": "Gate",
@@ -5371,7 +5395,8 @@
       "qrTitle": "Invitation QR code",
       "qrDesc": "Print it or display it on the big day.",
       "planTitle": "Planning",
-      "customize": "Customize"
+      "customize": "Customize",
+      "editContent": "Edit content"
     },
     "planning": {
       "eyebrow": "Planning",
@@ -6082,6 +6107,79 @@
     "statePlaceholder": "Select your wedding's location…",
     "errorFeatureNotInPlan": "Face recognition is only available with the Prestige plan (or pro offers).",
     "errorForbidden": "You don't have permission to change this setting."
+  },
+  "InvitationContent": {
+    "eyebrow": "Invitation page",
+    "title": "Page content",
+    "intro": "Choose what your guests see on their invitation, and in which order. An empty or hidden section does not appear.",
+    "save": "Save",
+    "visible": "Shown",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "remove": "Remove",
+    "count": "{n, plural, =0 {Empty} one {# item} other {# items}}",
+    "filled": "Filled in",
+    "empty": "Empty",
+    "sections": {
+      "schedule": "Day schedule",
+      "gallery": "Photo gallery",
+      "story": "Our story",
+      "attire": "Dress code and colours",
+      "lodging": "Accommodation",
+      "gifts": "Gifts",
+      "faq": "FAQ",
+      "contacts": "Contacts"
+    },
+    "galleryHint": "Up to {max} photos of the two of you. The first one is shown large.",
+    "addPhotos": "Add photos",
+    "uploading": "Uploading…",
+    "photoEarlier": "Move photo earlier",
+    "photoLater": "Move photo later",
+    "photoRemove": "Remove photo",
+    "uploadErrors": {
+      "type": "Unsupported format (JPEG, PNG or WebP).",
+      "size": "Photo too large.",
+      "network": "Upload failed, please retry.",
+      "limit": "Maximum number of photos reached."
+    },
+    "story": {
+      "title": "Title (optional)",
+      "titlePlaceholder": "Our story",
+      "text": "Your story",
+      "textPlaceholder": "How you met, the proposal…"
+    },
+    "attire": {
+      "text": "Dress code",
+      "textPlaceholder": "Cocktail attire, no white, comfortable shoes for dancing…",
+      "colors": "Colours of the day",
+      "addColor": "Add a colour",
+      "colorAria": "Colour {n}"
+    },
+    "lodging": {
+      "add": "Add accommodation",
+      "name": "Hotel or guesthouse name",
+      "note": "Details (distance, price…)",
+      "url": "Booking link (optional)"
+    },
+    "gifts": {
+      "hint": "Guests can copy the account in one tap. Wedillybird does not collect any money.",
+      "message": "Message",
+      "messagePlaceholder": "Your presence is our greatest gift. For those who wish to…",
+      "holder": "Account holder",
+      "account": "IBAN or account number",
+      "url": "Gift fund link (optional)"
+    },
+    "faq": {
+      "add": "Add a question",
+      "question": "Question",
+      "answer": "Answer"
+    },
+    "contacts": {
+      "add": "Add a contact",
+      "name": "Full name",
+      "role": "Role (witness, bride's mother…)",
+      "phone": "Phone, e.g. +44 7700 900123"
+    }
   },
   "InvitationDesign": {
     "stationery": {

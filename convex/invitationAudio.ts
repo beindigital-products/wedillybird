@@ -109,3 +109,27 @@ export const createInvitationPhotoUploadUrl = action({
     return { uploadUrl, s3Key };
   },
 });
+
+/**
+ * Presigned PUT S3 pour une photo de la galerie du couple (invitation).
+ * Propriétaire seul (pas de gating de forfait), préfixe `invitation/{eventId}/`,
+ * JPEG/PNG/WebP, compressée côté client avant l'envoi.
+ */
+export const createInvitationGalleryUploadUrl = action({
+  args: { eventId: v.id('events'), contentType: v.string() },
+  handler: async (ctx, { eventId, contentType }): Promise<{ uploadUrl: string; s3Key: string }> => {
+    const requesterId = await requireUserId(ctx);
+    await ctx.runQuery(internal.coupleSpace.assertOwnerOfEvent, { eventId, requesterId });
+    const ext = ALLOWED_IMAGE_TYPES[contentType];
+    if (!ext) throw new Error('INVALID_CONTENT_TYPE');
+    const s3Key = `invitation/${eventId}/${randomUUID()}.${ext}`;
+    const command = new PutObjectCommand({
+      Bucket: requireEnv('S3_BUCKET'),
+      Key: s3Key,
+      ContentType: contentType,
+      CacheControl: 'public, max-age=31536000, immutable',
+    });
+    const uploadUrl = await getSignedUrl(getS3(), command, { expiresIn: 300 });
+    return { uploadUrl, s3Key };
+  },
+});
