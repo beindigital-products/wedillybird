@@ -1,6 +1,7 @@
 import { defineSchema, defineTable } from 'convex/server';
 import { v } from 'convex/values';
 import { BUDGET_CURRENCY } from './lib/currency';
+import { invitationGalleryValidator, invitationSectionsValidator } from './lib/invitationSections';
 
 export default defineSchema({
   users: defineTable({
@@ -430,6 +431,10 @@ export default defineSchema({
         }),
       ),
     ),
+    /** Galerie photos du couple affichée sur l'invitation (≤ 12, avant le mariage). */
+    invitationGallery: v.optional(invitationGalleryValidator),
+    /** Rubriques optionnelles de la page invité (histoire, tenue, cadeaux…). */
+    invitationSections: v.optional(invitationSectionsValidator),
     status: v.union(
       v.literal('draft'),
       v.literal('active'),

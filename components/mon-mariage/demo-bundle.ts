@@ -72,6 +72,8 @@ export function buildDemoBundle(): MmBundle {
         { time: '19 h 30', title: 'Dîner' },
         { time: '22 h 00', title: 'Ouverture du bal' },
       ],
+      invitationGallery: [],
+      invitationSections: null,
       cinematicUnlocked: true,
     },
     guests: demoGuests(),

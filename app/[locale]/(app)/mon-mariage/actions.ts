@@ -9,7 +9,7 @@ import type {
   CoupleTaskStatus,
   CoupleVendorStatus,
 } from '@/convex/lib/coupleModel';
-import type { MmAttachment, MmRoomElement } from '@/lib/mon-mariage/types';
+import type { MmAttachment, MmInvitationSections, MmRoomElement } from '@/lib/mon-mariage/types';
 
 /**
  * Server actions de l'espace couple self-serve « /mon-mariage ». Mêmes
@@ -407,6 +407,55 @@ export async function mmCreateInvitationPhotoUploadUrlAction(input: {
   try {
     const convex = getAuthedConvexClient();
     const res = await convex.action(convexApi.createInvitationPhotoUploadUrl, {
+      eventId: input.eventId,
+      contentType: input.contentType,
+    });
+    return { ok: true, ...res };
+  } catch (err) {
+    return mapError(err);
+  }
+}
+
+/** Galerie photos du couple sur l'invitation (liste complète, ordonnée). */
+export async function mmSetInvitationGalleryAction(input: {
+  eventId: string;
+  photos: Array<{ s3Key: string; width?: number; height?: number }>;
+}): Promise<MmActionResult> {
+  return run(async () => {
+    const convex = getAuthedConvexClient();
+    await convex.mutation(convexApi.coupleSetInvitationGallery, {
+      eventId: input.eventId,
+      photos: input.photos,
+    });
+    return { ok: true as const };
+  });
+}
+
+/** Rubriques optionnelles de la page invité (histoire, tenue, cadeaux, FAQ…). */
+export async function mmSetInvitationSectionsAction(input: {
+  eventId: string;
+  sections: MmInvitationSections;
+}): Promise<MmActionResult> {
+  return run(async () => {
+    const convex = getAuthedConvexClient();
+    await convex.mutation(convexApi.coupleSetInvitationSections, {
+      eventId: input.eventId,
+      sections: input.sections,
+    });
+    return { ok: true as const };
+  });
+}
+
+/** Presigned PUT S3 pour une photo de la galerie du couple. */
+export async function mmCreateInvitationGalleryUploadUrlAction(input: {
+  eventId: string;
+  contentType: string;
+}): Promise<{ ok: true; uploadUrl: string; s3Key: string } | { ok: false; error: string }> {
+  const session = await getSession();
+  if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
+  try {
+    const convex = getAuthedConvexClient();
+    const res = await convex.action(convexApi.createInvitationGalleryUploadUrl, {
       eventId: input.eventId,
       contentType: input.contentType,
     });

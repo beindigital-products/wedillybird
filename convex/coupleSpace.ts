@@ -12,10 +12,17 @@ import { eventHasFeature } from './lib/entitlements';
 import { DEFAULT_PLANNING, isCoupleVendorCat, isCoupleVendorStatus } from './lib/coupleModel';
 import {
   assertInvitationDesignAllowed,
+  cdnUrl,
   musicForClient,
   normalizeStationery,
   photoForClient,
 } from './lib/invitationDesign';
+import {
+  invitationGalleryValidator,
+  invitationSectionsValidator,
+  sanitizeGallery,
+  sanitizeSections,
+} from './lib/invitationSections';
 import { collectVestedCredit } from './affiliate';
 
 /**
@@ -175,6 +182,11 @@ export const bundle = query({
         invitationStationery: event.invitationStationery ?? null,
         invitationPhoto: photoForClient(event.invitationPhoto),
         ceremonySchedule: event.ceremonySchedule ?? [],
+        invitationGallery: (event.invitationGallery ?? []).flatMap((p) => {
+          const url = cdnUrl(p.s3Key);
+          return url ? [{ s3Key: p.s3Key, url, width: p.width, height: p.height }] : [];
+        }),
+        invitationSections: event.invitationSections ?? null,
         cinematicUnlocked: eventHasFeature(event, 'cinematicInvitation'),
       },
       referral: {
@@ -569,6 +581,51 @@ export const setCeremonySchedule = mutation({
       updatedAt: Date.now(),
     });
     return null;
+  },
+});
+
+/**
+ * Galerie photos du couple sur la page d'invitation. Owner-gated, ouverte à
+ * tous les forfaits. Remplace la liste entière (ordre = ordre d'affichage).
+ */
+export const setInvitationGallery = mutation({
+  args: { eventId: v.id('events'), photos: invitationGalleryValidator },
+  handler: async (ctx, args) => {
+    const requesterId = await requireUserId(ctx);
+    await assertOwnedEvent(ctx, args.eventId, requesterId);
+    const cleaned = sanitizeGallery(String(args.eventId), args.photos);
+    await ctx.db.patch(args.eventId, {
+      invitationGallery: cleaned.length > 0 ? cleaned : undefined,
+      updatedAt: Date.now(),
+    });
+    return null;
+  },
+});
+
+/**
+ * Rubriques optionnelles de la page d'invitation (histoire, tenue,
+ * hébergements, cadeaux, FAQ, contacts) + ordre / masquage. Owner-gated,
+ * sanitize + bornes côté serveur. Un objet vide efface tout.
+ */
+export const setInvitationSections = mutation({
+  args: { eventId: v.id('events'), sections: invitationSectionsValidator },
+  handler: async (ctx, args) => {
+    const requesterId = await requireUserId(ctx);
+    await assertOwnedEvent(ctx, args.eventId, requesterId);
+    await ctx.db.patch(args.eventId, {
+      invitationSections: sanitizeSections(args.sections),
+      updatedAt: Date.now(),
+    });
+    return null;
+  },
+});
+
+/** Garde d'accès (propriétaire seul, sans gating de forfait) pour l'upload de la galerie. */
+export const assertOwnerOfEvent = internalQuery({
+  args: { eventId: v.id('events'), requesterId: v.id('users') },
+  handler: async (ctx, { eventId, requesterId }) => {
+    const event = await assertOwnedEvent(ctx, eventId, requesterId);
+    return { eventId: event._id };
   },
 });
 

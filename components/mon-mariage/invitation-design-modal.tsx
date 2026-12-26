@@ -20,7 +20,6 @@ import {
 import { Icon } from './icons';
 import { McModal } from './modal';
 import { McBtn } from './parts';
-import { CeremonyScheduleEditor } from './ceremony-schedule-editor';
 import { StationeryEditor } from './stationery-editor';
 import { CinematicPicker } from './cinematic-picker';
 
@@ -368,8 +367,6 @@ export function InvitationDesignModal({
           onChange={(e) => void onPhotoFile(e)}
         />
       </div>
-
-      <CeremonyScheduleEditor />
     </McModal>
   );
 }
