@@ -100,7 +100,7 @@ export const dispatchDailyGuestReminders = internalAction({
         const sendEmail = wantsEmail || emailFallbackForced;
 
         const coupleNames = `${event.coupleNames.partnerA} & ${event.coupleNames.partnerB}`;
-        const eventDateLabel = formatEventDate(event.eventDate);
+        const eventDateLabel = formatEventDate(event.eventDate, event.ownerLocale, event.timezone);
 
         for (const guest of candidates) {
           if (guest.alreadySent) continue;
@@ -153,6 +153,7 @@ export const dispatchDailyGuestReminders = internalAction({
                 urlButtonParam: guest.qrCodeToken,
                 tier,
                 eventId: event._id as never,
+                languageCode: event.ownerLocale === 'en' ? 'en' : 'fr',
               },
             );
             whatsappScheduled += 1;
@@ -209,15 +210,23 @@ export const listAttendingGuestsForReminder = internalQuery({
     tier: v.union(v.literal('d7'), v.literal('d1')),
   },
   handler: async (ctx, { eventId, tier }) => {
-    const guests = await ctx.db
-      .query('guests')
-      .withIndex('by_event_rsvp', (q) => q.eq('eventId', eventId).eq('rsvpStatus', 'attending'))
-      .collect();
+    // J-7 = relance de réponse (CTA « Confirmer ma présence ») → invités sans
+    // réponse ferme (pending, maybe). J-1 = rappel logistique → invités présents.
+    const statuses = tier === 'd7' ? (['pending', 'maybe'] as const) : (['attending'] as const);
+    const groups = await Promise.all(
+      statuses.map((status) =>
+        ctx.db
+          .query('guests')
+          .withIndex('by_event_rsvp', (q) => q.eq('eventId', eventId).eq('rsvpStatus', status))
+          .collect(),
+      ),
+    );
+    const guests = groups.flat();
     return guests.map((g) => ({
       _id: g._id,
       fullName: g.fullName,
       email: g.email,
-      phone: g.phone,
+      phone: g.optedOutAt ? undefined : g.phone,
       qrCodeToken: g.qrCodeToken,
       alreadySent: tier === 'd7' ? Boolean(g.reminderD7SentAt) : Boolean(g.reminderD1SentAt),
       lastReminderSentAt: g.lastReminderSentAt,

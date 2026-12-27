@@ -1292,9 +1292,11 @@
     "rsvpMaybe": "Maybe",
     "errors": {
       "submit": "Couldn't add the invitation. Try again.",
+      "duplicate": "A guest with this phone number or email is already on your list.",
       "limitReached": "Invitation quota reached for this plan. Upgrade to add more.",
       "updateFailed": "Could not save the changes. Try again."
     },
+    "invitationFailed": "Send failed, resend",
     "answersDietary": "Dietary",
     "import": {
       "button": "Import CSV",
@@ -1393,6 +1395,7 @@
     "errors": {
       "pickStatus": "Please pick an option",
       "notFound": "Invitation not found or expired",
+      "deadlinePassed": "Replies are closed. Please contact the couple directly.",
       "eventClosed": "This event no longer accepts replies",
       "plusOnesExceeded": "Too many plus-ones listed",
       "unknown": "Something went wrong. Try again.",
@@ -4586,6 +4589,15 @@
       "textTitle": "New Wedillybird newsletter signup",
       "textAddReminder": "Remember to add this email to your newsletter service."
     },
+    "guestInvitation": {
+      "subject": "{coupleNames} invite you to their wedding",
+      "preheader": "Your personal invitation has arrived",
+      "body": "{coupleNames} are delighted to invite you to their wedding on {eventDate}.",
+      "callToAction": "Open your invitation to see the details and RSVP:",
+      "ctaLabel": "Open my invitation",
+      "textOpenHere": "Open your invitation and reply here:",
+      "footer": "This email was sent to you by the hosts of your event via Wedillybird."
+    },
     "guestReminder": {
       "subjectDayBefore": "It's tomorrow: {eventTitle}",
       "subjectDaysBefore": "D-{days} before {eventTitle}",
@@ -4801,6 +4813,7 @@
     "viewPlan": "Floor plan",
     "autoPlace": "Auto-seat",
     "print": "Print",
+    "exportCsv": "Export as CSV",
     "shapeToggle": "Toggle shape (round/rectangular)",
     "clickToUnassign": "Click to remove from table",
     "guestOf": "guest of {host}"
@@ -5159,6 +5172,8 @@
     "editPartnerALabel": "Partner 1",
     "editPartnerBLabel": "Partner 2",
     "editDateSectionTitle": "Date and time zone",
+    "editRsvpDeadlineLabel": "RSVP deadline (optional)",
+    "editRsvpDeadlineHint": "After this day, a guest who has not replied yet can no longer do so. Guests who already replied can still change their answer.",
     "editDateLabel": "Date and time",
     "editTimezoneLabel": "Time zone",
     "editVenueSectionTitle": "The venue",
@@ -5559,6 +5574,13 @@
       "onceShort": "one-time",
       "currentPlan": "Current plan",
       "choosePlan": "Choose {name}",
+      "refundTitle": "Refund",
+      "refundBody": "You can get a full refund until {date}, as long as no invitation has been sent.",
+      "refundCta": "Request a refund",
+      "refundConfirm": "Your plan will be refunded and the wedding will go back to draft. Confirm?",
+      "refundConfirmCta": "Yes, refund me",
+      "refundCancel": "Cancel",
+      "refundError": "Refund not possible: the deadline has passed or invitations have already gone out. Contact us if needed.",
       "reassureRefund": "100% refund within 7 days if the invitation isn’t sent.",
       "reassurePostpone": "Free postponement if you have to cancel.",
       "yourPlan": "Your plan",

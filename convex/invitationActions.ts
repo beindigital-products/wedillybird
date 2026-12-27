@@ -74,7 +74,8 @@ export const broadcast = action({
       event.messagingConfig?.personalMessage?.trim() || DEFAULT_PERSONAL_MESSAGE_FALLBACK;
 
     const coupleNames = `${event.coupleNames.partnerA} & ${event.coupleNames.partnerB}`;
-    const eventDateFormatted = new Intl.DateTimeFormat('fr', {
+    const lang = event.ownerLocale === 'en' ? 'en' : 'fr';
+    const eventDateFormatted = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'fr', {
       day: 'numeric',
       month: 'long',
       year: 'numeric',
@@ -99,26 +100,59 @@ export const broadcast = action({
     let sent = 0;
     let failed = 0;
 
+    const sendByEmail = async (guest: (typeof guests)[number]): Promise<boolean> => {
+      if (!guest.email) return false;
+      const res = await ctx.runAction(internal.emailActions.sendGuestInvitation, {
+        guestId: guest._id,
+        to: guest.email,
+        guestName: guest.fullName,
+        coupleNames,
+        eventDate: eventDateFormatted,
+        personalMessage,
+        invitationUrl: `${appBaseUrl}/${lang}/i/${guest.qrCodeToken}`,
+        locale: lang,
+      });
+      return res.ok;
+    };
+
     for (const guest of guests) {
       const guestFirstName = guest.fullName.split(' ')[0] ?? guest.fullName;
+
+      // Invité sans téléphone : invitation par email (sinon il ne recevrait rien).
+      if (!guest.phone) {
+        if (await sendByEmail(guest)) sent++;
+        else {
+          failed++;
+          await ctx.runMutation(internal.guests.markInvitationFailed, {
+            guestId: guest._id,
+            reason: 'EMAIL_FAILED',
+          });
+        }
+        continue;
+      }
+      const phone = guest.phone;
 
       // Routage canal : invités +1 (US/Canada) → SMS Twilio si configuré,
       // sinon WhatsApp (comportement historique). Gated sur isTwilioConfigured
       // → inerte tant que Twilio n'est pas live (tout part en WhatsApp).
-      if (resolveChannel(guest.phone) === 'sms' && isTwilioConfigured()) {
+      if (resolveChannel(phone) === 'sms' && isTwilioConfigured()) {
         const rsvpUrl = `${appBaseUrl}/en/i/${guest.qrCodeToken}`;
         const smsResult = await sendTwilioSms({
-          to: guest.phone,
+          to: phone,
           body: `${guestFirstName}, ${coupleNames} invite you to their wedding on ${eventDateEn}. ${personalMessage} RSVP: ${rsvpUrl} Reply STOP to opt out.`,
           statusCallback: smsStatusCallbackUrl,
         });
         if (!smsResult.ok) {
-          console.error(`[broadcast] SMS failed for ${guest.phone}: ${smsResult.error}`);
+          console.error(`[broadcast] SMS failed for ${phone}: ${smsResult.error}`);
           failed++;
+          await ctx.runMutation(internal.guests.markInvitationFailed, {
+            guestId: guest._id,
+            reason: smsResult.error ?? 'SMS_FAILED',
+          });
           continue;
         }
         if (smsResult.mock) {
-          console.info(`[twilio:mock] INVITATION SMS -> ${guest.phone} | ${guest.fullName}`);
+          console.info(`[twilio:mock] INVITATION SMS -> ${phone} | ${guest.fullName}`);
         }
         await ctx.runMutation(internal.guests.markInvitationSent, {
           guestId: guest._id,
@@ -132,7 +166,7 @@ export const broadcast = action({
             kind: 'invitation' as const,
             guestId: guest._id,
             eventId,
-            to: guest.phone,
+            to: phone,
             status: 'sent' as const,
           });
         }
@@ -141,8 +175,9 @@ export const broadcast = action({
       }
 
       const result = await sendWhatsAppCloudTemplate({
-        to: guest.phone,
+        to: phone,
         templateName,
+        languageCode: lang,
         components: [
           {
             type: 'body',
@@ -163,14 +198,24 @@ export const broadcast = action({
       });
 
       if (!result.ok) {
-        console.error(`[broadcast] failed for ${guest.phone}: ${result.error}`);
-        failed++;
+        console.error(`[broadcast] failed for ${phone}: ${result.error}`);
+        // WhatsApp a échoué (numéro sans WhatsApp, etc.) : repli sur l'email s'il existe.
+        if (await sendByEmail(guest)) sent++;
+        else {
+          failed++;
+          await ctx.runMutation(internal.guests.markInvitationFailed, {
+            guestId: guest._id,
+            reason: result.errorCode
+              ? `WHATSAPP_${result.errorCode}`
+              : (result.error ?? 'WHATSAPP_FAILED'),
+          });
+        }
         continue;
       }
 
       if (result.mock) {
         console.info(
-          `[whatsapp:mock] INVITATION (${templateName}) -> ${guest.phone} | ${guest.fullName}`,
+          `[whatsapp:mock] INVITATION (${templateName}) -> ${phone} | ${guest.fullName}`,
         );
       }
       await ctx.runMutation(internal.guests.markInvitationSent, {

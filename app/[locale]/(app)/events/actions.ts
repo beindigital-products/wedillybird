@@ -14,6 +14,7 @@ import { captureServer, EVENTS } from '@/lib/analytics/posthog-server';
 import { publishBlockReason } from '@/lib/analytics/publish-block-reason';
 import { isCinematicId } from '@/components/invitation/cinematics/registry';
 import { isMusicTrackId } from '@/lib/invitation/music';
+import { zonedLocalToUtcMs } from '@/lib/events/zoned-time';
 import { sanitizeRsvpConfig, type RsvpConfig } from '@/lib/rsvp/questions';
 import type { InvitationSections } from '@/convex/lib/invitationSections';
 
@@ -346,10 +347,34 @@ export async function updateEventAction(
     }
   }
 
+  // Date limite de réponse : « YYYY-MM-DD » (fin de journée, fuseau de l'événement).
+  // Champ présent mais vide = efface ; absent = inchangé.
+  const rawDeadline = formData.get('rsvpDeadline');
+  let rsvpDeadline: number | undefined;
+  let clearRsvpDeadline = false;
+  if (typeof rawDeadline === 'string') {
+    if (rawDeadline === '') {
+      clearRsvpDeadline = true;
+    } else if (/^\d{4}-\d{2}-\d{2}$/.test(rawDeadline)) {
+      let tz = timezoneForDate;
+      if (!tz) {
+        try {
+          const current = await getAuthedConvexClient().query(convexApi.getEventById, { eventId });
+          tz = current?.timezone;
+        } catch {
+          tz = undefined;
+        }
+      }
+      if (tz) rsvpDeadline = zonedLocalToUtcMs(`${rawDeadline}T23:59`, tz) ?? undefined;
+    }
+  }
+
   const convex = getAuthedConvexClient();
   try {
     await convex.mutation(convexApi.updateEvent, {
       eventId,
+      ...(rsvpDeadline !== undefined ? { rsvpDeadline } : {}),
+      ...(clearRsvpDeadline ? { clearRsvpDeadline: true } : {}),
       ...(ceremonySchedule !== undefined ? { ceremonySchedule } : {}),
       ...(data.title !== undefined ? { title: data.title } : {}),
       ...(data.partnerA !== undefined ? { partnerA: data.partnerA } : {}),

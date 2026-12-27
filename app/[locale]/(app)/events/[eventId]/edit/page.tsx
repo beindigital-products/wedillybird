@@ -133,6 +133,9 @@ export default async function EditEventPage({
                 ? `https://${process.env.CLOUDFRONT_DOMAIN}/${event.invitationPhoto.s3Key}`
                 : '',
             ceremonySchedule: event.ceremonySchedule ?? [],
+            rsvpDeadline: event.rsvpDeadline
+              ? utcMsToZonedLocal(event.rsvpDeadline, event.timezone).slice(0, 10)
+              : '',
           }}
         />
 

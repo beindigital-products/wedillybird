@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   FileText,
   Receipt,
@@ -156,6 +156,7 @@ export function QuotesBoard({
   canWrite: boolean;
   connected: boolean;
 }) {
+  const locale = useLocale();
   const t = useTranslations('Pro.quotesBoard');
   const tc = useTranslations('Common');
   const router = useRouter();
@@ -250,25 +251,25 @@ export function QuotesBoard({
           tone="ok"
           Icon={Wallet}
           label={t('kpis.collected')}
-          value={formatEurMinor(kpis.collectedMinor)}
+          value={formatEurMinor(kpis.collectedMinor, locale)}
         />
         <Kpi
           tone="warn"
           Icon={Loader}
           label={t('kpis.pending')}
-          value={formatEurMinor(kpis.pendingMinor)}
+          value={formatEurMinor(kpis.pendingMinor, locale)}
         />
         <Kpi
           tone="danger"
           Icon={CircleAlert}
           label={t('kpis.overdue')}
-          value={formatEurMinor(kpis.overdueMinor)}
+          value={formatEurMinor(kpis.overdueMinor, locale)}
         />
         <Kpi
           tone="muted"
           Icon={FileText}
           label={t('kpis.openQuotes')}
-          value={formatEurMinor(kpis.openQuotesMinor)}
+          value={formatEurMinor(kpis.openQuotesMinor, locale)}
         />
       </div>
 
@@ -388,7 +389,7 @@ export function QuotesBoard({
                       </td>
                     ) : null}
                     <td className="px-4 py-3 text-right font-mono text-xs text-[color:var(--color-foreground)] tabular-nums">
-                      {formatEurMinor(total)}
+                      {formatEurMinor(total, locale)}
                     </td>
                     {tab === 'invoice' ? (
                       <td className="px-4 py-3">
@@ -396,9 +397,9 @@ export function QuotesBoard({
                           <div className="flex flex-col gap-1">
                             <div className="flex justify-between font-mono text-[10px] text-[color:var(--color-muted-foreground)]">
                               <span className="text-[color:var(--color-foreground)]">
-                                {formatEurMinor(docPaidMinor(d))}
+                                {formatEurMinor(docPaidMinor(d), locale)}
                               </span>
-                              <span>/ {formatEurMinor(total)}</span>
+                              <span>/ {formatEurMinor(total, locale)}</span>
                             </div>
                             <div className="h-1 overflow-hidden rounded-full bg-[color:var(--color-surface-elevated)]">
                               <span
@@ -409,7 +410,7 @@ export function QuotesBoard({
                           </div>
                         ) : (
                           <span className="font-mono text-xs text-[color:var(--color-muted-foreground)]">
-                            {formatEurMinor(0)}
+                            {formatEurMinor(0, locale)}
                           </span>
                         )}
                       </td>
@@ -418,7 +419,7 @@ export function QuotesBoard({
                       <StatusPill type={d.type} status={d.status} />
                     </td>
                     <td className="px-4 py-3 font-mono text-xs text-[color:var(--color-muted-foreground)]">
-                      {formatDateFr(d.dueDate)}
+                      {formatDateFr(d.dueDate, locale)}
                     </td>
                     <td className="px-4 py-3 text-right" onClick={(e) => e.stopPropagation()}>
                       <RowMenu
@@ -627,6 +628,7 @@ function QuoteBuilder({
   onBack: () => void;
   onSaved: (doc: QuoteDoc) => void;
 }) {
+  const locale = useLocale();
   const t = useTranslations('Pro.quotesBoard');
   const [lines, setLines] = useState<LineItem[]>(
     initial?.lineItems.map((l) => ({ ...l })) ?? [
@@ -821,7 +823,7 @@ function QuoteBuilder({
                     className={cn(INPUT, 'text-right font-mono')}
                   />
                   <span className="text-right font-mono text-xs text-[color:var(--color-foreground)] tabular-nums">
-                    {formatEurMinor(lineTotalMinor(l))}
+                    {formatEurMinor(lineTotalMinor(l), locale)}
                   </span>
                   <button
                     onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))}
@@ -863,20 +865,20 @@ function QuoteBuilder({
               </Field>
             </div>
             <div className="mt-2 flex flex-col gap-1.5 border-t border-[color:var(--color-border)] pt-3">
-              <TotalRow label={t('builder.subtotal')} value={formatEurMinor(sub)} />
+              <TotalRow label={t('builder.subtotal')} value={formatEurMinor(sub, locale)} />
               {discountMinor > 0 ? (
                 <TotalRow
                   label={t('builder.discount')}
-                  value={`−${formatEurMinor(discountMinor)}`}
+                  value={`−${formatEurMinor(discountMinor, locale)}`}
                 />
               ) : null}
               {taxRate > 0 ? (
                 <TotalRow
                   label={t('builder.taxRow', { rate: taxRate })}
-                  value={formatEurMinor(tax)}
+                  value={formatEurMinor(tax, locale)}
                 />
               ) : null}
-              <TotalRow label={t('builder.total')} value={formatEurMinor(total)} grand />
+              <TotalRow label={t('builder.total')} value={formatEurMinor(total, locale)} grand />
             </div>
           </Card>
 
@@ -895,12 +897,12 @@ function QuoteBuilder({
               <div className="mt-2 flex flex-col gap-2">
                 <ScheduleRow
                   label={t('builder.scheduleDepositOnSign', { pct: acompte })}
-                  amount={formatEurMinor(acompteMinor)}
+                  amount={formatEurMinor(acompteMinor, locale)}
                   when={t('builder.whenToday')}
                 />
                 <ScheduleRow
                   label={t('builder.scheduleBalance')}
-                  amount={formatEurMinor(total - acompteMinor)}
+                  amount={formatEurMinor(total - acompteMinor, locale)}
                   when={t('builder.whenDue')}
                 />
               </div>
@@ -973,7 +975,9 @@ function QuoteBuilder({
               <span className="block font-mono text-[9px] tracking-[0.14em] text-[color:var(--color-muted-foreground)] uppercase">
                 {t('doc.date')}
               </span>
-              <span className="text-[color:var(--color-foreground)]">{formatDateFr(nowMs())}</span>
+              <span className="text-[color:var(--color-foreground)]">
+                {formatDateFr(nowMs(), locale)}
+              </span>
             </span>
           </div>
           <table className="w-full border-collapse text-[11px]">
@@ -995,10 +999,10 @@ function QuoteBuilder({
                       {l.qty}
                     </td>
                     <td className="py-1.5 text-right font-mono text-[color:var(--color-muted-foreground)]">
-                      {formatEurMinor(l.unitPriceMinor)}
+                      {formatEurMinor(l.unitPriceMinor, locale)}
                     </td>
                     <td className="py-1.5 text-right font-mono text-[color:var(--color-foreground)]">
-                      {formatEurMinor(lineTotalMinor(l))}
+                      {formatEurMinor(lineTotalMinor(l), locale)}
                     </td>
                   </tr>
                 ))}
@@ -1007,7 +1011,7 @@ function QuoteBuilder({
           <div className="mt-3 flex justify-between border-t border-[color:var(--color-border)] pt-2 text-sm">
             <span className="text-[color:var(--color-muted-foreground)]">{t('builder.total')}</span>
             <span className="font-display text-[color:var(--color-foreground)]">
-              {formatEurMinor(total)}
+              {formatEurMinor(total, locale)}
             </span>
           </div>
           <div className="mt-3 text-center text-[color:var(--color-gold-500)]">✦</div>
@@ -1036,6 +1040,7 @@ function QuoteDetail({
   onChanged: (d: QuoteDoc) => void;
   onConverted: () => void;
 }) {
+  const locale = useLocale();
   const t = useTranslations('Pro.quotesBoard');
   const [pending, start] = useTransition();
   const total = docTotalMinor(doc);
@@ -1103,7 +1108,7 @@ function QuoteDetail({
                 {t('doc.issued')}
               </span>
               <span className="text-[color:var(--color-foreground)]">
-                {formatDateFr(doc.issueDate)}
+                {formatDateFr(doc.issueDate, locale)}
               </span>
             </span>
             <span className="text-right">
@@ -1111,7 +1116,7 @@ function QuoteDetail({
                 {doc.type === 'quote' ? t('cols.validity') : t('cols.dueDate')}
               </span>
               <span className="text-[color:var(--color-foreground)]">
-                {formatDateFr(doc.dueDate)}
+                {formatDateFr(doc.dueDate, locale)}
               </span>
             </span>
           </div>
@@ -1132,21 +1137,21 @@ function QuoteDetail({
                     {l.qty}
                   </td>
                   <td className="py-2 text-right font-mono text-[color:var(--color-muted-foreground)]">
-                    {formatEurMinor(l.unitPriceMinor)}
+                    {formatEurMinor(l.unitPriceMinor, locale)}
                   </td>
                   <td className="py-2 text-right font-mono text-[color:var(--color-foreground)]">
-                    {formatEurMinor(lineTotalMinor(l))}
+                    {formatEurMinor(lineTotalMinor(l), locale)}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
           <div className="mt-3 flex flex-col gap-1.5 border-t border-[color:var(--color-border)] pt-3">
-            <TotalRow label={t('builder.total')} value={formatEurMinor(total)} grand />
+            <TotalRow label={t('builder.total')} value={formatEurMinor(total, locale)} grand />
             {doc.schedule?.length ? (
               <>
-                <TotalRow label={t('detail.paid')} value={formatEurMinor(paid)} />
-                <TotalRow label={t('detail.remaining')} value={formatEurMinor(rem)} />
+                <TotalRow label={t('detail.paid')} value={formatEurMinor(paid, locale)} />
+                <TotalRow label={t('detail.remaining')} value={formatEurMinor(rem, locale)} />
               </>
             ) : null}
           </div>
@@ -1168,12 +1173,12 @@ function QuoteDetail({
                     </b>
                     <span className="font-mono text-[10px] text-[color:var(--color-muted-foreground)]">
                       {s.dueDate
-                        ? t('detail.scheduleDue', { date: formatDateFr(s.dueDate) })
+                        ? t('detail.scheduleDue', { date: formatDateFr(s.dueDate, locale) })
                         : t('detail.onReceipt')}
                     </span>
                   </span>
                   <span className="font-mono text-sm text-[color:var(--color-foreground)] tabular-nums">
-                    {formatEurMinor(s.amountMinor)}
+                    {formatEurMinor(s.amountMinor, locale)}
                   </span>
                   {s.paid ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-[color:var(--color-sage-500)]/15 px-2 py-0.5 text-[11px] font-medium text-[color:var(--color-sage-500)]">
@@ -1279,6 +1284,7 @@ function QuoteDetail({
 }
 
 function DetailTimeline({ docId, issueDate }: { docId: string; issueDate: number }) {
+  const locale = useLocale();
   // La timeline détaillée est rechargée à l'ouverture du détail via le serveur ;
   // ici on affiche au minimum la création (les events s'ajoutent côté Convex).
   const t = useTranslations('Pro.quotesBoard');
@@ -1296,7 +1302,7 @@ function DetailTimeline({ docId, issueDate }: { docId: string; issueDate: number
             {t('detail.documentCreated')}
           </span>
           <span className="font-mono text-[10px] text-[color:var(--color-muted-foreground)]">
-            {formatDateFr(issueDate)}
+            {formatDateFr(issueDate, locale)}
           </span>
         </span>
       </div>

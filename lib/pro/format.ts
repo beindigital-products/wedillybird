@@ -2,18 +2,37 @@
  * Formatage FR partagé par les modules du back-office agence.
  */
 
-const EUR = new Intl.NumberFormat('fr-FR', {
-  style: 'currency',
-  currency: 'EUR',
-  maximumFractionDigits: 0,
-});
-const EUR_CENTS = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
+/** Locale Intl BCP-47 selon la locale d'UI (fr par défaut ; en → en-GB). */
+function intlTag(locale: string): string {
+  return locale === 'en' ? 'en-GB' : 'fr-FR';
+}
 
-/** Centimes d'euro → « 18 000 € » (ou avec décimales si non rond). */
-export function formatEurMinor(minor: number | null | undefined): string {
+const eurCache = new Map<string, { whole: Intl.NumberFormat; cents: Intl.NumberFormat }>();
+const dateCache = new Map<string, Intl.DateTimeFormat>();
+
+function eurFormats(locale: string) {
+  let f = eurCache.get(locale);
+  if (!f) {
+    const tag = intlTag(locale);
+    f = {
+      whole: new Intl.NumberFormat(tag, {
+        style: 'currency',
+        currency: 'EUR',
+        maximumFractionDigits: 0,
+      }),
+      cents: new Intl.NumberFormat(tag, { style: 'currency', currency: 'EUR' }),
+    };
+    eurCache.set(locale, f);
+  }
+  return f;
+}
+
+/** Centimes d'euro → « 18 000 € » (fr) / « €18,000 » (en), décimales si non rond. */
+export function formatEurMinor(minor: number | null | undefined, locale = 'fr'): string {
   if (minor == null) return '—';
   const eur = minor / 100;
-  return Number.isInteger(eur) ? EUR.format(eur) : EUR_CENTS.format(eur);
+  const f = eurFormats(locale);
+  return Number.isInteger(eur) ? f.whole.format(eur) : f.cents.format(eur);
 }
 
 /** Euros (number) → centimes entiers. */
@@ -40,13 +59,18 @@ export function nowMs(): number {
   return Date.now();
 }
 
-/** Timestamp ms → « 12 sept. 2026 » (UTC pour éviter les décalages SSR). */
-export function formatDateFr(ms: number | null | undefined): string {
+/** Timestamp ms → « 12 sept. 2026 » (fr) / « 12 Sept 2026 » (en). UTC pour éviter les décalages SSR. */
+export function formatDateFr(ms: number | null | undefined, locale = 'fr'): string {
   if (ms == null) return '—';
-  return new Intl.DateTimeFormat('fr-FR', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(ms));
+  let f = dateCache.get(locale);
+  if (!f) {
+    f = new Intl.DateTimeFormat(intlTag(locale), {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    });
+    dateCache.set(locale, f);
+  }
+  return f.format(new Date(ms));
 }

@@ -1292,9 +1292,11 @@
     "rsvpMaybe": "Peut-être",
     "errors": {
       "submit": "Impossible d'ajouter l'invitation. Réessayez.",
+      "duplicate": "Un invité avec ce numéro ou cet email existe déjà dans votre liste.",
       "limitReached": "Quota d'invitations atteint pour cette formule. Passez à une formule supérieure pour en ajouter plus.",
       "updateFailed": "Impossible d'enregistrer les modifications. Réessayez."
     },
+    "invitationFailed": "Envoi échoué, à renvoyer",
     "answersDietary": "Régime",
     "import": {
       "button": "Importer un CSV",
@@ -1393,6 +1395,7 @@
     "errors": {
       "pickStatus": "Merci de choisir une option",
       "notFound": "Invitation introuvable ou expirée",
+      "deadlinePassed": "Les réponses sont closes. Contactez directement les mariés.",
       "eventClosed": "Cet événement n'accepte plus de réponses",
       "plusOnesExceeded": "Trop d'accompagnants indiqués",
       "unknown": "Une erreur est survenue. Réessayez.",
@@ -4586,6 +4589,15 @@
       "textTitle": "Nouvelle inscription newsletter Wedillybird",
       "textAddReminder": "Pensez à ajouter cet email à votre service de newsletter."
     },
+    "guestInvitation": {
+      "subject": "{coupleNames} vous invitent à leur mariage",
+      "preheader": "Votre invitation personnelle est arrivée",
+      "body": "{coupleNames} ont la joie de vous inviter à leur mariage le {eventDate}.",
+      "callToAction": "Ouvrez votre invitation pour découvrir les détails et confirmer votre présence :",
+      "ctaLabel": "Ouvrir mon invitation",
+      "textOpenHere": "Ouvrez votre invitation et répondez ici :",
+      "footer": "Cet email vous est envoyé par les hôtes de votre événement via Wedillybird."
+    },
     "guestReminder": {
       "subjectDayBefore": "C'est demain : {eventTitle}",
       "subjectDaysBefore": "J-{days} avant {eventTitle}",
@@ -4801,6 +4813,7 @@
     "viewPlan": "Plan",
     "autoPlace": "Placement auto",
     "print": "Imprimer",
+    "exportCsv": "Exporter en CSV",
     "shapeToggle": "Changer la forme (ronde/rectangulaire)",
     "clickToUnassign": "Cliquer pour retirer de la table",
     "guestOf": "invité·e de {host}"
@@ -5159,6 +5172,8 @@
     "editPartnerALabel": "Partenaire 1",
     "editPartnerBLabel": "Partenaire 2",
     "editDateSectionTitle": "Date et fuseau",
+    "editRsvpDeadlineLabel": "Date limite de réponse (facultatif)",
+    "editRsvpDeadlineHint": "Passé ce jour, un invité qui n'a pas encore répondu ne peut plus le faire. Ceux qui ont répondu peuvent encore modifier leur réponse.",
     "editDateLabel": "Date et heure",
     "editTimezoneLabel": "Fuseau horaire",
     "editVenueSectionTitle": "Le lieu",
@@ -5559,6 +5574,13 @@
       "onceShort": "une fois",
       "currentPlan": "Forfait actuel",
       "choosePlan": "Choisir {name}",
+      "refundTitle": "Remboursement",
+      "refundBody": "Vous pouvez être remboursé à 100 % jusqu'au {date}, tant qu'aucune invitation n'a été envoyée.",
+      "refundCta": "Demander le remboursement",
+      "refundConfirm": "Votre forfait sera remboursé et le mariage repassera en brouillon. Confirmer ?",
+      "refundConfirmCta": "Oui, me rembourser",
+      "refundCancel": "Annuler",
+      "refundError": "Remboursement impossible : le délai est passé ou des invitations sont déjà parties. Écrivez-nous si besoin.",
       "reassureRefund": "Remboursé à 100 % sous 7 jours si l’invitation n’est pas envoyée.",
       "reassurePostpone": "Report gratuit en cas d’annulation.",
       "yourPlan": "Votre forfait",

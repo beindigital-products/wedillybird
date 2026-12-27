@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   Plus,
   Pencil,
@@ -245,6 +245,7 @@ export function VendorsBoard({
   events?: ReadonlyArray<{ _id: string; label: string }>;
   engagements?: EngagementRow[];
 }) {
+  const locale = useLocale();
   const t = useTranslations('Pro.vendorsBoard');
   const catLabel = useVendorCategoryLabel();
   const priceWordLabel = useVendorPriceWord();
@@ -850,7 +851,7 @@ export function VendorsBoard({
                             <span className="flex flex-shrink-0 items-center gap-2">
                               {e.plannedMinor ? (
                                 <span className="font-mono text-xs text-[color:var(--color-muted-foreground)] tabular-nums">
-                                  {formatEurMinor(e.plannedMinor)}
+                                  {formatEurMinor(e.plannedMinor, locale)}
                                 </span>
                               ) : null}
                               <span

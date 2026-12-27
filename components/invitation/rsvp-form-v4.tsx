@@ -193,6 +193,7 @@ export function RsvpFormV4({
       }
       if (result.error === 'INVITATION_NOT_FOUND') setError(t('errors.notFound'));
       else if (result.error === 'EVENT_CLOSED') setError(t('errors.eventClosed'));
+      else if (result.error === 'RSVP_DEADLINE_PASSED') setError(t('errors.deadlinePassed'));
       else if (result.error === 'PLUS_ONES_EXCEEDED') setError(t('errors.plusOnesExceeded'));
       else if (result.error === 'CUSTOM_ANSWER_REQUIRED') setError(t('errors.answerRequired'));
       else setError(t('errors.unknown'));

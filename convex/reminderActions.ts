@@ -28,6 +28,8 @@ export const sendGuestWhatsappReminder = internalAction({
     // Optionnel (back-compat scheduler) mais toujours passé par le dispatch :
     // permet de rattacher la ligne smsDeliveries à l'event pour summaryForEvent.
     eventId: v.optional(v.id('events')),
+    // Langue du template Meta ('fr' par défaut, 'en' si le couple est en anglais).
+    languageCode: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     // Routage canal : invités +1 (US/Canada) → SMS Twilio si configuré, sinon
@@ -84,6 +86,7 @@ export const sendGuestWhatsappReminder = internalAction({
     const result = await sendWhatsAppCloudTemplate({
       to: args.to,
       templateName: args.templateName,
+      languageCode: args.languageCode,
       components: [
         {
           type: 'body',

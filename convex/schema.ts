@@ -439,6 +439,8 @@ export default defineSchema({
      * sur la page d'invitation. Édité depuis l'espace couple/agence. Chaque
      * étape : heure (libre, ex « 15 h 00 ») + intitulé + note optionnelle.
      */
+    /** Date limite de réponse (fin de journée, ms UTC). Passée → le formulaire RSVP refuse. */
+    rsvpDeadline: v.optional(v.number()),
     ceremonySchedule: v.optional(
       v.array(
         v.object({
@@ -643,6 +645,11 @@ export default defineSchema({
     checkedInAt: v.optional(v.number()),
     checkedInBy: v.optional(v.id('users')),
     invitationSentAt: v.optional(v.number()),
+    /** Dernier échec d'envoi de l'invitation (effacé au succès) — visible dans la liste. */
+    /** Désinscription WhatsApp/SMS (STOP) : plus aucun envoi sur ce numéro. */
+    optedOutAt: v.optional(v.number()),
+    invitationFailedAt: v.optional(v.number()),
+    invitationFailure: v.optional(v.string()),
     invitationChannel: v.optional(
       v.union(v.literal('whatsapp'), v.literal('email'), v.literal('sms')),
     ),

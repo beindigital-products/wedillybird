@@ -211,6 +211,9 @@ const rawConvexApi = {
   markPaymentFailed: api.payments.markFailed,
   markPaymentRefundedByWebhook: api.payments.markRefundedByWebhook,
   listPaymentsByEvent: api.payments.listByEvent,
+  selfRefundInfo: api.payments.selfRefundInfo,
+  prepareSelfRefund: api.payments.prepareSelfRefund,
+  completeSelfRefund: api.payments.completeSelfRefund,
   // ---- Observabilité T2 (health-check, cron réconciliation, monitor entitlement) ----
   verifyWebhookSecretHealth: api.health.probeWebhookBridge,
   listStalePendingPayments: api.payments.listStalePending,
@@ -338,6 +341,7 @@ const rawConvexApi = {
   submitWhatsappTemplateToMeta: api.whatsappTemplates.submitToMeta,
   listWhatsappTemplatesByEvent: api.whatsappTemplates.listByEvent,
   applyWhatsappTemplateWebhook: api.whatsappTemplates.applyWebhookStatusUpdate,
+  applyWhatsappOptOut: api.guests.applyWhatsappOptOut,
 
   // ---- Admin dashboard ----
   adminDashboardKpi: api.admin.dashboardKpi,

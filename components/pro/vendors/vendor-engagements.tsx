@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Heart, Plus, Star, Trash2, X, Wallet, BadgeCheck, Users } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { useConfirm } from '@/components/ui/confirm-dialog';
@@ -65,6 +65,7 @@ export function VendorEngagements({
   setEngagements: React.Dispatch<React.SetStateAction<EngagementRow[]>>;
   canWrite: boolean;
 }) {
+  const locale = useLocale();
   const t = useTranslations('Pro.vendorsBoard');
   const tc = useTranslations('Common');
   const router = useRouter();
@@ -166,7 +167,7 @@ export function VendorEngagements({
         <Kpi
           Icon={Wallet}
           label={t('engagements.kpiBudget')}
-          value={formatEurMinor(kpis.budgetMinor)}
+          value={formatEurMinor(kpis.budgetMinor, locale)}
         />
       </div>
 
@@ -251,7 +252,7 @@ export function VendorEngagements({
                   <td className="px-4 py-3 font-mono text-xs tabular-nums">
                     {row.plannedMinor ? (
                       <span className="inline-flex items-center gap-1.5 text-[color:var(--color-foreground)]">
-                        {formatEurMinor(row.plannedMinor)}
+                        {formatEurMinor(row.plannedMinor, locale)}
                         {row.budgetLineId ? (
                           <span
                             title={t('engagements.budgetLinked')}

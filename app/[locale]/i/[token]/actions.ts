@@ -13,6 +13,7 @@ export type RsvpActionResult =
         | 'INVALID_INPUT'
         | 'INVITATION_NOT_FOUND'
         | 'EVENT_CLOSED'
+        | 'RSVP_DEADLINE_PASSED'
         | 'PLUS_ONES_EXCEEDED'
         | 'CUSTOM_ANSWER_REQUIRED'
         | 'UNKNOWN';
@@ -86,6 +87,9 @@ export async function submitRsvpAction(
     const message = err instanceof Error ? err.message : 'UNKNOWN';
     if (message === 'INVITATION_NOT_FOUND') return { ok: false, error: 'INVITATION_NOT_FOUND' };
     if (message === 'EVENT_CLOSED') return { ok: false, error: 'EVENT_CLOSED' };
+    if (message.includes('RSVP_DEADLINE_PASSED')) {
+      return { ok: false, error: 'RSVP_DEADLINE_PASSED' };
+    }
     if (message === 'PLUS_ONES_EXCEEDED') return { ok: false, error: 'PLUS_ONES_EXCEEDED' };
     if (message.includes('CUSTOM_ANSWER_REQUIRED')) {
       return { ok: false, error: 'CUSTOM_ANSWER_REQUIRED' };
