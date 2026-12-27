@@ -7,20 +7,19 @@ import type { CinematicSceneProps } from './shared';
  * « L'Escale » — le hublot d'un avion, volet baissé. L'invité lève le volet et
  * découvre un ciel doré au-dessus des nuages, où le faire-part s'écrit.
  *
- * Positions provisoires, en % du cadre : à mesurer sur la plaque
- * (`public/cinematics/escale/`) dès qu'elle est montée.
+ * Positions mesurées sur la plaque (`public/cinematics/escale/`), en % du cadre.
  */
 const CONFIG: PhotoSceneConfig = {
   id: 'escale',
   dir: 'escale',
   hintKey: 'tapShade',
   foley: 'shade',
-  foleyCues: [0.9, 2.4],
-  waits: [16, 1800, 2200, 1800, 2400],
-  phaseTime: [0, 0.1, 1.8, 4, 5.8, 7],
-  tap: { x: 50, y: 44, size: 28 },
-  guest: { x: 50, y: 10 },
-  text: { x: 50, y: 48, width: 50 },
+  foleyCues: [1.2, 3.2],
+  waits: [16, 1500, 1700, 1500, 2400],
+  phaseTime: [0, 0.1, 1.6, 3.3, 4.8, 6],
+  tap: { x: 50, y: 47, size: 30 },
+  guest: { x: 50, y: 45 },
+  text: { x: 50, y: 41, width: 46 },
   tone: 'ink',
 };
 

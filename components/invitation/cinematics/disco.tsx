@@ -8,8 +8,7 @@ import type { CinematicSceneProps } from './shared';
  * lance la fête : la boule à facettes se met à tourner, la lumière se
  * disperse sur les murs et le faire-part s'écrit dans ses éclats.
  *
- * Positions provisoires, en % du cadre : à mesurer sur la plaque
- * (`public/cinematics/disco/`) dès qu'elle est montée.
+ * Positions mesurées sur la plaque (`public/cinematics/disco/`), en % du cadre.
  */
 const CONFIG: PhotoSceneConfig = {
   id: 'disco',

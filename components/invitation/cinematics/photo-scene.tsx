@@ -85,6 +85,9 @@ export interface PhotoSceneConfig {
   text: Zone & { width?: number };
   /** Texte clair sur fond sombre (Royal, Lanternes) ou encre sur papier. */
   tone: 'light' | 'ink';
+  /** Ton du prénom de l'invité quand l'image d'attente diffère de l'image
+   *  finale (patio clair avant la nuit, salle sombre avant la lumière). */
+  guestTone?: 'light' | 'ink';
 }
 
 export function PhotoScene({
@@ -163,6 +166,7 @@ export function PhotoScene({
     'ps-stage',
     `ps-${config.id}`,
     `ps-tone-${config.tone}`,
+    config.guestTone && `ps-guest-${config.guestTone}`,
     isReduced && 'ps-reduced',
     ...PHASE_CLASSES.slice(0, phase).map((c) => `ps-${c}`),
   ]

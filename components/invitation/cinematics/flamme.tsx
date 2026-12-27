@@ -8,20 +8,19 @@ import type { CinematicSceneProps } from './shared';
  * contre le bougeoir. L'invité allume la mèche : la flamme prend et sa lueur
  * réchauffe la carte, où le faire-part s'écrit.
  *
- * Positions provisoires, en % du cadre : à mesurer sur la plaque
- * (`public/cinematics/flamme/`) dès qu'elle est montée.
+ * Positions mesurées sur la plaque (`public/cinematics/flamme/`), en % du cadre.
  */
 const CONFIG: PhotoSceneConfig = {
   id: 'flamme',
   dir: 'flamme',
   hintKey: 'tapCandle',
   foley: 'candle',
-  foleyCues: [1.2, 2.6],
-  waits: [16, 1800, 2200, 1800, 2400],
-  phaseTime: [0, 0.1, 1.8, 4, 5.8, 7],
-  tap: { x: 50, y: 24, size: 22 },
-  guest: { x: 50, y: 9 },
-  text: { x: 50, y: 70, width: 46 },
+  foleyCues: [0.8, 2.6],
+  waits: [16, 1500, 1700, 1500, 2400],
+  phaseTime: [0, 0.1, 1.6, 3.3, 4.8, 6],
+  tap: { x: 49, y: 10, size: 22 },
+  guest: { x: 53, y: 66 },
+  text: { x: 53, y: 66, width: 48 },
   tone: 'ink',
 };
 

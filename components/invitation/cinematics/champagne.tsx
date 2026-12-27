@@ -8,8 +8,7 @@ import type { CinematicSceneProps } from './shared';
  * L'invité verse le champagne : il ruisselle de coupe en coupe et le
  * faire-part s'écrit sur la carte.
  *
- * Positions provisoires, en % du cadre : à mesurer sur la plaque
- * (`public/cinematics/champagne/`) dès qu'elle est montée.
+ * Positions mesurées sur la plaque (`public/cinematics/champagne/`), en % du cadre.
  */
 const CONFIG: PhotoSceneConfig = {
   id: 'champagne',

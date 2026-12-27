@@ -127,6 +127,15 @@
   text-shadow: none;
   mix-blend-mode: multiply;
 }
+.ps-guest-ink .ps-guest {
+  color: var(--ps-ink);
+  text-shadow: none;
+}
+.ps-guest-light .ps-guest {
+  color: oklch(97% 0.02 85);
+  mix-blend-mode: normal;
+  text-shadow: 0 2px 16px oklch(20% 0.03 40 / 0.4);
+}
 @keyframes ps-ink {
   to {
     mask-position: 0 0;

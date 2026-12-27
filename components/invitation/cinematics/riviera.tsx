@@ -8,20 +8,19 @@ import type { CinematicSceneProps } from './shared';
  * clos. L'invité les pousse : ils s'ouvrent sur la Méditerranée et le
  * faire-part s'écrit dans la lumière.
  *
- * Positions provisoires, en % du cadre : à mesurer sur la plaque
- * (`public/cinematics/riviera/`) dès qu'elle est montée.
+ * Positions mesurées sur la plaque (`public/cinematics/riviera/`), en % du cadre.
  */
 const CONFIG: PhotoSceneConfig = {
   id: 'riviera',
   dir: 'riviera',
   hintKey: 'tapShutters',
   foley: 'shutters',
-  foleyCues: [1.3, 3],
-  waits: [16, 1800, 2200, 1800, 2400],
-  phaseTime: [0, 0.1, 1.8, 4, 5.8, 7],
-  tap: { x: 50, y: 48, size: 28 },
-  guest: { x: 50, y: 10 },
-  text: { x: 50, y: 40, width: 56 },
+  foleyCues: [1.8, 3.8],
+  waits: [16, 1500, 1700, 1500, 2400],
+  phaseTime: [0, 0.1, 1.6, 3.3, 4.8, 6],
+  tap: { x: 50, y: 40, size: 30 },
+  guest: { x: 50, y: 28 },
+  text: { x: 53, y: 24, width: 42 },
   tone: 'ink',
 };
 
