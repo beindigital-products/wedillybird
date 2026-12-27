@@ -5,7 +5,7 @@ import { getSession } from '@/lib/auth/session';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { sanitizeMoments, type Moment } from '@/lib/rsvp/moments';
 
-export type UpdateMomentsResult =
+type UpdateMomentsResult =
   | { ok: true; moments: Moment[] }
   | { ok: false; error: 'UNAUTHENTICATED' | 'FEATURE_LOCKED' | 'FORBIDDEN' | 'UNKNOWN' };
 

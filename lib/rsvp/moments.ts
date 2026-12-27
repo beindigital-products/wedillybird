@@ -14,11 +14,11 @@
  */
 
 export const MAX_MOMENTS = 6;
-export const MAX_MOMENT_LABEL = 60;
-export const MAX_MOMENT_PLACE = 120;
+const MAX_MOMENT_LABEL = 60;
+const MAX_MOMENT_PLACE = 120;
 
 export type MomentAnswerStatus = 'attending' | 'declined' | 'maybe';
-export type GuestRsvpStatus = 'pending' | MomentAnswerStatus;
+type GuestRsvpStatus = 'pending' | MomentAnswerStatus;
 
 export interface Moment {
   /** Identifiant stable (généré côté éditeur). */
@@ -32,19 +32,14 @@ export interface Moment {
   seated?: boolean;
 }
 
-export interface MomentAnswer {
+interface MomentAnswer {
   momentId: string;
   status: MomentAnswerStatus;
   respondedAt: number;
 }
 
 /** Réponse sans horodatage (côté affichage). */
-export type MomentAnswerLite = Pick<MomentAnswer, 'momentId' | 'status'>;
-
-export interface MomentCheckIn {
-  momentId: string;
-  at: number;
-}
+type MomentAnswerLite = Pick<MomentAnswer, 'momentId' | 'status'>;
 
 const ANSWER_STATUSES: readonly MomentAnswerStatus[] = ['attending', 'declined', 'maybe'];
 
@@ -99,7 +94,7 @@ export function invitedMoments(
   return all.filter((m) => allowed.has(m.id));
 }
 
-export type MomentAnswerErrorCode = 'MOMENT_ANSWER_REQUIRED' | 'MOMENT_NOT_INVITED';
+type MomentAnswerErrorCode = 'MOMENT_ANSWER_REQUIRED' | 'MOMENT_NOT_INVITED';
 
 /**
  * Valide les réponses reçues contre les moments de l'invité. Autorité serveur :
