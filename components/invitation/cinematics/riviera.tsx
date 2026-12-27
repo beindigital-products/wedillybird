@@ -20,7 +20,7 @@ const CONFIG: PhotoSceneConfig = {
   phaseTime: [0, 0.1, 1.6, 3.3, 4.8, 6],
   tap: { x: 50, y: 40, size: 30 },
   guest: { x: 50, y: 28 },
-  text: { x: 57, y: 23, width: 40 },
+  text: { x: 61, y: 25.4, width: 40 },
   tone: 'ink',
 };
 

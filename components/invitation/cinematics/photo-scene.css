@@ -136,6 +136,14 @@
   mix-blend-mode: normal;
   text-shadow: 0 2px 16px oklch(20% 0.03 40 / 0.4);
 }
+.ps-riviera .ps-guest {
+  /* Halo ivoire : sans lui, les lames des volets hachent le prénom. */
+  mix-blend-mode: normal;
+  text-shadow:
+    0 0 6px var(--ps-paper),
+    0 0 14px var(--ps-paper),
+    0 0 28px var(--ps-paper);
+}
 @keyframes ps-ink {
   to {
     mask-position: 0 0;
@@ -191,6 +199,10 @@
   font-size: 0.5em;
   margin: 0.15em 0;
   color: var(--ps-accent);
+}
+/* La lueur de la bougie rosit la carte : l'esperluette rose y disparaissait. */
+.ps-flamme .ps-amp {
+  color: color-mix(in oklch, var(--ps-accent) 45%, var(--ps-ink));
 }
 .ps-rule {
   width: 0;
