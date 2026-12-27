@@ -1,7 +1,9 @@
 import { v } from 'convex/values';
 import { mutation } from './_generated/server';
+import type { Doc } from './_generated/dataModel';
 import { sanitizeCustomAnswers } from '../lib/rsvp/questions';
 import { notifyEventParties } from './lib/notify';
+import { deriveOverallStatus, invitedMoments, sanitizeMomentAnswers } from '../lib/rsvp/moments';
 
 const MAX_NOTES_LENGTH = 500;
 const MAX_DIETARY_LENGTH = 200;
@@ -14,6 +16,18 @@ export const submit = mutation({
     plusOnesNames: v.optional(v.array(v.string())),
     dietaryRestrictions: v.optional(v.string()),
     notes: v.optional(v.string()),
+    /**
+     * Réponse par moment (`events.moments`). Absent sur un mariage à plusieurs
+     * moments = `rsvpStatus` s'applique à tous les moments invités.
+     */
+    momentAnswers: v.optional(
+      v.array(
+        v.object({
+          momentId: v.string(),
+          status: v.union(v.literal('attending'), v.literal('declined'), v.literal('maybe')),
+        }),
+      ),
+    ),
     /** Réponses aux questions custom (`events.rsvpConfig.customQuestions`). */
     customAnswers: v.optional(
       v.array(
@@ -46,6 +60,21 @@ export const submit = mutation({
       throw new Error('RSVP_DEADLINE_PASSED');
     }
 
+    // Plusieurs moments : une réponse par moment invité ; le statut global en est
+    // dérivé (autorité serveur). Sans moments, `rsvpStatus` fait foi.
+    const invited = invitedMoments(event.moments, guest.momentIds);
+    const perMoment = invited.length > 0;
+    let rsvpStatus: 'attending' | 'declined' | 'maybe' = args.rsvpStatus;
+    let momentRsvps: Doc<'guests'>['momentRsvps'];
+    if (perMoment) {
+      const incoming =
+        args.momentAnswers ?? invited.map((m) => ({ momentId: m.id, status: args.rsvpStatus }));
+      const parsed = sanitizeMomentAnswers(event.moments, guest.momentIds, incoming, Date.now());
+      if (parsed.error) throw new Error(parsed.error);
+      momentRsvps = parsed.answers;
+      rsvpStatus = deriveOverallStatus(parsed.answers) as typeof rsvpStatus;
+    }
+
     const names = (args.plusOnesNames ?? [])
       .map((n) => n.trim())
       .filter((n) => n.length > 0 && n.length <= MAX_NAME_LENGTH);
@@ -60,7 +89,7 @@ export const submit = mutation({
     // Réponses custom : validées/nettoyées contre la config de l'event (autorité
     // serveur — écarte les inconnues, force les options, saute les questions
     // conditionnelles quand l'invité n'est pas présent).
-    const attending = args.rsvpStatus === 'attending';
+    const attending = rsvpStatus === 'attending';
     const { answers, errors } = sanitizeCustomAnswers(
       event.rsvpConfig,
       args.customAnswers ?? [],
@@ -69,7 +98,8 @@ export const submit = mutation({
     if (Object.keys(errors).length > 0) throw new Error('CUSTOM_ANSWER_REQUIRED');
 
     await ctx.db.patch(guest._id, {
-      rsvpStatus: args.rsvpStatus,
+      rsvpStatus,
+      ...(perMoment ? { momentRsvps } : {}),
       rsvpRespondedAt: Date.now(),
       plusOnesNames: attending ? names : undefined,
       dietaryRestrictions: attending ? dietary : undefined,
@@ -83,7 +113,7 @@ export const submit = mutation({
     await notifyEventParties(ctx, {
       eventId: guest.eventId,
       type: 'rsvp_response',
-      data: { guestName: guest.fullName, rsvpStatus: args.rsvpStatus },
+      data: { guestName: guest.fullName, rsvpStatus },
     });
 
     return { ok: true as const };
