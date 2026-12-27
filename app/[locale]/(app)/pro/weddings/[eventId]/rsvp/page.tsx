@@ -6,6 +6,7 @@ import { requireProContext } from '@/lib/pro/require-pro-context';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { ProSidebarShell } from '@/components/pro/pro-sidebar-shell';
 import { RsvpQuestionsEditor } from '@/components/events/rsvp-questions-editor';
+import { MomentsEditor } from '@/components/events/moments-editor';
 import { loadEventOrNotFound } from '@/lib/events/load-event';
 import {
   effectiveProTier,
@@ -65,6 +66,14 @@ export default async function ProWeddingRsvpPage({
           <ArrowLeft className="h-3 w-3" strokeWidth={2} aria-hidden />
           {t('backToWedding')}
         </Link>
+        <MomentsEditor
+          eventId={eventId}
+          timezone={event!.timezone}
+          eventDate={event!.eventDate}
+          initialMoments={event!.moments}
+          unlocked={eventHasSignatureFeature(event!)}
+          upgradeHref="/pro"
+        />
         <RsvpQuestionsEditor
           eventId={eventId}
           initialConfig={event!.rsvpConfig}

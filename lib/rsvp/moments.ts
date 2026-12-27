@@ -38,6 +38,9 @@ export interface MomentAnswer {
   respondedAt: number;
 }
 
+/** Réponse sans horodatage (côté affichage). */
+export type MomentAnswerLite = Pick<MomentAnswer, 'momentId' | 'status'>;
+
 export interface MomentCheckIn {
   momentId: string;
   at: number;
@@ -144,7 +147,7 @@ export function statusForMoment(
   guest: {
     rsvpStatus: GuestRsvpStatus;
     momentIds?: readonly string[];
-    momentRsvps?: readonly MomentAnswer[];
+    momentRsvps?: readonly MomentAnswerLite[];
   },
   moments: readonly Moment[] | undefined,
   momentId: string,
@@ -163,7 +166,7 @@ export function needsSeat(
   guest: {
     rsvpStatus: GuestRsvpStatus;
     momentIds?: readonly string[];
-    momentRsvps?: readonly MomentAnswer[];
+    momentRsvps?: readonly MomentAnswerLite[];
   },
   moments: readonly Moment[] | undefined,
 ): boolean {
@@ -202,7 +205,7 @@ export function pruneRemovedMoments<T extends { momentId: string }>(
 export function hasPendingMoment(
   moments: readonly Moment[] | undefined,
   momentIds: readonly string[] | undefined,
-  momentRsvps: readonly MomentAnswer[] | undefined,
+  momentRsvps: readonly MomentAnswerLite[] | undefined,
 ): boolean {
   const answered = new Set((momentRsvps ?? []).map((a) => a.momentId));
   return invitedMoments(moments, momentIds).some((m) => !answered.has(m.id));

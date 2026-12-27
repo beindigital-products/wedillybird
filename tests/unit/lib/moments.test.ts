@@ -93,12 +93,9 @@ describe('statusForMoment / needsSeat', () => {
   });
   it('plan de table : seulement ceux qui viennent à un moment « à table »', () => {
     expect(needsSeat(guest, M)).toBe(false);
-    expect(
-      needsSeat(
-        { ...guest, momentRsvps: [{ momentId: 'd', status: 'attending', respondedAt: 1 }] },
-        M,
-      ),
-    ).toBe(true);
+    expect(needsSeat({ ...guest, momentRsvps: [{ momentId: 'd', status: 'attending' }] }, M)).toBe(
+      true,
+    );
     // aucun moment « à table » = historique
     expect(
       needsSeat(

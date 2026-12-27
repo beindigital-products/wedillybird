@@ -1290,6 +1290,12 @@
     "rsvpAttending": "Confirmed",
     "rsvpDeclined": "Declined",
     "rsvpMaybe": "Maybe",
+    "momentsInvitedTo": "Invited to",
+    "momentsPickOne": "Pick at least one moment.",
+    "momentsSelectGuest": "Select {name}",
+    "momentsCounts": "{invited, plural, =1 {1 invited} other {# invited}} · {pending} awaiting reply",
+    "momentsBulkTitle": "{count, plural, =1 {1 guest selected} other {# guests selected}}: invite to…",
+    "momentsBulkApply": "Apply",
     "errors": {
       "submit": "Couldn't add the invitation. Try again.",
       "duplicate": "A guest with this phone number or email is already on your list.",
@@ -1373,6 +1379,8 @@
     "musicMuteAria": "Mute",
     "addressing": "Dear {name}, we'd be delighted to have you with us.",
     "willYouAttend": "Will you join us?",
+    "momentsLegend": "Which moments will you join?",
+    "momentsAll": "I'll be there for everything",
     "status": {
       "attending": "I'll be there",
       "declined": "I can't make it",
@@ -1394,6 +1402,7 @@
     "poweredBy": "Powered by",
     "errors": {
       "pickStatus": "Please pick an option",
+      "pickEveryMoment": "Please answer for each moment.",
       "notFound": "Invitation not found or expired",
       "deadlinePassed": "Replies are closed. Please contact the couple directly.",
       "eventClosed": "This event no longer accepts replies",
@@ -1541,6 +1550,9 @@
     "guestUnavailable": "The couple does not have a shared gallery for this wedding."
   },
   "Checkin": {
+    "momentsLabel": "Moment being checked in",
+    "momentArrivals": "{arrived} / {expected} arrived",
+    "toastNotInvited": "Not invited to this moment",
     "title": "Guest check-in",
     "subtitle": "Scan QR codes to confirm arrivals",
     "backToEvent": "Back to event",
@@ -6022,6 +6034,30 @@
       "empty": "Nothing on your plate for now. Your agency will let you know as soon as an action is waiting for you.",
       "title": "Your turn"
     }
+  },
+  "MomentsEditor": {
+    "title": "Wedding moments",
+    "subtitle": "Ceremony, dinner, brunch… Guests reply for each moment you invite them to.",
+    "empty": "No moments: each guest replies once for the whole wedding. Add at least two moments so they reply to each.",
+    "needTwo": "Add a second moment: with only one, the reply stays single.",
+    "labelField": "Moment name",
+    "timeField": "Starts",
+    "placeField": "Place (if different)",
+    "placePlaceholder": "Rose Estate, reception hall",
+    "seatedField": "This moment has a seating plan (dinner)",
+    "remove": "Remove",
+    "add": "Add a moment",
+    "maxReached": "{max} moments maximum",
+    "save": "Save moments",
+    "saved": "Moments saved.",
+    "errorSave": "Could not save. Please try again.",
+    "lockedBody": "Several moments per wedding are included from the Signature plan.",
+    "lockedCta": "Upgrade to Signature",
+    "readOnly": "Moments are managed by your planner.",
+    "sugCeremony": "Ceremony",
+    "sugCocktail": "Cocktail",
+    "sugDinner": "Dinner",
+    "sugBrunch": "Next-day brunch"
   },
   "RsvpEditor": {
     "title": "RSVP questions",

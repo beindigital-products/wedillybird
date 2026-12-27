@@ -442,6 +442,17 @@ export const updateMoments = mutation({
   handler: async (ctx, args) => {
     const requesterId = await requireUserId(ctx);
     const event = await assertEventAccess(ctx, args.eventId, requesterId, { write: true });
+    // Même délégation que le questionnaire RSVP : le couple rattaché à une agence
+    // ne touche aux moments que si l'agence l'y autorise.
+    if (event.ownerId !== requesterId) {
+      const collab = await ctx.db
+        .query('eventCollaborators')
+        .withIndex('by_event_user', (q) => q.eq('eventId', args.eventId).eq('userId', requesterId))
+        .first();
+      if (collab?.role === 'couple' && !event.rsvpConfig?.coupleCanEdit) {
+        throw new Error('FORBIDDEN');
+      }
+    }
     const next = sanitizeMoments(args.moments);
     if (next.length > 0 && !eventHasFeature(event, 'multiMoments')) {
       throw new Error('FEATURE_LOCKED');

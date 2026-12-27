@@ -25,6 +25,7 @@ const bodySchema = z.object({
       z.object({
         token: z.string().min(1).max(256),
         scannedAt: z.number().int().nonnegative(),
+        momentId: z.string().min(1).max(64).optional(),
       }),
     )
     .min(1)
@@ -62,6 +63,7 @@ export async function POST(request: Request) {
 
   const results: Array<{
     token: string;
+    momentId?: string;
     ok: boolean;
     alreadyCheckedIn?: boolean;
     error?: string;
@@ -75,15 +77,17 @@ export async function POST(request: Request) {
       const result = await convex.mutation(convexApi.checkInByToken, {
         token: item.token,
         eventId,
+        ...(item.momentId ? { momentId: item.momentId } : {}),
       });
       results.push({
         token: item.token,
+        momentId: item.momentId,
         ok: true,
         alreadyCheckedIn: result.alreadyCheckedIn,
       });
     } catch (err) {
       const message = err instanceof Error ? err.message : 'UNKNOWN';
-      results.push({ token: item.token, ok: false, error: message });
+      results.push({ token: item.token, momentId: item.momentId, ok: false, error: message });
     }
   }
 

@@ -102,6 +102,7 @@ export default async function GuestsPage({
           eventId={eventId}
           initialGuests={guests}
           maxGuests={event.maxGuests}
+          moments={event.moments ?? []}
           questions={(event.rsvpConfig?.customQuestions ?? []).map((q) => ({
             id: q.id,
             label: q.label,

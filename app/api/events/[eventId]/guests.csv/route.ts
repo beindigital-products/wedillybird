@@ -3,6 +3,7 @@ import { getActiveSession } from '@/lib/auth/session';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { normalizeRsvpConfig } from '@/lib/rsvp/questions';
 import { buildGuestsCsv } from '@/lib/guests/csv-export';
+import { hasMultipleMoments, statusForMoment } from '@/lib/rsvp/moments';
 
 /** En-têtes français, alignés sur le modèle d'import (le fichier exporté se ré-importe tel quel). */
 const BASE_HEADERS = [
@@ -45,7 +46,14 @@ export async function GET(
     // Une colonne par question custom (dans l'ordre de la config), libellée par
     // son intitulé — les réponses sont jointes par « | ».
     const questions = normalizeRsvpConfig(event?.rsvpConfig).customQuestions;
-    const headers = [...BASE_HEADERS, ...questions.map((q) => q.label), ...TRAILING_HEADERS];
+    // Mariage à plusieurs moments : une colonne par moment (réponse, « Non convié » si absent).
+    const moments = hasMultipleMoments(event?.moments) ? (event?.moments ?? []) : [];
+    const headers = [
+      ...BASE_HEADERS,
+      ...moments.map((m) => m.label),
+      ...questions.map((q) => q.label),
+      ...TRAILING_HEADERS,
+    ];
 
     const rows = guests.map((g) => {
       const answerByQuestion = new Map(
@@ -60,6 +68,10 @@ export async function GET(
         (g.plusOnesNames ?? []).join(' | '),
         RSVP_LABELS[g.rsvpStatus] ?? g.rsvpStatus,
         g.dietaryRestrictions,
+        ...moments.map((m) => {
+          const s = statusForMoment(g, moments, m.id);
+          return s === null ? 'Non convié' : (RSVP_LABELS[s] ?? s);
+        }),
         ...questions.map((q) => answerByQuestion.get(q.id) ?? ''),
         g.notes,
         g.qrCodeToken,

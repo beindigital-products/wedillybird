@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Heart, X, HelpCircle, Check, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,6 +16,7 @@ import {
   type RsvpQuestion,
   type CustomAnswer,
 } from '@/lib/rsvp/questions';
+import type { MomentAnswerStatus } from '@/lib/rsvp/moments';
 import { submitRsvpAction, type RsvpActionResult } from '@/app/[locale]/i/[token]/actions';
 
 /** Mêmes bornes que `convex/rsvps.ts` (le serveur tronque au-delà). */
@@ -30,12 +31,20 @@ interface Props {
   accentColor?: string;
   /** Config du formulaire (champs pilotés par le couple / l'agence). */
   config?: RsvpConfig | null;
+  /**
+   * Moments auxquels l'invité répond (cérémonie, dîner, brunch…) — déjà filtrés
+   * sur ses invitations. Vide ou absent = une seule réponse pour tout le mariage.
+   */
+  moments?: Array<{ id: string; label: string; startsAt?: number; place?: string }>;
+  /** Fuseau du mariage, pour l'heure affichée de chaque moment. */
+  timezone?: string;
   initial: {
     rsvpStatus: 'pending' | RsvpStatus;
     plusOnesNames?: string[];
     dietaryRestrictions?: string;
     notes?: string;
     customAnswers?: CustomAnswer[];
+    momentRsvps?: Array<{ momentId: string; status: MomentAnswerStatus }>;
   };
   /**
    * `live` (défaut) : la réponse part vers Convex via `submitRsvpAction`.
@@ -74,18 +83,37 @@ export function RsvpFormV4({
   plusOnesAllowed,
   accentColor,
   config,
+  moments = [],
+  timezone,
   initial,
   mode = 'live',
 }: Props) {
   const t = useTranslations('Invitation');
+  const locale = useLocale();
   const tCommon = useTranslations('Common');
   const reduced = useReducedMotion();
   const accent = accentColor ?? 'oklch(72% 0.09 20)';
   const cfg = normalizeRsvpConfig(config);
 
-  const [status, setStatus] = useState<RsvpStatus | null>(
+  const perMoment = moments.length > 0;
+  const [singleStatus, setStatus] = useState<RsvpStatus | null>(
     initial.rsvpStatus === 'pending' ? null : initial.rsvpStatus,
   );
+  const [momentStatus, setMomentStatus] = useState<Record<string, RsvpStatus | undefined>>(() => {
+    const init: Record<string, RsvpStatus | undefined> = {};
+    for (const a of initial.momentRsvps ?? []) init[a.momentId] = a.status;
+    return init;
+  });
+  // Plusieurs moments : le statut global se déduit des réponses (présent dès un moment).
+  const answeredAll = perMoment && moments.every((m) => momentStatus[m.id]);
+  const derived: RsvpStatus | null = !answeredAll
+    ? null
+    : moments.some((m) => momentStatus[m.id] === 'attending')
+      ? 'attending'
+      : moments.some((m) => momentStatus[m.id] === 'maybe')
+        ? 'maybe'
+        : 'declined';
+  const status: RsvpStatus | null = perMoment ? derived : singleStatus;
   const [names, setNames] = useState<string[]>(
     initial.plusOnesNames && initial.plusOnesNames.length > 0
       ? initial.plusOnesNames
@@ -135,7 +163,7 @@ export function RsvpFormV4({
     setError(null);
     setFieldErrors({});
     if (!status) {
-      setError(t('errors.pickStatus'));
+      setError(perMoment ? t('errors.pickEveryMoment') : t('errors.pickStatus'));
       return;
     }
 
@@ -157,6 +185,12 @@ export function RsvpFormV4({
     }
 
     formData.set('rsvpStatus', status);
+    if (perMoment) {
+      formData.set(
+        'momentAnswers',
+        JSON.stringify(moments.map((m) => ({ momentId: m.id, status: momentStatus[m.id] }))),
+      );
+    }
     formData.delete('plusOnesNames');
     if (status === 'attending' && showPlusOnes) {
       for (const n of names) {
@@ -196,6 +230,8 @@ export function RsvpFormV4({
       else if (result.error === 'RSVP_DEADLINE_PASSED') setError(t('errors.deadlinePassed'));
       else if (result.error === 'PLUS_ONES_EXCEEDED') setError(t('errors.plusOnesExceeded'));
       else if (result.error === 'CUSTOM_ANSWER_REQUIRED') setError(t('errors.answerRequired'));
+      else if (result.error === 'MOMENT_ANSWER_REQUIRED' || result.error === 'MOMENT_NOT_INVITED')
+        setError(t('errors.pickEveryMoment'));
       else setError(t('errors.unknown'));
     });
   }
@@ -259,97 +295,115 @@ export function RsvpFormV4({
       className="inv-card flex flex-col gap-7 rounded-3xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 shadow-[var(--shadow-soft)] sm:p-8"
       data-testid="rsvp-form"
     >
-      <fieldset className="flex flex-col gap-4">
-        <legend
-          // `gap` d'un fieldset flex ne s'applique pas à la légende : sans marge
-          // propre, elle touchait le haut des tuiles de réponse (VIS-013).
-          className="font-display mb-4 text-balance italic"
-          style={{
-            fontSize: 'clamp(1.25rem, 2vw, 1.625rem)',
-            lineHeight: 1.2,
-            letterSpacing: '-0.018em',
-            color: 'var(--color-ink-900)',
+      {perMoment ? (
+        <MomentsFieldset
+          moments={moments}
+          values={momentStatus}
+          onChange={(id, v) => {
+            setMomentStatus((prev) => ({ ...prev, [id]: v }));
+            setError(null);
           }}
-        >
-          {t('willYouAttend')}
-        </legend>
-        <div className="grid grid-cols-3 gap-2 sm:gap-3">
-          {STATUS_OPTIONS.map(({ value, Icon }) => {
-            const selected = status === value;
-            return (
-              <label
-                key={value}
-                className={cn(
-                  'focus-ring group relative flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 px-3 py-5 text-center transition-all duration-200',
-                  selected
-                    ? 'shadow-[var(--shadow-blush)]'
-                    : 'border-[color:var(--color-border)] hover:border-[color:var(--color-border-strong)]',
-                )}
-                style={selected ? { borderColor: accent } : undefined}
-              >
-                <input
-                  type="radio"
-                  name="rsvpStatus"
-                  value={value}
-                  checked={selected}
-                  onChange={() => {
-                    setStatus(value);
-                    // Le « choisissez une option » n'a plus lieu d'être (INT-033).
-                    setError(null);
-                  }}
-                  className="sr-only"
-                  data-testid={`rsvp-option-${value}`}
-                />
-                <span
-                  aria-hidden
+          onAll={(v) => {
+            setMomentStatus(Object.fromEntries(moments.map((m) => [m.id, v])));
+            setError(null);
+          }}
+          accent={accent}
+          locale={locale}
+          timezone={timezone}
+        />
+      ) : (
+        <fieldset className="flex flex-col gap-4">
+          <legend
+            // `gap` d'un fieldset flex ne s'applique pas à la légende : sans marge
+            // propre, elle touchait le haut des tuiles de réponse (VIS-013).
+            className="font-display mb-4 text-balance italic"
+            style={{
+              fontSize: 'clamp(1.25rem, 2vw, 1.625rem)',
+              lineHeight: 1.2,
+              letterSpacing: '-0.018em',
+              color: 'var(--color-ink-900)',
+            }}
+          >
+            {t('willYouAttend')}
+          </legend>
+          <div className="grid grid-cols-3 gap-2 sm:gap-3">
+            {STATUS_OPTIONS.map(({ value, Icon }) => {
+              const selected = status === value;
+              return (
+                <label
+                  key={value}
                   className={cn(
-                    'flex h-10 w-10 items-center justify-center rounded-full transition-colors',
-                    selected ? 'text-white' : 'text-[color:var(--color-ink-500)]',
-                  )}
-                  style={
-                    selected ? { background: accent } : { background: 'var(--color-ivory-100)' }
-                  }
-                >
-                  <Icon
-                    className="h-5 w-5"
-                    strokeWidth={1.75}
-                    fill={value === 'attending' && selected ? 'currentColor' : 'none'}
-                  />
-                </span>
-                <span
-                  className={cn(
-                    'text-sm font-medium',
+                    'focus-ring group relative flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 px-3 py-5 text-center transition-all duration-200',
                     selected
-                      ? 'text-[color:var(--color-ink-900)]'
-                      : 'text-[color:var(--color-ink-700)]',
+                      ? 'shadow-[var(--shadow-blush)]'
+                      : 'border-[color:var(--color-border)] hover:border-[color:var(--color-border-strong)]',
                   )}
+                  style={selected ? { borderColor: accent } : undefined}
                 >
-                  {t(`status.${value}`)}
-                </span>
-                <AnimatePresence>
-                  {selected && (
-                    <motion.span
-                      key="check"
-                      initial={{ scale: 0, opacity: 0 }}
-                      animate={{
-                        scale: 1,
-                        opacity: 1,
-                        transition: { type: 'spring', stiffness: 320, damping: 18 },
-                      }}
-                      exit={{ scale: 0, opacity: 0 }}
-                      aria-hidden
-                      className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full text-white"
-                      style={{ background: accent }}
-                    >
-                      <Check className="h-3 w-3" strokeWidth={3} />
-                    </motion.span>
-                  )}
-                </AnimatePresence>
-              </label>
-            );
-          })}
-        </div>
-      </fieldset>
+                  <input
+                    type="radio"
+                    name="rsvpStatus"
+                    value={value}
+                    checked={selected}
+                    onChange={() => {
+                      setStatus(value);
+                      // Le « choisissez une option » n'a plus lieu d'être (INT-033).
+                      setError(null);
+                    }}
+                    className="sr-only"
+                    data-testid={`rsvp-option-${value}`}
+                  />
+                  <span
+                    aria-hidden
+                    className={cn(
+                      'flex h-10 w-10 items-center justify-center rounded-full transition-colors',
+                      selected ? 'text-white' : 'text-[color:var(--color-ink-500)]',
+                    )}
+                    style={
+                      selected ? { background: accent } : { background: 'var(--color-ivory-100)' }
+                    }
+                  >
+                    <Icon
+                      className="h-5 w-5"
+                      strokeWidth={1.75}
+                      fill={value === 'attending' && selected ? 'currentColor' : 'none'}
+                    />
+                  </span>
+                  <span
+                    className={cn(
+                      'text-sm font-medium',
+                      selected
+                        ? 'text-[color:var(--color-ink-900)]'
+                        : 'text-[color:var(--color-ink-700)]',
+                    )}
+                  >
+                    {t(`status.${value}`)}
+                  </span>
+                  <AnimatePresence>
+                    {selected && (
+                      <motion.span
+                        key="check"
+                        initial={{ scale: 0, opacity: 0 }}
+                        animate={{
+                          scale: 1,
+                          opacity: 1,
+                          transition: { type: 'spring', stiffness: 320, damping: 18 },
+                        }}
+                        exit={{ scale: 0, opacity: 0 }}
+                        aria-hidden
+                        className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full text-white"
+                        style={{ background: accent }}
+                      >
+                        <Check className="h-3 w-3" strokeWidth={3} />
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
 
       <AnimatePresence initial={false}>
         {status === 'attending' && showPlusOnes ? (
@@ -594,6 +648,115 @@ function CustomQuestionField({
       {error ? (
         <p className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]">{error}</p>
       ) : null}
+    </fieldset>
+  );
+}
+
+/** Une ligne par moment : libellé, heure, et les trois réponses. */
+function MomentsFieldset({
+  moments,
+  values,
+  onChange,
+  onAll,
+  accent,
+  locale,
+  timezone,
+}: {
+  moments: Array<{ id: string; label: string; startsAt?: number; place?: string }>;
+  values: Record<string, RsvpStatus | undefined>;
+  onChange: (momentId: string, status: RsvpStatus) => void;
+  onAll: (status: RsvpStatus) => void;
+  accent: string;
+  locale: string;
+  timezone?: string;
+}) {
+  const t = useTranslations('Invitation');
+  const fmt = (ms: number) => {
+    try {
+      return new Intl.DateTimeFormat(locale, {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        hour: '2-digit',
+        minute: '2-digit',
+        ...(timezone ? { timeZone: timezone } : {}),
+      }).format(ms);
+    } catch {
+      return '';
+    }
+  };
+
+  return (
+    <fieldset className="flex flex-col gap-4" data-testid="rsvp-moments">
+      <legend
+        className="font-display mb-4 text-balance"
+        style={{
+          fontSize: 'clamp(1.25rem, 2vw, 1.625rem)',
+          lineHeight: 1.2,
+          letterSpacing: '-0.018em',
+          color: 'var(--color-ink-900)',
+        }}
+      >
+        {t('momentsLegend')}
+      </legend>
+      {moments.length > 1 ? (
+        <button
+          type="button"
+          onClick={() => onAll('attending')}
+          className="focus-ring self-start font-mono text-[10px] tracking-[0.28em] text-[color:var(--color-ink-500)] uppercase underline-offset-4 hover:underline"
+          data-testid="rsvp-moments-all"
+        >
+          {t('momentsAll')}
+        </button>
+      ) : null}
+      <ul className="flex flex-col gap-3">
+        {moments.map((m) => (
+          <li
+            key={m.id}
+            className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] p-4"
+            data-testid={`rsvp-moment-${m.id}`}
+          >
+            <div className="flex flex-col gap-0.5">
+              <span className="font-medium text-[color:var(--color-ink-900)]">{m.label}</span>
+              {m.startsAt || m.place ? (
+                <span className="text-xs text-[color:var(--color-ink-500)]">
+                  {[m.startsAt ? fmt(m.startsAt) : '', m.place ?? ''].filter(Boolean).join(' · ')}
+                </span>
+              ) : null}
+            </div>
+            <div role="radiogroup" aria-label={m.label} className="grid grid-cols-3 gap-2">
+              {STATUS_OPTIONS.map(({ value, Icon }) => {
+                const selected = values[m.id] === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => onChange(m.id, value)}
+                    data-testid={`rsvp-moment-${m.id}-${value}`}
+                    className={cn(
+                      'focus-ring flex items-center justify-center gap-1.5 rounded-xl border-2 px-2 py-3 text-xs font-medium transition-all sm:text-sm',
+                      selected
+                        ? 'text-[color:var(--color-ink-900)] shadow-[var(--shadow-blush)]'
+                        : 'border-[color:var(--color-border)] text-[color:var(--color-ink-700)] hover:border-[color:var(--color-border-strong)]',
+                    )}
+                    style={selected ? { borderColor: accent } : undefined}
+                  >
+                    <Icon
+                      className="h-4 w-4 shrink-0"
+                      strokeWidth={1.75}
+                      aria-hidden
+                      fill={value === 'attending' && selected ? 'currentColor' : 'none'}
+                    />
+                    {t(`status.${value}`)}
+                  </button>
+                );
+              })}
+            </div>
+          </li>
+        ))}
+      </ul>
     </fieldset>
   );
 }
