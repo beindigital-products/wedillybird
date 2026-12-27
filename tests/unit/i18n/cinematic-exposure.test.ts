@@ -73,6 +73,18 @@ describe('exposition des cinématiques', () => {
       }
     });
 
+    it('a une consigne de geste traduite (scènes filmées)', () => {
+      // `t(config.hintKey)` est un appel dynamique : le contrôle des `t('…')`
+      // littéraux ci-dessous ne le voit pas.
+      const hintKey = sourceOf(id).match(/hintKey:\s*'([A-Za-z0-9_]+)'/)?.[1];
+      if (!hintKey) return; // thème sans consigne configurée
+      for (const loc of LOCALES) {
+        const value = get(catalogues[loc], `Invitation.${hintKey}`);
+        expect(value, `${loc} → Invitation.${hintKey}`).toBeTypeOf('string');
+        expect((value as string).trim().length).toBeGreaterThan(0);
+      }
+    });
+
     it("n'appelle aucune clé de traduction absente du catalogue", () => {
       const src = sourceOf(id);
       const ns = src.match(/useTranslations\(\s*'([A-Za-z0-9_.]+)'\s*\)/)?.[1];
