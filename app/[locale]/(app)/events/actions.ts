@@ -498,6 +498,55 @@ export async function setInvitationSectionsAction(
   }
 }
 
+export type GuestAlertStatus = {
+  quota: number;
+  used: number;
+  remaining: number;
+  seatingNextAllowedAt: number | null;
+  announcementNextAllowedAt: number | null;
+};
+
+export async function guestAlertStatusAction(
+  eventId: string,
+): Promise<{ ok: true; status: GuestAlertStatus } | { ok: false; error: string }> {
+  const session = await getSession();
+  if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
+  try {
+    const status = await getAuthedConvexClient().query(convexApi.guestAlertStatus, { eventId });
+    return { ok: true, status };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : 'UNKNOWN' };
+  }
+}
+
+const GUEST_ALERT_ERRORS = ['TOO_SOON', 'NOTHING_TO_ALERT', 'EVENT_NOT_PUBLISHED', 'FORBIDDEN'];
+
+/** Prévient les invités présents (plan de table publié ou annonce), à la demande. */
+export async function sendGuestAlertAction(
+  eventId: string,
+  kind: 'seating' | 'announcement',
+): Promise<
+  | { ok: true; whatsapp: number; sms: number; email: number; skipped: number; failed: number }
+  | { ok: false; error: string }
+> {
+  const session = await getSession();
+  if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
+  try {
+    const res = await getAuthedConvexClient().action(convexApi.sendGuestAlert, { eventId, kind });
+    return {
+      ok: true,
+      whatsapp: res.whatsapp,
+      sms: res.sms,
+      email: res.email,
+      skipped: res.skipped,
+      failed: res.failed,
+    };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'UNKNOWN';
+    return { ok: false, error: GUEST_ALERT_ERRORS.find((c) => message.includes(c)) ?? 'UNKNOWN' };
+  }
+}
+
 /** Valide ou supprime un message du livre d'or. */
 export async function moderateGuestbookAction(
   eventId: string,

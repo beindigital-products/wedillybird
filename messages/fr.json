@@ -4591,6 +4591,22 @@
       "textTitle": "Nouvelle inscription newsletter Wedillybird",
       "textAddReminder": "Pensez à ajouter cet email à votre service de newsletter."
     },
+    "guestAlert": {
+      "seating": {
+        "subject": "Votre table pour le mariage de {coupleNames}",
+        "preheader": "Le plan de table est disponible",
+        "body": "Le plan de table du mariage de {coupleNames} est disponible. Retrouvez votre table sur votre invitation.",
+        "cta": "Voir ma table"
+      },
+      "announcement": {
+        "subject": "Une information pour le mariage de {coupleNames}",
+        "preheader": "Une nouvelle information vous attend",
+        "body": "{coupleNames} ont une information à vous communiquer pour le mariage.",
+        "cta": "Voir l'annonce"
+      },
+      "textOpenHere": "Ouvrez votre invitation ici :",
+      "footer": "Cet email vous est envoyé par les hôtes de votre événement via Wedillybird."
+    },
     "guestInvitation": {
       "subject": "{coupleNames} vous invitent à leur mariage",
       "preheader": "Votre invitation personnelle est arrivée",
@@ -6160,6 +6176,25 @@
     "statePlaceholder": "Choisissez le lieu du mariage…",
     "errorFeatureNotInPlan": "La reco-faciale est réservée à la formule Prestige (ou aux offres pro).",
     "errorForbidden": "Vous n'avez pas la permission de modifier ce réglage."
+  },
+  "GuestAlerts": {
+    "title": "Prévenir les invités",
+    "hint": "Envoie un message aux invités qui ont confirmé, sur le canal de leur invitation. À vous de choisir le bon moment: rien n'est envoyé automatiquement. Enregistrez d'abord vos changements.",
+    "sendSeating": "Prévenir: plan de table disponible",
+    "sendAnnouncement": "Prévenir: nouvelle annonce",
+    "needSeating": "Partagez le plan de table et enregistrez d'abord.",
+    "needAnnouncement": "Rédigez une annonce et enregistrez d'abord.",
+    "nextAllowed": "Prochain envoi possible le {date}.",
+    "quota": "Messages WhatsApp ou SMS restants: {remaining} sur {quota}. Ensuite, l'alerte part par email.",
+    "quotaEmailOnly": "Votre formule envoie ces alertes par email. Une formule supérieure les envoie aussi par WhatsApp ou SMS.",
+    "sent": "{total, plural, one {# invité prévenu} other {# invités prévenus}} ({messages} par WhatsApp ou SMS, {emails} par email).",
+    "noneSent": "Aucun invité n'a pu être prévenu (pas de contact valide ou envoi refusé). Rien n'a été décompté.",
+    "errors": {
+      "tooSoon": "Une alerte de ce type est déjà partie il y a moins de 24 h.",
+      "nothing": "Rien à annoncer: partagez le plan de table ou rédigez une annonce, puis enregistrez.",
+      "notPublished": "Publiez d'abord le mariage.",
+      "unknown": "Envoi impossible pour le moment. Réessayez."
+    }
   },
   "InvitationContent": {
     "eyebrow": "Page d'invitation",

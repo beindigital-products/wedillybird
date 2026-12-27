@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
+import { GuestAlertsCard } from '@/components/events/guest-alerts-card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -323,6 +324,12 @@ export function WeddingPageEditor({
           </p>
         )}
       </div>
+
+      <GuestAlertsCard
+        eventId={eventId}
+        canSeating={guestSeating && initialSections?.seating?.shared === true}
+        canAnnouncement={Boolean(initialSections?.announcement?.text?.trim())}
+      />
 
       <div className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] p-5">
         <h3 className="text-base font-medium">{t('guestbook.title')}</h3>

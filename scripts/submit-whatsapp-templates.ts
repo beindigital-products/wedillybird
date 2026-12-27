@@ -23,13 +23,15 @@
  * Meta pour vérifier si un template avec le même couple (name, language)
  * existe déjà. Si oui : skip silencieux. Sinon : POST /message_templates.
  *
- * Templates soumis (× 2 langues = 20 soumissions au total) :
+ * Templates soumis (× 2 langues = 24 soumissions au total) :
  *   - 5x wedding_invitation_<style> (catégorie MARKETING)
  *   - template_status_update (UTILITY) — notif au couple sur validation/refus
  *   - team_invitation (UTILITY) — pro invite collaborateur
  *   - rsvp_reminder_d7 (UTILITY) — rappel J-7 invité
  *   - rsvp_reminder_d1 (UTILITY) — rappel J-1 invité
  *   - rsvp_confirmation (UTILITY) — accusé réception RSVP
+ *   - seating_published (UTILITY) — alerte invités : plan de table publié
+ *   - wedding_announcement (UTILITY) — alerte invités : annonce des mariés
  *
  * Chaque soumission entre en status PENDING — la validation Meta prend
  * 24-48h. Les templates approuvés/rejetés sont visibles dans
@@ -42,6 +44,8 @@ import {
   META_LANG_CODE,
   RSVP_CONFIRMATION_TRANSLATIONS,
   RSVP_REMINDER_D1_TRANSLATIONS,
+  SEATING_PUBLISHED_TRANSLATIONS,
+  WEDDING_ANNOUNCEMENT_TRANSLATIONS,
   RSVP_REMINDER_D7_TRANSLATIONS,
   TEAM_INVITATION_TRANSLATIONS,
   TEMPLATE_STATUS_UPDATE_TRANSLATIONS,
@@ -122,6 +126,14 @@ const FR_RSVP_REMINDER_D7_CTA = 'Confirmer ma présence';
 const FR_RSVP_REMINDER_D1_BODY =
   "Bonjour {{1}},\n\nLe grand jour de {{2}} est demain ! Rendez-vous à {{3}}.\n\nRetrouvez les détails et l'horaire sur votre invitation personnalisée.";
 const FR_RSVP_REMINDER_D1_CTA = "Voir l'invitation";
+
+const FR_SEATING_PUBLISHED_BODY =
+  'Bonjour {{1}},\n\nLe plan de table du mariage de {{2}} est disponible. Retrouvez votre table sur votre invitation.';
+const FR_SEATING_PUBLISHED_CTA = 'Voir ma table';
+
+const FR_WEDDING_ANNOUNCEMENT_BODY =
+  'Bonjour {{1}},\n\n{{2}} ont une information à vous communiquer pour le mariage. Consultez-la sur votre invitation.';
+const FR_WEDDING_ANNOUNCEMENT_CTA = "Voir l'annonce";
 
 const FR_RSVP_CONFIRMATION_BODY =
   'Bonjour {{1}},\n\nNous avons bien enregistré votre réponse : {{2}}. {{3}} en sont informé·e·s.\n\nMerci pour votre retour — à très vite !';
@@ -326,6 +338,44 @@ function buildRsvpReminderD1(locale: Locale): MetaTemplateBody {
   };
 }
 
+function buildGuestAlert(
+  name: 'seating_published' | 'wedding_announcement',
+  locale: Locale,
+): MetaTemplateBody {
+  const isSeating = name === 'seating_published';
+  const translations = isSeating
+    ? SEATING_PUBLISHED_TRANSLATIONS
+    : WEDDING_ANNOUNCEMENT_TRANSLATIONS;
+  const frBody = isSeating ? FR_SEATING_PUBLISHED_BODY : FR_WEDDING_ANNOUNCEMENT_BODY;
+  const frCta = isSeating ? FR_SEATING_PUBLISHED_CTA : FR_WEDDING_ANNOUNCEMENT_CTA;
+  const body = locale === 'fr' ? frBody : translations[locale as NonFrLocale].body;
+  const cta = locale === 'fr' ? frCta : (translations[locale as NonFrLocale].cta ?? frCta);
+
+  return {
+    name,
+    category: 'UTILITY',
+    language: metaLang(locale),
+    components: [
+      {
+        type: 'BODY',
+        text: body,
+        example: { body_text: [['Aminata', 'Mamadou & Marie']] },
+      },
+      {
+        type: 'BUTTONS',
+        buttons: [
+          {
+            type: 'URL',
+            text: cta,
+            url: `${APP_BASE_URL}/i/{{1}}`,
+            example: [`${APP_BASE_URL}/i/abc123`],
+          },
+        ],
+      },
+    ],
+  };
+}
+
 function buildRsvpConfirmation(locale: Locale): MetaTemplateBody {
   const body =
     locale === 'fr'
@@ -447,6 +497,8 @@ function buildAllTemplatesForLocale(locale: Locale): MetaTemplateBody[] {
     buildRsvpReminderD7(locale),
     buildRsvpReminderD1(locale),
     buildRsvpConfirmation(locale),
+    buildGuestAlert('seating_published', locale),
+    buildGuestAlert('wedding_announcement', locale),
   ];
 }
 

@@ -142,3 +142,26 @@ export const RSVP_CONFIRMATION_TRANSLATIONS: Record<NonFrLocale, TemplateTransla
     body: 'Hello {{1}},\n\nWe have recorded your reply: {{2}}. {{3}} have been notified.\n\nThank you for your response — see you soon!',
   },
 };
+
+/**
+ * `seating_published` — plan de table publié (alerte aux invités). Variables :
+ *   {{1}} = prénom invité, {{2}} = couple
+ */
+export const SEATING_PUBLISHED_TRANSLATIONS: Record<NonFrLocale, TemplateTranslation> = {
+  en: {
+    body: "Hello {{1}},\n\nThe seating plan for {{2}}'s wedding is now available. Find your table on your invitation.",
+    cta: 'See my table',
+  },
+};
+
+/**
+ * `wedding_announcement` — nouvelle annonce des mariés (alerte aux invités).
+ * Le texte de l'annonce n'est pas dans le message : l'invité l'ouvre sur sa page.
+ *   {{1}} = prénom invité, {{2}} = couple
+ */
+export const WEDDING_ANNOUNCEMENT_TRANSLATIONS: Record<NonFrLocale, TemplateTranslation> = {
+  en: {
+    body: 'Hello {{1}},\n\n{{2}} have an update for you about the wedding. See it on your invitation.',
+    cta: 'See the update',
+  },
+};

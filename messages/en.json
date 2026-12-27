@@ -4591,6 +4591,22 @@
       "textTitle": "New Wedillybird newsletter signup",
       "textAddReminder": "Remember to add this email to your newsletter service."
     },
+    "guestAlert": {
+      "seating": {
+        "subject": "Your table for {coupleNames}'s wedding",
+        "preheader": "The seating plan is available",
+        "body": "The seating plan for {coupleNames}'s wedding is now available. Find your table on your invitation.",
+        "cta": "See my table"
+      },
+      "announcement": {
+        "subject": "An update about {coupleNames}'s wedding",
+        "preheader": "There is an update for you",
+        "body": "{coupleNames} have an update for you about the wedding.",
+        "cta": "See the update"
+      },
+      "textOpenHere": "Open your invitation here:",
+      "footer": "This email was sent to you by the hosts of your event via Wedillybird."
+    },
     "guestInvitation": {
       "subject": "{coupleNames} invite you to their wedding",
       "preheader": "Your personal invitation has arrived",
@@ -6160,6 +6176,25 @@
     "statePlaceholder": "Select your wedding's location…",
     "errorFeatureNotInPlan": "Face recognition is only available with the Prestige plan (or pro offers).",
     "errorForbidden": "You don't have permission to change this setting."
+  },
+  "GuestAlerts": {
+    "title": "Notify guests",
+    "hint": "Sends a message to guests who confirmed, on the channel of their invitation. You choose the moment: nothing is sent automatically. Save your changes first.",
+    "sendSeating": "Notify: seating plan available",
+    "sendAnnouncement": "Notify: new announcement",
+    "needSeating": "Share the seating plan and save first.",
+    "needAnnouncement": "Write an announcement and save first.",
+    "nextAllowed": "Next send possible on {date}.",
+    "quota": "WhatsApp or SMS messages left: {remaining} of {quota}. After that, the alert goes out by email.",
+    "quotaEmailOnly": "Your plan sends these alerts by email. A higher plan also sends them by WhatsApp or SMS.",
+    "sent": "{total, plural, one {# guest notified} other {# guests notified}} ({messages} by WhatsApp or SMS, {emails} by email).",
+    "noneSent": "No guest could be notified (no valid contact or send refused). Nothing was counted.",
+    "errors": {
+      "tooSoon": "An alert of this type already went out less than 24 hours ago.",
+      "nothing": "Nothing to announce: share the seating plan or write an announcement, then save.",
+      "notPublished": "Publish the wedding first.",
+      "unknown": "Could not send right now. Try again."
+    }
   },
   "InvitationContent": {
     "eyebrow": "Invitation page",
