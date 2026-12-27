@@ -125,7 +125,18 @@ export async function sendWhatsAppCloudTemplate(
   input: WhatsAppCloudSendInput,
   env?: Partial<WhatsAppCloudEnv>,
 ): Promise<WhatsAppCloudSendResult> {
-  const first = await sendTemplateOnce(input, env);
+  let first = await sendTemplateOnce(input, env);
+  // Incident passager (réseau, 5xx Meta) : jusqu'à 2 nouvelles tentatives espacées.
+  for (const delayMs of [600, 2000]) {
+    const transient =
+      !first.ok &&
+      (first.httpStatus === undefined
+        ? /^network/.test(first.error ?? '')
+        : first.httpStatus >= 500);
+    if (!transient) break;
+    await new Promise((r) => setTimeout(r, delayMs));
+    first = await sendTemplateOnce(input, env);
+  }
   // 132001 = template inexistant dans cette langue (traduction pas encore
   // approuvée par Meta) : on retombe sur la version FR plutôt que de perdre l'envoi.
   if (

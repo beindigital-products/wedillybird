@@ -1296,6 +1296,7 @@
       "limitReached": "Invitation quota reached for this plan. Upgrade to add more.",
       "updateFailed": "Could not save the changes. Try again."
     },
+    "invitationFailed": "Send failed, resend",
     "answersDietary": "Dietary",
     "import": {
       "button": "Import CSV",
@@ -4758,6 +4759,7 @@
     "viewPlan": "Floor plan",
     "autoPlace": "Auto-seat",
     "print": "Print",
+    "exportCsv": "Export as CSV",
     "shapeToggle": "Toggle shape (round/rectangular)",
     "clickToUnassign": "Click to remove from table",
     "guestOf": "guest of {host}"
@@ -5518,6 +5520,13 @@
       "onceShort": "one-time",
       "currentPlan": "Current plan",
       "choosePlan": "Choose {name}",
+      "refundTitle": "Refund",
+      "refundBody": "You can get a full refund until {date}, as long as no invitation has been sent.",
+      "refundCta": "Request a refund",
+      "refundConfirm": "Your plan will be refunded and the wedding will go back to draft. Confirm?",
+      "refundConfirmCta": "Yes, refund me",
+      "refundCancel": "Cancel",
+      "refundError": "Refund not possible: the deadline has passed or invitations have already gone out. Contact us if needed.",
       "reassureRefund": "100% refund within 7 days if the invitation isn’t sent.",
       "reassurePostpone": "Free postponement if you have to cancel.",
       "yourPlan": "Your plan",

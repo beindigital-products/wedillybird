@@ -623,6 +623,9 @@ export default defineSchema({
     checkedInAt: v.optional(v.number()),
     checkedInBy: v.optional(v.id('users')),
     invitationSentAt: v.optional(v.number()),
+    /** Dernier échec d'envoi de l'invitation (effacé au succès) — visible dans la liste. */
+    invitationFailedAt: v.optional(v.number()),
+    invitationFailure: v.optional(v.string()),
     invitationChannel: v.optional(
       v.union(v.literal('whatsapp'), v.literal('email'), v.literal('sms')),
     ),

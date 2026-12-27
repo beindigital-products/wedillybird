@@ -121,7 +121,13 @@ export const broadcast = action({
       // Invité sans téléphone : invitation par email (sinon il ne recevrait rien).
       if (!guest.phone) {
         if (await sendByEmail(guest)) sent++;
-        else failed++;
+        else {
+          failed++;
+          await ctx.runMutation(internal.guests.markInvitationFailed, {
+            guestId: guest._id,
+            reason: 'EMAIL_FAILED',
+          });
+        }
         continue;
       }
       const phone = guest.phone;
@@ -139,6 +145,10 @@ export const broadcast = action({
         if (!smsResult.ok) {
           console.error(`[broadcast] SMS failed for ${phone}: ${smsResult.error}`);
           failed++;
+          await ctx.runMutation(internal.guests.markInvitationFailed, {
+            guestId: guest._id,
+            reason: smsResult.error ?? 'SMS_FAILED',
+          });
           continue;
         }
         if (smsResult.mock) {
@@ -191,7 +201,15 @@ export const broadcast = action({
         console.error(`[broadcast] failed for ${phone}: ${result.error}`);
         // WhatsApp a échoué (numéro sans WhatsApp, etc.) : repli sur l'email s'il existe.
         if (await sendByEmail(guest)) sent++;
-        else failed++;
+        else {
+          failed++;
+          await ctx.runMutation(internal.guests.markInvitationFailed, {
+            guestId: guest._id,
+            reason: result.errorCode
+              ? `WHATSAPP_${result.errorCode}`
+              : (result.error ?? 'WHATSAPP_FAILED'),
+          });
+        }
         continue;
       }
 

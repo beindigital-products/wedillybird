@@ -1296,6 +1296,7 @@
       "limitReached": "Quota d'invitations atteint pour cette formule. Passez à une formule supérieure pour en ajouter plus.",
       "updateFailed": "Impossible d'enregistrer les modifications. Réessayez."
     },
+    "invitationFailed": "Envoi échoué, à renvoyer",
     "answersDietary": "Régime",
     "import": {
       "button": "Importer un CSV",
@@ -4758,6 +4759,7 @@
     "viewPlan": "Plan",
     "autoPlace": "Placement auto",
     "print": "Imprimer",
+    "exportCsv": "Exporter en CSV",
     "shapeToggle": "Changer la forme (ronde/rectangulaire)",
     "clickToUnassign": "Cliquer pour retirer de la table",
     "guestOf": "invité·e de {host}"
@@ -5518,6 +5520,13 @@
       "onceShort": "une fois",
       "currentPlan": "Forfait actuel",
       "choosePlan": "Choisir {name}",
+      "refundTitle": "Remboursement",
+      "refundBody": "Vous pouvez être remboursé à 100 % jusqu'au {date}, tant qu'aucune invitation n'a été envoyée.",
+      "refundCta": "Demander le remboursement",
+      "refundConfirm": "Votre forfait sera remboursé et le mariage repassera en brouillon. Confirmer ?",
+      "refundConfirmCta": "Oui, me rembourser",
+      "refundCancel": "Annuler",
+      "refundError": "Remboursement impossible : le délai est passé ou des invitations sont déjà parties. Écrivez-nous si besoin.",
       "reassureRefund": "Remboursé à 100 % sous 7 jours si l’invitation n’est pas envoyée.",
       "reassurePostpone": "Report gratuit en cas d’annulation.",
       "yourPlan": "Votre forfait",

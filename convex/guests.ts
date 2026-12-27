@@ -269,6 +269,7 @@ export const listByEvent = query({
       plusOnesNames: g.plusOnesNames,
       rsvpStatus: g.rsvpStatus,
       invitationSentAt: g.invitationSentAt,
+      invitationFailedAt: g.invitationSentAt ? undefined : g.invitationFailedAt,
       dietaryRestrictions: g.dietaryRestrictions,
       notes: g.notes,
       customAnswers: g.customAnswers,
@@ -485,9 +486,27 @@ export const markInvitationSent = internalMutation({
     await ctx.db.patch(guestId, {
       invitationSentAt: now,
       invitationChannel: channel,
+      invitationFailedAt: undefined,
+      invitationFailure: undefined,
       updatedAt: now,
     });
     return { ok: true as const, alreadySent: false };
+  },
+});
+
+/** Garde la trace d'un échec d'envoi pour l'afficher au couple (« à renvoyer »). */
+export const markInvitationFailed = internalMutation({
+  args: { guestId: v.id('guests'), reason: v.string() },
+  handler: async (ctx, { guestId, reason }) => {
+    const guest = await ctx.db.get(guestId);
+    if (!guest || guest.invitationSentAt) return { ok: false as const };
+    const now = Date.now();
+    await ctx.db.patch(guestId, {
+      invitationFailedAt: now,
+      invitationFailure: reason.slice(0, 200),
+      updatedAt: now,
+    });
+    return { ok: true as const };
   },
 });
 

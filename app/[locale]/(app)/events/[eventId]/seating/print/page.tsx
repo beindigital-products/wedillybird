@@ -53,7 +53,16 @@ export default async function SeatingPrintPage({
     <main className="mx-auto max-w-3xl bg-white p-8 text-black print:max-w-none print:p-0">
       <div className="mb-6 flex items-center justify-between print:hidden">
         <h1 className="text-lg font-semibold">{t('title')}</h1>
-        <PrintButton label={t('print')} />
+        <div className="flex items-center gap-2">
+          <a
+            href={`/api/events/${eventId}/seating.csv?lang=${locale === 'en' ? 'en' : 'fr'}`}
+            className="text-sm underline underline-offset-2"
+            data-testid="seating-csv-link"
+          >
+            {t('exportCsv')}
+          </a>
+          <PrintButton label={t('print')} />
+        </div>
       </div>
 
       <header className="mb-6 border-b border-black/15 pb-4">

@@ -208,6 +208,9 @@ const rawConvexApi = {
   markPaymentFailed: api.payments.markFailed,
   markPaymentRefundedByWebhook: api.payments.markRefundedByWebhook,
   listPaymentsByEvent: api.payments.listByEvent,
+  selfRefundInfo: api.payments.selfRefundInfo,
+  prepareSelfRefund: api.payments.prepareSelfRefund,
+  completeSelfRefund: api.payments.completeSelfRefund,
   // ---- Observabilité T2 (health-check, cron réconciliation, monitor entitlement) ----
   verifyWebhookSecretHealth: api.health.probeWebhookBridge,
   listStalePendingPayments: api.payments.listStalePending,
