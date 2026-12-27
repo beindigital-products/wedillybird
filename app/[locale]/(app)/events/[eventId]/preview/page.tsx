@@ -8,7 +8,8 @@ import { asCinematicId, isCinematicId } from '@/components/invitation/cinematics
 import { isMusicTrackId, musicTrackSrc } from '@/lib/invitation/music';
 import { InvitationShell } from '@/components/invitation/invitation-shell';
 import { InvitationPortrait } from '@/components/invitation/invitation-portrait';
-import { InvitationSchedule } from '@/components/invitation/invitation-schedule';
+import { InvitationExtras } from '@/components/invitation/invitation-extras';
+import { galleryForClient } from '@/convex/lib/invitationSections';
 import { WeddingCountdown } from '@/components/invitation/wedding-countdown';
 import { LandingFooterRich } from '@/components/landing/footer-rich';
 import { InvitationFooter } from '@/components/invitation/invitation-footer';
@@ -250,10 +251,11 @@ export default async function EventPreviewPage({
               ) : null}
             </section>
 
-            {/* Déroulé de la journée */}
-            <InvitationSchedule
+            {/* Programme, galerie et rubriques au choix du couple */}
+            <InvitationExtras
+              sections={event.invitationSections}
               schedule={event.ceremonySchedule ?? []}
-              title={tInv('scheduleTitle')}
+              gallery={galleryForClient(event.invitationGallery)}
             />
 
             {/* Placeholder RSVP — pas de form en mode aperçu */}

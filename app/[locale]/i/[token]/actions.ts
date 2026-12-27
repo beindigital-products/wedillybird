@@ -97,3 +97,25 @@ export async function submitRsvpAction(
     return { ok: false, error: 'UNKNOWN' };
   }
 }
+
+type GuestbookActionResult =
+  | { ok: true }
+  | { ok: false; error: 'EMPTY_MESSAGE' | 'GUESTBOOK_DISABLED' | 'UNKNOWN' };
+
+/** Dépose (ou modifie) le message de l'invité dans le livre d'or. Publié après validation du couple. */
+export async function submitGuestbookAction(
+  token: string,
+  message: string,
+): Promise<GuestbookActionResult> {
+  try {
+    const convex = getConvexServerClient();
+    await convex.mutation(convexApi.submitGuestbookMessage, { token, message });
+    revalidatePath(`/i/${token}`);
+    return { ok: true };
+  } catch (err) {
+    const text = err instanceof Error ? err.message : '';
+    if (text.includes('EMPTY_MESSAGE')) return { ok: false, error: 'EMPTY_MESSAGE' };
+    if (text.includes('GUESTBOOK_DISABLED')) return { ok: false, error: 'GUESTBOOK_DISABLED' };
+    return { ok: false, error: 'UNKNOWN' };
+  }
+}

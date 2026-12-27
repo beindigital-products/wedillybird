@@ -1,8 +1,26 @@
 import { defineSchema, defineTable } from 'convex/server';
 import { v } from 'convex/values';
 import { BUDGET_CURRENCY } from './lib/currency';
+import { invitationGalleryValidator, invitationSectionsValidator } from './lib/invitationSections';
 
 export default defineSchema({
+  /**
+   * Livre d'or de la page invité : un message par invité, visible des autres
+   * invités seulement une fois validé par le couple.
+   */
+  guestbookMessages: defineTable({
+    eventId: v.id('events'),
+    guestId: v.id('guests'),
+    /** Nom affiché : prénom de l'invité. */
+    authorName: v.string(),
+    message: v.string(),
+    status: v.union(v.literal('pending'), v.literal('approved')),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_event', ['eventId'])
+    .index('by_guest', ['guestId']),
+
   users: defineTable({
     // Optional depuis l'ajout du Magic Link (avril 2026) : un user peut être
     // créé via email-only si pas de WhatsApp. Au moins un de phone/email.
@@ -432,6 +450,10 @@ export default defineSchema({
         }),
       ),
     ),
+    /** Galerie photos du couple affichée sur l'invitation (≤ 12, avant le mariage). */
+    invitationGallery: v.optional(invitationGalleryValidator),
+    /** Rubriques optionnelles de la page invité (histoire, tenue, cadeaux…). */
+    invitationSections: v.optional(invitationSectionsValidator),
     status: v.union(
       v.literal('draft'),
       v.literal('active'),
