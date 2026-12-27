@@ -226,7 +226,7 @@ export const listAttendingGuestsForReminder = internalQuery({
       _id: g._id,
       fullName: g.fullName,
       email: g.email,
-      phone: g.phone,
+      phone: g.optedOutAt ? undefined : g.phone,
       qrCodeToken: g.qrCodeToken,
       alreadySent: tier === 'd7' ? Boolean(g.reminderD7SentAt) : Boolean(g.reminderD1SentAt),
       lastReminderSentAt: g.lastReminderSentAt,

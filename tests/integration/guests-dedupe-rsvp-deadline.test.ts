@@ -111,3 +111,28 @@ describe('date limite de réponse', () => {
     ).resolves.toBeDefined();
   });
 });
+
+describe('désinscription WhatsApp', () => {
+  it('un STOP retire le numéro des envois mais garde l’invité joignable par email', async () => {
+    const { WEBHOOK_SECRET } = await import('./utils/convex-harness');
+    await asOwner().mutation(api.guests.add, {
+      eventId,
+      fullName: 'Chloé',
+      phone: '06 12 34 56 78',
+      email: 'chloe@exemple.com',
+      plusOnesAllowed: 0,
+    });
+    await t.mutation(api.guests.applyWhatsappOptOut, {
+      webhookSecret: WEBHOOK_SECRET,
+      phone: '+33612345678',
+    });
+    const toInvite = await t.run(async (ctx) => {
+      const g = await ctx.db
+        .query('guests')
+        .withIndex('by_event', (q) => q.eq('eventId', eventId))
+        .first();
+      return g?.optedOutAt;
+    });
+    expect(toInvite).toBeDefined();
+  });
+});

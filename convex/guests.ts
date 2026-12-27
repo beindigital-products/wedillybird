@@ -1,4 +1,5 @@
 import { normalizePhone } from './lib/phone';
+import { assertWebhookSecret } from './lib/webhookSecret';
 import { v } from 'convex/values';
 import { requireUserId } from './lib/identity';
 import {
@@ -94,7 +95,7 @@ export const add = mutation({
     const id = await ctx.db.insert('guests', {
       eventId: args.eventId,
       fullName,
-      ...(args.phone ? { phone: args.phone.trim() } : {}),
+      ...(args.phone ? { phone: normalizePhone(args.phone) ?? args.phone.trim() } : {}),
       ...(args.email ? { email: args.email.trim().toLowerCase() } : {}),
       ...(args.category ? { category: args.category.trim() } : {}),
       plusOnesAllowed: args.plusOnesAllowed,
@@ -178,7 +179,7 @@ export const addMany = mutation({
       await ctx.db.insert('guests', {
         eventId: args.eventId,
         fullName: g.fullName.trim(),
-        ...(g.phone ? { phone: g.phone.trim() } : {}),
+        ...(g.phone ? { phone: normalizePhone(g.phone) ?? g.phone.trim() } : {}),
         ...(g.email ? { email: g.email.trim().toLowerCase() } : {}),
         ...(g.category ? { category: g.category.trim() } : {}),
         plusOnesAllowed: g.plusOnesAllowed,
@@ -458,11 +459,11 @@ export const listToInvite = internalQuery({
       .withIndex('by_event', (q) => q.eq('eventId', eventId))
       .collect();
     return guests
-      .filter((g) => !g.invitationSentAt && (g.phone || g.email))
+      .filter((g) => !g.invitationSentAt && ((g.phone && !g.optedOutAt) || g.email))
       .map((g) => ({
         _id: g._id,
         fullName: g.fullName,
-        phone: g.phone,
+        phone: g.optedOutAt ? undefined : g.phone,
         email: g.email,
         qrCodeToken: g.qrCodeToken,
       }));
@@ -544,3 +545,25 @@ export type GuestListItem = {
   createdAt: number;
   updatedAt: number;
 };
+
+/**
+ * Désinscription d'un numéro (STOP reçu sur WhatsApp, ou refus Meta 131050) :
+ * tous les invités portant ce numéro cessent de recevoir invitations et rappels.
+ * Gardée par le secret serveur ; appelée par le webhook Meta.
+ */
+export const applyWhatsappOptOut = mutation({
+  args: { webhookSecret: v.string(), phone: v.string() },
+  handler: async (ctx, { webhookSecret, phone }) => {
+    assertWebhookSecret(webhookSecret);
+    const normalized = normalizePhone(phone) ?? phone;
+    const rows = await ctx.db
+      .query('guests')
+      .withIndex('by_phone', (q) => q.eq('phone', normalized))
+      .collect();
+    const now = Date.now();
+    for (const g of rows) {
+      if (!g.optedOutAt) await ctx.db.patch(g._id, { optedOutAt: now, updatedAt: now });
+    }
+    return { updated: rows.length };
+  },
+});

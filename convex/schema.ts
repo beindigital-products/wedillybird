@@ -624,6 +624,8 @@ export default defineSchema({
     checkedInBy: v.optional(v.id('users')),
     invitationSentAt: v.optional(v.number()),
     /** Dernier échec d'envoi de l'invitation (effacé au succès) — visible dans la liste. */
+    /** Désinscription WhatsApp/SMS (STOP) : plus aucun envoi sur ce numéro. */
+    optedOutAt: v.optional(v.number()),
     invitationFailedAt: v.optional(v.number()),
     invitationFailure: v.optional(v.string()),
     invitationChannel: v.optional(

@@ -25,6 +25,7 @@
 import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { convexApi, getConvexServerClient } from '@/lib/auth/convex-server';
+import { extractOptOuts } from '@/lib/whatsapp/optout';
 
 export const runtime = 'nodejs';
 
@@ -116,6 +117,20 @@ export async function POST(req: Request): Promise<Response> {
 
   for (const entry of payload.entry ?? []) {
     for (const change of entry.changes ?? []) {
+      if (change.field === 'messages') {
+        for (const optOut of extractOptOuts(change.value)) {
+          try {
+            await convex.mutation(convexApi.applyWhatsappOptOut, {
+              webhookSecret,
+              phone: optOut.phone,
+            });
+            processed += 1;
+          } catch (err) {
+            console.error('[webhooks/whatsapp] opt-out failed', err);
+          }
+        }
+        continue;
+      }
       if (change.field !== 'message_template_status_update') continue;
       const value = change.value as WhatsappTemplateStatusValue;
       const metaTemplateId =

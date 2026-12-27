@@ -338,6 +338,7 @@ const rawConvexApi = {
   submitWhatsappTemplateToMeta: api.whatsappTemplates.submitToMeta,
   listWhatsappTemplatesByEvent: api.whatsappTemplates.listByEvent,
   applyWhatsappTemplateWebhook: api.whatsappTemplates.applyWebhookStatusUpdate,
+  applyWhatsappOptOut: api.guests.applyWhatsappOptOut,
 
   // ---- Admin dashboard ----
   adminDashboardKpi: api.admin.dashboardKpi,
