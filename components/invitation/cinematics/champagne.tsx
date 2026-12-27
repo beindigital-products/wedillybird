@@ -4,9 +4,9 @@ import { PhotoScene, type PhotoSceneConfig } from './photo-scene';
 import type { CinematicSceneProps } from './shared';
 
 /**
- * « La Cascade » — une pyramide de coupes en cristal, une carte posée devant.
+ * « La Cascade » — une pyramide de coupes en cristal sur une nappe blanche.
  * L'invité verse le champagne : il ruisselle de coupe en coupe et le
- * faire-part s'écrit sur la carte.
+ * faire-part s'écrit sur le tombé de la nappe.
  *
  * Positions mesurées sur la plaque (`public/cinematics/champagne/`), en % du cadre.
  */
@@ -15,12 +15,12 @@ const CONFIG: PhotoSceneConfig = {
   dir: 'champagne',
   hintKey: 'tapPour',
   foley: 'pour',
-  foleyCues: [0.5, 2.2],
-  waits: [16, 1800, 2200, 1800, 2400],
-  phaseTime: [0, 0.1, 1.8, 4, 5.8, 7],
-  tap: { x: 50, y: 20, size: 24 },
-  guest: { x: 50, y: 8 },
-  text: { x: 50, y: 76, width: 46 },
+  foleyCues: [0.3, 2.4],
+  waits: [16, 1500, 1700, 1500, 2400],
+  phaseTime: [0, 0.1, 1.6, 3.3, 4.8, 6],
+  tap: { x: 50, y: 14, size: 26 },
+  guest: { x: 50, y: 70 },
+  text: { x: 50, y: 72, width: 60 },
   tone: 'ink',
 };
 

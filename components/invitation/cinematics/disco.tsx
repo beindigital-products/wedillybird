@@ -15,12 +15,12 @@ const CONFIG: PhotoSceneConfig = {
   dir: 'disco',
   hintKey: 'tapParty',
   foley: 'sparkle',
-  foleyCues: [0.9, 2.4],
-  waits: [16, 1800, 2200, 1800, 2400],
-  phaseTime: [0, 0.1, 1.8, 4, 5.8, 7],
-  tap: { x: 50, y: 28, size: 28 },
-  guest: { x: 50, y: 9 },
-  text: { x: 50, y: 68 },
+  foleyCues: [1.0, 2.8],
+  waits: [16, 1500, 1700, 1500, 2400],
+  phaseTime: [0, 0.1, 1.6, 3.3, 4.8, 6],
+  tap: { x: 50, y: 18, size: 30 },
+  guest: { x: 50, y: 55 },
+  text: { x: 50, y: 56, width: 64 },
   tone: 'light',
 };
 
