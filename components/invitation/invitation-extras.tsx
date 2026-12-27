@@ -262,12 +262,30 @@ export async function InvitationExtras({
   });
 
   if (blocks.length === 0) return null;
+  const firstInfo = blocks
+    .map((b) => String(b.key))
+    .find((k) => k !== 'schedule' && k !== 'gallery');
 
   return (
     <>
-      {blocks.map((block, i) => (
-        <Reveal key={i}>{block}</Reveal>
-      ))}
+      {blocks.map((block, i) => {
+        const id = String(block.key);
+        // Ancres de la navigation de la page : programme, photos, puis une seule
+        // entrée « Infos » pour toutes les rubriques d'information.
+        const label =
+          id === 'schedule'
+            ? t('navProgramme')
+            : id === 'gallery'
+              ? t('navPhotos')
+              : id === firstInfo
+                ? t('navInfos')
+                : undefined;
+        return (
+          <div key={i} id={`wp-${id}`} data-wp-nav={label} className="scroll-mt-20">
+            <Reveal>{block}</Reveal>
+          </div>
+        );
+      })}
     </>
   );
 }

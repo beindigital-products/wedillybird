@@ -45,8 +45,10 @@ export function Guestbook({
 
   return (
     <section
+      id="wp-guestbook"
+      data-wp-nav={t('navGuestbook')}
       data-testid="guest-guestbook"
-      className="inv-suite-card paper-grain flex flex-col gap-6 rounded-3xl border border-[color:var(--color-border)] bg-white p-8 shadow-[var(--shadow-soft)]"
+      className="inv-suite-card paper-grain flex scroll-mt-20 flex-col gap-6 rounded-3xl border border-[color:var(--color-border)] bg-white p-8 shadow-[var(--shadow-soft)]"
     >
       <header className="flex flex-col items-center gap-2 text-center">
         <span className={EYEBROW}>{t('guestbookEyebrow')}</span>

@@ -133,6 +133,11 @@ test.describe('Page de mariage — invité', () => {
     await page.goto(`/fr/i/${token}`);
     await skipCinematic(page);
     await expect(page.getByTestId('guest-seating')).toContainText('Table des Pivoines');
+    // Barre de navigation de la page : une entrée par rubrique remplie, qui mène à son ancre.
+    const nav = page.getByTestId('wedding-page-nav');
+    await expect(nav).toContainText('Programme');
+    await nav.getByRole('link', { name: 'Réponse' }).click();
+    await expect(page.locator('#rsvp')).toBeInViewport();
     // Pas de défilement horizontal (la plupart des invités ouvrent la page sur téléphone).
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),

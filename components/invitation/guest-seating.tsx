@@ -40,8 +40,10 @@ export async function GuestSeatingCard({ seating }: { seating: GuestSeating | nu
   return (
     <Reveal>
       <section
+        id="wp-table"
+        data-wp-nav={t('navTable')}
         data-testid="guest-seating"
-        className="inv-suite-card inv-suite-insert alt paper-grain flex flex-col items-center gap-5 rounded-3xl border border-[color:var(--color-border)] bg-white p-8 text-center shadow-[var(--shadow-soft)]"
+        className="inv-suite-card inv-suite-insert alt paper-grain flex scroll-mt-20 flex-col items-center gap-5 rounded-3xl border border-[color:var(--color-border)] bg-white p-8 text-center shadow-[var(--shadow-soft)]"
       >
         <span className={EYEBROW}>{t('seatingEyebrow')}</span>
 
