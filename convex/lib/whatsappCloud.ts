@@ -125,6 +125,24 @@ export async function sendWhatsAppCloudTemplate(
   input: WhatsAppCloudSendInput,
   env?: Partial<WhatsAppCloudEnv>,
 ): Promise<WhatsAppCloudSendResult> {
+  const first = await sendTemplateOnce(input, env);
+  // 132001 = template inexistant dans cette langue (traduction pas encore
+  // approuvée par Meta) : on retombe sur la version FR plutôt que de perdre l'envoi.
+  if (
+    !first.ok &&
+    first.errorCode === 132001 &&
+    input.languageCode &&
+    input.languageCode !== 'fr'
+  ) {
+    return sendTemplateOnce({ ...input, languageCode: 'fr' }, env);
+  }
+  return first;
+}
+
+async function sendTemplateOnce(
+  input: WhatsAppCloudSendInput,
+  env?: Partial<WhatsAppCloudEnv>,
+): Promise<WhatsAppCloudSendResult> {
   const accessToken = env?.accessToken ?? process.env.WHATSAPP_ACCESS_TOKEN;
   const phoneNumberId = env?.phoneNumberId ?? process.env.WHATSAPP_PHONE_NUMBER_ID;
   const graphVersion = input.graphVersion ?? process.env.WHATSAPP_GRAPH_VERSION ?? 'v23.0';

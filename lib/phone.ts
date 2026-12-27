@@ -8,16 +8,12 @@ export function normalizePhoneE164(
 
   if (!digits) return null;
 
-  if (digits.startsWith('+')) {
-    const rest = digits.slice(1);
-    if (rest.length < 8 || rest.length > 15 || !/^\d+$/.test(rest)) return null;
-    return `+${rest}`;
-  }
-
-  if (digits.startsWith('00')) {
-    const rest = digits.slice(2);
-    if (rest.length < 8 || rest.length > 15 || !/^\d+$/.test(rest)) return null;
-    return `+${rest}`;
+  if (digits.startsWith('+') || digits.startsWith('00')) {
+    const rest = digits.slice(digits.startsWith('+') ? 1 : 2);
+    if (!/^\d+$/.test(rest)) return null;
+    const cleaned = stripTrunkZero(rest);
+    if (cleaned.length < 8 || cleaned.length > 15) return null;
+    return `+${cleaned}`;
   }
 
   if (digits.startsWith('0')) {
@@ -26,11 +22,28 @@ export function normalizePhoneE164(
     return `+${defaultCountryCode}${rest}`;
   }
 
+  if (!/^\d+$/.test(digits)) return null;
+
+  // Numéro national sans 0 de tête (ex. « 612345678 » en France, « 4155550123 »
+  // aux États-Unis) : on préfixe l'indicatif par défaut, sauf s'il le contient déjà.
+  const national = defaultCountryCode === '33' ? 9 : defaultCountryCode === '1' ? 10 : null;
+  if (national !== null && digits.length === national) {
+    return `+${defaultCountryCode}${digits}`;
+  }
   if (digits.length >= 8 && digits.length <= 15) {
-    return `+${digits}`;
+    return `+${stripTrunkZero(digits)}`;
   }
 
   return null;
+}
+
+/** « +33 (0)6… » : retire le 0 de ligne après un indicatif qui l'utilise. */
+const TRUNK_ZERO_CODES = ['33', '32', '41', '44', '352', '377', '61', '49', '39'];
+function stripTrunkZero(e164Digits: string): string {
+  for (const code of TRUNK_ZERO_CODES) {
+    if (e164Digits.startsWith(`${code}0`)) return code + e164Digits.slice(code.length + 1);
+  }
+  return e164Digits;
 }
 
 export function isValidE164(phone: string): boolean {

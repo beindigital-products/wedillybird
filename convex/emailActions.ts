@@ -6,6 +6,7 @@ import { internal } from './_generated/api';
 import type { Id } from './_generated/dataModel';
 import { action, internalAction } from './_generated/server';
 import {
+  renderGuestInvitation,
   renderGuestReminder,
   renderLinkCode,
   renderMagicLink,
@@ -103,6 +104,39 @@ export const sendOpsAlert = internalAction({
 /* -------------------------------------------------------------------------- */
 /*  Guest reminders                                                            */
 /* -------------------------------------------------------------------------- */
+
+export const sendGuestInvitation = internalAction({
+  args: {
+    guestId: v.id('guests'),
+    to: v.string(),
+    guestName: v.string(),
+    coupleNames: v.string(),
+    eventDate: v.string(),
+    personalMessage: v.optional(v.string()),
+    invitationUrl: v.string(),
+    locale: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const rendered = renderGuestInvitation({
+      guestName: args.guestName,
+      coupleNames: args.coupleNames,
+      eventDate: args.eventDate,
+      personalMessage: args.personalMessage,
+      invitationUrl: args.invitationUrl,
+      locale: args.locale,
+    });
+    const result = await dispatch(args.to, rendered);
+    if (result.ok) {
+      await ctx.runMutation(internal.guests.markInvitationSent, {
+        guestId: args.guestId,
+        channel: 'email' as const,
+      });
+    } else {
+      console.error(`[email] failed to send guest invitation to ${args.to}: ${result.error}`);
+    }
+    return result;
+  },
+});
 
 export const sendGuestReminder = internalAction({
   args: {

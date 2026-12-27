@@ -59,6 +59,9 @@ export async function addGuestAction(
     if (message.includes('INVITATION_LIMIT_REACHED')) {
       return { ok: false, error: 'INVITATION_LIMIT_REACHED' };
     }
+    if (message.includes('DUPLICATE_GUEST')) {
+      return { ok: false, error: 'DUPLICATE_GUEST' };
+    }
     return { ok: false, error: message };
   }
 

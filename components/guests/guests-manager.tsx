@@ -532,6 +532,10 @@ function AddGuestForm({
         setError(t('errors.limitReached'));
         return;
       }
+      if (result.error === 'DUPLICATE_GUEST') {
+        setError(t('errors.duplicate'));
+        return;
+      }
       setError(t('errors.submit'));
     });
   }

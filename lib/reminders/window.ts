@@ -10,12 +10,22 @@ export function reminderWindow(now: number, daysFromNow: number): { start: numbe
   return { start: center - MS_PER_DAY / 2, end: center + MS_PER_DAY / 2 };
 }
 
-export function formatEventDate(timestamp: number): string {
-  return new Date(timestamp).toLocaleDateString('fr-FR', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
+export function formatEventDate(timestamp: number, locale?: string, timeZone?: string): string {
+  const tag = locale === 'en' ? 'en-GB' : 'fr-FR';
+  try {
+    return new Date(timestamp).toLocaleDateString(tag, {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      ...(timeZone ? { timeZone } : {}),
+    });
+  } catch {
+    return new Date(timestamp).toLocaleDateString(tag, {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+  }
 }
 
 export function appOrigin(): string {

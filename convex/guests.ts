@@ -1,3 +1,4 @@
+import { normalizePhone } from './lib/phone';
 import { v } from 'convex/values';
 import { requireUserId } from './lib/identity';
 import {
@@ -26,6 +27,17 @@ async function assertEventOwnership(
   // Propriétaire OU collaborateur gestionnaire — dont le couple rattaché par
   // l'agence (rôle `couple`), qui peut ainsi gérer SA liste d'invités.
   return assertEventAccess(ctx, eventId, userId, { write: true });
+}
+
+/** Clés de dédoublonnage d'un invité : téléphone normalisé et email (insensible à la casse). */
+function dedupeKeys(g: { phone?: string; email?: string }): string[] {
+  const keys: string[] = [];
+  if (g.phone) {
+    const normalized = normalizePhone(g.phone) ?? g.phone.replace(/[^\d]/g, '');
+    if (normalized) keys.push(`p:${normalized}`);
+  }
+  if (g.email?.trim()) keys.push(`e:${g.email.trim().toLowerCase()}`);
+  return keys;
 }
 
 async function uniqueQrToken(ctx: MutationCtx): Promise<string> {
@@ -73,6 +85,8 @@ export const add = mutation({
     if (existing.length >= guestCapForEvent(event)) {
       throw new Error('INVITATION_LIMIT_REACHED');
     }
+    const known = new Set(existing.flatMap(dedupeKeys));
+    if (dedupeKeys(args).some((k) => known.has(k))) throw new Error('DUPLICATE_GUEST');
 
     const qrCodeToken = await uniqueQrToken(ctx);
     const now = Date.now();
@@ -136,13 +150,22 @@ export const addMany = mutation({
       .query('guests')
       .withIndex('by_event', (q) => q.eq('eventId', args.eventId))
       .collect();
-    if (existing.length + args.guests.length > guestCapForEvent(event)) {
+    // Doublons (téléphone ou email déjà présents, ou répétés dans le lot) :
+    // ignorés plutôt que créés deux fois — sinon l'invité recevrait deux envois.
+    const known = new Set(existing.flatMap(dedupeKeys));
+    const toInsert = args.guests.filter((g) => {
+      const keys = dedupeKeys(g);
+      if (keys.some((k) => known.has(k))) return false;
+      for (const k of keys) known.add(k);
+      return true;
+    });
+    if (existing.length + toInsert.length > guestCapForEvent(event)) {
       throw new Error('INVITATION_LIMIT_REACHED');
     }
 
     const now = Date.now();
     const issued = new Set<string>();
-    for (const g of args.guests) {
+    for (const g of toInsert) {
       // Les insertions du lot sont visibles de l'index dans la même mutation ;
       // le Set protège en plus contre un tirage identique dans le lot.
       let qrCodeToken = await uniqueQrToken(ctx);
@@ -167,7 +190,7 @@ export const addMany = mutation({
       });
     }
 
-    return { created: args.guests.length };
+    return { created: toInsert.length };
   },
 });
 
@@ -434,11 +457,12 @@ export const listToInvite = internalQuery({
       .withIndex('by_event', (q) => q.eq('eventId', eventId))
       .collect();
     return guests
-      .filter((g) => !g.invitationSentAt && g.phone)
+      .filter((g) => !g.invitationSentAt && (g.phone || g.email))
       .map((g) => ({
         _id: g._id,
         fullName: g.fullName,
-        phone: g.phone!,
+        phone: g.phone,
+        email: g.email,
         qrCodeToken: g.qrCodeToken,
       }));
   },

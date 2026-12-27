@@ -421,6 +421,8 @@ export default defineSchema({
      * sur la page d'invitation. Édité depuis l'espace couple/agence. Chaque
      * étape : heure (libre, ex « 15 h 00 ») + intitulé + note optionnelle.
      */
+    /** Date limite de réponse (fin de journée, ms UTC). Passée → le formulaire RSVP refuse. */
+    rsvpDeadline: v.optional(v.number()),
     ceremonySchedule: v.optional(
       v.array(
         v.object({

@@ -99,3 +99,16 @@ describe('maskPhone', () => {
     expect(maskPhone('+331')).toBe('+331');
   });
 });
+
+describe('normalizePhoneE164 – multi-pays', () => {
+  it('retire le 0 de ligne après +33 (0)', () => {
+    expect(normalizePhoneE164('+33 (0)6 12 34 56 78')).toBe('+33612345678');
+    expect(normalizePhoneE164('+44 (0)7700 900123')).toBe('+447700900123');
+  });
+  it('numéro national français sans 0', () => {
+    expect(normalizePhoneE164('612345678')).toBe('+33612345678');
+  });
+  it('numéro national US avec indicatif par défaut 1', () => {
+    expect(normalizePhoneE164('4155550123', '1')).toBe('+14155550123');
+  });
+});
