@@ -72,3 +72,13 @@ Toujours le même utilisateur GitHub, `doums85` (Mamadou Faye Seck), pour chaque
 - Après chaque commit, vérifier avec `git log -1 --format='%an <%ae>'`. Si l'auteur est autre, corriger avec `git commit --amend --reset-author` tant que le commit n'est pas poussé, sinon prévenir l'utilisateur.
 - La ligne `Co-Authored-By: Claude …` reste permise (c'est un trailer, pas l'auteur). L'auteur et le committer restent `doums85`.
 - Ne jamais créer de compte, d'utilisateur, de jeton ou de clé de déploiement GitHub ou Vercel. Si l'accès manque, le dire à l'utilisateur.
+
+## Compte GitHub — uniquement `doums85`
+
+Toujours le même utilisateur GitHub, `doums85` (Mamadou Faye Seck), pour chaque commit, chaque push et chaque pull request, y compris dans les sessions cloud de Claude. Vercel refuse les déploiements dont l'auteur n'a pas accès à l'équipe Vercel.
+
+- Ne jamais commiter ni pousser sous une autre identité (`claude`, `noreply@anthropic.com`, un utilisateur créé par l'environnement, un auteur par défaut ou inconnu).
+- Avant le premier commit d'une session, poser l'identité dans le dépôt : `git config user.name "Mamadou Faye Seck"` et `git config user.email "72397342+doums85@users.noreply.github.com"`.
+- Après chaque commit, vérifier avec `git log -1 --format='%an <%ae>'`. Si l'auteur est autre, corriger avec `git commit --amend --reset-author` tant que le commit n'est pas poussé, sinon prévenir l'utilisateur.
+- La ligne `Co-Authored-By: Claude …` reste permise (c'est un trailer, pas l'auteur). L'auteur et le committer restent `doums85`.
+- Ne jamais créer de compte, d'utilisateur, de jeton ou de clé de déploiement GitHub ou Vercel. Si l'accès manque, le dire à l'utilisateur.
