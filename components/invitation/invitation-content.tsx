@@ -1,12 +1,20 @@
+import { nowMs } from '@/lib/pro/format';
 import { getTranslations } from 'next-intl/server';
-import { Calendar, MapPin, Camera } from 'lucide-react';
+import { Calendar, MapPin, Camera, Megaphone } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import type { RsvpConfig } from '@/lib/rsvp/questions';
 import { WeddingCountdown } from './wedding-countdown';
 import { RsvpFormV4 } from './rsvp-form-v4';
+import { Guestbook } from './guestbook';
 import { GuestQr } from './guest-qr';
 import { InvitationPortrait } from './invitation-portrait';
 import { Reveal } from './reveal';
+import { AddToCalendar } from './add-to-calendar';
+import { InvitationExtras } from './invitation-extras';
+import { GuestSeatingCard } from './guest-seating';
+import type { GuestGuestbook } from '@/convex/lib/guestbook';
+import type { GuestSeating } from '@/convex/lib/guestSeating';
+import type { InvitationSections } from '@/convex/lib/invitationSections';
 import { LandingFooterRich } from '@/components/landing/footer-rich';
 import {
   resolveStationery,
@@ -25,6 +33,9 @@ interface InvitationContentProps {
    * il n'existe pas de galerie fictive et un lien mort casserait la démo.
    */
   demo?: boolean;
+  /** Table de l'invité (null : plan de table non partagé ou invité non confirmé). */
+  seating?: GuestSeating | null;
+  guestbook?: GuestGuestbook | null;
   guest: {
     fullName: string;
     plusOnesAllowed: number;
@@ -33,19 +44,32 @@ interface InvitationContentProps {
     dietaryRestrictions?: string;
     notes?: string;
     customAnswers?: Array<{ questionId: string; values: string[] }>;
+    momentRsvps?: Array<{ momentId: string; status: 'attending' | 'declined' | 'maybe' }>;
+    /** Moments auxquels il est convié (vide = une seule réponse). */
+    invitedMomentIds?: string[];
   };
   event: {
     coupleNames: { partnerA: string; partnerB: string };
     eventDate: number;
     timezone: string;
-    venue?: { name: string; address: string };
+    venue?: { name: string; address: string; lat?: number; lng?: number };
     rsvpConfig?: RsvpConfig | null;
+    /** Fin du jour limite de réponse (ms UTC, fuseau de l'événement). */
+    rsvpDeadline?: number;
+    /** Moments du mariage (2 ou plus) — l'invité répond pour chacun de ses moments. */
+    moments?: ReadonlyArray<{ id: string; label: string; startsAt?: number; place?: string }>;
     /** Photo du couple (URL CDN déjà résolue par `photoForClient`) — `null`/absente : monogramme. */
     invitationPhoto?: { url: string; width?: number; height?: number } | null;
     /** `false` : forfait Essentiel, sans galerie partagée — pas de lien galerie. */
     sharedGallery?: boolean;
     /** Papeterie du couple — ici, les initiales du cachet de cire. */
     invitationStationery?: StoredStationery | null;
+    /** Déroulé de la journée saisi par le couple. */
+    ceremonySchedule?: ReadonlyArray<{ time: string; title: string; note?: string }>;
+    /** Galerie photos du couple (URL CDN résolues). */
+    invitationGallery?: ReadonlyArray<{ url: string; width?: number; height?: number }>;
+    /** Rubriques optionnelles (histoire, tenue, cadeaux, FAQ…). */
+    invitationSections?: InvitationSections | null;
   };
 }
 
@@ -67,6 +91,8 @@ export async function InvitationContent({
   demo = false,
   guest,
   event,
+  seating,
+  guestbook,
 }: InvitationContentProps) {
   const t = await getTranslations('Invitation');
 
@@ -155,6 +181,24 @@ export async function InvitationContent({
           </header>
         </Reveal>
 
+        {event.invitationSections?.announcement?.text ? (
+          <Reveal>
+            <aside
+              role="note"
+              className="flex items-start gap-3 rounded-2xl border border-[color:var(--invitation-accent)] bg-white px-5 py-4 text-left"
+            >
+              <Megaphone
+                className="mt-0.5 h-4 w-4 flex-shrink-0 text-[color:var(--invitation-accent)]"
+                strokeWidth={1.75}
+                aria-hidden
+              />
+              <p className="text-sm leading-relaxed whitespace-pre-line text-[color:var(--color-ink-900)]">
+                {event.invitationSections.announcement.text}
+              </p>
+            </aside>
+          </Reveal>
+        ) : null}
+
         <Ornament />
 
         {/* Countdown live */}
@@ -194,14 +238,35 @@ export async function InvitationContent({
                 </div>
               </div>
             ) : null}
+            <AddToCalendar
+              token={token}
+              title={`${event.coupleNames.partnerA} & ${event.coupleNames.partnerB}`}
+              startMs={event.eventDate}
+              location={event.venue ? `${event.venue.name}, ${event.venue.address}` : undefined}
+              mapsUrl={mapsUrl(event.venue)}
+              labels={{
+                heading: t('calendarHeading'),
+                google: t('calendarGoogle'),
+                ics: t('calendarIcs'),
+                directions: t('directions'),
+              }}
+            />
           </section>
         </Reveal>
 
         <Ornament />
 
+        {/* Rubriques au choix du couple : programme, galerie, histoire, tenue,
+            hébergements, cadeaux, FAQ, contacts. */}
+        {await InvitationExtras({
+          sections: event.invitationSections,
+          schedule: event.ceremonySchedule,
+          gallery: event.invitationGallery,
+        })}
+
         {/* RSVP — pièce maîtresse */}
         <Reveal>
-          <section className="inv-suite-rsvp flex flex-col gap-6">
+          <section id="rsvp" className="inv-suite-rsvp flex flex-col gap-6">
             <header className="flex flex-col items-center gap-3 text-center">
               <span className={EYEBROW}>{t('yourReply')}</span>
               <p
@@ -215,12 +280,29 @@ export async function InvitationContent({
               >
                 {t('rsvpPrompt')}
               </p>
+              {event.rsvpDeadline ? (
+                <p
+                  data-testid="rsvp-deadline"
+                  className="text-sm text-[color:var(--color-ink-500)]"
+                >
+                  {t(event.rsvpDeadline < nowMs() ? 'rsvpClosed' : 'rsvpBefore', {
+                    date: new Intl.DateTimeFormat(locale, {
+                      dateStyle: 'long',
+                      timeZone: event.timezone,
+                    }).format(event.rsvpDeadline),
+                  })}
+                </p>
+              ) : null}
             </header>
             <RsvpFormV4
               token={token}
               plusOnesAllowed={guest.plusOnesAllowed}
               accentColor={accentColor}
               config={event.rsvpConfig}
+              moments={(event.moments ?? []).filter((m) =>
+                (guest.invitedMomentIds ?? []).includes(m.id),
+              )}
+              timezone={event.timezone}
               mode={demo ? 'demo' : 'live'}
               initial={{
                 rsvpStatus: guest.rsvpStatus,
@@ -228,10 +310,21 @@ export async function InvitationContent({
                 dietaryRestrictions: guest.dietaryRestrictions,
                 notes: guest.notes,
                 customAnswers: guest.customAnswers,
+                momentRsvps: guest.momentRsvps,
               }}
             />
           </section>
         </Reveal>
+
+        {/* Plan de table de l'invité — une fois la présence confirmée et le plan partagé. */}
+        {!demo || seating ? await GuestSeatingCard({ seating }) : null}
+
+        {/* Livre d'or — si le couple l'a activé. */}
+        {guestbook ? (
+          <Reveal>
+            <Guestbook token={token} guestbook={guestbook} demo={demo} />
+          </Reveal>
+        ) : null}
 
         {/* QR d'entrée — une fois la présence confirmée. Encode le token de
             l'invité : c'est ce que lit le scanner de check-in. Absent en démo
@@ -296,6 +389,16 @@ export async function InvitationContent({
       {showFooter ? <LandingFooterRich /> : null}
     </>
   );
+}
+
+/** Lien d'itinéraire : coordonnées si connues, sinon nom + adresse. */
+function mapsUrl(venue?: { name: string; address: string; lat?: number; lng?: number }) {
+  if (!venue) return undefined;
+  const query =
+    venue.lat !== undefined && venue.lng !== undefined
+      ? `${venue.lat},${venue.lng}`
+      : `${venue.name} ${venue.address}`;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 
 /** Filet fleuron gold entre deux sections (cf. DESIGN.md §8). */

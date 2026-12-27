@@ -99,6 +99,8 @@ export default async function PublicOrgInvitationPage({
           locale={locale}
           accentColor={accentColor}
           guest={guest}
+          seating={data.seating}
+          guestbook={data.guestbook}
           event={event}
         />
       </InvitationShell>

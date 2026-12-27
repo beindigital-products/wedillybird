@@ -2,17 +2,21 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ArrowLeft } from 'lucide-react';
 import { Link, redirect } from '@/i18n/navigation';
 import { getSession } from '@/lib/auth/session';
-import { getAuthedConvexClient } from '@/lib/auth/convex-server';
+import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { eventHasFeature } from '@/convex/lib/entitlements';
 import { AppShell } from '@/components/app/app-shell';
 import { coupleNavFor } from '@/lib/couple/nav';
 import { EventEditForm } from '@/components/events/event-edit-form';
 import { RsvpQuestionsEditor } from '@/components/events/rsvp-questions-editor';
+import { MomentsEditor } from '@/components/events/moments-editor';
+import { WeddingPageEditor } from '@/components/events/wedding-page-editor';
 import { FaceSearchPrivacySection } from '@/components/events/face-search-privacy-section';
 import { eventHasPremiumOnlyFeature, eventHasSignatureFeature } from '@/lib/payments/entitlements';
 import { utcMsToZonedLocal } from '@/lib/events/zoned-time';
 import { loadEventOrNotFound } from '@/lib/events/load-event';
 import { pageTitle } from '@/lib/seo/page-title';
+import { maxGalleryPhotos } from '@/convex/lib/invitationPlan';
+import { cdnUrl } from '@/convex/lib/invitationDesign';
 import { identityEditableUntil, identityLocked } from '@/convex/lib/publishLock';
 import { nowMs } from '@/lib/pro/format';
 
@@ -47,6 +51,22 @@ export default async function EditEventPage({
   // Propriétaire (couple solo ou agence) vs couple rattaché : ce dernier ne peut
   // éditer le questionnaire que si l'agence l'a autorisé (rsvpConfig.coupleCanEdit).
   const isOwner = event.ownerId === session!.userId;
+
+  const guests = (await convex.query(convexApi.listGuestsByEvent, { eventId })) as Array<{
+    rsvpStatus?: string;
+    tableId?: unknown;
+  }>;
+  const unplacedCount = guests.filter((g) => g.rsvpStatus === 'attending' && !g.tableId).length;
+  const guestbook = (await convex.query(convexApi.listGuestbook, { eventId })) as Array<{
+    _id: string;
+    authorName: string;
+    message: string;
+    status: 'pending' | 'approved';
+  }>;
+  const gallery = (event.invitationGallery ?? []).flatMap((p) => {
+    const url = cdnUrl(p.s3Key);
+    return url ? [{ s3Key: p.s3Key, url, width: p.width, height: p.height }] : [];
+  });
 
   const t = await getTranslations('CoupleSpace');
   const editableUntil = identityEditableUntil(event);
@@ -120,6 +140,16 @@ export default async function EditEventPage({
           }}
         />
 
+        <MomentsEditor
+          eventId={eventId}
+          timezone={event.timezone}
+          eventDate={event.eventDate}
+          initialMoments={event.moments}
+          unlocked={eventHasSignatureFeature(event)}
+          upgradeHref={`/events/${eventId}`}
+          canEdit={isOwner || (event.rsvpConfig?.coupleCanEdit ?? false)}
+        />
+
         <RsvpQuestionsEditor
           eventId={eventId}
           initialConfig={event.rsvpConfig}
@@ -127,6 +157,21 @@ export default async function EditEventPage({
           upgradeHref={`/events/${eventId}`}
           canEdit={isOwner || (event.rsvpConfig?.coupleCanEdit ?? false)}
           showDelegation={isOwner && !!event.organizationId}
+        />
+
+        <WeddingPageEditor
+          eventId={eventId}
+          initialSections={event.invitationSections ?? null}
+          initialGallery={gallery}
+          maxPhotos={maxGalleryPhotos(event)}
+          guestSeating={eventHasFeature(
+            { planTier: event.planTier, organizationId: event.organizationId },
+            'seatingPlan',
+          )}
+          unplacedCount={unplacedCount}
+          scheduleCount={event.ceremonySchedule?.length ?? 0}
+          upgradeHref={`/events/${eventId}`}
+          initialGuestbook={guestbook}
         />
 
         <FaceSearchPrivacySection

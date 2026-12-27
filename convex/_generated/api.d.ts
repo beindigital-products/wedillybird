@@ -20,6 +20,7 @@ import type * as coupleSpace from "../coupleSpace.js";
 import type * as crons from "../crons.js";
 import type * as emailActions from "../emailActions.js";
 import type * as events from "../events.js";
+import type * as guestbook from "../guestbook.js";
 import type * as guests from "../guests.js";
 import type * as health from "../health.js";
 import type * as http from "../http.js";
@@ -111,6 +112,7 @@ declare const fullApi: ApiFromModules<{
   crons: typeof crons;
   emailActions: typeof emailActions;
   events: typeof events;
+  guestbook: typeof guestbook;
   guests: typeof guests;
   health: typeof health;
   http: typeof http;

@@ -23,6 +23,13 @@ import {
 } from './lib/proOffer';
 import { isCompActive } from './lib/partnerInvite';
 import { assertInvitationDesignAllowed } from './lib/invitationDesign';
+import {
+  invitationGalleryValidator,
+  invitationSectionsValidator,
+  sanitizeGallery,
+  sanitizeSections,
+} from './lib/invitationSections';
+import { maxGalleryPhotos } from './lib/invitationPlan';
 import { assertEventAccess } from './lib/eventAuth';
 import { assertOrgWrite } from './lib/orgAuth';
 import { BUDGET_CURRENCY } from './lib/currency';
@@ -1439,5 +1446,52 @@ export const listMineAsCouple = query({
         venue: e.venue ?? null,
         status: e.status,
       }));
+  },
+});
+
+/**
+ * Galerie photos du couple sur la page d'invitation. Écriture réservée au
+ * propriétaire, au personnel d'agence et au couple rattaché (même garde que
+ * l'édition de l'event). Remplace la liste entière (ordre = ordre d'affichage) ;
+ * plafond selon la formule (`invitationPlan.ts`).
+ */
+export const setInvitationGallery = mutation({
+  args: { eventId: v.id('events'), photos: invitationGalleryValidator },
+  handler: async (ctx, args) => {
+    const requesterId = await requireUserId(ctx);
+    const event = await assertEventAccess(ctx, args.eventId, requesterId, { write: true });
+    const cleaned = sanitizeGallery(String(args.eventId), args.photos, maxGalleryPhotos(event));
+    await ctx.db.patch(args.eventId, {
+      invitationGallery: cleaned.length > 0 ? cleaned : undefined,
+      updatedAt: Date.now(),
+    });
+    return null;
+  },
+});
+
+/**
+ * Rubriques optionnelles de la page d'invitation (annonce, histoire, tenue,
+ * hébergements, cadeaux, FAQ, contacts, plan de table partagé) + ordre /
+ * masquage. Sanitize + bornes côté serveur. Un objet vide efface tout.
+ */
+export const setInvitationSections = mutation({
+  args: { eventId: v.id('events'), sections: invitationSectionsValidator },
+  handler: async (ctx, args) => {
+    const requesterId = await requireUserId(ctx);
+    await assertEventAccess(ctx, args.eventId, requesterId, { write: true });
+    await ctx.db.patch(args.eventId, {
+      invitationSections: sanitizeSections(args.sections),
+      updatedAt: Date.now(),
+    });
+    return null;
+  },
+});
+
+/** Garde d'accès (écriture sur l'event, sans gating de forfait) pour l'upload de la galerie. */
+export const assertCanEditEvent = internalQuery({
+  args: { eventId: v.id('events'), requesterId: v.id('users') },
+  handler: async (ctx, { eventId, requesterId }) => {
+    const event = await assertEventAccess(ctx, eventId, requesterId, { write: true });
+    return { eventId: event._id };
   },
 });

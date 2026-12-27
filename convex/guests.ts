@@ -24,6 +24,9 @@ import {
   sanitizeGuestMomentIds,
   statusForMoment,
 } from '../lib/rsvp/moments';
+import { buildGuestGuestbook } from './lib/guestbook';
+import { galleryForClient } from './lib/invitationSections';
+import { buildGuestSeating } from './lib/guestSeating';
 
 const QR_MAX_ATTEMPTS = 6;
 
@@ -308,9 +311,13 @@ export const getByToken = query({
     // l'invité ne voit pas la marque Wedillybird en pied de page.
     const org = event.organizationId ? await ctx.db.get(event.organizationId) : null;
     const hideBranding = whiteLabelApplied(org, Date.now());
+    const seating = await buildGuestSeating(ctx, event, guest);
+    const guestbook = await buildGuestGuestbook(ctx, event, guest);
 
     return {
       hideBranding,
+      seating,
+      guestbook,
       guest: {
         _id: guest._id,
         fullName: guest.fullName,
@@ -338,8 +345,11 @@ export const getByToken = query({
         invitationStationery: event.invitationStationery,
         invitationPhoto: photoForClient(event.invitationPhoto),
         ceremonySchedule: event.ceremonySchedule,
+        invitationGallery: galleryForClient(event.invitationGallery),
+        invitationSections: event.invitationSections,
         rsvpConfig: event.rsvpConfig,
         moments: hasMultipleMoments(event.moments) ? event.moments : undefined,
+        rsvpDeadline: event.rsvpDeadline,
         // Reco-faciale opt-in (Lane T3, F7) : la page galerie invité s'en sert
         // pour masquer le bouton « Find my photos » quand l'event n'a pas
         // activé la feature.
