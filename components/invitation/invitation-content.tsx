@@ -1,3 +1,4 @@
+import { nowMs } from '@/lib/pro/format';
 import { getTranslations } from 'next-intl/server';
 import { Calendar, MapPin, Camera, Megaphone } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
@@ -50,6 +51,8 @@ interface InvitationContentProps {
     timezone: string;
     venue?: { name: string; address: string; lat?: number; lng?: number };
     rsvpConfig?: RsvpConfig | null;
+    /** Fin du jour limite de réponse (ms UTC, fuseau de l'événement). */
+    rsvpDeadline?: number;
     /** Photo du couple (URL CDN déjà résolue par `photoForClient`) — `null`/absente : monogramme. */
     invitationPhoto?: { url: string; width?: number; height?: number } | null;
     /** `false` : forfait Essentiel, sans galerie partagée — pas de lien galerie. */
@@ -272,6 +275,19 @@ export async function InvitationContent({
               >
                 {t('rsvpPrompt')}
               </p>
+              {event.rsvpDeadline ? (
+                <p
+                  data-testid="rsvp-deadline"
+                  className="text-sm text-[color:var(--color-ink-500)]"
+                >
+                  {t(event.rsvpDeadline < nowMs() ? 'rsvpClosed' : 'rsvpBefore', {
+                    date: new Intl.DateTimeFormat(locale, {
+                      dateStyle: 'long',
+                      timeZone: event.timezone,
+                    }).format(event.rsvpDeadline),
+                  })}
+                </p>
+              ) : null}
             </header>
             <RsvpFormV4
               token={token}

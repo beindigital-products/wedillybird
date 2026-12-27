@@ -1485,7 +1485,9 @@
     "guestbookPending": "Thank you! Your message will appear once the couple has approved it.",
     "guestbookPublished": "Your message is published.",
     "guestbookEdit": "Edit my message",
-    "guestbookError": "Could not send, please retry."
+    "guestbookError": "Could not send, please retry.",
+    "rsvpBefore": "Please reply by {date}",
+    "rsvpClosed": "Replies closed on {date}."
   },
   "OrgPublic": {
     "poweredBy": "Powered by",

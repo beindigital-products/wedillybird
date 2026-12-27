@@ -140,3 +140,14 @@ describe('livre d’or', () => {
     ).rejects.toThrow('INVITATION_NOT_FOUND');
   });
 });
+
+describe('date limite de réponse sur la page invité', () => {
+  it('est exposée à l’invité quand le couple en a fixé une', async () => {
+    const deadline = Date.now() + 7 * 86_400_000;
+    await t.run(async (ctx) => {
+      await ctx.db.patch(eventId, { rsvpDeadline: deadline });
+    });
+    const data = await t.query(api.guests.getByToken, { token: A });
+    expect(data?.event.rsvpDeadline).toBe(deadline);
+  });
+});

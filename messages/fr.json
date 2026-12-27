@@ -1485,7 +1485,9 @@
     "guestbookPending": "Merci ! Votre message sera visible après validation par les mariés.",
     "guestbookPublished": "Votre message est publié.",
     "guestbookEdit": "Modifier mon message",
-    "guestbookError": "Envoi impossible, réessayez."
+    "guestbookError": "Envoi impossible, réessayez.",
+    "rsvpBefore": "Merci de répondre avant le {date}",
+    "rsvpClosed": "Les réponses sont closes depuis le {date}."
   },
   "OrgPublic": {
     "poweredBy": "Propulsé par",

@@ -334,6 +334,7 @@ export const getByToken = query({
         invitationGallery: galleryForClient(event.invitationGallery),
         invitationSections: event.invitationSections,
         rsvpConfig: event.rsvpConfig,
+        rsvpDeadline: event.rsvpDeadline,
         // Reco-faciale opt-in (Lane T3, F7) : la page galerie invité s'en sert
         // pour masquer le bouton « Find my photos » quand l'event n'a pas
         // activé la feature.
