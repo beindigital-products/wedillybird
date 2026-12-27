@@ -36,6 +36,15 @@ export const submit = mutation({
     if (event.status === 'cancelled' || event.status === 'archived') {
       throw new Error('EVENT_CLOSED');
     }
+    // Date limite : les réponses sont refusées une fois passée, sauf si l'invité
+    // a déjà répondu (il peut alors encore corriger sa réponse jusqu'au jour J).
+    if (
+      event.rsvpDeadline !== undefined &&
+      Date.now() > event.rsvpDeadline &&
+      guest.rsvpStatus === 'pending'
+    ) {
+      throw new Error('RSVP_DEADLINE_PASSED');
+    }
 
     const names = (args.plusOnesNames ?? [])
       .map((n) => n.trim())

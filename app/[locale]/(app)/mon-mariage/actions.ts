@@ -2,6 +2,7 @@
 
 import { getSession } from '@/lib/auth/session';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
+import { refundPlatformPayment } from '@/lib/payments/drivers/stripe';
 import type {
   CouplePaymentKind,
   CoupleRoomFloor,
@@ -59,6 +60,60 @@ async function run<T extends { ok: boolean }>(fn: (userId: string) => Promise<T>
     return await fn(session.userId);
   } catch (err) {
     return mapError(err);
+  }
+}
+
+/* ============================ Remboursement (CGU : 100 % sous 7 j si non envoyé) ============================ */
+
+type SelfRefundInfo =
+  | { ok: true; eligible: true; deadline: number; amountMinor: number; currency: string }
+  | { ok: true; eligible: false; reason: string }
+  | { ok: false; error: string };
+
+export async function mmSelfRefundInfoAction(eventId: string): Promise<SelfRefundInfo> {
+  const session = await getSession();
+  if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
+  try {
+    const info = await getAuthedConvexClient().query(convexApi.selfRefundInfo, { eventId });
+    return { ok: true, ...info };
+  } catch (err) {
+    return mapError(err);
+  }
+}
+
+/**
+ * Rembourse intégralement le forfait si la règle publiée est respectée
+ * (contrôlée côté Convex avant ET après l'appel Stripe), puis repasse
+ * l'événement en brouillon non payé.
+ */
+export async function mmRequestRefundAction(eventId: string): Promise<MmActionResult> {
+  const session = await getSession();
+  if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
+  try {
+    const convex = getAuthedConvexClient();
+    const prep = await convex.query(convexApi.prepareSelfRefund, { eventId });
+    let stripeRefundId: string | undefined;
+    if (prep.provider === 'stripe') {
+      const remaining = prep.amountMinor - prep.alreadyRefundedMinor;
+      if (remaining <= 0) return { ok: false, error: 'NOT_REFUNDABLE' };
+      const res = await refundPlatformPayment(prep.providerSessionId);
+      stripeRefundId = res.id;
+    }
+    const webhookSecret = process.env.CONVEX_WEBHOOK_SECRET;
+    if (!webhookSecret) return { ok: false, error: 'UNKNOWN' };
+    await convex.mutation(convexApi.completeSelfRefund, {
+      webhookSecret,
+      userId: session.userId,
+      eventId,
+      stripeRefundId,
+    });
+    return { ok: true };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : '';
+    const hit = ['WINDOW_EXPIRED', 'INVITATIONS_SENT', 'NOT_REFUNDABLE', 'NO_PAYMENT'].find((c) =>
+      message.includes(c),
+    );
+    return hit ? { ok: false, error: hit } : mapError(err);
   }
 }
 

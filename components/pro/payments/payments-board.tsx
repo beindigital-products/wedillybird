@@ -176,6 +176,7 @@ function FeeBreakdown({
   /** Titre custom ; `undefined` → titre par défaut ; `null` → pas de titre. */
   title?: string | null;
 }) {
+  const locale = useLocale();
   const t = useTranslations('Pro.payments');
   const f = computeFee(amountMinor, country);
   const a = approx ? '~ ' : '';
@@ -189,13 +190,13 @@ function FeeBreakdown({
       ) : null}
       <FeeRow
         label={t('feeBreakdown.couplePays')}
-        value={formatEurMinor(f.clientPaysMinor)}
+        value={formatEurMinor(f.clientPaysMinor, locale)}
         strong
       />
       <FeeRow
         op="−"
         label={t('feeBreakdown.stripeFees')}
-        value={`${a}${formatEurMinor(f.stripeFeeMinor)}`}
+        value={`${a}${formatEurMinor(f.stripeFeeMinor, locale)}`}
         sub
       />
       <div className="mt-1.5 flex items-center justify-between gap-3 border-t border-[color:var(--color-border)] pt-2.5 font-mono text-sm">
@@ -205,7 +206,7 @@ function FeeBreakdown({
         </span>
         <span className="font-semibold text-[color:var(--color-blush-300)] tabular-nums">
           {a}
-          {formatEurMinor(f.netReceivedMinor)}
+          {formatEurMinor(f.netReceivedMinor, locale)}
         </span>
       </div>
       <div className="mt-2 font-mono text-[10px] leading-relaxed text-[color:var(--color-muted-foreground)]">
@@ -292,6 +293,7 @@ function MoneyHero({
   nextDue: Milestone | null;
   account: Account;
 }) {
+  const locale = useLocale();
   const t = useTranslations('Pro.payments');
   const modeMeta = PAYMENT_MODE_META[account.mode];
   return (
@@ -313,7 +315,7 @@ function MoneyHero({
             className="font-mono font-medium text-[color:var(--color-foreground)] tabular-nums"
             style={{ fontSize: 'clamp(34px, 5vw, 46px)', lineHeight: 1, letterSpacing: '-0.02em' }}
           >
-            {formatEurMinor(collectedMinor)}
+            {formatEurMinor(collectedMinor, locale)}
           </span>
         </div>
         <div className="flex flex-col items-end gap-2">
@@ -333,18 +335,18 @@ function MoneyHero({
         <HeroTile
           Icon={Hourglass}
           label={t('moneyHero.upcoming')}
-          value={formatEurMinor(upcomingMinor)}
+          value={formatEurMinor(upcomingMinor, locale)}
         />
         <HeroTile
           Icon={CircleAlert}
           label={t('moneyHero.overdue')}
-          value={formatEurMinor(overdueMinor)}
+          value={formatEurMinor(overdueMinor, locale)}
           danger={overdueMinor > 0}
         />
         <HeroTile
           Icon={Calendar}
           label={t('moneyHero.nextDue')}
-          value={nextDue?.dueDate ? formatDateFr(nextDue.dueDate) : '—'}
+          value={nextDue?.dueDate ? formatDateFr(nextDue.dueDate, locale) : '—'}
           accent
         />
       </div>
@@ -416,6 +418,7 @@ function ConnectedFinancesSection({
   connected: boolean;
   canManage: boolean;
 }) {
+  const locale = useLocale();
   const t = useTranslations('Pro.payments');
   const financesErr = useFinancesErr();
   const refundErr = useRefundErr();
@@ -500,7 +503,7 @@ function ConnectedFinancesSection({
                 {t('finances.available')}
               </span>
               <span className="font-mono text-[19px] text-[color:var(--color-foreground)] tabular-nums">
-                {formatEurMinor(data.balance.availableMinor)}
+                {formatEurMinor(data.balance.availableMinor, locale)}
               </span>
             </div>
             <div className="flex flex-col gap-1.5 bg-[color:var(--color-surface)] px-4 py-3.5">
@@ -513,7 +516,7 @@ function ConnectedFinancesSection({
                 {t('finances.pending')}
               </span>
               <span className="font-mono text-[19px] text-[color:var(--color-foreground)] tabular-nums">
-                {formatEurMinor(data.balance.pendingMinor)}
+                {formatEurMinor(data.balance.pendingMinor, locale)}
               </span>
             </div>
           </div>
@@ -532,12 +535,12 @@ function ConnectedFinancesSection({
                       aria-hidden
                     />
                     {p.arrivalDate
-                      ? t('finances.payoutWithDate', { date: formatDateFr(p.arrivalDate) })
+                      ? t('finances.payoutWithDate', { date: formatDateFr(p.arrivalDate, locale) })
                       : t('finances.payout')}
                   </span>
                   <span className="flex items-center gap-2.5">
                     <span className="font-mono text-sm text-[color:var(--color-foreground)] tabular-nums">
-                      {formatEurMinor(p.amountMinor)}
+                      {formatEurMinor(p.amountMinor, locale)}
                     </span>
                     <span
                       className={cn(
@@ -573,13 +576,13 @@ function ConnectedFinancesSection({
                         {p.description ?? p.customerEmail ?? t('finances.chargeFallback')}
                       </span>
                       <span className="font-mono text-[11px] text-[color:var(--color-muted-foreground)]">
-                        {p.created ? formatDateFr(p.created) : ''}
+                        {p.created ? formatDateFr(p.created, locale) : ''}
                         {p.refunded ? ` · ${t('finances.refundedSuffix')}` : ''}
                       </span>
                     </div>
                     <div className="flex flex-shrink-0 items-center gap-2.5">
                       <span className="font-mono text-sm text-[color:var(--color-foreground)] tabular-nums">
-                        {formatEurMinor(p.amountMinor)}
+                        {formatEurMinor(p.amountMinor, locale)}
                       </span>
                       {p.receiptUrl ? (
                         <a
@@ -632,7 +635,7 @@ function ConnectedFinancesSection({
             <DialogDescription>
               {refundTarget
                 ? t('refundDialog.description', {
-                    amount: formatEurMinor(refundTarget.amountMinor),
+                    amount: formatEurMinor(refundTarget.amountMinor, locale),
                   })
                 : ''}
             </DialogDescription>
@@ -688,6 +691,7 @@ function DashboardScreen({
   onRow: (m: Milestone) => void;
   canManage: boolean;
 }) {
+  const locale = useLocale();
   const t = useTranslations('Pro.payments');
   const tc = useTranslations('Common');
   return (
@@ -766,16 +770,16 @@ function DashboardScreen({
                           {TX_TYPE_LABEL[milestoneTypeFor(m)]}
                         </td>
                         <td className="px-4 py-3 font-mono text-xs text-[color:var(--color-muted-foreground)]">
-                          {m.dueDate ? formatDateFr(m.dueDate) : '—'}
+                          {m.dueDate ? formatDateFr(m.dueDate, locale) : '—'}
                         </td>
                         <td className="px-4 py-3 text-right font-mono text-xs text-[color:var(--color-foreground)] tabular-nums">
-                          {formatEurMinor(m.amountMinor)}
+                          {formatEurMinor(m.amountMinor, locale)}
                         </td>
                         <td className="px-4 py-3 text-right font-mono text-xs text-[color:var(--color-muted-foreground)] tabular-nums">
-                          {formatEurMinor(f.stripeFeeMinor)}
+                          {formatEurMinor(f.stripeFeeMinor, locale)}
                         </td>
                         <td className="px-4 py-3 text-right font-mono text-xs text-[color:var(--color-blush-300)] tabular-nums">
-                          {m.paid ? formatEurMinor(f.netReceivedMinor) : '—'}
+                          {m.paid ? formatEurMinor(f.netReceivedMinor, locale) : '—'}
                         </td>
                         <td className="px-4 py-3">
                           <PayStatusPill status={m.status} />
@@ -1040,6 +1044,7 @@ function PlanScreen({
   onMarkPaid: (docId: string, index: number) => void;
   pending: boolean;
 }) {
+  const locale = useLocale();
   const t = useTranslations('Pro.payments');
   const [selected, setSelected] = useState(plans[0]?.docId ?? '');
   const [term, setTerm] = useState<TermType>('arrhes');
@@ -1065,7 +1070,7 @@ function PlanScreen({
             <SelectContent>
               {plans.map((p) => (
                 <SelectItem key={p.docId} value={p.docId}>
-                  {p.clientName} · {p.docNumber} — {formatEurMinor(p.totalMinor)}
+                  {p.clientName} · {p.docNumber} — {formatEurMinor(p.totalMinor, locale)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -1090,7 +1095,7 @@ function PlanScreen({
             className="font-mono text-[32px] font-medium text-[color:var(--color-foreground)] tabular-nums"
             style={{ lineHeight: 1 }}
           >
-            {formatEurMinor(plan.totalMinor)}
+            {formatEurMinor(plan.totalMinor, locale)}
           </span>
         </div>
         <span
@@ -1142,7 +1147,7 @@ function PlanScreen({
                     <Calendar className="h-3 w-3" strokeWidth={1.8} aria-hidden />
                     <span className="font-mono text-[color:var(--color-ink-700)]">
                       {m.dueDate
-                        ? t('plan.dueOn', { date: formatDateFr(m.dueDate) })
+                        ? t('plan.dueOn', { date: formatDateFr(m.dueDate, locale) })
                         : t('plan.noDate')}
                     </span>
                   </span>
@@ -1151,7 +1156,7 @@ function PlanScreen({
               </div>
               <div className="flex flex-col items-end gap-2">
                 <span className="font-mono text-[18px] font-medium whitespace-nowrap text-[color:var(--color-foreground)] tabular-nums">
-                  {formatEurMinor(m.amountMinor)}
+                  {formatEurMinor(m.amountMinor, locale)}
                 </span>
                 {!m.paid && canWrite ? (
                   <div className="flex flex-wrap items-center justify-end gap-1.5">
@@ -1459,6 +1464,7 @@ function TxDetailSheet({
   account: Account;
   onClose: () => void;
 }) {
+  const locale = useLocale();
   const t = useTranslations('Pro.payments');
   return (
     <div
@@ -1514,7 +1520,7 @@ function TxDetailSheet({
               <KvRow
                 Icon={Calendar}
                 label={t('txDetail.dueDate')}
-                value={tx.dueDate ? formatDateFr(tx.dueDate) : '—'}
+                value={tx.dueDate ? formatDateFr(tx.dueDate, locale) : '—'}
                 mono
               />
               <KvRow

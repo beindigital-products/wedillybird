@@ -49,6 +49,8 @@ interface InitialValues {
   invitationPhotoUrl: string;
   /** Déroulé de la journée affiché sur l'invitation. */
   ceremonySchedule: Array<{ time: string; title: string; note?: string }>;
+  /** Date limite de réponse « YYYY-MM-DD » (vide = aucune). */
+  rsvpDeadline: string;
 }
 
 const AUDIO_TYPES = ['audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/x-m4a', 'audio/aac'];
@@ -266,6 +268,7 @@ export function EventEditForm({
     }
     // Déroulé (non gaté) — toujours transmis (array vide = efface le programme).
     fd.set('ceremonySchedule', JSON.stringify(form.ceremonySchedule));
+    fd.set('rsvpDeadline', form.rsvpDeadline);
 
     startTransition(async () => {
       const result = await updateEventAction(eventId, fd);
@@ -352,6 +355,17 @@ export function EventEditForm({
           error={fieldErrors.eventDate}
           onChange={(v) => setForm({ ...form, eventDate: v })}
         />
+        <Field
+          label={t('editRsvpDeadlineLabel')}
+          id="rsvpDeadline"
+          type="date"
+          value={form.rsvpDeadline}
+          error={fieldErrors.rsvpDeadline}
+          onChange={(v) => setForm({ ...form, rsvpDeadline: v })}
+        />
+        <p className="-mt-2 text-xs text-[color:var(--color-ink-500)]">
+          {t('editRsvpDeadlineHint')}
+        </p>
         <div className="flex flex-col gap-2">
           <Label htmlFor="timezone">{t('editTimezoneLabel')}</Label>
           <Select

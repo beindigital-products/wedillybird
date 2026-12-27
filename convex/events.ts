@@ -109,6 +109,9 @@ export const update = mutation({
       }),
     ),
     clearInvitationPhoto: v.optional(v.boolean()),
+    /** Date limite de réponse (ms UTC). */
+    rsvpDeadline: v.optional(v.number()),
+    clearRsvpDeadline: v.optional(v.boolean()),
     /** Déroulé de la journée — array vide = efface le programme. */
     ceremonySchedule: v.optional(
       v.array(v.object({ time: v.string(), title: v.string(), note: v.optional(v.string()) })),
@@ -219,6 +222,15 @@ export const update = mutation({
         .filter((s) => s.title.length > 0 || s.time.length > 0)
         .slice(0, 20);
       patch.ceremonySchedule = cleaned.length > 0 ? cleaned : undefined;
+    }
+
+    if (args.clearRsvpDeadline) {
+      patch.rsvpDeadline = undefined;
+    } else if (args.rsvpDeadline !== undefined) {
+      if (!Number.isFinite(args.rsvpDeadline) || args.rsvpDeadline <= Date.now()) {
+        throw new Error('INVALID_RSVP_DEADLINE');
+      }
+      patch.rsvpDeadline = args.rsvpDeadline;
     }
 
     patch.updatedAt = Date.now();
@@ -1146,6 +1158,7 @@ export const _getForBroadcast = internalQuery({
     const ev = await ctx.db.get(eventId);
     if (!ev) return null;
     if (ev.ownerId !== requesterId) return null;
+    const owner = await ctx.db.get(ev.ownerId);
     return {
       _id: ev._id,
       title: ev.title,
@@ -1153,6 +1166,7 @@ export const _getForBroadcast = internalQuery({
       eventDate: ev.eventDate,
       timezone: ev.timezone,
       status: ev.status,
+      ownerLocale: owner?.locale,
       messagingConfig: ev.messagingConfig,
       guestCap: guestCapForEvent(ev),
       guestCount: await countEventGuests(ctx, ev._id),

@@ -30,6 +30,7 @@ export interface GuestItem {
   plusOnesNames?: string[];
   rsvpStatus: RsvpStatus;
   invitationSentAt?: number;
+  invitationFailedAt?: number;
   dietaryRestrictions?: string;
   notes?: string;
   customAnswers?: Array<{ questionId: string; values: string[] }>;
@@ -199,6 +200,11 @@ function GuestRow({
             <Badge variant={rsvpVariant(shown.rsvpStatus)}>{t(rsvpLabel(shown.rsvpStatus))}</Badge>
             {shown.plusOnesAllowed > 0 ? (
               <Badge variant="neutral">+{shown.plusOnesAllowed}</Badge>
+            ) : null}
+            {shown.invitationFailedAt && !shown.invitationSentAt ? (
+              <Badge variant="destructive" data-testid="invitation-failed-badge">
+                {t('invitationFailed')}
+              </Badge>
             ) : null}
           </div>
           <div className="flex flex-wrap gap-3 text-xs text-[color:var(--color-muted)]">
@@ -530,6 +536,10 @@ function AddGuestForm({
       }
       if (result.error === 'INVITATION_LIMIT_REACHED') {
         setError(t('errors.limitReached'));
+        return;
+      }
+      if (result.error === 'DUPLICATE_GUEST') {
+        setError(t('errors.duplicate'));
         return;
       }
       setError(t('errors.submit'));

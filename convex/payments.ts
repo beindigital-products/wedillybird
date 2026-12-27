@@ -1,6 +1,7 @@
 import { v } from 'convex/values';
 import { internalMutation, mutation, query } from './_generated/server';
 import { assertWebhookSecret } from './lib/webhookSecret';
+import { selfRefundVerdict } from './lib/refundPolicy';
 import { requireUserId } from './lib/identity';
 import { assertProviderAllowed } from './lib/mockPayments';
 import { internal } from './_generated/api';
@@ -855,5 +856,136 @@ export const overview = query({
         country: 'FR' as const,
       },
     };
+  },
+});
+
+/* -------------------------------------------------------------------------- */
+/*  Remboursement à l'initiative du couple (CGU : 100 % sous 7 j si non envoyé) */
+/* -------------------------------------------------------------------------- */
+
+async function loadSelfRefundContext(
+  ctx: import('./_generated/server').QueryCtx,
+  eventId: import('./_generated/dataModel').Id<'events'>,
+) {
+  const event = await ctx.db.get(eventId);
+  if (!event) throw new Error('EVENT_NOT_FOUND');
+  const payments = await ctx.db
+    .query('payments')
+    .withIndex('by_event', (q) => q.eq('eventId', eventId))
+    .collect();
+  // Dernier forfait payé (hors upsell post-événement).
+  const payment =
+    payments
+      .filter((p) => (p.kind ?? 'plan') === 'plan' && p.status === 'succeeded')
+      .sort((a, b) => b.createdAt - a.createdAt)[0] ?? null;
+  const guests = await ctx.db
+    .query('guests')
+    .withIndex('by_event', (q) => q.eq('eventId', eventId))
+    .collect();
+  const invitationsSent = guests.some((g) => g.invitationSentAt !== undefined);
+  const verdict = selfRefundVerdict({
+    payment,
+    paidAt: event.paidAt,
+    invitationsSent,
+    now: Date.now(),
+  });
+  return { event, payment, verdict };
+}
+
+/** Éligibilité affichée dans « Mon forfait ». Réservé au propriétaire de l'événement. */
+export const selfRefundInfo = query({
+  args: { eventId: v.id('events') },
+  handler: async (ctx, { eventId }) => {
+    const userId = await requireUserId(ctx);
+    const event = await ctx.db.get(eventId);
+    if (!event || event.ownerId !== userId) throw new Error('FORBIDDEN');
+    const { payment, verdict } = await loadSelfRefundContext(ctx, eventId);
+    if (!verdict.eligible) return { eligible: false as const, reason: verdict.reason };
+    return {
+      eligible: true as const,
+      deadline: verdict.deadline,
+      amountMinor: payment!.amountMinor,
+      currency: payment!.currency,
+    };
+  },
+});
+
+/**
+ * Données pour l'appel Stripe, après contrôle de la règle. Appelée par le
+ * server action du couple : refuse tout ce qui sort de la règle publiée.
+ */
+export const prepareSelfRefund = query({
+  args: { eventId: v.id('events') },
+  handler: async (ctx, { eventId }) => {
+    const userId = await requireUserId(ctx);
+    const event = await ctx.db.get(eventId);
+    if (!event || event.ownerId !== userId) throw new Error('FORBIDDEN');
+    const { payment, verdict } = await loadSelfRefundContext(ctx, eventId);
+    if (!verdict.eligible) throw new Error(verdict.reason);
+    return {
+      paymentId: payment!._id,
+      provider: payment!.provider,
+      providerSessionId: payment!.providerSessionId,
+      amountMinor: payment!.amountMinor,
+      alreadyRefundedMinor: payment!.refundedAmountMinor ?? 0,
+    };
+  },
+});
+
+/**
+ * Enregistre le remboursement total fait côté provider et remet l'événement à
+ * l'état « non payé » (brouillon). Gardée par le secret serveur : seul le
+ * server action, après l'appel Stripe réussi, peut la déclencher.
+ */
+export const completeSelfRefund = mutation({
+  args: {
+    webhookSecret: v.string(),
+    userId: v.id('users'),
+    eventId: v.id('events'),
+    stripeRefundId: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    assertWebhookSecret(args.webhookSecret);
+    const event = await ctx.db.get(args.eventId);
+    if (!event || event.ownerId !== args.userId) throw new Error('FORBIDDEN');
+    const { payment, verdict } = await loadSelfRefundContext(ctx, args.eventId);
+    if (!verdict.eligible || !payment)
+      throw new Error(verdict.eligible ? 'NO_PAYMENT' : verdict.reason);
+
+    const now = Date.now();
+    await ctx.db.patch(payment._id, {
+      status: 'refunded',
+      refundedAmountMinor: payment.amountMinor,
+      refundedAt: now,
+      stripeRefundId: args.stripeRefundId ?? payment.stripeRefundId,
+      updatedAt: now,
+    });
+    await ctx.db.patch(args.eventId, {
+      planTier: undefined,
+      pendingPlanTier: undefined,
+      paidAt: undefined,
+      galleryExpiresAt: undefined,
+      status: event.status === 'active' ? 'draft' : event.status,
+      updatedAt: now,
+    });
+    try {
+      await reverseReferralBySession(ctx, payment.providerSessionId);
+    } catch (err) {
+      console.error('[payments] reversal de commission impossible', err);
+    }
+    try {
+      await restoreCreditForRefundedSession(ctx, payment.providerSessionId);
+    } catch (err) {
+      console.error('[payments] restitution de crédit impossible', err);
+    }
+    await ctx.db.insert('adminAuditLog', {
+      adminId: args.userId,
+      action: 'refund_payment',
+      targetType: 'payment',
+      targetId: payment._id,
+      details: JSON.stringify({ selfService: true, amountMinor: payment.amountMinor }),
+      createdAt: now,
+    });
+    return { ok: true as const };
   },
 });

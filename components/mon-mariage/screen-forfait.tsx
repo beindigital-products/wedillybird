@@ -4,7 +4,7 @@
    Câblé Convex : forfait/usage/factures depuis le store ; achats via /api/checkout
    (même contrat que components/payments/upgrade-card et post-event-upsell-card). */
 
-import { useState, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Icon } from './icons';
 import { McBtn, Fleuron, Ornament, QuotaGauge } from './parts';
@@ -26,6 +26,10 @@ import { toIsoDate, toMajor } from '@/lib/mon-mariage/adapt';
 import { useMonMariage } from '@/stores/mon-mariage';
 import { useEffectiveCurrency } from '@/stores/currency-store';
 import { PLANS, formatAmount, getUpsellPrice } from '@/lib/payments/plans';
+import {
+  mmRequestRefundAction,
+  mmSelfRefundInfoAction,
+} from '@/app/[locale]/(app)/mon-mariage/actions';
 
 const KNOWN_ERRORS = new Set([
   'invalid_input',
@@ -181,6 +185,77 @@ function ForfaitChoix({ currentId }: { currentId: McPlanId | null }) {
 }
 
 /* ---------- (b) FORFAIT ACTIF ---------- */
+/** Remboursement à 100 % sous 7 jours tant qu'aucune invitation n'est envoyée (CGU). */
+function RefundCard() {
+  const t = useTranslations('MonMariage.forfait');
+  const locale = useLocale();
+  const event = useMonMariage((st) => st.event);
+  const refresh = useMonMariage((st) => st.refresh);
+  const [deadline, setDeadline] = useState<number | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+  const eventId = event?.id;
+
+  useEffect(() => {
+    if (!eventId) return;
+    let cancelled = false;
+    void mmSelfRefundInfoAction(eventId).then((res) => {
+      if (!cancelled && res.ok && res.eligible) setDeadline(res.deadline);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [eventId]);
+
+  if (!eventId || deadline === null) return null;
+
+  function request() {
+    setError(null);
+    startTransition(async () => {
+      const res = await mmRequestRefundAction(eventId as string);
+      if (res.ok) {
+        setDeadline(null);
+        await refresh();
+      } else {
+        setError(t('refundError'));
+        setConfirming(false);
+      }
+    });
+  }
+
+  return (
+    <section className="mc-card" data-testid="self-refund-card">
+      <div className="mc-sec-head">
+        <h2 className="mc-sec-title">{t('refundTitle')}</h2>
+      </div>
+      <p style={{ marginTop: 8 }}>
+        {t('refundBody', {
+          date: new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(new Date(deadline)),
+        })}
+      </p>
+      {error ? <p role="alert">{error}</p> : null}
+      <div style={{ marginTop: 10 }}>
+        {confirming ? (
+          <>
+            <p style={{ marginBottom: 8 }}>{t('refundConfirm')}</p>
+            <McBtn variant="outline" onClick={request} disabled={pending}>
+              {t('refundConfirmCta')}
+            </McBtn>{' '}
+            <McBtn variant="ghost" onClick={() => setConfirming(false)} disabled={pending}>
+              {t('refundCancel')}
+            </McBtn>
+          </>
+        ) : (
+          <McBtn variant="outline" onClick={() => setConfirming(true)}>
+            {t('refundCta')}
+          </McBtn>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function ForfaitActif({ active, usage }: { active: McActive; usage: McUsage }) {
   const t = useTranslations('MonMariage.forfait');
   const tRoot = useTranslations('MonMariage');
@@ -318,6 +393,8 @@ function ForfaitActif({ active, usage }: { active: McActive; usage: McUsage }) {
           {tUpgrade(`errors.${errorKey(error)}` as 'errors.unknown')}
         </p>
       ) : null}
+
+      <RefundCard />
 
       {/* factures */}
       <section className="mc-card">

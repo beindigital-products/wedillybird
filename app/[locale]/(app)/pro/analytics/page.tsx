@@ -14,9 +14,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('analyticsMetaTitle') };
 }
 
-const NF = new Intl.NumberFormat('fr-FR');
-const PCT = new Intl.NumberFormat('fr-FR', { style: 'percent', maximumFractionDigits: 0 });
-
 export default async function ProAnalyticsPage({
   params,
 }: {
@@ -24,6 +21,9 @@ export default async function ProAnalyticsPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const intlTag = locale === 'en' ? 'en-GB' : 'fr-FR';
+  const NF = new Intl.NumberFormat(intlTag);
+  const PCT = new Intl.NumberFormat(intlTag, { style: 'percent', maximumFractionDigits: 0 });
   const { org, user } = await requireProContext(locale);
   const t = await getTranslations('ProPages');
   // Palier EFFECTIF : un cadeau expiré ne doit pas laisser la fonctionnalité
@@ -114,7 +114,7 @@ export default async function ProAnalyticsPage({
           <Kpi
             Icon={Wallet}
             label={t('analyticsKpiPipelineBudget')}
-            value={formatEurMinor(a.clients.pipelineBudgetMinor)}
+            value={formatEurMinor(a.clients.pipelineBudgetMinor, locale)}
             note={t('analyticsKpiPipelineBudgetNote')}
           />
         </section>
@@ -157,11 +157,11 @@ export default async function ProAnalyticsPage({
             </h2>
             <div className="flex flex-col gap-1">
               <span className="font-mono text-3xl font-medium text-[color:var(--color-foreground)] tabular-nums">
-                {formatEurMinor(a.budget.paidMinor)}
+                {formatEurMinor(a.budget.paidMinor, locale)}
               </span>
               <span className="text-xs text-[color:var(--color-muted-foreground)]">
                 {t('analyticsPaidOfPlanned', {
-                  planned: formatEurMinor(a.budget.plannedMinor),
+                  planned: formatEurMinor(a.budget.plannedMinor, locale),
                 })}
               </span>
             </div>

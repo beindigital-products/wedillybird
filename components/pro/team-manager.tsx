@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   ShieldCheck,
   Crown,
@@ -161,6 +161,7 @@ export function TeamManager({
   seatLimit,
   initialMembers,
 }: Props) {
+  const locale = useLocale();
   const t = useTranslations('Pro.main');
   const tc = useTranslations('Common');
   const errLabel = makeErrLabel(t);
@@ -308,7 +309,7 @@ export function TeamManager({
                         {m.email ?? m.phone ?? t('team.invitationFallback')}
                       </span>
                       <span className="font-mono text-[10px] text-[color:var(--color-muted-foreground)]">
-                        {t('team.invitedOn', { date: formatDateFr(m.invitedAt) })}
+                        {t('team.invitedOn', { date: formatDateFr(m.invitedAt, locale) })}
                       </span>
                     </span>
                     <RolePill role={m.role} />

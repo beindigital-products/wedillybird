@@ -1,3 +1,5 @@
+import { normalizePhone } from './lib/phone';
+import { assertWebhookSecret } from './lib/webhookSecret';
 import { v } from 'convex/values';
 import { requireUserId } from './lib/identity';
 import {
@@ -26,6 +28,17 @@ async function assertEventOwnership(
   // Propriétaire OU collaborateur gestionnaire — dont le couple rattaché par
   // l'agence (rôle `couple`), qui peut ainsi gérer SA liste d'invités.
   return assertEventAccess(ctx, eventId, userId, { write: true });
+}
+
+/** Clés de dédoublonnage d'un invité : téléphone normalisé et email (insensible à la casse). */
+function dedupeKeys(g: { phone?: string; email?: string }): string[] {
+  const keys: string[] = [];
+  if (g.phone) {
+    const normalized = normalizePhone(g.phone) ?? g.phone.replace(/[^\d]/g, '');
+    if (normalized) keys.push(`p:${normalized}`);
+  }
+  if (g.email?.trim()) keys.push(`e:${g.email.trim().toLowerCase()}`);
+  return keys;
 }
 
 async function uniqueQrToken(ctx: MutationCtx): Promise<string> {
@@ -73,6 +86,8 @@ export const add = mutation({
     if (existing.length >= guestCapForEvent(event)) {
       throw new Error('INVITATION_LIMIT_REACHED');
     }
+    const known = new Set(existing.flatMap(dedupeKeys));
+    if (dedupeKeys(args).some((k) => known.has(k))) throw new Error('DUPLICATE_GUEST');
 
     const qrCodeToken = await uniqueQrToken(ctx);
     const now = Date.now();
@@ -80,7 +95,7 @@ export const add = mutation({
     const id = await ctx.db.insert('guests', {
       eventId: args.eventId,
       fullName,
-      ...(args.phone ? { phone: args.phone.trim() } : {}),
+      ...(args.phone ? { phone: normalizePhone(args.phone) ?? args.phone.trim() } : {}),
       ...(args.email ? { email: args.email.trim().toLowerCase() } : {}),
       ...(args.category ? { category: args.category.trim() } : {}),
       plusOnesAllowed: args.plusOnesAllowed,
@@ -136,13 +151,22 @@ export const addMany = mutation({
       .query('guests')
       .withIndex('by_event', (q) => q.eq('eventId', args.eventId))
       .collect();
-    if (existing.length + args.guests.length > guestCapForEvent(event)) {
+    // Doublons (téléphone ou email déjà présents, ou répétés dans le lot) :
+    // ignorés plutôt que créés deux fois — sinon l'invité recevrait deux envois.
+    const known = new Set(existing.flatMap(dedupeKeys));
+    const toInsert = args.guests.filter((g) => {
+      const keys = dedupeKeys(g);
+      if (keys.some((k) => known.has(k))) return false;
+      for (const k of keys) known.add(k);
+      return true;
+    });
+    if (existing.length + toInsert.length > guestCapForEvent(event)) {
       throw new Error('INVITATION_LIMIT_REACHED');
     }
 
     const now = Date.now();
     const issued = new Set<string>();
-    for (const g of args.guests) {
+    for (const g of toInsert) {
       // Les insertions du lot sont visibles de l'index dans la même mutation ;
       // le Set protège en plus contre un tirage identique dans le lot.
       let qrCodeToken = await uniqueQrToken(ctx);
@@ -155,7 +179,7 @@ export const addMany = mutation({
       await ctx.db.insert('guests', {
         eventId: args.eventId,
         fullName: g.fullName.trim(),
-        ...(g.phone ? { phone: g.phone.trim() } : {}),
+        ...(g.phone ? { phone: normalizePhone(g.phone) ?? g.phone.trim() } : {}),
         ...(g.email ? { email: g.email.trim().toLowerCase() } : {}),
         ...(g.category ? { category: g.category.trim() } : {}),
         plusOnesAllowed: g.plusOnesAllowed,
@@ -167,7 +191,7 @@ export const addMany = mutation({
       });
     }
 
-    return { created: args.guests.length };
+    return { created: toInsert.length };
   },
 });
 
@@ -246,6 +270,7 @@ export const listByEvent = query({
       plusOnesNames: g.plusOnesNames,
       rsvpStatus: g.rsvpStatus,
       invitationSentAt: g.invitationSentAt,
+      invitationFailedAt: g.invitationSentAt ? undefined : g.invitationFailedAt,
       dietaryRestrictions: g.dietaryRestrictions,
       notes: g.notes,
       customAnswers: g.customAnswers,
@@ -434,11 +459,12 @@ export const listToInvite = internalQuery({
       .withIndex('by_event', (q) => q.eq('eventId', eventId))
       .collect();
     return guests
-      .filter((g) => !g.invitationSentAt && g.phone)
+      .filter((g) => !g.invitationSentAt && ((g.phone && !g.optedOutAt) || g.email))
       .map((g) => ({
         _id: g._id,
         fullName: g.fullName,
-        phone: g.phone!,
+        phone: g.optedOutAt ? undefined : g.phone,
+        email: g.email,
         qrCodeToken: g.qrCodeToken,
       }));
   },
@@ -461,9 +487,27 @@ export const markInvitationSent = internalMutation({
     await ctx.db.patch(guestId, {
       invitationSentAt: now,
       invitationChannel: channel,
+      invitationFailedAt: undefined,
+      invitationFailure: undefined,
       updatedAt: now,
     });
     return { ok: true as const, alreadySent: false };
+  },
+});
+
+/** Garde la trace d'un échec d'envoi pour l'afficher au couple (« à renvoyer »). */
+export const markInvitationFailed = internalMutation({
+  args: { guestId: v.id('guests'), reason: v.string() },
+  handler: async (ctx, { guestId, reason }) => {
+    const guest = await ctx.db.get(guestId);
+    if (!guest || guest.invitationSentAt) return { ok: false as const };
+    const now = Date.now();
+    await ctx.db.patch(guestId, {
+      invitationFailedAt: now,
+      invitationFailure: reason.slice(0, 200),
+      updatedAt: now,
+    });
+    return { ok: true as const };
   },
 });
 
@@ -501,3 +545,25 @@ export type GuestListItem = {
   createdAt: number;
   updatedAt: number;
 };
+
+/**
+ * Désinscription d'un numéro (STOP reçu sur WhatsApp, ou refus Meta 131050) :
+ * tous les invités portant ce numéro cessent de recevoir invitations et rappels.
+ * Gardée par le secret serveur ; appelée par le webhook Meta.
+ */
+export const applyWhatsappOptOut = mutation({
+  args: { webhookSecret: v.string(), phone: v.string() },
+  handler: async (ctx, { webhookSecret, phone }) => {
+    assertWebhookSecret(webhookSecret);
+    const normalized = normalizePhone(phone) ?? phone;
+    const rows = await ctx.db
+      .query('guests')
+      .withIndex('by_phone', (q) => q.eq('phone', normalized))
+      .collect();
+    const now = Date.now();
+    for (const g of rows) {
+      if (!g.optedOutAt) await ctx.db.patch(g._id, { optedOutAt: now, updatedAt: now });
+    }
+    return { updated: rows.length };
+  },
+});
