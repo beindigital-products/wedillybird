@@ -117,6 +117,7 @@ export default async function InvitationPage({
           accentColor={accentColor}
           showFooter={!data.hideBranding}
           guest={guest}
+          seating={data.seating}
           event={event}
         />
       </InvitationShell>

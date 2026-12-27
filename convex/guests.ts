@@ -16,6 +16,7 @@ import { eventHasFeature } from './lib/entitlements';
 import { whiteLabelApplied } from './lib/proOffer';
 import { musicForClient, photoForClient } from './lib/invitationDesign';
 import { galleryForClient } from './lib/invitationSections';
+import { buildGuestSeating } from './lib/guestSeating';
 
 const QR_MAX_ATTEMPTS = 6;
 
@@ -273,9 +274,11 @@ export const getByToken = query({
     // l'invité ne voit pas la marque Wedillybird en pied de page.
     const org = event.organizationId ? await ctx.db.get(event.organizationId) : null;
     const hideBranding = whiteLabelApplied(org, Date.now());
+    const seating = await buildGuestSeating(ctx, event, guest);
 
     return {
       hideBranding,
+      seating,
       guest: {
         _id: guest._id,
         fullName: guest.fullName,

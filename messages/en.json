@@ -1447,6 +1447,28 @@
     "faqEyebrow": "Frequently asked questions",
     "contactsEyebrow": "Questions? Get in touch",
     "contactCall": "Call",
+    "seatingEyebrow": "Your table",
+    "seatingPendingTitle": "Your table is coming soon",
+    "seatingPendingHint": "The couple has not placed the guests yet. Come back to this page shortly before the wedding: your table will appear here.",
+    "seatingFor": "For {names}",
+    "seatingMemberPending": "table to come",
+    "seatingMapAria": "Room plan, your table: {table}",
+    "seatingMapHint": "Your table is highlighted on the plan.",
+    "seatingNeighbors": "At your table",
+    "roomEl": {
+      "dancefloor": "Dance floor",
+      "stage": "Stage",
+      "dj": "DJ",
+      "bar": "Bar",
+      "buffet": "Buffet",
+      "cake": "Cake",
+      "photobooth": "Photobooth",
+      "gifts": "Gifts",
+      "guestbook": "Guestbook",
+      "entrance": "Entrance",
+      "arch": "Arch",
+      "plant": "Plant"
+    },
     "actOne": "Act I",
     "passDate": "Date",
     "passGate": "Gate",
@@ -5395,8 +5417,7 @@
       "qrTitle": "Invitation QR code",
       "qrDesc": "Print it or display it on the big day.",
       "planTitle": "Planning",
-      "customize": "Customize",
-      "editContent": "Edit content"
+      "customize": "Customize"
     },
     "planning": {
       "eyebrow": "Planning",
@@ -6120,6 +6141,21 @@
     "count": "{n, plural, =0 {Empty} one {# item} other {# items}}",
     "filled": "Filled in",
     "empty": "Empty",
+    "announce": {
+      "title": "Announcement at the top",
+      "hint": "For last-minute news: weather, shuttle, schedule change. Guests see it as soon as the page opens.",
+      "placeholder": "Bring a light jacket, the ceremony is outdoors."
+    },
+    "seating": {
+      "title": "Seating plan",
+      "share": "Show each guest their table as soon as they confirm",
+      "neighbors": "Also show the first names of the other people at the table",
+      "hint": "The guest sees their table and the room plan. If they confirm before you have placed them, a message tells them to come back later.",
+      "locked": "The guest-facing seating plan is included from the Signature plan.",
+      "unplaced": "{n, plural, =0 {All confirmed guests are placed.} one {# confirmed guest has no table yet.} other {# confirmed guests have no table yet.}}",
+      "upgrade": "See plans"
+    },
+    "galleryLimit": "{n} photos maximum with your plan.",
     "sections": {
       "schedule": "Day schedule",
       "gallery": "Photo gallery",
@@ -6179,7 +6215,10 @@
       "name": "Full name",
       "role": "Role (witness, bride's mother…)",
       "phone": "Phone, e.g. +44 7700 900123"
-    }
+    },
+    "scheduleHint": "Edit the schedule in the \"Day schedule\" section of the form above. Music and the opening theme are chosen in the same Invitation section.",
+    "saved": "Saved",
+    "saveError": "Could not save, please retry."
   },
   "InvitationDesign": {
     "stationery": {

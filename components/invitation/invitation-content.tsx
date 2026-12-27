@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server';
-import { Calendar, MapPin, Camera } from 'lucide-react';
+import { Calendar, MapPin, Camera, Megaphone } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import type { RsvpConfig } from '@/lib/rsvp/questions';
 import { WeddingCountdown } from './wedding-countdown';
@@ -9,6 +9,8 @@ import { InvitationPortrait } from './invitation-portrait';
 import { Reveal } from './reveal';
 import { AddToCalendar } from './add-to-calendar';
 import { InvitationExtras } from './invitation-extras';
+import { GuestSeatingCard } from './guest-seating';
+import type { GuestSeating } from '@/convex/lib/guestSeating';
 import type { InvitationSections } from '@/convex/lib/invitationSections';
 import { LandingFooterRich } from '@/components/landing/footer-rich';
 import {
@@ -28,6 +30,8 @@ interface InvitationContentProps {
    * il n'existe pas de galerie fictive et un lien mort casserait la démo.
    */
   demo?: boolean;
+  /** Table de l'invité (null : plan de table non partagé ou invité non confirmé). */
+  seating?: GuestSeating | null;
   guest: {
     fullName: string;
     plusOnesAllowed: number;
@@ -76,6 +80,7 @@ export async function InvitationContent({
   demo = false,
   guest,
   event,
+  seating,
 }: InvitationContentProps) {
   const t = await getTranslations('Invitation');
 
@@ -163,6 +168,24 @@ export async function InvitationContent({
             </p>
           </header>
         </Reveal>
+
+        {event.invitationSections?.announcement?.text ? (
+          <Reveal>
+            <aside
+              role="note"
+              className="flex items-start gap-3 rounded-2xl border border-[color:var(--invitation-accent)] bg-white px-5 py-4 text-left"
+            >
+              <Megaphone
+                className="mt-0.5 h-4 w-4 flex-shrink-0 text-[color:var(--invitation-accent)]"
+                strokeWidth={1.75}
+                aria-hidden
+              />
+              <p className="text-sm leading-relaxed whitespace-pre-line text-[color:var(--color-ink-900)]">
+                {event.invitationSections.announcement.text}
+              </p>
+            </aside>
+          </Reveal>
+        ) : null}
 
         <Ornament />
 
@@ -262,6 +285,9 @@ export async function InvitationContent({
             />
           </section>
         </Reveal>
+
+        {/* Plan de table de l'invité — une fois la présence confirmée et le plan partagé. */}
+        {!demo || seating ? await GuestSeatingCard({ seating }) : null}
 
         {/* QR d'entrée — une fois la présence confirmée. Encode le token de
             l'invité : c'est ce que lit le scanner de check-in. Absent en démo

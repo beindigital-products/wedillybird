@@ -119,7 +119,7 @@ export const createInvitationGalleryUploadUrl = action({
   args: { eventId: v.id('events'), contentType: v.string() },
   handler: async (ctx, { eventId, contentType }): Promise<{ uploadUrl: string; s3Key: string }> => {
     const requesterId = await requireUserId(ctx);
-    await ctx.runQuery(internal.coupleSpace.assertOwnerOfEvent, { eventId, requesterId });
+    await ctx.runQuery(internal.events.assertCanEditEvent, { eventId, requesterId });
     const ext = ALLOWED_IMAGE_TYPES[contentType];
     if (!ext) throw new Error('INVALID_CONTENT_TYPE');
     const s3Key = `invitation/${eventId}/${randomUUID()}.${ext}`;

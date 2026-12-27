@@ -1369,7 +1369,7 @@
     "musicPlayAria": "Activer la musique",
     "musicUnmuteAria": "Réactiver le son",
     "musicMuteAria": "Couper le son",
-    "addressing": "Cher·chère {name}, nous serions heureux de votre présence.",
+    "addressing": "Bonjour {name}, nous serions heureux de votre présence.",
     "willYouAttend": "Serez-vous des nôtres ?",
     "status": {
       "attending": "Je confirme",
@@ -1447,6 +1447,28 @@
     "faqEyebrow": "Questions fréquentes",
     "contactsEyebrow": "Une question ? Contactez-nous",
     "contactCall": "Appeler",
+    "seatingEyebrow": "Votre table",
+    "seatingPendingTitle": "Votre table arrive bientôt",
+    "seatingPendingHint": "Les mariés n'ont pas encore placé les invités. Revenez sur cette page un peu avant le mariage : votre table s'affichera ici.",
+    "seatingFor": "Pour {names}",
+    "seatingMemberPending": "table à venir",
+    "seatingMapAria": "Plan de la salle, votre table : {table}",
+    "seatingMapHint": "Votre table est en couleur sur le plan.",
+    "seatingNeighbors": "À votre table",
+    "roomEl": {
+      "dancefloor": "Piste de danse",
+      "stage": "Scène",
+      "dj": "DJ",
+      "bar": "Bar",
+      "buffet": "Buffet",
+      "cake": "Pièce montée",
+      "photobooth": "Photobooth",
+      "gifts": "Cadeaux",
+      "guestbook": "Livre d'or",
+      "entrance": "Entrée",
+      "arch": "Arche",
+      "plant": "Plante"
+    },
     "actOne": "Acte I",
     "passDate": "Date",
     "passGate": "Porte",
@@ -5395,8 +5417,7 @@
       "qrTitle": "QR code de l’invitation",
       "qrDesc": "À imprimer ou afficher le jour J.",
       "planTitle": "Rétroplanning",
-      "customize": "Personnaliser",
-      "editContent": "Modifier le contenu"
+      "customize": "Personnaliser"
     },
     "planning": {
       "eyebrow": "Organisation",
@@ -6120,6 +6141,21 @@
     "count": "{n, plural, =0 {Vide} one {# élément} other {# éléments}}",
     "filled": "Renseignée",
     "empty": "Vide",
+    "announce": {
+      "title": "Annonce en haut de page",
+      "hint": "Pour une info de dernière minute : météo, navette, changement d'horaire. Les invités la voient dès l'ouverture de la page.",
+      "placeholder": "Pensez à un petit gilet, la cérémonie a lieu en extérieur."
+    },
+    "seating": {
+      "title": "Plan de table",
+      "share": "Montrer à chaque invité sa table dès qu'il confirme",
+      "neighbors": "Montrer aussi les prénoms des autres convives de la table",
+      "hint": "L'invité voit sa table et le plan de la salle. S'il confirme avant que vous l'ayez placé, un message lui dit de revenir plus tard.",
+      "locked": "Le plan de table visible par les invités est inclus dès la formule Signature.",
+      "unplaced": "{n, plural, =0 {Tous les invités confirmés sont placés.} one {# invité confirmé n'a pas encore de table.} other {# invités confirmés n'ont pas encore de table.}}",
+      "upgrade": "Voir les formules"
+    },
+    "galleryLimit": "{n} photos maximum avec votre formule.",
     "sections": {
       "schedule": "Programme de la journée",
       "gallery": "Galerie photos",
@@ -6179,7 +6215,10 @@
       "name": "Prénom et nom",
       "role": "Rôle (témoin, maman de la mariée…)",
       "phone": "Téléphone, ex. +33 6 12 34 56 78"
-    }
+    },
+    "scheduleHint": "Le programme se modifie dans la section « Programme de la journée » du formulaire ci-dessus. La musique et le thème d'ouverture se choisissent dans la même section Invitation.",
+    "saved": "Enregistré",
+    "saveError": "Enregistrement impossible, réessayez."
   },
   "InvitationDesign": {
     "stationery": {

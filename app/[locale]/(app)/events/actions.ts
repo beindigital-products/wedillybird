@@ -15,6 +15,7 @@ import { publishBlockReason } from '@/lib/analytics/publish-block-reason';
 import { isCinematicId } from '@/components/invitation/cinematics/registry';
 import { isMusicTrackId } from '@/lib/invitation/music';
 import { sanitizeRsvpConfig, type RsvpConfig } from '@/lib/rsvp/questions';
+import type { InvitationSections } from '@/convex/lib/invitationSections';
 
 type CreateEventResult =
   | { ok: true; slug: string }
@@ -412,6 +413,61 @@ export async function createEventInvitationPhotoUploadUrlAction(
       contentType,
     });
     return { ok: true, ...res };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : 'UNKNOWN' };
+  }
+}
+
+/** Presigned PUT S3 pour une photo de la galerie du couple (page d'invitation). */
+export async function createEventGalleryUploadUrlAction(
+  eventId: string,
+  contentType: string,
+): Promise<{ ok: true; uploadUrl: string; s3Key: string } | { ok: false; error: string }> {
+  const session = await getSession();
+  if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
+  try {
+    const convex = getAuthedConvexClient();
+    const res = await convex.action(convexApi.createInvitationGalleryUploadUrl, {
+      eventId,
+      contentType,
+    });
+    return { ok: true, ...res };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : 'UNKNOWN' };
+  }
+}
+
+type WeddingPageResult = { ok: true } | { ok: false; error: string };
+
+/** Enregistre la galerie photos du couple (liste complète, ordonnée). */
+export async function setInvitationGalleryAction(
+  eventId: string,
+  photos: Array<{ s3Key: string; width?: number; height?: number }>,
+): Promise<WeddingPageResult> {
+  const session = await getSession();
+  if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
+  try {
+    const convex = getAuthedConvexClient();
+    await convex.mutation(convexApi.setInvitationGallery, { eventId, photos });
+    revalidatePath(`/fr/events/${eventId}/edit`);
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : 'UNKNOWN' };
+  }
+}
+
+/** Enregistre les rubriques de la page d'invitation (histoire, tenue, cadeaux, FAQ…). */
+export async function setInvitationSectionsAction(
+  eventId: string,
+  sections: InvitationSections,
+): Promise<WeddingPageResult> {
+  const session = await getSession();
+  if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
+  try {
+    const convex = getAuthedConvexClient();
+    await convex.mutation(convexApi.setInvitationSections, { eventId, sections });
+    revalidatePath(`/fr/events/${eventId}/edit`);
+    return { ok: true };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : 'UNKNOWN' };
   }

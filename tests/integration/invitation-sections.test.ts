@@ -28,15 +28,15 @@ const stored = async () => t.run(async (ctx) => ctx.db.get(eventId));
 describe('coupleSpace.setInvitationSections', () => {
   it('refuse un tiers et un anonyme', async () => {
     await expect(
-      asOther().mutation(api.coupleSpace.setInvitationSections, { eventId, sections: {} }),
+      asOther().mutation(api.events.setInvitationSections, { eventId, sections: {} }),
     ).rejects.toThrow('FORBIDDEN');
     await expect(
-      t.mutation(api.coupleSpace.setInvitationSections, { eventId, sections: {} }),
+      t.mutation(api.events.setInvitationSections, { eventId, sections: {} }),
     ).rejects.toThrow('UNAUTHENTICATED');
   });
 
   it('nettoie la saisie : liens http(s) seuls, couleurs hex, téléphones valides, vides retirés', async () => {
-    await asOwner().mutation(api.coupleSpace.setInvitationSections, {
+    await asOwner().mutation(api.events.setInvitationSections, {
       eventId,
       sections: {
         order: ['faq', 'story', 'bogus', 'faq'],
@@ -75,12 +75,12 @@ describe('coupleSpace.setInvitationSections', () => {
   });
 
   it('un objet vide efface les rubriques', async () => {
-    await asOwner().mutation(api.coupleSpace.setInvitationSections, {
+    await asOwner().mutation(api.events.setInvitationSections, {
       eventId,
       sections: { story: { text: 'x' } },
     });
     expect((await stored())?.invitationSections).toBeDefined();
-    await asOwner().mutation(api.coupleSpace.setInvitationSections, { eventId, sections: {} });
+    await asOwner().mutation(api.events.setInvitationSections, { eventId, sections: {} });
     expect((await stored())?.invitationSections).toBeUndefined();
   });
 });
@@ -88,19 +88,19 @@ describe('coupleSpace.setInvitationSections', () => {
 describe('coupleSpace.setInvitationGallery', () => {
   it('refuse un tiers', async () => {
     await expect(
-      asOther().mutation(api.coupleSpace.setInvitationGallery, { eventId, photos: [] }),
+      asOther().mutation(api.events.setInvitationGallery, { eventId, photos: [] }),
     ).rejects.toThrow('FORBIDDEN');
   });
 
   it('refuse une clé hors du préfixe de l’event ou avec `..`', async () => {
     await expect(
-      asOwner().mutation(api.coupleSpace.setInvitationGallery, {
+      asOwner().mutation(api.events.setInvitationGallery, {
         eventId,
         photos: [{ s3Key: 'invitation/autre-event/a.webp' }],
       }),
     ).rejects.toThrow('INVALID_PHOTO_KEY');
     await expect(
-      asOwner().mutation(api.coupleSpace.setInvitationGallery, {
+      asOwner().mutation(api.events.setInvitationGallery, {
         eventId,
         photos: [{ s3Key: `invitation/${eventId}/../x.webp` }],
       }),
@@ -108,15 +108,29 @@ describe('coupleSpace.setInvitationGallery', () => {
   });
 
   it('dédoublonne, borne à 12 et conserve l’ordre', async () => {
+    await t.run(async (ctx) => ctx.db.patch(eventId, { planTier: 'signature' }));
     const photos = Array.from({ length: 15 }, (_, i) => ({
       s3Key: `invitation/${eventId}/${i}.webp`,
     }));
-    await asOwner().mutation(api.coupleSpace.setInvitationGallery, {
+    await asOwner().mutation(api.events.setInvitationGallery, {
       eventId,
       photos: [photos[0]!, ...photos],
     });
     const g = (await stored())?.invitationGallery ?? [];
     expect(g).toHaveLength(12);
     expect(g.map((p) => p.s3Key)).toEqual(photos.slice(0, 12).map((p) => p.s3Key));
+  });
+
+  it('limite à 6 photos en Essentiel (ou avant paiement), 12 dès Signature', async () => {
+    const photos = Array.from({ length: 12 }, (_, i) => ({
+      s3Key: `invitation/${eventId}/${i}.webp`,
+    }));
+    await t.run(async (ctx) => ctx.db.patch(eventId, { planTier: 'essential' }));
+    await asOwner().mutation(api.events.setInvitationGallery, { eventId, photos });
+    expect((await stored())?.invitationGallery).toHaveLength(6);
+
+    await t.run(async (ctx) => ctx.db.patch(eventId, { planTier: 'signature' }));
+    await asOwner().mutation(api.events.setInvitationGallery, { eventId, photos });
+    expect((await stored())?.invitationGallery).toHaveLength(12);
   });
 });

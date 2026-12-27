@@ -21,6 +21,7 @@ export const SECTION_IDS = [
 ] as const;
 export type SectionId = (typeof SECTION_IDS)[number];
 
+/** Plafond absolu ; la limite par formule vit dans `invitationPlan.ts`. */
 export const MAX_GALLERY_PHOTOS = 12;
 export const MAX_LODGINGS = 8;
 export const MAX_FAQ = 12;
@@ -32,6 +33,10 @@ export const invitationSectionsValidator = v.object({
   order: v.optional(v.array(v.string())),
   /** Rubriques masquées par le couple (le contenu est conservé). */
   hidden: v.optional(v.array(v.string())),
+  /** Annonce de dernière minute (météo, navette, changement d'horaire…), en tête de page. */
+  announcement: v.optional(v.object({ text: v.string() })),
+  /** Plan de table partagé aux invités après leur confirmation. */
+  seating: v.optional(v.object({ shared: v.boolean(), showNeighbors: v.optional(v.boolean()) })),
   story: v.optional(v.object({ title: v.optional(v.string()), text: v.string() })),
   attire: v.optional(
     v.object({ text: v.optional(v.string()), colors: v.optional(v.array(v.string())) }),
@@ -104,6 +109,16 @@ export function sanitizeSections(input: InvitationSections): InvitationSections 
   const hidden = uniqueIds(input.hidden);
   if (hidden && hidden.length > 0) out.hidden = hidden;
 
+  const announcement = clip(input.announcement?.text, 400);
+  if (announcement) out.announcement = { text: announcement };
+
+  if (input.seating?.shared) {
+    out.seating = {
+      shared: true,
+      showNeighbors: input.seating.showNeighbors === true ? true : undefined,
+    };
+  }
+
   const storyText = clip(input.story?.text, 2000);
   if (storyText) out.story = { title: clip(input.story?.title, 80), text: storyText };
 
@@ -158,6 +173,7 @@ export function isValidGalleryKey(eventId: string, s3Key: string): boolean {
 export function sanitizeGallery(
   eventId: string,
   photos: StoredGalleryPhoto[],
+  max: number = MAX_GALLERY_PHOTOS,
 ): StoredGalleryPhoto[] {
   const seen = new Set<string>();
   const out: StoredGalleryPhoto[] = [];
@@ -167,7 +183,7 @@ export function sanitizeGallery(
     seen.add(p.s3Key);
     out.push({ s3Key: p.s3Key, width: p.width, height: p.height });
   }
-  return out.slice(0, MAX_GALLERY_PHOTOS);
+  return out.slice(0, Math.min(max, MAX_GALLERY_PHOTOS));
 }
 
 export function galleryForClient(
