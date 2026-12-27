@@ -3,11 +3,31 @@
  * Meta (`messages` entrants et statuts d'échec). Pur, testé.
  */
 
-const STOP_WORDS =
-  /^\s*(stop|stop all|unsubscribe|cancel|end|quit|arr[eê]t|arr[eê]ter|d[eé]sinscri(?:re|ption|s-moi)|ne plus recevoir)\s*[.!]?\s*$/i;
+const STOP_WORDS = new Set([
+  'stop',
+  'stop all',
+  'unsubscribe',
+  'cancel',
+  'end',
+  'quit',
+  'arret',
+  'arreter',
+  'desinscrire',
+  'desinscription',
+  'desinscris-moi',
+  'ne plus recevoir',
+]);
 
 export function isOptOutMessage(text: string | null | undefined): boolean {
-  return typeof text === 'string' && STOP_WORDS.test(text);
+  if (typeof text !== 'string' || text.length > 40) return false;
+  const normalized = text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/[.!]+$/, '')
+    .trim();
+  return STOP_WORDS.has(normalized);
 }
 
 /** 131050 : « user stopped marketing messages » — Meta nous dit que l'utilisateur s'est désabonné. */
