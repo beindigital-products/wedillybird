@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { TEST_USERS } from '../../lib/dev/test-users';
 import { callConvex, signInByEmail, useMemBackend } from './utils/mem-backend';
 
@@ -6,6 +6,14 @@ import { callConvex, signInByEmail, useMemBackend } from './utils/mem-backend';
  * Page de mariage côté invité : programme, galerie, rubriques, annonce, et
  * « Votre table » une fois la présence confirmée. Backend Convex en mémoire.
  */
+/** Passe l'ouverture animée si elle est encore à l'écran (elle peut se terminer seule). */
+async function skipCinematic(page: Page) {
+  await page
+    .getByRole('button', { name: 'Passer la cinématique' })
+    .click({ timeout: 4000 })
+    .catch(() => undefined);
+}
+
 interface Seeded {
   ownerPhone: string;
   guestId: string;
@@ -86,7 +94,7 @@ test.describe('Page de mariage — invité', () => {
 
     // Avant confirmation : ni table, ni bloc « Votre table ».
     await page.goto(`/fr/i/${token}`);
-    await page.getByRole('button', { name: 'Passer la cinématique' }).click();
+    await skipCinematic(page);
     await expect(page.getByText('Pensez à un petit gilet')).toBeVisible();
     await expect(page.getByText('Cérémonie', { exact: true })).toBeVisible();
     await expect(page.getByText('Y a-t-il un parking ?')).toBeVisible();
@@ -99,7 +107,7 @@ test.describe('Page de mariage — invité', () => {
       plusOnesNames: [],
     });
     await page.goto(`/fr/i/${token}`);
-    await page.getByRole('button', { name: 'Passer la cinématique' }).click();
+    await skipCinematic(page);
     await expect(page.getByTestId('guest-seating')).toContainText('Votre table arrive bientôt');
 
     // Le couple place l'invité : la table s'affiche.
@@ -123,7 +131,7 @@ test.describe('Page de mariage — invité', () => {
       ownerId,
     );
     await page.goto(`/fr/i/${token}`);
-    await page.getByRole('button', { name: 'Passer la cinématique' }).click();
+    await skipCinematic(page);
     await expect(page.getByTestId('guest-seating')).toContainText('Table des Pivoines');
     if (process.env.SHOTS) {
       await page.getByRole('button', { name: 'Continuer sans accepter' }).click();
@@ -195,7 +203,7 @@ test.describe('Page de mariage — invité', () => {
       ownerId,
     );
     await page.goto(`/fr/i/${token}`);
-    await page.getByRole('button', { name: 'Passer la cinématique' }).click();
+    await skipCinematic(page);
     const card = page.getByTestId('guest-seating');
     await expect(card).toContainText('Table 2');
     await expect(card.getByRole('img', { name: /Plan de la salle/ })).toBeVisible();
@@ -222,7 +230,7 @@ test.describe('Page de mariage — invité', () => {
     await expect(editor.getByRole('status')).toContainText('Enregistré');
 
     await page.goto(`/fr/i/${token}`);
-    await page.getByRole('button', { name: 'Passer la cinématique' }).click();
+    await skipCinematic(page);
     await expect(page.getByText('Navette à 14 h devant la mairie.')).toBeVisible();
   });
 });
