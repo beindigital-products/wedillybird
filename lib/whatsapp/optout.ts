@@ -11,9 +11,9 @@ export function isOptOutMessage(text: string | null | undefined): boolean {
 }
 
 /** 131050 : « user stopped marketing messages » — Meta nous dit que l'utilisateur s'est désabonné. */
-export const META_OPT_OUT_ERROR_CODES: readonly number[] = [131050];
+const META_OPT_OUT_ERROR_CODES: readonly number[] = [131050];
 
-export type WhatsappOptOut = { phone: string };
+type WhatsappOptOut = { phone: string };
 
 type InboundMessage = { from?: string; type?: string; text?: { body?: string } };
 type StatusItem = { recipient_id?: string; errors?: Array<{ code?: number }> };
