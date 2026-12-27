@@ -1474,7 +1474,15 @@
     "passGate": "Porte",
     "passSeat": "Place",
     "previewTitle": "{partnerA} & {partnerB} vous invitent",
-    "previewDescription": "Ouvrez votre invitation personnelle pour découvrir les détails et répondre."
+    "previewDescription": "Ouvrez votre invitation personnelle pour découvrir les détails et répondre.",
+    "guestbookEyebrow": "Livre d'or",
+    "guestbookTitle": "Laissez un mot aux mariés",
+    "guestbookPlaceholder": "Un souvenir, un vœu, un petit mot…",
+    "guestbookSend": "Envoyer mon message",
+    "guestbookPending": "Merci ! Votre message sera visible après validation par les mariés.",
+    "guestbookPublished": "Votre message est publié.",
+    "guestbookEdit": "Modifier mon message",
+    "guestbookError": "Envoi impossible, réessayez."
   },
   "OrgPublic": {
     "poweredBy": "Propulsé par",
@@ -6218,7 +6226,17 @@
     },
     "scheduleHint": "Le programme se modifie dans la section « Programme de la journée » du formulaire ci-dessus. La musique et le thème d'ouverture se choisissent dans la même section Invitation.",
     "saved": "Enregistré",
-    "saveError": "Enregistrement impossible, réessayez."
+    "saveError": "Enregistrement impossible, réessayez.",
+    "guestbook": {
+      "title": "Livre d'or",
+      "enable": "Permettre aux invités de laisser un message",
+      "hint": "Les messages ne sont publiés qu'après votre validation. Chaque invité peut déposer un message.",
+      "empty": "Aucun message pour l'instant.",
+      "pending": "En attente",
+      "approve": "Publier",
+      "delete": "Supprimer",
+      "error": "Action impossible, réessayez."
+    }
   },
   "InvitationDesign": {
     "stationery": {

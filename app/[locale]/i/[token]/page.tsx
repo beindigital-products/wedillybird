@@ -118,6 +118,7 @@ export default async function InvitationPage({
           showFooter={!data.hideBranding}
           guest={guest}
           seating={data.seating}
+          guestbook={data.guestbook}
           event={event}
         />
       </InvitationShell>

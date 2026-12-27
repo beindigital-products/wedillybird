@@ -1474,7 +1474,15 @@
     "passGate": "Gate",
     "passSeat": "Seat",
     "previewTitle": "{partnerA} & {partnerB} are inviting you",
-    "previewDescription": "Open your personal invitation to see the details and reply."
+    "previewDescription": "Open your personal invitation to see the details and reply.",
+    "guestbookEyebrow": "Guest book",
+    "guestbookTitle": "Leave a note for the couple",
+    "guestbookPlaceholder": "A memory, a wish, a few kind words…",
+    "guestbookSend": "Send my message",
+    "guestbookPending": "Thank you! Your message will appear once the couple has approved it.",
+    "guestbookPublished": "Your message is published.",
+    "guestbookEdit": "Edit my message",
+    "guestbookError": "Could not send, please retry."
   },
   "OrgPublic": {
     "poweredBy": "Powered by",
@@ -6218,7 +6226,17 @@
     },
     "scheduleHint": "Edit the schedule in the \"Day schedule\" section of the form above. Music and the opening theme are chosen in the same Invitation section.",
     "saved": "Saved",
-    "saveError": "Could not save, please retry."
+    "saveError": "Could not save, please retry.",
+    "guestbook": {
+      "title": "Guest book",
+      "enable": "Let guests leave a message",
+      "hint": "Messages are only published once you approve them. Each guest can leave one message.",
+      "empty": "No messages yet.",
+      "pending": "Pending",
+      "approve": "Publish",
+      "delete": "Delete",
+      "error": "Action failed, please retry."
+    }
   },
   "InvitationDesign": {
     "stationery": {

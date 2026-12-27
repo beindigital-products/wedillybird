@@ -37,6 +37,8 @@ export const invitationSectionsValidator = v.object({
   announcement: v.optional(v.object({ text: v.string() })),
   /** Plan de table partagé aux invités après leur confirmation. */
   seating: v.optional(v.object({ shared: v.boolean(), showNeighbors: v.optional(v.boolean()) })),
+  /** Livre d'or : les invités laissent un message, publié après validation du couple. */
+  guestbook: v.optional(v.object({ enabled: v.boolean() })),
   story: v.optional(v.object({ title: v.optional(v.string()), text: v.string() })),
   attire: v.optional(
     v.object({ text: v.optional(v.string()), colors: v.optional(v.array(v.string())) }),
@@ -118,6 +120,8 @@ export function sanitizeSections(input: InvitationSections): InvitationSections 
       showNeighbors: input.seating.showNeighbors === true ? true : undefined,
     };
   }
+
+  if (input.guestbook?.enabled) out.guestbook = { enabled: true };
 
   const storyText = clip(input.story?.text, 2000);
   if (storyText) out.story = { title: clip(input.story?.title, 80), text: storyText };

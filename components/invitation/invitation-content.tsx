@@ -4,12 +4,14 @@ import { Link } from '@/i18n/navigation';
 import type { RsvpConfig } from '@/lib/rsvp/questions';
 import { WeddingCountdown } from './wedding-countdown';
 import { RsvpFormV4 } from './rsvp-form-v4';
+import { Guestbook } from './guestbook';
 import { GuestQr } from './guest-qr';
 import { InvitationPortrait } from './invitation-portrait';
 import { Reveal } from './reveal';
 import { AddToCalendar } from './add-to-calendar';
 import { InvitationExtras } from './invitation-extras';
 import { GuestSeatingCard } from './guest-seating';
+import type { GuestGuestbook } from '@/convex/lib/guestbook';
 import type { GuestSeating } from '@/convex/lib/guestSeating';
 import type { InvitationSections } from '@/convex/lib/invitationSections';
 import { LandingFooterRich } from '@/components/landing/footer-rich';
@@ -32,6 +34,7 @@ interface InvitationContentProps {
   demo?: boolean;
   /** Table de l'invité (null : plan de table non partagé ou invité non confirmé). */
   seating?: GuestSeating | null;
+  guestbook?: GuestGuestbook | null;
   guest: {
     fullName: string;
     plusOnesAllowed: number;
@@ -81,6 +84,7 @@ export async function InvitationContent({
   guest,
   event,
   seating,
+  guestbook,
 }: InvitationContentProps) {
   const t = await getTranslations('Invitation');
 
@@ -288,6 +292,13 @@ export async function InvitationContent({
 
         {/* Plan de table de l'invité — une fois la présence confirmée et le plan partagé. */}
         {!demo || seating ? await GuestSeatingCard({ seating }) : null}
+
+        {/* Livre d'or — si le couple l'a activé. */}
+        {guestbook ? (
+          <Reveal>
+            <Guestbook token={token} guestbook={guestbook} demo={demo} />
+          </Reveal>
+        ) : null}
 
         {/* QR d'entrée — une fois la présence confirmée. Encode le token de
             l'invité : c'est ce que lit le scanner de check-in. Absent en démo

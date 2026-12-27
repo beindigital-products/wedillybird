@@ -133,6 +133,10 @@ test.describe('Page de mariage — invité', () => {
     await page.goto(`/fr/i/${token}`);
     await skipCinematic(page);
     await expect(page.getByTestId('guest-seating')).toContainText('Table des Pivoines');
+    // Pas de défilement horizontal (la plupart des invités ouvrent la page sur téléphone).
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
+    ).toBe(true);
     if (process.env.SHOTS) {
       await page.getByRole('button', { name: 'Continuer sans accepter' }).click();
       // Les rubriques se révèlent au scroll : on parcourt la page avant la capture.
@@ -232,5 +236,36 @@ test.describe('Page de mariage — invité', () => {
     await page.goto(`/fr/i/${token}`);
     await skipCinematic(page);
     await expect(page.getByText('Navette à 14 h devant la mairie.')).toBeVisible();
+  });
+
+  test('livre d’or : l’invité écrit, le couple valide, le message devient visible', async ({
+    page,
+  }) => {
+    const { ownerPhone, token, eventId } = await seed();
+    const ownerEmail = TEST_USERS.find((u) => u.phone === ownerPhone)!.email;
+    await signInByEmail(page, ownerEmail);
+    await page.goto(`/fr/events/${eventId}/edit`);
+    const editor = page.getByTestId('wedding-page-editor');
+    await editor.getByLabel('Permettre aux invités de laisser un message').check();
+    await editor.getByRole('button', { name: 'Enregistrer' }).click();
+    await expect(editor.getByRole('status')).toContainText('Enregistré');
+
+    await page.goto(`/fr/i/${token}`);
+    await skipCinematic(page);
+    const book = page.getByTestId('guest-guestbook');
+    await book.getByRole('textbox').fill('Tous nos vœux de bonheur !');
+    await book.getByRole('button', { name: 'Envoyer mon message' }).click();
+    await expect(book.getByRole('status')).toContainText('après validation');
+
+    await page.goto(`/fr/events/${eventId}/edit`);
+    const moderation = page.getByTestId('guestbook-moderation');
+    await expect(moderation).toContainText('Tous nos vœux de bonheur !');
+    await moderation.getByRole('button', { name: 'Publier' }).click();
+    await expect(moderation.getByText('En attente')).toBeHidden();
+
+    await page.goto(`/fr/i/${token}`);
+    await skipCinematic(page);
+    await expect(page.getByTestId('guest-guestbook')).toContainText('Tous nos vœux de bonheur !');
+    await expect(page.getByTestId('guest-guestbook')).toContainText('Votre message est publié');
   });
 });

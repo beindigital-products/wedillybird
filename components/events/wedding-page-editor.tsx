@@ -31,9 +31,17 @@ import {
 } from '@/convex/lib/invitationSections';
 import {
   createEventGalleryUploadUrlAction,
+  moderateGuestbookAction,
   setInvitationGalleryAction,
   setInvitationSectionsAction,
 } from '@/app/[locale]/(app)/events/actions';
+
+interface GuestbookEntry {
+  _id: string;
+  authorName: string;
+  message: string;
+  status: 'pending' | 'approved';
+}
 
 interface EditorPhoto {
   s3Key: string;
@@ -67,6 +75,7 @@ export function WeddingPageEditor({
   unplacedCount,
   scheduleCount,
   upgradeHref,
+  initialGuestbook,
 }: {
   eventId: string;
   initialSections: InvitationSections | null;
@@ -78,6 +87,7 @@ export function WeddingPageEditor({
   unplacedCount: number;
   scheduleCount: number;
   upgradeHref: string;
+  initialGuestbook: GuestbookEntry[];
 }) {
   const t = useTranslations('InvitationContent');
   const [draft, setDraft] = useState<InvitationSections>(initialSections ?? {});
@@ -91,6 +101,8 @@ export function WeddingPageEditor({
   );
   const [status, setStatus] = useState<'idle' | 'saved' | 'error'>('idle');
   const [pending, startTransition] = useTransition();
+  const [entries, setEntries] = useState<GuestbookEntry[]>(initialGuestbook);
+  const [modError, setModError] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   function patch(p: Partial<InvitationSections>) {
@@ -201,6 +213,20 @@ export function WeddingPageEditor({
     void persistGallery(next);
   }
 
+  async function moderate(id: string, action: 'approve' | 'delete') {
+    setModError(false);
+    const res = await moderateGuestbookAction(eventId, id, action);
+    if (!res.ok) {
+      setModError(true);
+      return;
+    }
+    setEntries((list) =>
+      action === 'delete'
+        ? list.filter((e) => e._id !== id)
+        : list.map((e) => (e._id === id ? { ...e, status: 'approved' as const } : e)),
+    );
+  }
+
   function summary(id: SectionId): string {
     switch (id) {
       case 'schedule':
@@ -298,6 +324,67 @@ export function WeddingPageEditor({
         )}
       </div>
 
+      <div className="flex flex-col gap-3 rounded-2xl border border-[color:var(--color-border)] p-5">
+        <h3 className="text-base font-medium">{t('guestbook.title')}</h3>
+        <p className="text-sm text-[color:var(--color-ink-500)]">{t('guestbook.hint')}</p>
+        <label className="flex items-center gap-3 text-sm">
+          <input
+            type="checkbox"
+            checked={draft.guestbook?.enabled === true}
+            onChange={(e) => patch({ guestbook: { enabled: e.target.checked } })}
+          />
+          {t('guestbook.enable')}
+        </label>
+        {draft.guestbook?.enabled ? (
+          entries.length === 0 ? (
+            <p className="text-xs text-[color:var(--color-ink-500)]">{t('guestbook.empty')}</p>
+          ) : (
+            <ul className="flex flex-col gap-3" data-testid="guestbook-moderation">
+              {entries.map((e) => (
+                <li
+                  key={e._id}
+                  className="flex flex-col gap-2 rounded-xl border border-[color:var(--color-border)] p-3"
+                >
+                  <p className="text-sm break-words whitespace-pre-line">{e.message}</p>
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="font-medium">{e.authorName}</span>
+                    {e.status === 'pending' ? (
+                      <span className="rounded-full bg-[color:var(--color-gold-100,#f3e7d3)] px-2 py-0.5">
+                        {t('guestbook.pending')}
+                      </span>
+                    ) : null}
+                    <span className="ml-auto flex gap-2">
+                      {e.status === 'pending' ? (
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={() => void moderate(e._id, 'approve')}
+                        >
+                          {t('guestbook.approve')}
+                        </Button>
+                      ) : null}
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => void moderate(e._id, 'delete')}
+                      >
+                        {t('guestbook.delete')}
+                      </Button>
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )
+        ) : null}
+        {modError ? (
+          <p role="alert" className="text-xs text-[color:var(--color-danger)]">
+            {t('guestbook.error')}
+          </p>
+        ) : null}
+      </div>
+
       <ul className="flex flex-col gap-2">
         {order.map((id, idx) => {
           const isOpen = open === id;
@@ -318,7 +405,9 @@ export function WeddingPageEditor({
                   onClick={() => setOpen(isOpen ? null : id)}
                 >
                   <b className="text-sm font-medium">{t(`sections.${id}`)}</b>
-                  <span className="text-xs text-[color:var(--color-ink-500)]">{summary(id)}</span>
+                  <span className="hidden text-xs text-[color:var(--color-ink-500)] sm:inline">
+                    {summary(id)}
+                  </span>
                   <ChevronDown
                     className={cn('ml-auto h-4 w-4 transition-transform', isOpen && 'rotate-180')}
                     aria-hidden

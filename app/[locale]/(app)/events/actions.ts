@@ -473,6 +473,23 @@ export async function setInvitationSectionsAction(
   }
 }
 
+/** Valide ou supprime un message du livre d'or. */
+export async function moderateGuestbookAction(
+  eventId: string,
+  messageId: string,
+  action: 'approve' | 'delete',
+): Promise<WeddingPageResult> {
+  const session = await getSession();
+  if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
+  try {
+    const convex = getAuthedConvexClient();
+    await convex.mutation(convexApi.moderateGuestbook, { eventId, messageId, action });
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : 'UNKNOWN' };
+  }
+}
+
 async function togglePublishActionWithResult(formData: FormData): Promise<EventStatusToggleResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHENTICATED' };

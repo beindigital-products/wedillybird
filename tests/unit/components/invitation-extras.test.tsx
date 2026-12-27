@@ -12,6 +12,7 @@ vi.mock('@/i18n/navigation', () => ({
 }));
 vi.mock('@/components/invitation/wedding-countdown', () => ({ WeddingCountdown: () => null }));
 vi.mock('@/components/invitation/rsvp-form-v4', () => ({ RsvpFormV4: () => null }));
+vi.mock('@/components/invitation/guestbook', () => ({ Guestbook: () => null }));
 vi.mock('@/components/invitation/reveal', () => ({
   Reveal: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));

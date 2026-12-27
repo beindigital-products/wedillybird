@@ -56,6 +56,12 @@ export default async function EditEventPage({
     tableId?: unknown;
   }>;
   const unplacedCount = guests.filter((g) => g.rsvpStatus === 'attending' && !g.tableId).length;
+  const guestbook = (await convex.query(convexApi.listGuestbook, { eventId })) as Array<{
+    _id: string;
+    authorName: string;
+    message: string;
+    status: 'pending' | 'approved';
+  }>;
   const gallery = (event.invitationGallery ?? []).flatMap((p) => {
     const url = cdnUrl(p.s3Key);
     return url ? [{ s3Key: p.s3Key, url, width: p.width, height: p.height }] : [];
@@ -151,6 +157,7 @@ export default async function EditEventPage({
           unplacedCount={unplacedCount}
           scheduleCount={event.ceremonySchedule?.length ?? 0}
           upgradeHref={`/events/${eventId}`}
+          initialGuestbook={guestbook}
         />
 
         <FaceSearchPrivacySection

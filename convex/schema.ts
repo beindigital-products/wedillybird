@@ -4,6 +4,23 @@ import { BUDGET_CURRENCY } from './lib/currency';
 import { invitationGalleryValidator, invitationSectionsValidator } from './lib/invitationSections';
 
 export default defineSchema({
+  /**
+   * Livre d'or de la page invité : un message par invité, visible des autres
+   * invités seulement une fois validé par le couple.
+   */
+  guestbookMessages: defineTable({
+    eventId: v.id('events'),
+    guestId: v.id('guests'),
+    /** Nom affiché : prénom de l'invité. */
+    authorName: v.string(),
+    message: v.string(),
+    status: v.union(v.literal('pending'), v.literal('approved')),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_event', ['eventId'])
+    .index('by_guest', ['guestId']),
+
   users: defineTable({
     // Optional depuis l'ajout du Magic Link (avril 2026) : un user peut être
     // créé via email-only si pas de WhatsApp. Au moins un de phone/email.

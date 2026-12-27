@@ -15,6 +15,7 @@ import { guestCapForEvent } from './lib/guestCap';
 import { eventHasFeature } from './lib/entitlements';
 import { whiteLabelApplied } from './lib/proOffer';
 import { musicForClient, photoForClient } from './lib/invitationDesign';
+import { buildGuestGuestbook } from './lib/guestbook';
 import { galleryForClient } from './lib/invitationSections';
 import { buildGuestSeating } from './lib/guestSeating';
 
@@ -275,10 +276,12 @@ export const getByToken = query({
     const org = event.organizationId ? await ctx.db.get(event.organizationId) : null;
     const hideBranding = whiteLabelApplied(org, Date.now());
     const seating = await buildGuestSeating(ctx, event, guest);
+    const guestbook = await buildGuestGuestbook(ctx, event, guest);
 
     return {
       hideBranding,
       seating,
+      guestbook,
       guest: {
         _id: guest._id,
         fullName: guest.fullName,
