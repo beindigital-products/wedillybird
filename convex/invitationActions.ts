@@ -109,7 +109,7 @@ export const broadcast = action({
         coupleNames,
         eventDate: eventDateFormatted,
         personalMessage,
-        invitationUrl: `${appBaseUrl}/${lang}/i/${guest.qrCodeToken}`,
+        invitationUrl: `${appBaseUrl}/i/${guest.qrCodeToken}`,
         locale: lang,
       });
       return res.ok;
@@ -136,7 +136,7 @@ export const broadcast = action({
       // sinon WhatsApp (comportement historique). Gated sur isTwilioConfigured
       // → inerte tant que Twilio n'est pas live (tout part en WhatsApp).
       if (resolveChannel(phone) === 'sms' && isTwilioConfigured()) {
-        const rsvpUrl = `${appBaseUrl}/en/i/${guest.qrCodeToken}`;
+        const rsvpUrl = `${appBaseUrl}/i/${guest.qrCodeToken}`;
         const smsResult = await sendTwilioSms({
           to: phone,
           body: `${guestFirstName}, ${coupleNames} invite you to their wedding on ${eventDateEn}. ${personalMessage} RSVP: ${rsvpUrl} Reply STOP to opt out.`,

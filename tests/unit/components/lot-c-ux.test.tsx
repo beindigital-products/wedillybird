@@ -141,7 +141,7 @@ describe('INT-016 — modifier un invité, lien et QR', () => {
     const panel = screen.getByTestId('guest-link-panel');
     expect(panel).toBeInTheDocument();
     expect(screen.getByLabelText('Guests.linkLabel')).toHaveValue(
-      `${window.location.origin}/fr/i/QRTOKEN12345`,
+      `${window.location.origin}/i/QRTOKEN12345`,
     );
     expect(screen.getByTestId('guest-qr')).toBeInTheDocument();
   });
