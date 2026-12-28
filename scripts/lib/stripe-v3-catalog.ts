@@ -48,7 +48,7 @@ export const PLANS_TO_SYNC: ReadonlyArray<PlanSpec> = [
     id: 'v3_premium',
     productName: 'Wedillybird — Prestige',
     productDescription:
-      'Tout Signature, galerie partagée 12 mois, album PDF, recherche par visage. Jusqu’à 400 invités.',
+      'Tout Signature, galerie partagée 12 mois, recherche par visage. Jusqu’à 400 invités.',
     amountFor: (c) => getPlanPrice('premium', c),
     interval: undefined,
     envVarBase: 'STRIPE_PRICE_V3_PREMIUM',

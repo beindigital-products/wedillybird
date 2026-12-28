@@ -1,6 +1,6 @@
 // @vitest-environment edge-runtime
 /**
- * convex/events.ts, guests.ts, seating.ts, photoBooks.ts, coupleSpace.ts :
+ * convex/events.ts, guests.ts, seating.ts, coupleSpace.ts :
  * l'identité vient de ctx.auth (anonyme rejeté, un autre utilisateur ne peut
  * pas agir) + SEC-016 (`events.getBySlug` ne livre pas un brouillon à un anonyme).
  */
@@ -78,7 +78,7 @@ describe('events — identité', () => {
   });
 });
 
-describe('guests / seating / photoBooks / coupleSpace — identité', () => {
+describe('guests / seating / coupleSpace — identité', () => {
   it('guests : anonyme rejeté, tiers refusé', async () => {
     await expect(
       t.mutation(api.guests.add, { eventId, fullName: 'X', plusOnesAllowed: 0 }),
@@ -123,12 +123,6 @@ describe('guests / seating / photoBooks / coupleSpace — identité', () => {
     await expect(
       asOther().mutation(api.coupleSpace.setBudgetEnvelope, { eventId, amount: 100 } as never),
     ).rejects.toThrow();
-  });
-
-  it('photoBooks : anonyme rejeté', async () => {
-    await expect(t.query(api.photoBooks.getForEvent, { eventId })).rejects.toThrow(
-      'UNAUTHENTICATED',
-    );
   });
 });
 

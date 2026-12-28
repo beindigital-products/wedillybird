@@ -87,7 +87,6 @@ export const MC_PLANS: Record<McPlanId, McPlan> = {
       ['MonMariage.data.plans.premium.feats.guests', 1],
       ['MonMariage.data.plans.premium.feats.gallery', 1],
       ['MonMariage.data.plans.premium.feats.essential', 0],
-      ['MonMariage.data.plans.premium.feats.albums', 0],
       ['MonMariage.data.plans.premium.feats.faceSearch', 0],
     ],
   },

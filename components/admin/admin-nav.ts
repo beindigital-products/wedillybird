@@ -1,6 +1,5 @@
 import {
   BarChart3,
-  BookOpen,
   Bug,
   Building2,
   CalendarDays,
@@ -35,7 +34,6 @@ export type AdminSection =
   | 'subscriptions'
   | 'users'
   | 'events'
-  | 'photo-books'
   | 'promotions'
   | 'affiliates'
   | 'newsletter'
@@ -93,12 +91,6 @@ export const ADMIN_NAV: readonly AdminNavGroup[] = [
     items: [
       { key: 'users', href: '/admin/users', icon: Users, labelKey: 'nav.users' },
       { key: 'events', href: '/admin/events', icon: CalendarDays, labelKey: 'nav.events' },
-      {
-        key: 'photo-books',
-        href: '/admin/photo-books',
-        icon: BookOpen,
-        labelKey: 'nav.photoBooks',
-      },
     ],
   },
   {

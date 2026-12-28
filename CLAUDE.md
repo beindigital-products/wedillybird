@@ -11,7 +11,7 @@ La grille v3 vient du doc « Wedillybird — Script marketing et tarification 20
 - **Couples (one-shot, prix TTC)** :
   - Essentiel **49 € / $59** — 120 invités — univers Sceau, WhatsApp, RSVP, rappels, QR, check-in — sans galerie
   - Signature **89 € / $99** (recommandé) — 250 invités — tous les univers, musique et photo, plan de table, questions RSVP
-  - Prestige **149 € / $169** (id technique `premium`) — 400 invités — galerie partagée 12 mois, album PDF, recherche par visage
+  - Prestige **149 € / $169** (id technique `premium`) — 400 invités — galerie partagée 12 mois, recherche par visage, ZIP des originaux
   - Complément après le mariage **+29 € / +$35** (Prestige) — galerie 5 ans + archive HD
 - **Pros (prix affichés HT, TVA 20 % ajoutée au paiement en EUR via `proChargeMinor`)** :
   - Crédits mariage : 1 mariage **79 € / $89**, pack 5 **349 € / $389**, pack 12 **749 € / $829** (marque blanche 24 mois)

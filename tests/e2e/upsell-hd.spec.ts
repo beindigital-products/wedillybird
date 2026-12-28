@@ -7,14 +7,11 @@ import {
 } from './utils/fixtures';
 
 /**
- * Upsell HD post-event (+29 €) + livre photo — flux complet et **responsive**.
+ * Upsell HD post-event (+29 €) — flux complet et **responsive**.
  *
  * Couvre, sur les 3 projets Playwright (Desktop Chrome / Safari + Pixel 7) :
  *  - carte upsell en état « achat » (Premium sans upsell) → CTA +29 € ;
- *  - carte upsell en état « acheté » (Essentiel + upsell) → téléchargement HD
- *    + commande de livre photo via le Dialog (formulaire d'adresse) ;
- *  - réconciliation : après commande, la carte affiche le statut ;
- *  - admin /admin/photo-books : la commande remonte et le statut est modifiable.
+ *  - carte upsell en état « acheté » (Essentiel + upsell) → téléchargement HD.
  *
  * À chaque étape on vérifie l'absence de débordement horizontal — la régression
  * responsive la plus fréquente. Pixel 7 (~412 px) est le viewport le plus
@@ -78,48 +75,6 @@ test.describe('Upsell HD + livre photo', () => {
 
     await expect(page.getByTestId('upsell-card-purchased')).toBeVisible();
     await expect(page.getByTestId('upsell-download-hd')).toBeVisible();
-    await expectNoHorizontalOverflow(page);
-  });
-
-  test('commande de livre photo via le Dialog → statut, puis remonte en admin', async ({
-    page,
-  }) => {
-    // Flux long (2 connexions + formulaire) ; sous charge parallèle (3 workers
-    // sur un seul serveur dev) le défaut de 30 s est trop court.
-    test.slow();
-    await devLogin(page, COUPLE_PHONE);
-    await page.goto(`/events/${fx.purchasedEventId}`);
-
-    // Le Dialog s'ouvre et tient dans le viewport (pas de débordement).
-    await page.getByTestId('photo-book-trigger').click();
-    await expect(page.getByTestId('pb-recipient')).toBeVisible();
-    await expectNoHorizontalOverflow(page);
-
-    await page.getByTestId('pb-recipient').fill('Inès & Yanis');
-    await page.getByTestId('pb-address1').fill('14 avenue des Roses');
-    await page.getByTestId('pb-postal').fill('20000');
-    await page.getByTestId('pb-city').fill('Casablanca');
-    await page.getByTestId('pb-country').fill('Maroc');
-    await page.getByTestId('photo-book-submit').click();
-
-    // Après commande, la carte affiche le statut (plus le bouton de commande).
-    await expect(page.getByTestId('photo-book-status')).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByTestId('photo-book-trigger')).toHaveCount(0);
-    await expectNoHorizontalOverflow(page);
-
-    // Côté admin : la commande remonte et le statut est modifiable.
-    await devLogin(page, ADMIN_PHONE);
-    await page.goto('/admin/photo-books');
-    const row = page.getByTestId('photo-book-order-row').first();
-    await expect(row).toBeVisible();
-    await expect(row).toContainText('Casablanca');
-    await expectNoHorizontalOverflow(page);
-  });
-
-  test('admin /admin/photo-books — liste responsive sans débordement', async ({ page }) => {
-    await devLogin(page, ADMIN_PHONE);
-    await page.goto('/admin/photo-books');
-    await expect(page.getByRole('heading', { name: /Livres photo/i })).toBeVisible();
     await expectNoHorizontalOverflow(page);
   });
 });

@@ -4,7 +4,6 @@ import { useState, useTransition } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Archive, Check, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { PhotoBookOrderDialog } from '@/components/payments/photo-book-order-dialog';
 import { formatAmount, getUpsellPrice, type Currency } from '@/lib/payments/plans';
 import { useEffectiveCurrency } from '@/stores/currency-store';
 
@@ -25,15 +24,11 @@ function errorKey(code: string): string {
   return KNOWN_ERRORS.has(key) ? key : 'unknown';
 }
 
-type PhotoBookStatus = 'requested' | 'in_production' | 'shipped' | 'cancelled';
-
 interface Props {
   eventId: string;
   currency: Currency;
   /** Déjà acheté ? → on affiche l'état « archive débloquée » au lieu du CTA. */
   purchased: boolean;
-  /** Commande de livre photo en cours (null = aucune / annulée). */
-  photoBook?: { status: PhotoBookStatus } | null;
 }
 
 /**
@@ -41,12 +36,7 @@ interface Props {
  * payé. Prolonge la galerie à 5 ans et débloque l'archive HD. Paiement one-shot
  * via `/api/checkout/upsell`.
  */
-export function PostEventUpsellCard({
-  eventId,
-  currency: serverCurrency,
-  purchased,
-  photoBook,
-}: Props) {
+export function PostEventUpsellCard({ eventId, currency: serverCurrency, purchased }: Props) {
   // Devise = pays de facturation (cookie géo) ou choix du visiteur, jamais la langue.
   const currency = useEffectiveCurrency(serverCurrency);
   const t = useTranslations('Upgrade.upsell');
@@ -55,7 +45,6 @@ export function PostEventUpsellCard({
   const [error, setError] = useState<string | null>(null);
 
   if (purchased) {
-    const hasActiveOrder = photoBook != null && photoBook.status !== 'cancelled';
     return (
       <section
         className="flex flex-col gap-4 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5"
@@ -77,16 +66,6 @@ export function PostEventUpsellCard({
             <Download className="h-4 w-4" strokeWidth={1.9} aria-hidden />
             {t('downloadHd')}
           </a>
-          {hasActiveOrder ? (
-            <span
-              className="inline-flex items-center gap-2 rounded-md border border-[color:var(--color-border)] px-3 py-2 text-sm text-[color:var(--color-muted)]"
-              data-testid="photo-book-status"
-            >
-              {t(`photoBook.statusLabel.${photoBook!.status}` as const)}
-            </span>
-          ) : (
-            <PhotoBookOrderDialog eventId={eventId} />
-          )}
         </div>
       </section>
     );

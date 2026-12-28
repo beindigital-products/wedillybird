@@ -1035,6 +1035,10 @@ export default defineSchema({
     .index('by_status_createdAt', ['status', 'createdAt']),
 
   /**
+   * LEGACY (2026-12-28) : le livre photo imprimé a été retiré de l'offre (le
+   * produit reste 100 % numérique). Table conservée pour d'éventuelles lignes
+   * existantes ; plus rien ne l'écrit.
+   *
    * Commandes de livre photo HD imprimé — débloquées par l'upsell HD post-event
    * (`events.hdUpsellPurchasedAt`). La fabrication/expédition est assurée
    * manuellement par l'équipe ops (pas d'intégration imprimeur automatisée) :

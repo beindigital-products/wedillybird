@@ -291,7 +291,6 @@ export const sendProNotification = internalAction({
       v.literal('subscription-renewed'),
       v.literal('subscription-failed'),
       v.literal('payg-credit-activated'),
-      v.literal('photo-book-ordered'),
     ),
     detail: v.optional(v.string()),
     detailKey: v.optional(v.string()),

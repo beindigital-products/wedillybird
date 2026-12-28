@@ -8,9 +8,6 @@ vi.mock('next-intl', () => ({
   useLocale: () => 'fr',
   useTranslations: () => (key: string) => key,
 }));
-vi.mock('@/components/payments/photo-book-order-dialog', () => ({
-  PhotoBookOrderDialog: () => null,
-}));
 
 import { PostEventUpsellCard } from '@/components/payments/post-event-upsell-card';
 

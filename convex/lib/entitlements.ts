@@ -17,7 +17,6 @@ import { isCompActive } from './partnerInvite';
 export type GatedFeature =
   | 'faceSearch'
   | 'galleryZipDownload'
-  | 'pdfAlbumFinal'
   | 'cinematicInvitation'
   | 'seatingPlan'
   | 'customRsvpQuestions'
@@ -41,7 +40,6 @@ const SIGNATURE_UP: ReadonlySet<GatedFeature> = new Set<GatedFeature>([
 const PREMIUM_ONLY: ReadonlySet<GatedFeature> = new Set<GatedFeature>([
   'faceSearch',
   'galleryZipDownload',
-  'pdfAlbumFinal',
   'sharedGallery',
 ]);
 
