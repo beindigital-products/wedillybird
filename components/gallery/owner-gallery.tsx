@@ -10,6 +10,7 @@ import { PhotoUploader } from './photo-uploader';
 import { FaceSearchModal } from './face-search-modal';
 import {
   createOwnerUploadUrlAction,
+  attachOwnerOriginalAction,
   confirmOwnerUploadAction,
   moderatePhotoAction,
   removePhotoAction,
@@ -148,6 +149,7 @@ export function OwnerGallery({
           eventId={eventId}
           getUploadUrl={createOwnerUploadUrlAction}
           confirm={confirmOwnerUploadAction}
+          attachOriginal={attachOwnerOriginalAction}
           onUploaded={() => router.refresh()}
         />
       )}

@@ -1100,6 +1100,16 @@ export default defineSchema({
         large: v.optional(v.string()),
       }),
     ),
+    /**
+     * Original pleine résolution envoyé par le navigateur (fichier de l'appareil
+     * photo, sans réduction), sous `originals/{eventId}/{uuid}.{ext}`. Hors règle
+     * de cycle de vie de `incoming/` : conservé tant que la photo existe. Envoyé
+     * après la copie de travail (`s3Key`, réduite) et de façon facultative : sur
+     * une connexion faible l'envoi peut échouer, la photo reste alors en 2000 px.
+     * Servi par le téléchargement d'une photo et par le ZIP.
+     */
+    originalS3Key: v.optional(v.string()),
+    originalSizeBytes: v.optional(v.number()),
     moderatedAt: v.optional(v.number()),
     moderatedBy: v.optional(v.id('users')),
     moderation: v.optional(

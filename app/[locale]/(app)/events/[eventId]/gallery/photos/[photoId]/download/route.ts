@@ -29,6 +29,7 @@ export async function GET(
   let photo: {
     _id: string;
     url: string | null;
+    originalUrl?: string | null;
     variants?: { large?: string; medium?: string };
     contentType: string;
     uploaderName?: string;
@@ -49,7 +50,10 @@ export async function GET(
     return NextResponse.json({ error: 'UNKNOWN' }, { status: 500 });
   }
 
-  if (!photo || (!photo.url && !photo.variants?.large && !photo.variants?.medium)) {
+  if (
+    !photo ||
+    (!photo.url && !photo.originalUrl && !photo.variants?.large && !photo.variants?.medium)
+  ) {
     return NextResponse.json({ error: 'NOT_FOUND' }, { status: 404 });
   }
 

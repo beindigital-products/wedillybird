@@ -216,3 +216,71 @@ describe('FON-011 : Essentiel sans galerie partagée', () => {
     expect(await asOwner().query(api.photos.listForOwner, { eventId })).toEqual([]);
   });
 });
+
+describe('original pleine résolution', () => {
+  const OTHER_UUID = '1c9f2a6f-4d8b-4b63-8e7f-2c3d4e5f6071';
+
+  async function confirmed() {
+    const photo = await asOwner().mutation(api.photos.confirmOwnerUpload, {
+      eventId,
+      s3Key: `incoming/${eventId}/${UUID}.jpg`,
+      ...base,
+    });
+    return photo.id;
+  }
+
+  it('rattache l’original et l’expose dans la liste', async () => {
+    await confirmed();
+    await asOwner().mutation(api.photos.attachOwnerOriginal, {
+      eventId,
+      s3Key: `incoming/${eventId}/${UUID}.jpg`,
+      originalS3Key: `originals/${eventId}/${OTHER_UUID}.jpg`,
+      sizeBytes: 8_000_000,
+    });
+    const rows = await asOwner().query(api.photos.listForOwner, { eventId });
+    expect(rows[0]?.originalUrl).toBe(`https://cdn.test/originals/${eventId}/${OTHER_UUID}.jpg`);
+  });
+
+  it('refuse la clé d’un autre mariage ou un autre préfixe', async () => {
+    await confirmed();
+    for (const originalS3Key of [
+      `originals/${victimEventId}/${OTHER_UUID}.jpg`,
+      `incoming/${eventId}/${OTHER_UUID}.jpg`,
+      `originals/${eventId}/../${OTHER_UUID}.jpg`,
+    ]) {
+      await expect(
+        asOwner().mutation(api.photos.attachOwnerOriginal, {
+          eventId,
+          s3Key: `incoming/${eventId}/${UUID}.jpg`,
+          originalS3Key,
+          sizeBytes: 1000,
+        }),
+      ).rejects.toThrow('INVALID_S3_KEY');
+    }
+  });
+
+  it('refuse un original trop lourd', async () => {
+    await confirmed();
+    await expect(
+      asOwner().mutation(api.photos.attachOwnerOriginal, {
+        eventId,
+        s3Key: `incoming/${eventId}/${UUID}.jpg`,
+        originalS3Key: `originals/${eventId}/${OTHER_UUID}.jpg`,
+        sizeBytes: 31 * 1024 * 1024,
+      }),
+    ).rejects.toThrow('INVALID_SIZE');
+  });
+
+  it('supprime aussi l’original quand la photo est supprimée', async () => {
+    const id = await confirmed();
+    await asOwner().mutation(api.photos.attachOwnerOriginal, {
+      eventId,
+      s3Key: `incoming/${eventId}/${UUID}.jpg`,
+      originalS3Key: `originals/${eventId}/${OTHER_UUID}.jpg`,
+      sizeBytes: 1000,
+    });
+    await asOwner().mutation(api.photos.remove, { photoId: id });
+    const names = await scheduledNames();
+    expect(names.filter((n) => n.includes('deleteS3Object')).length).toBe(2);
+  });
+});

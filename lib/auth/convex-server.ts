@@ -201,6 +201,8 @@ const rawConvexApi = {
   createGuestS3UploadUrl: api.photosActions.createGuestS3UploadUrl,
   confirmOwnerUpload: api.photos.confirmOwnerUpload,
   confirmGuestUpload: api.photos.confirmGuestUpload,
+  attachOwnerOriginal: api.photos.attachOwnerOriginal,
+  attachGuestOriginal: api.photos.attachGuestOriginal,
   listPhotosForOwner: api.photos.listForOwner,
   listApprovedPhotosForGuest: api.photos.listApprovedForGuest,
   moderatePhoto: api.photos.moderate,

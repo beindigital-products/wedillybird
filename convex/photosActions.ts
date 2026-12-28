@@ -43,15 +43,21 @@ function isAllowedContentType(value: string): value is AllowedContentType {
   return (ALLOWED_CONTENT_TYPES as readonly string[]).includes(value);
 }
 
+type UploadKind = 'working' | 'original';
+
 async function makeUploadUrl(
   eventId: string,
   contentType: string,
+  kind: UploadKind = 'working',
 ): Promise<{
   uploadUrl: string;
   s3Key: string;
 }> {
   if (!isAllowedContentType(contentType)) throw new Error('INVALID_CONTENT_TYPE');
-  const s3Key = `incoming/${eventId}/${randomUUID()}.${EXTENSION[contentType]}`;
+  // `incoming/` : copie de travail (modération, variantes, supprimée à 30 jours).
+  // `originals/` : fichier d'origine, conservé avec la photo.
+  const prefix = kind === 'original' ? 'originals' : 'incoming';
+  const s3Key = `${prefix}/${eventId}/${randomUUID()}.${EXTENSION[contentType]}`;
   const command = new PutObjectCommand({
     Bucket: bucketName(),
     Key: s3Key,
@@ -65,17 +71,18 @@ export const createOwnerS3UploadUrl = action({
   args: {
     eventId: v.id('events'),
     contentType: v.string(),
+    kind: v.optional(v.literal('original')),
   },
   handler: async (
     ctx,
-    { eventId, contentType },
+    { eventId, contentType, kind },
   ): Promise<{
     uploadUrl: string;
     s3Key: string;
   }> => {
     const requesterId = await requireUserId(ctx);
     await ctx.runQuery(internal.photos.assertOwnerCanUpload, { eventId, requesterId });
-    return await makeUploadUrl(eventId, contentType);
+    return await makeUploadUrl(eventId, contentType, kind);
   },
 });
 
@@ -83,16 +90,17 @@ export const createGuestS3UploadUrl = action({
   args: {
     token: v.string(),
     contentType: v.string(),
+    kind: v.optional(v.literal('original')),
   },
   handler: async (
     ctx,
-    { token, contentType },
+    { token, contentType, kind },
   ): Promise<{
     uploadUrl: string;
     s3Key: string;
   }> => {
     const { eventId } = await ctx.runQuery(internal.photos.assertGuestCanUpload, { token });
-    return await makeUploadUrl(eventId, contentType);
+    return await makeUploadUrl(eventId, contentType, kind);
   },
 });
 

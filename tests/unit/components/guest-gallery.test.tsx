@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 
 vi.mock('@/app/[locale]/i/[token]/gallery/actions', () => ({
   createGuestUploadUrlAction: vi.fn(),
+  attachGuestOriginalAction: vi.fn(),
   confirmGuestUploadAction: vi.fn(),
   faceSearchGuestAction: vi.fn(),
 }));

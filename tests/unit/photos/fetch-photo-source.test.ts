@@ -7,6 +7,18 @@ const gone = () => new Response('', { status: 404 });
 afterEach(() => vi.unstubAllGlobals());
 
 describe('fetchPhotoSource', () => {
+  it('prefers the full-resolution original over the working copy', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(ok());
+    vi.stubGlobal('fetch', fetchMock);
+    const src = await fetchPhotoSource({
+      originalUrl: 'https://cdn/originals/a.jpg',
+      url: 'https://cdn/incoming/a.jpg',
+      contentType: 'image/jpeg',
+    });
+    expect(fetchMock.mock.calls[0]![0]).toBe('https://cdn/originals/a.jpg');
+    expect(src?.fromVariant).toBe(false);
+  });
+
   it('serves the uploaded file while it exists', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(ok()));
     const src = await fetchPhotoSource({

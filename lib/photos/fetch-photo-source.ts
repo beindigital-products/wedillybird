@@ -1,14 +1,16 @@
 /**
  * Récupère le fichier à servir pour le téléchargement d'une photo.
  *
- * Le fichier d'envoi (`url`, préfixe S3 `incoming/`) est supprimé par la règle
- * de cycle de vie du bucket après 30 jours, alors que la galerie est vendue 12
- * mois (5 ans avec l'archive HD). Les variantes WebP (`processed/`) restent.
- * On essaie donc l'envoi d'abord, puis la variante `large` (2048 px) en
- * secours, pour qu'une photo reste téléchargeable tant que la galerie existe.
+ * Ordre : 1) l'original pleine résolution (`originalUrl`, `originals/`, conservé
+ * avec la photo) ; 2) la copie de travail (`url`, `incoming/`, réduite à 2000 px
+ * et supprimée par le bucket après 30 jours) ; 3) la variante `large` (2048 px,
+ * `processed/`, conservée). Ainsi une photo reste téléchargeable tant que la
+ * galerie existe, même si l'original n'a pas pu être envoyé (connexion faible)
+ * ou si la photo date d'avant l'envoi des originaux.
  */
 
 interface PhotoSourceInput {
+  originalUrl?: string | null;
   url: string | null;
   variants?: { large?: string; medium?: string } | undefined;
   contentType: string;
@@ -22,6 +24,10 @@ interface PhotoSource {
 }
 
 export async function fetchPhotoSource(photo: PhotoSourceInput): Promise<PhotoSource | null> {
+  if (photo.originalUrl) {
+    const res = await safeFetch(photo.originalUrl);
+    if (res) return { response: res, contentType: photo.contentType, fromVariant: false };
+  }
   if (photo.url) {
     const res = await safeFetch(photo.url);
     if (res) return { response: res, contentType: photo.contentType, fromVariant: false };

@@ -11,6 +11,7 @@ import { FaceSearchModal } from './face-search-modal';
 import { analytics } from '@/lib/analytics/posthog-client';
 import {
   createGuestUploadUrlAction,
+  attachGuestOriginalAction,
   confirmGuestUploadAction,
   faceSearchGuestAction,
 } from '@/app/[locale]/i/[token]/gallery/actions';
@@ -131,6 +132,7 @@ export function GuestGallery({
             faceSearchEnabled={faceSearchEnabled}
             getUploadUrl={createGuestUploadUrlAction}
             confirm={confirmGuestUploadAction}
+            attachOriginal={attachGuestOriginalAction}
             onUploaded={() => {
               // Upload confirmé (au moins une photo) — boucle virale invité.
               analytics.galleryPhotoUploaded();

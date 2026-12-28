@@ -11,6 +11,7 @@ type UploadUrlResult =
 export async function createOwnerUploadUrlAction(
   eventId: string,
   contentType: string,
+  kind?: 'original',
 ): Promise<UploadUrlResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHORIZED' };
@@ -20,6 +21,7 @@ export async function createOwnerUploadUrlAction(
     const { uploadUrl, s3Key } = await convex.action(convexApi.createOwnerS3UploadUrl, {
       eventId,
       contentType,
+      ...(kind ? { kind } : {}),
     });
     return { ok: true, uploadUrl, s3Key };
   } catch (err) {
@@ -33,6 +35,24 @@ export async function createOwnerUploadUrlAction(
 }
 
 type ConfirmUploadResult = { ok: true; id: string } | { ok: false; error: string };
+
+export async function attachOwnerOriginalAction(input: {
+  eventId: string;
+  s3Key: string;
+  originalS3Key: string;
+  sizeBytes: number;
+}): Promise<{ ok: boolean }> {
+  const session = await getSession();
+  if (!session) return { ok: false };
+  try {
+    const convex = getAuthedConvexClient();
+    await convex.mutation(convexApi.attachOwnerOriginal, input);
+    return { ok: true };
+  } catch (err) {
+    console.error('[gallery] attachOwnerOriginalAction failed', err);
+    return { ok: false };
+  }
+}
 
 export async function confirmOwnerUploadAction(input: {
   eventId: string;

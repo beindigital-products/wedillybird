@@ -21,6 +21,8 @@ const EXT_BY_CONTENT_TYPE: Record<string, string> = {
 interface ApprovedPhoto {
   _id: string;
   url: string | null;
+  originalUrl?: string | null;
+  variants?: { large?: string; medium?: string };
   uploaderName?: string;
   contentType: string;
   createdAt: number;
@@ -73,11 +75,12 @@ export async function GET(
       status: 'approved',
     });
     photos = all.flatMap((p) => {
-      if (!p.url && !p.variants?.large && !p.variants?.medium) return [];
+      if (!p.url && !p.originalUrl && !p.variants?.large && !p.variants?.medium) return [];
       return [
         {
           _id: p._id,
           url: p.url,
+          originalUrl: p.originalUrl,
           variants: p.variants,
           uploaderName: p.uploaderName,
           contentType: p.contentType,
