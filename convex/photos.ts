@@ -388,6 +388,7 @@ export const listForOwner = query({
         url: await resolvePhotoUrl(ctx, p),
         variants: resolveVariantUrls(p),
         originalUrl: variantUrl(p.originalS3Key),
+        originalSizeBytes: p.originalSizeBytes,
         status: p.status,
         uploaderName: p.uploaderName,
         uploadedByGuestToken: p.uploadedByGuestToken ? true : undefined,

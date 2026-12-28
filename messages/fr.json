@@ -364,7 +364,7 @@
   "Legal": {
     "terms": {
       "title": "Conditions générales d'utilisation",
-      "lastUpdated": "Dernière mise à jour : 25 avril 2026",
+      "lastUpdated": "Dernière mise à jour : 28 décembre 2026",
       "article1Title": "1. Objet",
       "article1Body": "Wedillybird (« le Service ») fournit une plateforme SaaS d'organisation de mariage permettant la gestion d'invités, l'envoi d'invitations WhatsApp, le suivi RSVP, le check-in et le partage de galerie photo. Les présentes CGU régissent l'utilisation du Service par toute personne y accédant (« l'Utilisateur »).",
       "article2Title": "2. Acceptation",
@@ -1752,7 +1752,9 @@
     "essentialTitle": "La galerie partagée est incluse dans Prestige",
     "essentialHint": "Votre formule n'inclut pas de galerie photo partagée. Passez à Prestige pour que vos invités déposent leurs photos et que vous puissiez les modérer.",
     "essentialCta": "Passer à Prestige",
-    "guestUnavailable": "Les mariés n'ont pas de galerie partagée pour ce mariage."
+    "guestUnavailable": "Les mariés n'ont pas de galerie partagée pour ce mariage.",
+    "downloadParts": "Archive en {total} parties :",
+    "downloadPart": "Partie {n} · {count, plural, one {# photo} other {# photos}}"
   },
   "Checkin": {
     "momentsLabel": "Moment pointé",

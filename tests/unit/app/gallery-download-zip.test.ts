@@ -127,3 +127,57 @@ describe('GET /events/[eventId]/gallery/download-zip', () => {
     expect(arrayBuffer.byteLength).toBeGreaterThan(0);
   });
 });
+
+describe('GET download-zip — split into parts', () => {
+  function manyPhotos(n: number) {
+    return Array.from({ length: n }, (_, i) => ({
+      _id: `photo_${i}`,
+      url: `https://media.example/photo_${i}.jpg`,
+      status: 'approved',
+      contentType: 'image/jpeg',
+      createdAt: i,
+      sizeBytes: 100,
+      originalSizeBytes: 5 * 1024 * 1024,
+    }));
+  }
+  function setup(n: number) {
+    getSessionMock.mockResolvedValue({ userId: 'usr_owner', issuedAt: 0 });
+    queryMock.mockImplementation((ref: string) => {
+      if (ref === 'events:getById') {
+        return Promise.resolve({ _id: 'evt_1', slug: 'camille-hugo', planTier: 'premium' });
+      }
+      if (ref === 'photos:listForOwner') return Promise.resolve(manyPhotos(n));
+      return Promise.resolve(null);
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockImplementation(() =>
+          Promise.resolve(new Response(new Uint8Array([1]), { status: 200 })),
+        ),
+    );
+  }
+
+  it('redirects to the gallery page when no part is asked and several parts exist', async () => {
+    setup(200);
+    const res = await GET(new Request('https://test/fr/events/evt_1/gallery/download-zip'), {
+      params: params('evt_1'),
+    });
+    expect(res.status).toBe(303);
+    expect(res.headers.get('location')).toContain('/fr/events/evt_1/gallery');
+  });
+
+  it('serves the requested part with a numbered file name', async () => {
+    setup(200);
+    const res = await GET(new Request('https://test/x?part=2'), { params: params('evt_1') });
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-disposition')).toMatch(/partie-2-sur-\d+/);
+  });
+
+  it('returns 404 for a part that does not exist', async () => {
+    setup(200);
+    const res = await GET(new Request('https://test/x?part=99'), { params: params('evt_1') });
+    expect(res.status).toBe(404);
+  });
+});

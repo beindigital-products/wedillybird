@@ -364,7 +364,7 @@
   "Legal": {
     "terms": {
       "title": "Terms of Service",
-      "lastUpdated": "Last updated: April 25, 2026",
+      "lastUpdated": "Last updated: December 28, 2026",
       "article1Title": "1. Purpose",
       "article1Body": "Wedillybird (\"the Service\") provides a SaaS wedding-planning platform offering guest management, text invitations, RSVP tracking, check-in and shared photo galleries. These Terms of Service govern the use of the Service by anyone accessing it (\"the User\").",
       "article2Title": "2. Acceptance",
@@ -1752,7 +1752,9 @@
     "essentialTitle": "The shared gallery is included in Prestige",
     "essentialHint": "Your plan does not include a shared photo gallery. Upgrade to Prestige so your guests can upload their photos and you can moderate them.",
     "essentialCta": "Upgrade to Prestige",
-    "guestUnavailable": "The couple does not have a shared gallery for this wedding."
+    "guestUnavailable": "The couple does not have a shared gallery for this wedding.",
+    "downloadParts": "Archive in {total} parts:",
+    "downloadPart": "Part {n} · {count, plural, one {# photo} other {# photos}}"
   },
   "Checkin": {
     "momentsLabel": "Moment being checked in",
