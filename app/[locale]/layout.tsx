@@ -4,14 +4,13 @@ import { Bodoni_Moda, Fraunces, Geist, Geist_Mono } from 'next/font/google';
 import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { routing, type Locale } from '@/i18n/routing';
+import { routing } from '@/i18n/routing';
 import { toOgLocale } from '@/lib/i18n/locale-tags';
 import { ConvexClientProvider } from '@/components/providers/convex-client-provider';
 import { SkipLink } from '@/components/layout/skip-link';
 import { Toaster } from '@/components/ui/toast';
 import { CookieConsent } from '@/components/layout/cookie-consent';
 import { MetaPixel } from '@/components/analytics/meta-pixel';
-import { LocaleSuggestionBanner } from '@/components/layout/locale-suggestion-banner';
 import { Analytics } from '@vercel/analytics/next';
 import '../globals.css';
 
@@ -134,7 +133,6 @@ export default async function LocaleLayout({
         <NextIntlClientProvider>
           <ConvexClientProvider convexUrl={process.env.NEXT_PUBLIC_CONVEX_URL}>
             <SkipLink />
-            <LocaleSuggestionBanner currentLocale={locale as Locale} />
             {children}
             <Toaster />
             <CookieConsent />

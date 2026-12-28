@@ -5157,11 +5157,6 @@
       "body": "Aucun montant n'a été débité. Vous pouvez réessayer depuis le lien de paiement qui vous a été transmis."
     }
   },
-  "LocaleBanner": {
-    "suggestion": "Ce site est aussi disponible en français.",
-    "accept": "Voir en français",
-    "dismiss": "Fermer"
-  },
   "Events": {
     "broadcastEyebrow": "Diffusion WhatsApp",
     "broadcastTitle": "Envoyer les invitations",

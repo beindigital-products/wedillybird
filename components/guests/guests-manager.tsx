@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -361,14 +361,12 @@ function GuestRow({
 /** Lien d'invitation + QR d'un invité : à copier, ou à faire scanner. */
 function InviteLinkPanel({ guest }: { guest: GuestItem }) {
   const t = useTranslations('Guests');
-  const locale = useLocale();
   const [copied, setCopied] = useState(false);
   // Pas de lien tant que l'invité n'a pas son vrai jeton (ligne provisoire).
+  // Lien sans préfixe de langue : la langue de l'invité suit son navigateur.
   const ready = !guest.qrCodeToken.startsWith('tmp-');
   const url =
-    typeof window === 'undefined'
-      ? ''
-      : `${window.location.origin}/${locale}/i/${guest.qrCodeToken}`;
+    typeof window === 'undefined' ? '' : `${window.location.origin}/i/${guest.qrCodeToken}`;
 
   async function copy() {
     try {

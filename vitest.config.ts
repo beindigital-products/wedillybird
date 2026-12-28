@@ -12,6 +12,9 @@ export default defineConfig({
     setupFiles: ['./tests/setup.ts'],
     include: ['tests/unit/**/*.test.{ts,tsx}', 'tests/integration/**/*.test.{ts,tsx}'],
     exclude: ['node_modules', '.next', 'tests/e2e/**'],
+    // next-intl/middleware importe `next/server` sans extension : à inliner pour que
+    // Vite le résolve (tests du proxy).
+    server: { deps: { inline: ['next-intl'] } },
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html', 'lcov'],

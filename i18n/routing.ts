@@ -4,10 +4,11 @@ export const routing = defineRouting({
   locales: ['fr', 'en'],
   defaultLocale: 'fr',
   localePrefix: 'as-needed',
-  // Pas de redirection forcée en fonction de Accept-Language. À la place, une
-  // bannière soft (`<LocaleSuggestionBanner />` dans `app/[locale]/layout.tsx`)
-  // suggère la langue préférée sans casser les liens partagés.
-  localeDetection: false,
+  // Langue auto : le proxy next-intl lit d'abord le cookie `NEXT_LOCALE` (choix
+  // manuel via le sélecteur, prioritaire à vie), sinon `Accept-Language` du
+  // navigateur (en → /en, fr ou langue non gérée → français, défaut).
+  // Une URL déjà préfixée (`/en/...`) n'est jamais redirigée.
+  localeDetection: true,
 });
 
 export type Locale = (typeof routing.locales)[number];

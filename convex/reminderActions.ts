@@ -42,7 +42,7 @@ export const sendGuestWhatsappReminder = internalAction({
       const couple = args.bodyParams[1] ?? '';
       const detail = args.bodyParams[2] ?? '';
       const appBaseUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://wedillybird.com';
-      const rsvpUrl = `${appBaseUrl}/en/i/${args.urlButtonParam}`;
+      const rsvpUrl = `${appBaseUrl}/i/${args.urlButtonParam}`;
       // StatusCallback : Twilio POST le statut de livraison réel à cette URL
       // (cf. smsDeliveries + /api/webhooks/twilio). Sans ça, un rappel filtré en
       // silence par un carrier A2P US resterait « envoyé » (mode d'échec F4).

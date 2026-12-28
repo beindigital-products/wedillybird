@@ -42,7 +42,7 @@ export const send = action({
         guestName: g.fullName,
         coupleNames: prep.coupleNames,
         announcementText: prep.announcementText,
-        invitationUrl: `${appBaseUrl}/${lang}/i/${g.qrCodeToken}`,
+        invitationUrl: `${appBaseUrl}/i/${g.qrCodeToken}`,
         locale: lang,
       });
       return res.ok;
@@ -58,8 +58,8 @@ export const send = action({
             to: guest.phone,
             body:
               kind === 'seating'
-                ? `${first}, the seating plan for ${prep.coupleNames}'s wedding is available: ${appBaseUrl}/en/i/${guest.qrCodeToken} Reply STOP to opt out.`
-                : `${first}, ${prep.coupleNames} have an update about the wedding: ${appBaseUrl}/en/i/${guest.qrCodeToken} Reply STOP to opt out.`,
+                ? `${first}, the seating plan for ${prep.coupleNames}'s wedding is available: ${appBaseUrl}/i/${guest.qrCodeToken} Reply STOP to opt out.`
+                : `${first}, ${prep.coupleNames} have an update about the wedding: ${appBaseUrl}/i/${guest.qrCodeToken} Reply STOP to opt out.`,
             statusCallback: `${appBaseUrl}/api/webhooks/twilio`,
           });
           if (sms.ok) {
