@@ -1420,11 +1420,20 @@
     "booleanNo": "No",
     "requiredMark": "Required",
     "openInvitation": "Open the invitation",
+    "tapBook": "Open the book",
     "tapBox": "Untie the ribbon",
+    "tapCandle": "Light the candle",
     "tapDoors": "Push the doors",
+    "tapKey": "Press a key",
     "tapLantern": "Light the lantern",
+    "tapLight": "Let the light in",
+    "tapNeedle": "Drop the needle",
+    "tapParty": "Start the party",
+    "tapPour": "Pour the champagne",
     "tapRose": "Touch the flower",
     "tapSeal": "Tap the seal",
+    "tapShade": "Lift the shade",
+    "tapShutters": "Open the shutters",
     "scheduleTitle": "The day's schedule",
     "calendarHeading": "Add to my calendar",
     "calendarGoogle": "Google Calendar",
@@ -4084,7 +4093,7 @@
       "multiCurrency": "Fair pricing based on your region",
       "aiModeration": "Automatic AI photo moderation (auto-reject + manual review)",
       "faceSearch": "Face search: every guest finds their photos with a selfie",
-      "cinematicInvitation": "Every filmed opening: The Bloom, The Invitation, The Royal Invitation, The Lanterns",
+      "cinematicInvitation": "Every filmed opening: The Bloom, The Vinyl, The Riviera, The Mirror Ball and more",
       "photoVariants": "Photos optimised in 3 WebP resolutions for smooth display even on 3G",
       "galleryZipDownload": "Download the entire gallery as a ZIP in one click",
       "seatingPlan": "Drag-and-drop seating plan: assign your confirmed guests to tables",
@@ -6309,6 +6318,8 @@
     },
     "chooseFile": "Choose a file",
     "pickerCount": "Universe {n} of {total}",
+    "pickerPrev": "Previous universe",
+    "pickerNext": "Next universe",
     "pickerChosen": "On your invitation",
     "pickerChoose": "Choose this universe",
     "pickerPremium": "Included from Signature",
@@ -6376,6 +6387,46 @@
       "deco": {
         "name": "The Art Deco",
         "desc": "Black and gold: the frame draws itself, your names in Gatsby gold capitals."
+      },
+      "vinyle": {
+        "name": "The Vinyl",
+        "desc": "Your guest drops the needle: the record spins and your announcement writes itself beneath the turntable."
+      },
+      "flamme": {
+        "name": "The Flame",
+        "desc": "Your guest lights the candle: its glow warms the card and reveals your names."
+      },
+      "vitrail": {
+        "name": "The Stained Glass",
+        "desc": "Your guest lets the light in: the sun rises behind the stained glass and its colours spill across the stone."
+      },
+      "escale": {
+        "name": "The Stopover",
+        "desc": "Your guest lifts the window shade and finds a golden sky above the clouds."
+      },
+      "champagne": {
+        "name": "The Champagne Tower",
+        "desc": "Your guest pours the champagne: it cascades from coupe to coupe, down to your names."
+      },
+      "riviera": {
+        "name": "The Riviera",
+        "desc": "Your guest pushes the villa shutters open onto the Mediterranean."
+      },
+      "riad": {
+        "name": "The Riad",
+        "desc": "Your guest lights the lantern in the patio: the others glow one by one in the blue hour."
+      },
+      "livre": {
+        "name": "The Book",
+        "desc": "Your guest opens the book: the pages turn and stop where your story writes itself."
+      },
+      "machine": {
+        "name": "The Typewriter",
+        "desc": "Your guest presses a key: the keys clatter and your announcement types itself onto the sheet."
+      },
+      "disco": {
+        "name": "The Mirror Ball",
+        "desc": "Your guest starts the party: the mirror ball turns and scatters its light across your names."
       }
     },
     "tracks": {
@@ -6539,13 +6590,13 @@
     "couples": {
       "eyebrow": "Chapter 04 — What your guests receive",
       "title": "Your guests open your invitation as a video.",
-      "subtitle": "They tap the screen: the envelope opens and your names appear, with music. There are 5 videos to choose from, try them here.",
-      "note": "The “Seal” video is included in every plan. The 4 others come with the Premium plan."
+      "subtitle": "They tap the screen: the envelope opens and your names appear, with music. There are 15 videos to choose from, try 5 of them here.",
+      "note": "The “Seal” video is included in every plan. The 14 others are included from the Signature plan."
     },
     "pros": {
       "eyebrow": "What your couples' guests receive",
       "title": "The first contact with guests, as a video.",
-      "subtitle": "Each guest gets a link. They tap the screen: the envelope opens on the couple's names, with music. There are 5 videos to choose from, try them here.",
+      "subtitle": "Each guest gets a link. They tap the screen: the envelope opens on the couple's names, with music. There are 15 videos to choose from, try 5 of them here.",
       "note": "The couple picks the video. Then the guest sees the schedule, the venue, and replies in a few taps."
     }
   },

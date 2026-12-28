@@ -25,6 +25,16 @@ export const CINEMATIC_IDS = [
   'feux',
   'deco',
   'jardin-japonais',
+  'vinyle',
+  'flamme',
+  'vitrail',
+  'escale',
+  'champagne',
+  'riviera',
+  'riad',
+  'livre',
+  'machine',
+  'disco',
 ] as const;
 export type CinematicId = (typeof CINEMATIC_IDS)[number];
 
@@ -37,9 +47,10 @@ export const DEFAULT_CINEMATIC: CinematicId = 'seal';
  * `?cinematic=` en preview) mais sont retirés des surfaces de choix.
  * Ré-exposer un univers = rajouter son id ici, rien d'autre à modifier.
  *
- * `seal` est le défaut, seul univers accessible sans Premium. `floral` est le
- * premier univers rouvert après la réduction au sceau : sa description i18n
- * décrit bien la version en plaque vidéo (rose qui éclot → arche fleurie).
+ * `seal` est le défaut, seul univers accessible sans Premium. Les quatorze
+ * autres sont des plaques filmées « ouvertes au doigt » (`photo-scene.tsx`) :
+ * leur description i18n décrit le geste de l'invité et ce qu'il découvre.
+ * L'ordre de cette liste est celui de la pellicule des pickers.
  *
  * ⚠️ Avant d'en rouvrir d'autres : `theatre` et `voyage` appellent des clés
  * i18n absentes des locales (`actOne`, `passDate`, `passGate`, `passSeat`)
@@ -52,6 +63,16 @@ export const AVAILABLE_CINEMATIC_IDS: readonly CinematicId[] = [
   'fairepart',
   'royal',
   'lanternes',
+  'vinyle',
+  'flamme',
+  'vitrail',
+  'escale',
+  'champagne',
+  'riviera',
+  'riad',
+  'livre',
+  'machine',
+  'disco',
 ];
 
 export function isCinematicId(value: unknown): value is CinematicId {
@@ -70,8 +91,9 @@ interface CinematicMeta {
   /** Scène sombre (utile aux pickers pour le rendu des vignettes). */
   dark: boolean;
   /**
-   * La scène attend le geste de l'invité (tap sur le sceau) : ce geste
-   * démarre aussi la musique, le shell n'affiche donc pas sa porte.
+   * La scène attend le geste de l'invité (briser le sceau, poser le diamant,
+   * allumer la bougie…) : ce geste démarre aussi la musique, le shell
+   * n'affiche donc pas sa porte.
    */
   opensOnTap?: boolean;
 }
@@ -90,4 +112,14 @@ export const CINEMATIC_META: Record<CinematicId, CinematicMeta> = {
   feux: { id: 'feux', suggestedTrackId: 'celebration', dark: true },
   deco: { id: 'deco', suggestedTrackId: 'harmonie', dark: true },
   'jardin-japonais': { id: 'jardin-japonais', suggestedTrackId: 'jardin', dark: false },
+  vinyle: { id: 'vinyle', suggestedTrackId: 'harmonie', dark: false, opensOnTap: true },
+  flamme: { id: 'flamme', suggestedTrackId: 'aurore', dark: true, opensOnTap: true },
+  vitrail: { id: 'vitrail', suggestedTrackId: 'harmonie', dark: true, opensOnTap: true },
+  escale: { id: 'escale', suggestedTrackId: 'envol', dark: false, opensOnTap: true },
+  champagne: { id: 'champagne', suggestedTrackId: 'celebration', dark: false, opensOnTap: true },
+  riviera: { id: 'riviera', suggestedTrackId: 'envol', dark: false, opensOnTap: true },
+  riad: { id: 'riad', suggestedTrackId: 'aurore', dark: true, opensOnTap: true },
+  livre: { id: 'livre', suggestedTrackId: 'jardin', dark: false, opensOnTap: true },
+  machine: { id: 'machine', suggestedTrackId: 'harmonie', dark: false, opensOnTap: true },
+  disco: { id: 'disco', suggestedTrackId: 'celebration', dark: true, opensOnTap: true },
 };

@@ -3,7 +3,11 @@
  *
  * Volontairement **convex-local** (pas d'import `lib/` app-side : le bundler
  * Convex ne suit pas ces imports). Miroirs à garder en phase :
- *  - `components/invitation/cinematics/registry.ts` (CINEMATIC_IDS)
+ *  - `components/invitation/cinematics/registry.ts` (CINEMATIC_IDS) — tout
+ *    univers proposé (`AVAILABLE_CINEMATIC_IDS`) doit figurer ici, sinon son
+ *    enregistrement échoue en `INVALID_CINEMATIC`. `jardin-japonais` n'est
+ *    volontairement pas enregistrable : il n'est pas proposé et n'a pas de nom
+ *    traduit.
  *  - `lib/invitation/music.ts` (MUSIC_TRACK_IDS)
  */
 import { eventHasFeature } from './entitlements';
@@ -21,6 +25,16 @@ export const CINEMATIC_IDS = [
   'rivage',
   'feux',
   'deco',
+  'vinyle',
+  'flamme',
+  'vitrail',
+  'escale',
+  'champagne',
+  'riviera',
+  'riad',
+  'livre',
+  'machine',
+  'disco',
 ] as const;
 export type CinematicId = (typeof CINEMATIC_IDS)[number];
 
