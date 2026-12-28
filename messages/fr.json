@@ -1753,8 +1753,8 @@
     "essentialHint": "Votre formule n'inclut pas de galerie photo partagée. Passez à Prestige pour que vos invités déposent leurs photos et que vous puissiez les modérer.",
     "essentialCta": "Passer à Prestige",
     "guestUnavailable": "Les mariés n'ont pas de galerie partagée pour ce mariage.",
-    "downloadParts": "Archive en {total} parties :",
-    "downloadPart": "Partie {n} · {count, plural, one {# photo} other {# photos}}"
+    "downloadParts": "Télécharger en {total} parties",
+    "downloadPart": "Partie {n} ({count, plural, one {# photo} other {# photos}})"
   },
   "Checkin": {
     "momentsLabel": "Moment pointé",

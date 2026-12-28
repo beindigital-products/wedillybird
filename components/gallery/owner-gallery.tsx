@@ -214,23 +214,26 @@ export function OwnerGallery({
             </Button>
           ) : null}
           {canDownloadZip && zipParts.length > 1 ? (
-            <div className="flex flex-wrap items-center gap-2" data-testid="download-parts">
-              <span className="text-sm text-[color:var(--color-muted)]">
+            <details className="group" data-testid="download-parts">
+              <summary className="focus-ring inline-flex cursor-pointer list-none items-center gap-2 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm font-medium transition-colors hover:bg-[color:var(--color-ivory-100)]">
+                <Download className="h-4 w-4" aria-hidden strokeWidth={1.75} />
                 {t('downloadParts', { total: zipParts.length })}
-              </span>
-              {zipParts.map((part, i) => (
-                <a
-                  key={i}
-                  href={`${downloadAllHref}?part=${i + 1}`}
-                  className="focus-ring inline-flex items-center gap-2 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm font-medium transition-colors hover:bg-[color:var(--color-ivory-100)]"
-                  data-testid={`download-part-${i + 1}`}
-                  download
-                >
-                  <Download className="h-4 w-4" aria-hidden strokeWidth={1.75} />
-                  {t('downloadPart', { n: i + 1, count: part.length })}
-                </a>
-              ))}
-            </div>
+              </summary>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {zipParts.map((part, i) => (
+                  <a
+                    key={i}
+                    href={`${downloadAllHref}?part=${i + 1}`}
+                    title={t('downloadPart', { n: i + 1, count: part.length })}
+                    className="focus-ring inline-flex items-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-sm transition-colors hover:bg-[color:var(--color-ivory-100)]"
+                    data-testid={`download-part-${i + 1}`}
+                    download
+                  >
+                    {t('downloadPart', { n: i + 1, count: part.length })}
+                  </a>
+                ))}
+              </div>
+            </details>
           ) : canDownloadZip ? (
             approvedCount > 0 ? (
               <a

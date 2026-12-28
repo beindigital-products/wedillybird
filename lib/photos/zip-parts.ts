@@ -8,10 +8,13 @@
  * découpage côté serveur (route) et côté interface (liens), donc une seule règle.
  */
 
-/** Plafond de poids par partie : ~400 Mo se télécharge en moins de 300 s dès ~11 Mbit/s. */
-export const ZIP_PART_MAX_BYTES = 400 * 1024 * 1024;
+/**
+ * Plafond de poids par partie : 100 Mo se télécharge en moins de 300 s dès
+ * ~2,7 Mbit/s, soit une ADSL faible ou une connexion mobile moyenne.
+ */
+export const ZIP_PART_MAX_BYTES = 100 * 1024 * 1024;
 /** Plafond de fichiers par partie (limite aussi la latence des lectures une à une). */
-export const ZIP_PART_MAX_FILES = 100;
+export const ZIP_PART_MAX_FILES = 60;
 
 interface ZipPartItem {
   _id: string;
