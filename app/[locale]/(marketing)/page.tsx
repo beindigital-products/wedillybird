@@ -8,6 +8,7 @@ import { LenisProvider } from '@/components/landing/lenis-provider';
 import { HeaderCta } from '@/components/landing/header-cta';
 import { LandingHero } from '@/components/landing/hero';
 import { LandingManifesto } from '@/components/landing/manifesto';
+import { LandingWeddingPage } from '@/components/landing/wedding-page';
 import { LandingProductTour } from '@/components/landing/product-tour';
 import { LandingPlannerBand } from '@/components/landing/planner-band';
 import { LandingChannels } from '@/components/landing/channels';
@@ -54,6 +55,7 @@ export async function generateMetadata({
  * Structure narrative :
  *  01. Hero (promesse + carte d'invitation 3D + photo couple Provence)
  *  02. Manifesto (lede + diptyque + pull-quote)
+ *  02b. La page de mariage (téléphone invité, 8 rubriques)
  *  03. Visite des outils (8 onglets, écrans de démonstration animés)
  *  03b. Canaux (SMS US/CA, WhatsApp ailleurs)
  *  04. Vidéo d'ouverture de l'invitation (une ligne + les 5 vidéos)
@@ -186,6 +188,7 @@ function LandingShell({ defaultCurrency }: { defaultCurrency: Currency }) {
         <LandingHero />
         <RepliesScene />
         <LandingManifesto />
+        <LandingWeddingPage />
         <LandingProductTour />
         <LandingChannels />
         <CinemaRoom audience="couples" />

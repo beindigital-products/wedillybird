@@ -564,10 +564,10 @@
   },
   "Landing": {
     "hero": {
-      "chapter": "CHAPITRE 01 — L'INVITATION",
-      "title": "Vos invitations de mariage,",
-      "titleAccent": "envoyées sur WhatsApp.",
-      "subtitle": "Vos invités répondent en 30 secondes, sans rien installer. Vous suivez les réponses, le plan de table et le budget au même endroit, et vous payez une seule fois.",
+      "chapter": "CHAPITRE 01 — LA PAGE DE MARIAGE",
+      "title": "Votre page de mariage,",
+      "titleAccent": "envoyée sur WhatsApp.",
+      "subtitle": "Programme, photos, histoire, plan de table : vos invités trouvent tout sur une seule page, et répondent en 30 secondes sans rien installer. Vous suivez les réponses et le budget au même endroit, et vous payez une seule fois.",
       "ctaPrimary": "Préparer mon mariage",
       "ctaSecondary": "Voir une invitation",
       "trust": {
@@ -708,6 +708,14 @@
         "whatIs": {
           "q": "Qu'est-ce que Wedillybird ?",
           "a": "Wedillybird est une application pour organiser son mariage. Elle envoie votre faire-part digital par WhatsApp, ou par SMS aux États-Unis et au Canada. Vos invités répondent en 30 secondes, sans application ni compte. Vous suivez les réponses, le plan de table et le jour J au même endroit."
+        },
+        "weddingPage": {
+          "q": "Qu'est-ce que la page de mariage ?",
+          "a": "C'est la page que chaque invité ouvre depuis son lien. Elle réunit le programme avec l'ajout à l'agenda, l'itinéraire, vos photos, votre histoire, la tenue, les hébergements, les cadeaux, la FAQ, les contacts et un livre d'or. Dès Signature, l'invité voit aussi sa table et le plan de la salle après avoir répondu, et vous pouvez choisir votre propre musique. Vous remplissez les rubriques que vous voulez : celles que vous laissez vides ne s'affichent pas."
+        },
+        "moments": {
+          "q": "Peut-on faire répondre les invités par moment (cérémonie, dîner, brunch) ?",
+          "a": "Oui, avec les formules Signature et Prestige. Vous définissez de 2 à 6 moments et choisissez qui est invité à chacun. Chaque invité répond pour les siens, et vous voyez le compte de chaque moment, par exemple pour le traiteur du brunch."
         },
         "whyWhatsapp": {
           "q": "Pourquoi WhatsApp et pas un mail ou une appli dédiée ?",
@@ -1103,6 +1111,132 @@
         "r4": {
           "name": "Samuel A.",
           "status": "Sera là · menu végétarien"
+        }
+      }
+    },
+    "weddingPage": {
+      "kicker": "LA PAGE DE MARIAGE",
+      "title": "Pas juste une invitation.",
+      "titleAccent": "La page de votre mariage.",
+      "subtitle": "Chaque invité ouvre son lien et trouve tout au même endroit : le programme, vos photos, votre histoire, l'adresse, et sa table dès qu'il a répondu. Une barre de navigation l'amène à chaque rubrique. Vous remplissez ce que vous voulez, rien de plus.",
+      "fromSignature": "Dès Signature",
+      "planNote": "Toutes les formules incluent le programme, l'adresse, l'histoire, la tenue, les hébergements, les cadeaux, la FAQ, les contacts, le livre d'or et la barre de navigation. Galerie de 6 photos en Essentiel, 12 dès Signature. La table de l'invité, le plan de salle et la réponse par moment sont inclus dès Signature. Les alertes partent par e-mail en Essentiel, aussi par WhatsApp ou SMS dès Signature.",
+      "blocks": {
+        "schedule": {
+          "name": "Le programme",
+          "desc": "Cérémonie, cocktail, dîner : les horaires, l'itinéraire et l'ajout à l'agenda en un tap."
+        },
+        "photos": {
+          "name": "Vos photos",
+          "desc": "Une galerie de vous deux : 6 photos en Essentiel, 12 dès Signature."
+        },
+        "story": {
+          "name": "Votre histoire",
+          "desc": "Quelques lignes pour raconter comment tout a commencé."
+        },
+        "table": {
+          "name": "Sa table",
+          "desc": "Dès qu'il a répondu oui, l'invité voit sa table et ses voisins, et le plan de la salle."
+        },
+        "moments": {
+          "name": "Une réponse par moment",
+          "desc": "Cérémonie, dîner, brunch : chaque invité répond pour les moments où vous l'invitez."
+        },
+        "music": {
+          "name": "La musique",
+          "desc": "Un morceau en fond dans notre bibliothèque. Votre propre fichier dès Signature."
+        },
+        "practical": {
+          "name": "Tenue et hébergements",
+          "desc": "Le code couleur, les hôtels et gîtes proches, avec leurs liens."
+        },
+        "gifts": {
+          "name": "Les cadeaux",
+          "desc": "Une cagnotte ou vos coordonnées bancaires, à copier en un tap."
+        },
+        "guestbook": {
+          "name": "Le livre d'or",
+          "desc": "Les invités laissent un mot. Vous validez avant qu'il s'affiche."
+        },
+        "alerts": {
+          "name": "Les alertes",
+          "desc": "Plan de table publié, annonce de dernière minute : vous prévenez vos invités d'un clic."
+        }
+      },
+      "phone": {
+        "names": "Camille & Hugo",
+        "date": "12 juin 2027",
+        "nav": {
+          "programme": "Programme",
+          "photos": "Photos",
+          "reply": "Réponse",
+          "table": "Ma table"
+        },
+        "addCalendar": "Ajouter à l'agenda",
+        "directions": "Itinéraire",
+        "schedule": {
+          "t1": {
+            "time": "15:00",
+            "label": "Cérémonie à l'église"
+          },
+          "t2": {
+            "time": "17:00",
+            "label": "Cocktail dans le jardin"
+          },
+          "t3": {
+            "time": "19:30",
+            "label": "Dîner"
+          },
+          "t4": {
+            "time": "22:00",
+            "label": "Soirée dansante"
+          }
+        },
+        "story": {
+          "title": "Comment tout a commencé",
+          "text": "Un train raté, un café partagé à Lyon en 2019. Huit ans plus tard, on vous invite à fêter ça avec nous."
+        },
+        "table": {
+          "label": "Vous êtes à la table",
+          "name": "Pivoines",
+          "with": "avec Léa, Tom et Mamadou",
+          "you": "Vous"
+        },
+        "music": {
+          "title": "Notre chanson",
+          "note": "Elle joue en fond de page"
+        },
+        "practical": {
+          "attire": "Tons pastel, pas de blanc",
+          "lodging": "Hôtel des Tilleuls · à 5 min",
+          "lodgingNote": "Tarif invités du mariage"
+        },
+        "gifts": {
+          "message": "Votre présence est notre plus beau cadeau. Si vous le souhaitez, une participation à notre voyage.",
+          "iban": "FR76 •••• •••• 4821",
+          "copy": "Copier"
+        },
+        "guestbook": {
+          "m1": {
+            "text": "Vivement le 12 juin, on a déjà choisi nos tenues !",
+            "author": "Agathe, cousine"
+          },
+          "m2": {
+            "text": "Tellement heureux pour vous deux.",
+            "author": "Louis, ami d'enfance"
+          }
+        },
+        "moments": {
+          "m1": "Cérémonie",
+          "m2": "Dîner",
+          "m3": "Brunch du dimanche",
+          "yes": "Présent",
+          "no": "Absent"
+        },
+        "alerts": {
+          "channel": "WhatsApp · Camille & Hugo",
+          "text": "Votre plan de table est disponible : retrouvez votre table sur la page du mariage.",
+          "link": "Voir ma table"
         }
       }
     }
@@ -3867,7 +4001,7 @@
     "hero": {
       "eyebrow": "Pour les wedding planners",
       "title": "Tous vos mariages au même endroit, à votre nom.",
-      "subtitle": "Invités, réponses, plan de table, budget et jour J pour chaque couple. Vos couples suivent leur mariage dans un espace à votre logo.",
+      "subtitle": "Invités, réponses, plan de table, budget et jour J pour chaque couple. Vos couples ont leur page de mariage (programme, photos, table des invités) et suivent leur mariage dans un espace à votre logo.",
       "ctaPrimary": "Demander une démo de 20 min",
       "ctaSecondary": "Voir les tarifs",
       "chips": {
@@ -4090,7 +4224,7 @@
     },
     "retentionShort": "Galerie {days, plural, =0 {Sans galerie partagée} =1 {# jour} other {# jours}} après le mariage",
     "features": {
-      "invitationPage": "Page d'invitation publique personnalisée",
+      "invitationPage": "Page de mariage : programme, itinéraire, galerie de 6 photos, histoire, tenue, hébergements, cadeaux, FAQ, livre d'or",
       "qrCodes": "QR code unique pour chaque invité",
       "rsvpRealtime": "Suivi RSVP en temps réel",
       "checkinOffline": "Check-in offline le jour J",
@@ -4110,6 +4244,7 @@
       "galleryZipDownload": "Téléchargement de toute la galerie en ZIP en un clic",
       "seatingPlan": "Plan de table en glisser-déposer : placez vos invités confirmés sur les tables",
       "customRsvpQuestions": "Questions RSVP personnalisées : ajoutez vos propres questions au formulaire de réponse",
+      "weddingPageFull": "Page de mariage complète : 12 photos, table de l'invité et plan de salle après sa réponse, votre propre musique",
       "multiMoments": "Plusieurs moments : chaque invité répond pour la cérémonie, le dîner, le brunch…"
     },
     "allEssentialIncluded": "Tout l'Essentiel inclus",
@@ -4757,8 +4892,8 @@
   },
   "Metadata": {
     "landing": {
-      "title": "Wedillybird — Faire-part de mariage digital par WhatsApp, RSVP et plan de table",
-      "description": "Envoyez votre faire-part de mariage par WhatsApp : vos invités répondent en 30 secondes, sans application. Rappels, plan de table, QR code le jour J et galerie photo. Dès 49 €, création gratuite."
+      "title": "Wedillybird — Page de mariage digitale : invitation WhatsApp, RSVP, programme et plan de table",
+      "description": "Une page de mariage pour vos invités : programme, photos, histoire, plan de table, musique. Envoyée par WhatsApp, réponse en 30 secondes, sans application. Dès 49 €, création gratuite."
     },
     "forfaitsPros": {
       "title": "Forfaits pros wedding planners — Wedillybird",

@@ -8,7 +8,7 @@ test.describe('Landing page', () => {
     const hero = page.getByRole('heading', { level: 1 });
     await expect(hero).toBeVisible();
     // Promesse V5 (audit sept. 2026) : concrète, dit ce que fait le produit.
-    await expect(hero).toContainText(/invitations de mariage/i);
+    await expect(hero).toContainText(/page de mariage/i);
 
     // CTA primary = "Préparer mon mariage".
     await expect(page.getByRole('link', { name: /préparer mon mariage/i }).first()).toBeVisible();

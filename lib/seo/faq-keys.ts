@@ -7,6 +7,8 @@
  */
 export const COUPLE_FAQ_KEYS = [
   'whatIs',
+  'weddingPage',
+  'moments',
   'whyWhatsapp',
   'howSend',
   'noApp',
