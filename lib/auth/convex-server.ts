@@ -213,6 +213,8 @@ const rawConvexApi = {
   markPaymentFailed: api.payments.markFailed,
   markPaymentRefundedByWebhook: api.payments.markRefundedByWebhook,
   listPaymentsByEvent: api.payments.listByEvent,
+  guestAlertStatus: api.guestAlerts.status,
+  sendGuestAlert: api.guestAlertActions.send,
   selfRefundInfo: api.payments.selfRefundInfo,
   prepareSelfRefund: api.payments.prepareSelfRefund,
   completeSelfRefund: api.payments.completeSelfRefund,

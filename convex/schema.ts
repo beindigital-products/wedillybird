@@ -711,6 +711,27 @@ export default defineSchema({
     .index('by_table', ['tableId']),
 
   /**
+   * Journal des alertes envoyées aux invités (plan de table, annonce). Sert à
+   * appliquer le quota d'alertes WhatsApp/SMS par formule et l'intervalle de 24 h
+   * (cf. `convex/lib/guestAlertPolicy.ts`).
+   */
+  guestAlerts: defineTable({
+    eventId: v.id('events'),
+    kind: v.union(v.literal('seating'), v.literal('announcement')),
+    sentAt: v.number(),
+    sentBy: v.id('users'),
+    /** true = a utilisé le quota WhatsApp/SMS ; false = email seulement. */
+    paid: v.boolean(),
+    counts: v.object({
+      whatsapp: v.number(),
+      sms: v.number(),
+      email: v.number(),
+      skipped: v.number(),
+      failed: v.number(),
+    }),
+  }).index('by_event', ['eventId']),
+
+  /**
    * Notifications in-app par utilisateur. Créées à la volée (réponse RSVP,
    * modification du questionnaire par le couple, tâche/rendez-vous d'agence…).
    * Stockage **structuré** (`type` + `data`) → rendu localisé côté client.
