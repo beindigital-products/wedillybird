@@ -59,8 +59,15 @@ export function AddToCalendar({
   location,
   mapsUrl,
   labels,
+  uid,
+  filename = 'mariage.ics',
+  showDirections = true,
 }: {
   token: string;
+  /** Identifiant de l'entrée .ics (défaut : le jeton) — distinct par moment. */
+  uid?: string;
+  filename?: string;
+  showDirections?: boolean;
   title: string;
   startMs: number;
   location?: string;
@@ -78,13 +85,13 @@ export function AddToCalendar({
     }).toString();
 
   function downloadIcs() {
-    const blob = new Blob([buildIcs({ uid: token, title, startMs, endMs, location })], {
+    const blob = new Blob([buildIcs({ uid: uid ?? token, title, startMs, endMs, location })], {
       type: 'text/calendar;charset=utf-8',
     });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'mariage.ics';
+    a.download = filename;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -108,7 +115,7 @@ export function AddToCalendar({
         <CalendarPlus className="h-4 w-4" strokeWidth={1.75} aria-hidden />
         {labels.ics}
       </button>
-      {mapsUrl ? (
+      {mapsUrl && showDirections ? (
         <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className={btn}>
           <Navigation className="h-4 w-4" strokeWidth={1.75} aria-hidden />
           {labels.directions}

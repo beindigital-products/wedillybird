@@ -6,6 +6,7 @@ import { internal } from './_generated/api';
 import type { Id } from './_generated/dataModel';
 import { action, internalAction } from './_generated/server';
 import {
+  renderGuestAlert,
   renderGuestInvitation,
   renderGuestReminder,
   renderLinkCode,
@@ -104,6 +105,24 @@ export const sendOpsAlert = internalAction({
 /* -------------------------------------------------------------------------- */
 /*  Guest reminders                                                            */
 /* -------------------------------------------------------------------------- */
+
+export const sendGuestAlert = internalAction({
+  args: {
+    to: v.string(),
+    kind: v.union(v.literal('seating'), v.literal('announcement')),
+    guestName: v.string(),
+    coupleNames: v.string(),
+    announcementText: v.optional(v.string()),
+    invitationUrl: v.string(),
+    locale: v.optional(v.string()),
+  },
+  handler: async (_ctx, args) => {
+    const { to, ...rest } = args;
+    const result = await dispatch(to, renderGuestAlert(rest));
+    if (!result.ok) console.error(`[email] failed to send guest alert to ${to}: ${result.error}`);
+    return result;
+  },
+});
 
 export const sendGuestInvitation = internalAction({
   args: {

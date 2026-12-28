@@ -6,6 +6,8 @@ import { useTranslations, useLocale } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { CameraProblem } from '@/components/checkin/qr-scanner';
+import { statusForMoment, type Moment } from '@/lib/rsvp/moments';
+import { cn } from '@/lib/cn';
 import {
   checkInByTokenAction,
   undoCheckInAction,
@@ -32,6 +34,9 @@ interface Toast {
   guestId?: string;
   plusOnesAllowed: number;
   timestamp: number;
+  momentId?: string;
+  /** Pointé à un moment auquel l'invité n'est pas convié. */
+  notInvited?: boolean;
 }
 
 interface GuestForCheckIn {
@@ -42,11 +47,16 @@ interface GuestForCheckIn {
   rsvpStatus: 'pending' | 'attending' | 'declined' | 'maybe';
   qrCodeToken: string;
   checkedInAt?: number;
+  momentIds?: string[];
+  momentRsvps?: Array<{ momentId: string; status: 'attending' | 'declined' | 'maybe' }>;
+  momentCheckIns?: Array<{ momentId: string; at: number }>;
 }
 
 interface Props {
   eventId: string;
   initialGuests: GuestForCheckIn[];
+  /** Moments du mariage (2 ou plus) : le pointage se fait moment par moment. */
+  moments?: Moment[];
 }
 
 /** Minuscules sans accents, pour comparer « Élodie » et « elodie ». */
@@ -61,7 +71,7 @@ function foldText(value: string): string {
 const UNDO_WINDOW_MS = 30_000;
 const COOLDOWN_MS = 2_000;
 
-export function CheckInManager({ eventId, initialGuests }: Props) {
+export function CheckInManager({ eventId, initialGuests, moments = [] }: Props) {
   const t = useTranslations('Checkin');
   const locale = useLocale();
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -75,6 +85,10 @@ export function CheckInManager({ eventId, initialGuests }: Props) {
   const [pendingQueueCount, setPendingQueueCount] = useState(0);
   const [queueSyncedAt, setQueueSyncedAt] = useState<number | null>(null);
   const [queueSyncedCount, setQueueSyncedCount] = useState<number | null>(null);
+  const multi = moments.length >= 2;
+  const [momentId, setMomentId] = useState<string | undefined>(multi ? moments[0]!.id : undefined);
+  // Arrivées pointées pendant cette session, par moment (en plus de celles déjà en base).
+  const [scannedNow, setScannedNow] = useState<Set<string>>(new Set());
   const draining = useRef(false);
   const lastScannedRef = useRef<{ token: string; at: number } | null>(null);
 
@@ -168,8 +182,11 @@ export function CheckInManager({ eventId, initialGuests }: Props) {
           guestId: result.guest._id,
           plusOnesAllowed: result.guest.plusOnesAllowed,
           timestamp: result.checkedInAt,
+          momentId,
+          notInvited: result.notInvited,
         };
         pushToast(toast);
+        if (momentId) setScannedNow((prev) => new Set(prev).add(`${result.guest._id}|${momentId}`));
         void markCachedCheckedIn(eventId, token, result.checkedInAt);
         return;
       }
@@ -181,7 +198,7 @@ export function CheckInManager({ eventId, initialGuests }: Props) {
         timestamp: Date.now(),
       });
     },
-    [eventId, pushToast, t],
+    [eventId, momentId, pushToast, t],
   );
 
   const handleOfflineScan = useCallback(
@@ -199,7 +216,8 @@ export function CheckInManager({ eventId, initialGuests }: Props) {
       }
       const scannedAt = Date.now();
       try {
-        await enqueueCheckIn({ eventId, token, scannedAt });
+        await enqueueCheckIn({ eventId, token, scannedAt, ...(momentId ? { momentId } : {}) });
+        if (momentId) setScannedNow((prev) => new Set(prev).add(`${cached._id}|${momentId}`));
         await markCachedCheckedIn(eventId, token, scannedAt);
         await refreshQueueCount();
       } catch {
@@ -214,7 +232,7 @@ export function CheckInManager({ eventId, initialGuests }: Props) {
         timestamp: scannedAt,
       });
     },
-    [eventId, pushToast, refreshQueueCount, t],
+    [eventId, momentId, pushToast, refreshQueueCount, t],
   );
 
   const submit = useCallback(
@@ -233,11 +251,11 @@ export function CheckInManager({ eventId, initialGuests }: Props) {
       }
 
       startTransition(async () => {
-        const result = await checkInByTokenAction(eventId, token);
+        const result = await checkInByTokenAction(eventId, token, momentId);
         handleResult(result, token);
       });
     },
-    [eventId, handleOfflineScan, handleResult],
+    [eventId, momentId, handleOfflineScan, handleResult],
   );
 
   // Repli saisie manuelle : le code OU le nom de l'invité (liste déjà en cache).
@@ -256,11 +274,45 @@ export function CheckInManager({ eventId, initialGuests }: Props) {
     setManualInput('');
   }
 
+  /** L'invité est-il déjà pointé (à ce moment, en mode multi-moments) ? */
+  function arrivedAt(g: GuestForCheckIn): boolean {
+    if (!momentId) return Boolean(g.checkedInAt);
+    return (
+      Boolean(g.momentCheckIns?.some((c) => c.momentId === momentId)) ||
+      scannedNow.has(`${g._id}|${momentId}`)
+    );
+  }
+
+  // Arrivés / attendus par moment (attendus = présents ou peut-être, conviés au moment).
+  const momentCounts: Record<string, { arrived: number; expected: number }> = {};
+  for (const m of moments) {
+    let arrived = 0;
+    let expected = 0;
+    for (const g of initialGuests) {
+      const s = statusForMoment(g, moments, m.id);
+      if (s === 'attending' || s === 'maybe') expected += 1;
+      if (
+        g.momentCheckIns?.some((c) => c.momentId === m.id) ||
+        scannedNow.has(`${g._id}|${m.id}`)
+      ) {
+        arrived += 1;
+      }
+    }
+    momentCounts[m.id] = { arrived, expected };
+  }
+
   function handleUndo(toast: Toast) {
     if (!toast.guestId) return;
     startTransition(async () => {
-      const result = await undoCheckInAction(eventId, toast.guestId!);
+      const result = await undoCheckInAction(eventId, toast.guestId!, toast.momentId);
       if (result.ok) {
+        if (toast.momentId) {
+          setScannedNow((prev) => {
+            const next = new Set(prev);
+            next.delete(`${toast.guestId}|${toast.momentId}`);
+            return next;
+          });
+        }
         setToasts((prev) => prev.filter((x) => x.id !== toast.id));
       }
     });
@@ -312,6 +364,15 @@ export function CheckInManager({ eventId, initialGuests }: Props) {
         </div>
       ) : null}
 
+      {multi ? (
+        <MomentTabs
+          moments={moments}
+          value={momentId}
+          onChange={setMomentId}
+          counts={momentCounts}
+        />
+      ) : null}
+
       <QrScanner onScan={submit} paused={paused || pending} onUnavailable={setCameraProblem} />
 
       <form onSubmit={onManualSubmit} className="flex flex-col gap-2" data-testid="manual-form">
@@ -353,7 +414,7 @@ export function CheckInManager({ eventId, initialGuests }: Props) {
                 >
                   <span className="font-medium">{g.fullName}</span>
                   <span className="text-xs text-[color:var(--color-muted)]">
-                    {g.checkedInAt ? t('matchAlready') : (g.category ?? t('matchValidate'))}
+                    {arrivedAt(g) ? t('matchAlready') : (g.category ?? t('matchValidate'))}
                   </span>
                 </button>
               </li>
@@ -384,6 +445,7 @@ export function CheckInManager({ eventId, initialGuests }: Props) {
               <div className="flex flex-col">
                 <span className="font-medium">{toast.guestName}</span>
                 <span className="text-xs text-[color:var(--color-muted)]">
+                  {toast.notInvited ? `${t('toastNotInvited')} · ` : ''}
                   {toast.status === 'success' && t('toastSuccess')}
                   {toast.status === 'already' && t('toastAlready')}
                   {toast.status === 'offline' && t('toastOffline')}
@@ -405,6 +467,57 @@ export function CheckInManager({ eventId, initialGuests }: Props) {
           );
         })}
       </ul>
+    </div>
+  );
+}
+
+/** Choix du moment pointé : un onglet par moment, avec arrivés / attendus. */
+function MomentTabs({
+  moments,
+  value,
+  onChange,
+  counts,
+}: {
+  moments: Moment[];
+  value: string | undefined;
+  onChange: (id: string) => void;
+  counts: Record<string, { arrived: number; expected: number }>;
+}) {
+  const t = useTranslations('Checkin');
+  return (
+    <div
+      role="tablist"
+      aria-label={t('momentsLabel')}
+      className="flex flex-wrap gap-2"
+      data-testid="checkin-moments"
+    >
+      {moments.map((m) => {
+        const on = m.id === value;
+        const c = counts[m.id];
+        return (
+          <button
+            key={m.id}
+            type="button"
+            role="tab"
+            aria-selected={on}
+            onClick={() => onChange(m.id)}
+            data-testid={`checkin-moment-${m.id}`}
+            className={cn(
+              'focus-ring flex flex-col items-start rounded-xl border px-4 py-2 text-left text-sm transition-colors',
+              on
+                ? 'border-[color:var(--color-ink-900)] bg-[color:var(--color-ivory-100)]'
+                : 'border-[color:var(--color-border)] text-[color:var(--color-ink-500)]',
+            )}
+          >
+            <span className="font-medium text-[color:var(--color-ink-900)]">{m.label}</span>
+            {c ? (
+              <span className="text-xs">
+                {t('momentArrivals', { arrived: c.arrived, expected: c.expected })}
+              </span>
+            ) : null}
+          </button>
+        );
+      })}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { mutation, query, type MutationCtx, type QueryCtx } from './_generated/s
 import type { Doc, Id } from './_generated/dataModel';
 import { eventHasFeature } from './lib/entitlements';
 import { autoPlace } from './lib/autoplace';
+import { needsSeat, type Moment } from '../lib/rsvp/moments';
 
 /**
  * Plan de table / seating. Feature Premium + Pro (`seatingPlan`) — Essentiel
@@ -57,10 +58,11 @@ function parseUnitId(id: string): { guestId: Id<'guests'>; memberIndex: number }
 function buildUnits(
   guests: Doc<'guests'>[],
   assignmentMap: Map<string, Doc<'tableAssignments'>>,
+  moments?: readonly Moment[],
 ): SeatUnit[] {
   const units: SeatUnit[] = [];
   for (const g of guests) {
-    if (g.rsvpStatus !== 'attending') continue;
+    if (!needsSeat(g, moments)) continue;
     const category = g.category;
     units.push({
       _id: unitId(g._id, 0),
@@ -291,7 +293,7 @@ export const autoAssignGuests = mutation({
   },
   handler: async (ctx, { eventId, mode, settings }) => {
     const requesterId = await requireUserId(ctx);
-    await requireSeatingAccess(ctx, eventId, requesterId);
+    const seatingEvent = await requireSeatingAccess(ctx, eventId, requesterId);
     const now = Date.now();
     const replaceAll = mode === 'all';
 
@@ -321,7 +323,7 @@ export const autoAssignGuests = mutation({
     const assignmentMap = new Map<string, Doc<'tableAssignments'>>();
     for (const row of assignmentRows) assignmentMap.set(unitId(row.guestId, row.memberIndex), row);
 
-    const allUnits = buildUnits(guests, assignmentMap);
+    const allUnits = buildUnits(guests, assignmentMap, seatingEvent.moments);
     const occupancy = new Map<string, number>();
     const unassigned: Array<{ _id: string; seats: number; category?: string }> = [];
     for (const u of allUnits) {
@@ -377,7 +379,7 @@ export const getSeatingPlan = query({
   args: { eventId: v.id('events') },
   handler: async (ctx, { eventId }) => {
     const requesterId = await requireUserId(ctx);
-    await requireSeatingAccess(ctx, eventId, requesterId);
+    const planEvent = await requireSeatingAccess(ctx, eventId, requesterId);
 
     const tablesRaw = await ctx.db
       .query('tables')
@@ -408,7 +410,7 @@ export const getSeatingPlan = query({
 
     const byTable = new Map<string, UnitOut[]>();
     const unassigned: UnitOut[] = [];
-    for (const u of buildUnits(guests, assignmentMap)) {
+    for (const u of buildUnits(guests, assignmentMap, planEvent.moments)) {
       if (u.tableId) {
         const arr = byTable.get(u.tableId) ?? [];
         arr.push(toOut(u));

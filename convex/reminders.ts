@@ -10,6 +10,7 @@ import {
   shouldSendWhatsapp,
   type ReminderChannel,
 } from '../lib/reminders/window';
+import { hasMultipleMoments, hasPendingMoment } from '../lib/rsvp/moments';
 import { getReminderTemplateName, type ReminderTier } from '../lib/whatsapp/templates';
 
 /**
@@ -221,7 +222,21 @@ export const listAttendingGuestsForReminder = internalQuery({
           .collect(),
       ),
     );
-    const guests = groups.flat();
+    let guests = groups.flat();
+    if (tier === 'd7') {
+      // Mariage à plusieurs moments : un invité « présent » à la cérémonie mais
+      // sans réponse pour le dîner est aussi relancé.
+      const event = await ctx.db.get(eventId);
+      if (hasMultipleMoments(event?.moments)) {
+        const attending = await ctx.db
+          .query('guests')
+          .withIndex('by_event_rsvp', (q) => q.eq('eventId', eventId).eq('rsvpStatus', 'attending'))
+          .collect();
+        guests = guests.concat(
+          attending.filter((g) => hasPendingMoment(event?.moments, g.momentIds, g.momentRsvps)),
+        );
+      }
+    }
     return guests.map((g) => ({
       _id: g._id,
       fullName: g.fullName,

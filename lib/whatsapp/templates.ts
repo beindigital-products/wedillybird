@@ -174,3 +174,32 @@ export function getReminderTemplateName(
   const value = env[REMINDER_TEMPLATE_ENV_VARS[tier]];
   return value && value.trim().length > 0 ? value : null;
 }
+
+/* -------------------------------------------------------------------------- */
+/*  Alertes aux invités (plan de table publié, annonce)                        */
+/* -------------------------------------------------------------------------- */
+
+type GuestAlertTemplateKind = 'seating' | 'announcement';
+
+const ALERT_TEMPLATE_DEFAULTS: Record<GuestAlertTemplateKind, string> = {
+  seating: 'seating_published',
+  announcement: 'wedding_announcement',
+};
+
+const ALERT_TEMPLATE_ENV_VARS: Record<GuestAlertTemplateKind, string> = {
+  seating: 'WHATSAPP_ALERT_SEATING_TEMPLATE',
+  announcement: 'WHATSAPP_ALERT_ANNOUNCEMENT_TEMPLATE',
+};
+
+/**
+ * Nom du template Meta d'une alerte. Variables body : {{1}} prénom de l'invité,
+ * {{2}} prénoms du couple. Bouton URL dynamique = `qrCodeToken`. Si Meta n'a pas
+ * encore approuvé le template, l'envoi échoue et l'alerte retombe sur l'email.
+ */
+export function getAlertTemplateName(
+  kind: GuestAlertTemplateKind,
+  env: Record<string, string | undefined> = process.env,
+): string {
+  const value = env[ALERT_TEMPLATE_ENV_VARS[kind]];
+  return value && value.trim().length > 0 ? value : ALERT_TEMPLATE_DEFAULTS[kind];
+}

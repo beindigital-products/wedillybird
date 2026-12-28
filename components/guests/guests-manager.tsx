@@ -10,10 +10,13 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/cn';
 import { GuestsCsvImport } from '@/components/guests/guests-csv-import';
 import { GuestQr } from '@/components/invitation/guest-qr';
+import { MomentPicker } from '@/components/guests/moment-picker';
+import { invitedMoments, statusForMoment, type Moment } from '@/lib/rsvp/moments';
 import { translateZodMessage } from '@/lib/validators/translate-zod';
 import {
   addGuestAction,
   removeGuestAction,
+  setGuestMomentsAction,
   updateGuestAction,
   type GuestActionResult,
 } from '@/app/[locale]/(app)/events/[eventId]/guests/actions';
@@ -34,6 +37,9 @@ export interface GuestItem {
   dietaryRestrictions?: string;
   notes?: string;
   customAnswers?: Array<{ questionId: string; values: string[] }>;
+  /** Moments auxquels l'invité est convié (absent = tous). */
+  momentIds?: string[];
+  momentRsvps?: Array<{ momentId: string; status: 'attending' | 'declined' | 'maybe' }>;
   qrCodeToken: string;
   createdAt: number;
   updatedAt: number;
@@ -46,9 +52,17 @@ interface Props {
   maxGuests: number;
   /** Questions custom de l'event (id → libellé) pour afficher les réponses. */
   questions?: Array<{ id: string; label: string }>;
+  /** Moments du mariage (2 ou plus) : active conviés / réponses par moment. */
+  moments?: Moment[];
 }
 
-export function GuestsManager({ eventId, initialGuests, maxGuests, questions = [] }: Props) {
+export function GuestsManager({
+  eventId,
+  initialGuests,
+  maxGuests,
+  questions = [],
+  moments = [],
+}: Props) {
   const t = useTranslations('Guests');
   const [guests, setGuests] = useState<GuestItem[]>(initialGuests);
   // Le serveur reste la source de vérité : après un import (ou tout revalidate),
@@ -61,6 +75,8 @@ export function GuestsManager({ eventId, initialGuests, maxGuests, questions = [
   const [formOpen, setFormOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const questionLabels = new Map(questions.map((q) => [q.id, q.label]));
+  const multi = moments.length >= 2;
+  const [selected, setSelected] = useState<Set<string>>(new Set());
 
   return (
     <div className="flex flex-col gap-6">
@@ -95,11 +111,34 @@ export function GuestsManager({ eventId, initialGuests, maxGuests, questions = [
       {formOpen ? (
         <AddGuestForm
           eventId={eventId}
+          moments={moments}
           onCancel={() => setFormOpen(false)}
           onAdded={(guest) => {
             setGuests((prev) => [guest, ...prev]);
             setFormOpen(false);
           }}
+        />
+      ) : null}
+
+      {multi && guests.length > 0 ? <MomentsSummary guests={guests} moments={moments} /> : null}
+
+      {multi && selected.size > 0 ? (
+        <BulkMomentsBar
+          eventId={eventId}
+          moments={moments}
+          guestIds={[...selected]}
+          onDone={(momentIds) => {
+            const all = momentIds.length === moments.length;
+            setGuests((prev) =>
+              prev.map((g) =>
+                selected.has(g._id)
+                  ? { ...g, momentIds: all ? undefined : momentIds, updatedAt: Date.now() }
+                  : g,
+              ),
+            );
+            setSelected(new Set());
+          }}
+          onClear={() => setSelected(new Set())}
         />
       ) : null}
 
@@ -115,6 +154,19 @@ export function GuestsManager({ eventId, initialGuests, maxGuests, questions = [
               guest={g}
               eventId={eventId}
               questionLabels={questionLabels}
+              moments={moments}
+              checked={selected.has(g._id)}
+              onToggle={
+                multi
+                  ? () =>
+                      setSelected((prev) => {
+                        const next = new Set(prev);
+                        if (next.has(g._id)) next.delete(g._id);
+                        else next.add(g._id);
+                        return next;
+                      })
+                  : undefined
+              }
               onRemoved={() => setGuests((prev) => prev.filter((x) => x._id !== g._id))}
             />
           ))}
@@ -163,11 +215,17 @@ function GuestRow({
   guest,
   eventId,
   questionLabels,
+  moments,
+  checked,
+  onToggle,
   onRemoved,
 }: {
   guest: GuestItem;
   eventId: string;
   questionLabels: Map<string, string>;
+  moments: Moment[];
+  checked: boolean;
+  onToggle?: () => void;
   onRemoved: () => void;
 }) {
   const t = useTranslations('Guests');
@@ -196,6 +254,16 @@ function GuestRow({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2">
+            {onToggle ? (
+              <input
+                type="checkbox"
+                checked={checked}
+                onChange={onToggle}
+                aria-label={t('momentsSelectGuest', { name: shown.fullName })}
+                className="accent-[color:var(--color-ink-900)]"
+                data-testid="guest-select"
+              />
+            ) : null}
             <span className="font-medium">{shown.fullName}</span>
             <Badge variant={rsvpVariant(shown.rsvpStatus)}>{t(rsvpLabel(shown.rsvpStatus))}</Badge>
             {shown.plusOnesAllowed > 0 ? (
@@ -212,6 +280,7 @@ function GuestRow({
             {shown.email ? <span>{shown.email}</span> : null}
             {shown.category ? <span>• {shown.category}</span> : null}
           </div>
+          {moments.length >= 2 ? <GuestMomentChips guest={shown} moments={moments} /> : null}
           <GuestAnswers
             guest={shown}
             questionLabels={questionLabels}
@@ -276,6 +345,7 @@ function GuestRow({
         <EditGuestForm
           guest={shown}
           eventId={eventId}
+          moments={moments}
           onCancel={() => setMode('view')}
           onSaved={(next) => {
             setShown(next);
@@ -344,11 +414,13 @@ function InviteLinkPanel({ guest }: { guest: GuestItem }) {
 function EditGuestForm({
   guest,
   eventId,
+  moments,
   onCancel,
   onSaved,
 }: {
   guest: GuestItem;
   eventId: string;
+  moments: Moment[];
   onCancel: () => void;
   onSaved: (guest: GuestItem) => void;
 }) {
@@ -358,14 +430,28 @@ function EditGuestForm({
   const [pending, startTransition] = useTransition();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string | undefined>>({});
   const [error, setError] = useState<string | null>(null);
+  const multi = moments.length >= 2;
+  const [picked, setPicked] = useState<string[]>(guest.momentIds ?? moments.map((m) => m.id));
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (multi && picked.length === 0) return;
     const formData = new FormData(e.currentTarget);
     setError(null);
     setFieldErrors({});
     startTransition(async () => {
       const result = await updateGuestAction(guest._id, eventId, formData);
+      const momentsChanged =
+        multi &&
+        [...picked].sort().join() !==
+          [...(guest.momentIds ?? moments.map((m) => m.id))].sort().join();
+      if (result.ok && momentsChanged) {
+        const res = await setGuestMomentsAction(eventId, [guest._id], picked);
+        if (!res.ok) {
+          setError(t('errors.updateFailed'));
+          return;
+        }
+      }
       if (result.ok) {
         const text = (k: string) => ((formData.get(k) as string | null) ?? '').trim();
         const plusOnes = Number.parseInt(text('plusOnesAllowed'), 10);
@@ -377,6 +463,7 @@ function EditGuestForm({
           category: text('category') || undefined,
           plusOnesAllowed: Number.isFinite(plusOnes) ? plusOnes : guest.plusOnesAllowed,
           notes: text('notes') || undefined,
+          ...(multi ? { momentIds: picked.length === moments.length ? undefined : picked } : {}),
         });
         return;
       }
@@ -456,6 +543,14 @@ function EditGuestForm({
           error={fieldErrors.notes}
         />
       </div>
+      {multi ? (
+        <MomentPicker
+          moments={moments}
+          value={picked}
+          onChange={setPicked}
+          idPrefix={`edit-moment-${guest._id}`}
+        />
+      ) : null}
       {error ? (
         <p
           role="alert"
@@ -478,10 +573,12 @@ function EditGuestForm({
 
 function AddGuestForm({
   eventId,
+  moments,
   onCancel,
   onAdded,
 }: {
   eventId: string;
+  moments: Moment[];
   onCancel: () => void;
   onAdded: (guest: GuestItem) => void;
 }) {
@@ -491,12 +588,15 @@ function AddGuestForm({
   const [pending, startTransition] = useTransition();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string | undefined>>({});
   const [error, setError] = useState<string | null>(null);
+  const multi = moments.length >= 2;
+  const [picked, setPicked] = useState<string[]>(moments.map((m) => m.id));
 
   // `onSubmit` + FormData (et non `<form action>`) : React 19 vide le formulaire
   // après toute action, même en erreur (INT-008). Ici les saisies restent, seul
   // le champ fautif est signalé.
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (multi && picked.length === 0) return;
     const formData = new FormData(e.currentTarget);
     setError(null);
     setFieldErrors({});
@@ -511,9 +611,14 @@ function AddGuestForm({
       );
 
       const result: GuestActionResult = await addGuestAction(eventId, formData);
+      const partial = multi && picked.length < moments.length;
+      if (result.ok && partial && result.id) {
+        await setGuestMomentsAction(eventId, [result.id], picked);
+      }
       if (result.ok) {
         onAdded({
           _id: result.id ?? `tmp-${Date.now()}`,
+          ...(partial ? { momentIds: picked } : {}),
           fullName: fullName.trim(),
           phone: phone.trim() || undefined,
           email: email.trim().toLowerCase() || undefined,
@@ -608,6 +713,10 @@ function AddGuestForm({
         />
       </div>
 
+      {multi ? (
+        <MomentPicker moments={moments} value={picked} onChange={setPicked} idPrefix="add-moment" />
+      ) : null}
+
       {error ? (
         <p
           id="add-guest-error"
@@ -682,4 +791,128 @@ function rsvpLabel(
   if (status === 'declined') return 'rsvpDeclined';
   if (status === 'maybe') return 'rsvpMaybe';
   return 'rsvpPending';
+}
+
+const STATUS_GLYPH: Record<string, string> = {
+  attending: '✓',
+  declined: '✕',
+  maybe: '?',
+  pending: '…',
+};
+
+/** Pastilles par moment : réponse de l'invité à chacun de ses moments. */
+function GuestMomentChips({ guest, moments }: { guest: GuestItem; moments: Moment[] }) {
+  const t = useTranslations('Guests');
+  const invited = invitedMoments(moments, guest.momentIds);
+  return (
+    <ul className="mt-1 flex flex-wrap gap-1.5" data-testid="guest-moment-chips">
+      {invited.map((m) => {
+        const status = statusForMoment(guest, moments, m.id) ?? 'pending';
+        return (
+          <li key={m.id}>
+            <Badge variant={rsvpVariant(status)}>
+              <span aria-hidden>{STATUS_GLYPH[status]} </span>
+              {m.label}
+              <span className="sr-only"> — {t(rsvpLabel(status))}</span>
+            </Badge>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Compteurs par moment : qui vient à quoi, parmi les conviés. */
+function MomentsSummary({ guests, moments }: { guests: GuestItem[]; moments: Moment[] }) {
+  const t = useTranslations('Guests');
+  return (
+    <ul
+      className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
+      data-testid="moments-summary"
+    >
+      {moments.map((m) => {
+        let attending = 0;
+        let pending = 0;
+        let invited = 0;
+        for (const g of guests) {
+          const s = statusForMoment(g, moments, m.id);
+          if (s === null) continue;
+          invited += 1;
+          if (s === 'attending') attending += 1 + (g.plusOnesNames?.length ?? 0);
+          else if (s === 'pending') pending += 1;
+        }
+        return (
+          <li
+            key={m.id}
+            className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3"
+          >
+            <span className="text-sm font-medium text-[color:var(--color-ink-900)]">{m.label}</span>
+            <span className="font-display text-2xl text-[color:var(--color-ink-900)]">
+              {attending}
+            </span>
+            <span className="text-xs text-[color:var(--color-ink-500)]">
+              {t('momentsCounts', { invited, pending })}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Barre d'action sur la sélection : convier plusieurs invités aux mêmes moments. */
+function BulkMomentsBar({
+  eventId,
+  moments,
+  guestIds,
+  onDone,
+  onClear,
+}: {
+  eventId: string;
+  moments: Moment[];
+  guestIds: string[];
+  onDone: (momentIds: string[]) => void;
+  onClear: () => void;
+}) {
+  const t = useTranslations('Guests');
+  const tCommon = useTranslations('Common');
+  const [picked, setPicked] = useState<string[]>(moments.map((m) => m.id));
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+
+  function apply() {
+    if (picked.length === 0) return;
+    setError(null);
+    startTransition(async () => {
+      const res = await setGuestMomentsAction(eventId, guestIds, picked);
+      if (res.ok) onDone(picked);
+      else setError(t('errors.updateFailed'));
+    });
+  }
+
+  return (
+    <div
+      className="flex flex-col gap-3 rounded-xl border border-[color:var(--color-border-strong)] bg-[color:var(--color-ivory-100)] p-4"
+      data-testid="moments-bulk-bar"
+    >
+      <p className="text-sm font-medium">{t('momentsBulkTitle', { count: guestIds.length })}</p>
+      <MomentPicker moments={moments} value={picked} onChange={setPicked} idPrefix="bulk-moment" />
+      {error ? (
+        <p
+          role="alert"
+          className="text-xs text-[color:var(--color-danger-text,var(--color-danger))]"
+        >
+          {error}
+        </p>
+      ) : null}
+      <div className="flex items-center gap-3">
+        <Button size="sm" onClick={apply} disabled={pending || picked.length === 0}>
+          {pending ? tCommon('loading') : t('momentsBulkApply')}
+        </Button>
+        <Button size="sm" variant="ghost" onClick={onClear} disabled={pending}>
+          {tCommon('cancel')}
+        </Button>
+      </div>
+    </div>
+  );
 }

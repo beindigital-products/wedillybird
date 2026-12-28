@@ -3834,7 +3834,38 @@
   gap: 10px;
   min-width: 0;
 }
+.mc-vit-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.mc-vit-step {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid oklch(84% 0.03 60 / 0.9);
+  background: oklch(99% 0.005 80 / 0.7);
+  color: var(--color-ink-700, oklch(35% 0.02 40));
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+.mc-vit-step:hover {
+  border-color: var(--brand, oklch(52% 0.09 20));
+  color: var(--brand, oklch(52% 0.09 20));
+  background: oklch(99% 0.005 80);
+}
+.mc-vit-step:focus-visible {
+  outline: 2px solid var(--brand, oklch(52% 0.09 20));
+  outline-offset: 2px;
+}
 .mc-vit-count {
+  font-variant-numeric: tabular-nums;
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.24em;
@@ -3920,12 +3951,38 @@
 .mc-vit-full:hover {
   color: var(--brand, oklch(52% 0.09 20));
 }
+/* Pellicule : défilement horizontal magnétique, fondu sur les deux bords. */
 .mc-vit-strip {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  display: flex;
   gap: 12px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 22px;
+  scrollbar-width: none;
+  margin: 0 -22px;
+  padding: 6px 22px 8px;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 22px,
+    #000 calc(100% - 22px),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 22px,
+    #000 calc(100% - 22px),
+    transparent
+  );
+}
+.mc-vit-strip::-webkit-scrollbar {
+  display: none;
 }
 .mc-vit-thumb {
+  flex: 0 0 104px;
+  scroll-snap-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -4019,16 +4076,17 @@
   .mc-vit-actions {
     justify-content: center;
   }
+  .mc-vit-nav {
+    justify-content: center;
+  }
   .mc-vit-strip {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
+    gap: 10px;
+    scroll-padding-inline: 16px;
     margin: 0 -16px;
-    padding: 4px 16px 6px;
+    padding: 6px 16px 8px;
   }
   .mc-vit-thumb {
     flex: 0 0 84px;
-    scroll-snap-align: start;
   }
 }
 

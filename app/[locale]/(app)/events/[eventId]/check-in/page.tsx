@@ -61,7 +61,7 @@ export default async function CheckInPage({
           </p>
         </header>
 
-        <CheckInManager eventId={eventId} initialGuests={guests} />
+        <CheckInManager eventId={eventId} initialGuests={guests} moments={event.moments ?? []} />
       </div>
     </AppShell>
   );

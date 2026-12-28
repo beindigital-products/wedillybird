@@ -169,6 +169,26 @@ function clearable(
   return fd.has(key) ? { [key]: '' } : {};
 }
 
+/** Choisit les moments auxquels un ou plusieurs invités sont conviés. */
+export async function setGuestMomentsAction(
+  eventId: string,
+  guestIds: string[],
+  momentIds: string[],
+): Promise<GuestActionResult> {
+  const session = await getSession();
+  if (!session) return { ok: false, error: 'UNAUTHENTICATED' };
+  if (guestIds.length === 0 || momentIds.length === 0) return { ok: false, error: 'INVALID_INPUT' };
+
+  const convex = getAuthedConvexClient();
+  try {
+    await convex.mutation(convexApi.setGuestMoments, { eventId, guestIds, momentIds });
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : 'UNKNOWN' };
+  }
+  revalidatePath(`/events/${eventId}/guests`);
+  return { ok: true };
+}
+
 export async function removeGuestAction(
   guestId: string,
   eventId: string,

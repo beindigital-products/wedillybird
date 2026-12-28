@@ -16,10 +16,18 @@ export type CheckInResult =
         plusOnesAllowed: number;
         rsvpStatus: 'pending' | 'attending' | 'declined' | 'maybe';
       };
+      /** Pointé à un moment auquel l'invité n'est pas convié. */
+      notInvited?: boolean;
+      /** Réponse de l'invité pour le moment pointé. */
+      momentStatus?: 'pending' | 'attending' | 'declined' | 'maybe';
     }
   | { ok: false; error: 'UNAUTHORIZED' | 'GUEST_NOT_FOUND' | 'GUEST_WRONG_EVENT' | 'UNKNOWN' };
 
-export async function checkInByTokenAction(eventId: string, token: string): Promise<CheckInResult> {
+export async function checkInByTokenAction(
+  eventId: string,
+  token: string,
+  momentId?: string,
+): Promise<CheckInResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHORIZED' };
 
@@ -28,6 +36,7 @@ export async function checkInByTokenAction(eventId: string, token: string): Prom
     const result = await convex.mutation(convexApi.checkInByToken, {
       token,
       eventId,
+      ...(momentId ? { momentId } : {}),
     });
     revalidatePath(`/events/${eventId}/check-in`);
     return {
@@ -35,6 +44,8 @@ export async function checkInByTokenAction(eventId: string, token: string): Prom
       alreadyCheckedIn: result.alreadyCheckedIn,
       checkedInAt: result.checkedInAt,
       guest: result.guest,
+      ...(result.notInvited ? { notInvited: true } : {}),
+      ...(result.momentStatus ? { momentStatus: result.momentStatus } : {}),
     };
   } catch (err) {
     const message = err instanceof Error ? err.message : 'UNKNOWN';
@@ -48,6 +59,7 @@ export async function checkInByTokenAction(eventId: string, token: string): Prom
 export async function undoCheckInAction(
   eventId: string,
   guestId: string,
+  momentId?: string,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const session = await getSession();
   if (!session) return { ok: false, error: 'UNAUTHORIZED' };
@@ -56,6 +68,7 @@ export async function undoCheckInAction(
     const convex = getAuthedConvexClient();
     await convex.mutation(convexApi.undoCheckIn, {
       guestId,
+      ...(momentId ? { momentId } : {}),
     });
     revalidatePath(`/events/${eventId}/check-in`);
     return { ok: true };

@@ -84,6 +84,7 @@ const SIGNATURE_EXTRA_FEATURES = [
   'seatingPlan',
   'weddingPageFull',
   'customRsvpQuestions',
+  'multiMoments',
 ] as const;
 
 const PREMIUM_EXTRA_FEATURES = [

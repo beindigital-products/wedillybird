@@ -207,9 +207,188 @@ export function InvitationThemeDecor({ theme }: { theme: CinematicId }) {
     );
   }
 
+  // Le vinyle : la carte repose sur le lin, sous la platine de noyer (dernière
+  // image du film, floutée sous un voile ivoire).
+  if (theme === 'vinyle') {
+    return (
+      <div className="invd invd-vinyle" aria-hidden>
+        <span className="invd-bg" />
+      </div>
+    );
+  }
+
+  // La flamme : la bougie veille au-dessus de la carte, le crépuscule autour.
+  if (theme === 'flamme') {
+    return (
+      <div className="invd invd-flamme" aria-hidden>
+        <span className="invd-bg" />
+        <span className="invd-fl-dusk" />
+        <span className="invd-fl-glow" />
+      </div>
+    );
+  }
+
+  // Le vitrail : la pierre claire de la chapelle, et les flaques de lumière
+  // colorée qui glissent lentement dessus.
+  if (theme === 'vitrail') {
+    return (
+      <div className="invd invd-vitrail" aria-hidden>
+        <span className="invd-bg" />
+        <span className="invd-vt-pool p1" />
+        <span className="invd-vt-pool p2" />
+        <span className="invd-vt-pool p3" />
+        <span className="invd-vt-pool p4" />
+      </div>
+    );
+  }
+
+  // L'escale : le ciel au-dessus des nuages, de l'horizon doré au bleu pâle.
+  if (theme === 'escale') {
+    return (
+      <div className="invd invd-escale" aria-hidden>
+        <span className="invd-bg" />
+        <span className="invd-es-sun" />
+        <span className="invd-es-bank far" />
+        <span className="invd-es-bank near" />
+      </div>
+    );
+  }
+
+  // Le champagne : drapé ivoire, lueur dorée et quelques bulles fines.
+  if (theme === 'champagne') {
+    return (
+      <div className="invd invd-champagne" aria-hidden>
+        <span className="invd-bg" />
+        <span className="invd-ch-glow" />
+        {BUBBLES.map((b, i) => (
+          <span
+            key={i}
+            className="invd-ch-bub"
+            style={
+              {
+                left: `${b.x}%`,
+                bottom: `${b.y}%`,
+                scale: `${b.s}`,
+                animationDelay: `${b.d}s`,
+              } as React.CSSProperties
+            }
+          />
+        ))}
+      </div>
+    );
+  }
+
+  // La riviera : mur chaulé, bande de mer en haut, ombre d'un rameau de citronnier.
+  if (theme === 'riviera') {
+    return (
+      <div className="invd invd-riviera" aria-hidden>
+        <span className="invd-bg" />
+        <span className="invd-rv-sea" />
+        <span className="invd-rv-branch">
+          {LEAVES.map((l, i) => (
+            <i
+              key={i}
+              style={{ left: `${l.x}px`, top: `${l.y}px`, rotate: `${l.r}deg`, scale: `${l.s}` }}
+            />
+          ))}
+        </span>
+      </div>
+    );
+  }
+
+  // Le riad : heure bleue du patio, arc outrepassé en filigrane et la lumière
+  // ajourée des lanternes de laiton sur les murs.
+  if (theme === 'riad') {
+    return (
+      <div className="invd invd-riad" aria-hidden>
+        <span className="invd-bg" />
+        <span className="invd-ri-arch" />
+        <span className="invd-ri-jamb" />
+        <span className="invd-ri-lace la" />
+        <span className="invd-ri-lace lb" />
+        <span className="invd-dust d1" />
+        <span className="invd-dust d3" />
+      </div>
+    );
+  }
+
+  // Le livre : la page repose sur la toile ivoire de la reliure.
+  if (theme === 'livre') {
+    return (
+      <div className="invd invd-livre" aria-hidden>
+        <span className="invd-bg" />
+      </div>
+    );
+  }
+
+  // La machine à écrire : la feuille posée sur le bureau de bois.
+  if (theme === 'machine') {
+    return (
+      <div className="invd invd-machine" aria-hidden>
+        <span className="invd-bg" />
+      </div>
+    );
+  }
+
+  // La boule à facettes : salle de bal prune, éclats de lumière qui dérivent.
+  if (theme === 'disco') {
+    return (
+      <div className="invd invd-disco" aria-hidden>
+        <span className="invd-bg" />
+        <span className="invd-dc-beam" />
+        {SPECKS.map((k, i) => (
+          <span
+            key={i}
+            className="invd-dc-speck"
+            style={
+              {
+                left: `${k.x}%`,
+                top: `${k.y}%`,
+                scale: `${k.s}`,
+                animationDelay: `${k.d}s`,
+              } as React.CSSProperties
+            }
+          />
+        ))}
+      </div>
+    );
+  }
+
   // Thèmes sans décor ambiant dédié (ex. jardin-japonais) → pas de couche décor.
   return null;
 }
+
+/** Bulles de champagne : fines, près des bords, jamais sous le texte. */
+const BUBBLES = [
+  { x: 6, y: 8, s: 1, d: 0 },
+  { x: 11, y: 30, s: 0.7, d: 3.4 },
+  { x: 90, y: 14, s: 0.85, d: 1.8 },
+  { x: 94, y: 40, s: 0.6, d: 5.6 },
+  { x: 84, y: 2, s: 1.1, d: 7.2 },
+];
+
+/** Feuilles du rameau de citronnier (ombre portée, coin haut droit). */
+const LEAVES = [
+  { x: 0, y: 6, r: -18, s: 1 },
+  { x: 34, y: 0, r: 24, s: 0.85 },
+  { x: 52, y: 30, r: -42, s: 1.1 },
+  { x: 86, y: 18, r: 12, s: 0.9 },
+  { x: 104, y: 52, r: -28, s: 1 },
+  { x: 22, y: 48, r: 58, s: 0.75 },
+];
+
+/** Éclats de la boule à facettes. */
+const SPECKS = [
+  { x: 9, y: 12, s: 1, d: 0 },
+  { x: 27, y: 31, s: 0.6, d: 2.2 },
+  { x: 88, y: 9, s: 0.8, d: 4.1 },
+  { x: 72, y: 26, s: 1.2, d: 1.2 },
+  { x: 93, y: 47, s: 0.7, d: 5.3 },
+  { x: 6, y: 58, s: 0.9, d: 3.3 },
+  { x: 18, y: 84, s: 0.65, d: 6.4 },
+  { x: 81, y: 76, s: 1, d: 0.7 },
+  { x: 55, y: 93, s: 0.75, d: 4.8 },
+];
 
 const STARS8 = [
   { x: 8, y: 10, d: 0 },

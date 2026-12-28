@@ -11,6 +11,7 @@ const GATED: readonly GatedFeature[] = [
   'pdfAlbumFinal',
   'cinematicInvitation',
   'seatingPlan',
+  'multiMoments',
 ];
 
 describe('eventHasFeature — gating par formule', () => {

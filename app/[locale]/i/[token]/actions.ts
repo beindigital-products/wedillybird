@@ -16,6 +16,8 @@ export type RsvpActionResult =
         | 'RSVP_DEADLINE_PASSED'
         | 'PLUS_ONES_EXCEEDED'
         | 'CUSTOM_ANSWER_REQUIRED'
+        | 'MOMENT_ANSWER_REQUIRED'
+        | 'MOMENT_NOT_INVITED'
         | 'UNKNOWN';
       fieldErrors?: Record<string, string[]>;
     };
@@ -49,6 +51,27 @@ function parseCustomAnswers(raw: FormDataEntryValue | null): CustomAnswer[] | un
   }
 }
 
+type MomentAnswerInput = { momentId: string; status: 'attending' | 'declined' | 'maybe' };
+
+/** Parse best-effort le champ `momentAnswers` ; la mutation Convex re-valide. */
+function parseMomentAnswers(raw: FormDataEntryValue | null): MomentAnswerInput[] | undefined {
+  if (typeof raw !== 'string' || raw.length === 0) return undefined;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return undefined;
+    const answers = parsed.filter(
+      (a): a is MomentAnswerInput =>
+        !!a &&
+        typeof a === 'object' &&
+        typeof (a as { momentId?: unknown }).momentId === 'string' &&
+        ['attending', 'declined', 'maybe'].includes((a as { status?: string }).status ?? ''),
+    );
+    return answers.length > 0 ? answers : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export async function submitRsvpAction(
   token: string,
   formData: FormData,
@@ -70,6 +93,7 @@ export async function submitRsvpAction(
   }
 
   const customAnswers = parseCustomAnswers(formData.get('customAnswers'));
+  const momentAnswers = parseMomentAnswers(formData.get('momentAnswers'));
 
   try {
     const convex = getConvexServerClient();
@@ -80,6 +104,7 @@ export async function submitRsvpAction(
       dietaryRestrictions: parsed.data.dietaryRestrictions,
       notes: parsed.data.notes,
       ...(customAnswers ? { customAnswers } : {}),
+      ...(momentAnswers ? { momentAnswers } : {}),
     });
     revalidatePath(`/i/${token}`);
     return { ok: true };
@@ -94,6 +119,10 @@ export async function submitRsvpAction(
     if (message.includes('CUSTOM_ANSWER_REQUIRED')) {
       return { ok: false, error: 'CUSTOM_ANSWER_REQUIRED' };
     }
+    if (message.includes('MOMENT_ANSWER_REQUIRED')) {
+      return { ok: false, error: 'MOMENT_ANSWER_REQUIRED' };
+    }
+    if (message.includes('MOMENT_NOT_INVITED')) return { ok: false, error: 'MOMENT_NOT_INVITED' };
     return { ok: false, error: 'UNKNOWN' };
   }
 }

@@ -20,6 +20,7 @@ export function InvitationGallery({
 }) {
   const [index, setIndex] = useState<number | null>(null);
   const count = photos.length;
+  const lonely = (i: number) => count > 2 && i === count - 1 && (count - 1) % 2 === 1;
 
   const step = useCallback(
     (d: number) => setIndex((i) => (i === null ? i : (i + d + count) % count)),
@@ -51,7 +52,16 @@ export function InvitationGallery({
       </span>
       <ul className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3">
         {photos.map((p, i) => (
-          <li key={p.url} className={i === 0 && count > 2 ? 'col-span-2 row-span-2' : ''}>
+          <li
+            key={p.url}
+            className={
+              i === 0 && count > 2
+                ? 'col-span-2 row-span-2'
+                : lonely(i) // dernière photo seule sur sa ligne (mobile) : pleine largeur
+                  ? 'max-sm:col-span-2'
+                  : ''
+            }
+          >
             <button
               type="button"
               onClick={() => setIndex(i)}
@@ -66,7 +76,11 @@ export function InvitationGallery({
                 decoding="async"
                 className={
                   'h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ' +
-                  (i === 0 && count > 2 ? 'aspect-square' : 'aspect-[4/5]')
+                  (i === 0 && count > 2
+                    ? 'aspect-square'
+                    : lonely(i)
+                      ? 'aspect-[4/5] max-sm:aspect-[16/10]'
+                      : 'aspect-[4/5]')
                 }
               />
             </button>

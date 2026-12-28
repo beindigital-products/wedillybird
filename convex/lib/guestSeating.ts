@@ -1,6 +1,7 @@
 import type { Doc } from '../_generated/dataModel';
 import type { QueryCtx } from '../_generated/server';
 import { eventHasFeature } from './entitlements';
+import { needsSeat } from '../../lib/rsvp/moments';
 
 /**
  * Plan de table vu par UN invité, une fois sa présence confirmée. Rien n'est
@@ -49,7 +50,8 @@ export async function buildGuestSeating(
   event: Doc<'events'>,
   guest: Doc<'guests'>,
 ): Promise<GuestSeating | null> {
-  if (guest.rsvpStatus !== 'attending') return null;
+  // Plusieurs moments : seuls ceux qui viennent à un moment « à table » ont une place.
+  if (!needsSeat(guest, event.moments)) return null;
   const cfg = event.invitationSections?.seating;
   if (!cfg?.shared || !eventHasFeature(event, 'seatingPlan')) return null;
 
