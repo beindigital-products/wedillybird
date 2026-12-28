@@ -5111,11 +5111,6 @@
       "body": "No amount was charged. You can try again from the payment link that was sent to you."
     }
   },
-  "LocaleBanner": {
-    "suggestion": "This site is also available in English.",
-    "accept": "View in English",
-    "dismiss": "Close"
-  },
   "Events": {
     "broadcastEyebrow": "WhatsApp broadcast",
     "broadcastTitle": "Send the invitations",
