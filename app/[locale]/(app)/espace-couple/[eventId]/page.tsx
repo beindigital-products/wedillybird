@@ -8,6 +8,7 @@ import { AppShell } from '@/components/app/app-shell';
 import { GuestsManager } from '@/components/guests/guests-manager';
 import { NotificationsPanel } from '@/components/notifications/notifications-panel';
 import { RsvpQuestionsEditor } from '@/components/events/rsvp-questions-editor';
+import { MomentsEditor } from '@/components/events/moments-editor';
 import { eventHasSignatureFeature } from '@/lib/payments/entitlements';
 import { nowMs } from '@/lib/pro/format';
 import { pageTitle } from '@/lib/seo/page-title';
@@ -154,6 +155,7 @@ export default async function CoupleEventPage({
             eventId={eventId}
             initialGuests={guests}
             maxGuests={event?.maxGuests ?? 0}
+            moments={event?.moments ?? []}
             questions={(event?.rsvpConfig?.customQuestions ?? []).map((q) => ({
               id: q.id,
               label: q.label,
@@ -164,6 +166,15 @@ export default async function CoupleEventPage({
         {/* Questions du RSVP — éditable ou lecture seule selon la délégation agence */}
         {event ? (
           <section className="flex flex-col gap-5">
+            <MomentsEditor
+              eventId={eventId}
+              timezone={event.timezone}
+              eventDate={event.eventDate}
+              initialMoments={event.moments}
+              unlocked={eventHasSignatureFeature(event)}
+              upgradeHref={`/espace-couple/${eventId}`}
+              canEdit={event.rsvpConfig?.coupleCanEdit ?? false}
+            />
             <RsvpQuestionsEditor
               eventId={eventId}
               initialConfig={event.rsvpConfig}

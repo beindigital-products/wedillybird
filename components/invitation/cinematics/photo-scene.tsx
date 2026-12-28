@@ -55,7 +55,20 @@ export interface PhotoSceneConfig {
   /** Dossier dans `public/cinematics/`. */
   dir: string;
   /** Clé i18n de la consigne (`Invitation.<hintKey>`). */
-  hintKey: 'tapRose' | 'tapBox' | 'tapDoors' | 'tapLantern';
+  hintKey:
+    | 'tapRose'
+    | 'tapBox'
+    | 'tapDoors'
+    | 'tapLantern'
+    | 'tapNeedle'
+    | 'tapCandle'
+    | 'tapLight'
+    | 'tapShade'
+    | 'tapPour'
+    | 'tapShutters'
+    | 'tapBook'
+    | 'tapKey'
+    | 'tapParty';
   foley: SceneFoleyKind;
   /** Instants (s, après le geste) des bruitages secondaires. */
   foleyCues: readonly number[];
@@ -72,6 +85,9 @@ export interface PhotoSceneConfig {
   text: Zone & { width?: number };
   /** Texte clair sur fond sombre (Royal, Lanternes) ou encre sur papier. */
   tone: 'light' | 'ink';
+  /** Ton du prénom de l'invité quand l'image d'attente diffère de l'image
+   *  finale (patio clair avant la nuit, salle sombre avant la lumière). */
+  guestTone?: 'light' | 'ink';
 }
 
 export function PhotoScene({
@@ -150,6 +166,7 @@ export function PhotoScene({
     'ps-stage',
     `ps-${config.id}`,
     `ps-tone-${config.tone}`,
+    config.guestTone && `ps-guest-${config.guestTone}`,
     isReduced && 'ps-reduced',
     ...PHASE_CLASSES.slice(0, phase).map((c) => `ps-${c}`),
   ]

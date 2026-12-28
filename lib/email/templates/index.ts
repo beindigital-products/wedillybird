@@ -1,4 +1,5 @@
 export { renderContactMessage } from './contact-message';
+export { renderGuestAlert } from './guest-alert';
 export { renderGuestInvitation } from './guest-invitation';
 export { renderGuestReminder } from './guest-reminder';
 export { renderPartnerInvite } from './partner-invite';

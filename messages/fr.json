@@ -1290,6 +1290,12 @@
     "rsvpAttending": "Confirmé",
     "rsvpDeclined": "Décliné",
     "rsvpMaybe": "Peut-être",
+    "momentsInvitedTo": "Convié à",
+    "momentsPickOne": "Choisissez au moins un moment.",
+    "momentsSelectGuest": "Sélectionner {name}",
+    "momentsCounts": "{invited, plural, =1 {1 convié} other {# conviés}} · {pending} sans réponse",
+    "momentsBulkTitle": "{count, plural, =1 {1 invité sélectionné} other {# invités sélectionnés}} : convier à…",
+    "momentsBulkApply": "Appliquer",
     "errors": {
       "submit": "Impossible d'ajouter l'invitation. Réessayez.",
       "duplicate": "Un invité avec ce numéro ou cet email existe déjà dans votre liste.",
@@ -1373,6 +1379,8 @@
     "musicMuteAria": "Couper le son",
     "addressing": "Bonjour {name}, nous serions heureux de votre présence.",
     "willYouAttend": "Serez-vous des nôtres ?",
+    "momentsLegend": "Pour quels moments serez-vous là ?",
+    "momentsAll": "Je serai là à tout",
     "status": {
       "attending": "Je confirme",
       "declined": "Je ne pourrai pas",
@@ -1394,6 +1402,7 @@
     "poweredBy": "Propulsé par",
     "errors": {
       "pickStatus": "Merci de choisir une option",
+      "pickEveryMoment": "Répondez pour chacun des moments.",
       "notFound": "Invitation introuvable ou expirée",
       "deadlinePassed": "Les réponses sont closes. Contactez directement les mariés.",
       "eventClosed": "Cet événement n'accepte plus de réponses",
@@ -1420,11 +1429,20 @@
     "booleanNo": "Non",
     "requiredMark": "Obligatoire",
     "openInvitation": "Ouvrir l'invitation",
+    "tapBook": "Ouvrez le livre",
     "tapBox": "Dénouez le ruban",
+    "tapCandle": "Allumez la bougie",
     "tapDoors": "Poussez les portes",
+    "tapKey": "Appuyez sur une touche",
     "tapLantern": "Allumez la lanterne",
+    "tapLight": "Faites entrer la lumière",
+    "tapNeedle": "Posez le diamant",
+    "tapParty": "Lancez la fête",
+    "tapPour": "Versez le champagne",
     "tapRose": "Touchez la fleur",
     "tapSeal": "Appuyez sur le sceau",
+    "tapShade": "Levez le volet",
+    "tapShutters": "Ouvrez les volets",
     "scheduleTitle": "Le programme de la journée",
     "calendarHeading": "Ajouter à mon agenda",
     "calendarGoogle": "Google Agenda",
@@ -1487,7 +1505,14 @@
     "guestbookEdit": "Modifier mon message",
     "guestbookError": "Envoi impossible, réessayez.",
     "rsvpBefore": "Merci de répondre avant le {date}",
-    "rsvpClosed": "Les réponses sont closes depuis le {date}."
+    "rsvpClosed": "Les réponses sont closes depuis le {date}.",
+    "navLabel": "Sections de la page",
+    "navProgramme": "Programme",
+    "navPhotos": "Photos",
+    "navInfos": "Infos pratiques",
+    "navRsvp": "Réponse",
+    "navTable": "Ma table",
+    "navGuestbook": "Livre d'or"
   },
   "OrgPublic": {
     "poweredBy": "Propulsé par",
@@ -1597,6 +1622,9 @@
     "guestUnavailable": "Les mariés n'ont pas de galerie partagée pour ce mariage."
   },
   "Checkin": {
+    "momentsLabel": "Moment pointé",
+    "momentArrivals": "{arrived} / {expected} arrivés",
+    "toastNotInvited": "Non convié à ce moment",
     "title": "Check-in des invités",
     "subtitle": "Scannez les QR codes pour confirmer les arrivées",
     "backToEvent": "Retour à l'événement",
@@ -3419,7 +3447,8 @@
         "checkin": "Check-in",
         "seating": "Plan de table",
         "gallery": "Galerie",
-        "invoice": "Facturation"
+        "invoice": "Facturation",
+        "invitation": "Page de mariage"
       },
       "rsvp": {
         "confirmed": "Confirmés",
@@ -4076,11 +4105,12 @@
       "multiCurrency": "Prix justes selon votre région",
       "aiModeration": "Modération automatique des photos par IA (rejet auto + révision manuelle)",
       "faceSearch": "Recherche par visage : chaque invité retrouve ses photos avec un selfie",
-      "cinematicInvitation": "Les univers d'ouverture filmés : l'Éclosion, le Faire-part, l'Invitation royale, les Lanternes",
+      "cinematicInvitation": "Tous les univers d'ouverture filmés : l'Éclosion, le Vinyle, la Riviera, la Boule à facettes…",
       "photoVariants": "Photos optimisées en 3 résolutions WebP pour un affichage fluide même en 3G",
       "galleryZipDownload": "Téléchargement de toute la galerie en ZIP en un clic",
       "seatingPlan": "Plan de table en glisser-déposer : placez vos invités confirmés sur les tables",
-      "customRsvpQuestions": "Questions RSVP personnalisées : ajoutez vos propres questions au formulaire de réponse"
+      "customRsvpQuestions": "Questions RSVP personnalisées : ajoutez vos propres questions au formulaire de réponse",
+      "multiMoments": "Plusieurs moments : chaque invité répond pour la cérémonie, le dîner, le brunch…"
     },
     "allEssentialIncluded": "Tout l'Essentiel inclus",
     "pro": {
@@ -4590,6 +4620,22 @@
       "footer": "Notification automatique — formulaire newsletter Wedillybird.",
       "textTitle": "Nouvelle inscription newsletter Wedillybird",
       "textAddReminder": "Pensez à ajouter cet email à votre service de newsletter."
+    },
+    "guestAlert": {
+      "seating": {
+        "subject": "Votre table pour le mariage de {coupleNames}",
+        "preheader": "Le plan de table est disponible",
+        "body": "Le plan de table du mariage de {coupleNames} est disponible. Retrouvez votre table sur votre invitation.",
+        "cta": "Voir ma table"
+      },
+      "announcement": {
+        "subject": "Une information pour le mariage de {coupleNames}",
+        "preheader": "Une nouvelle information vous attend",
+        "body": "{coupleNames} ont une information à vous communiquer pour le mariage.",
+        "cta": "Voir l'annonce"
+      },
+      "textOpenHere": "Ouvrez votre invitation ici :",
+      "footer": "Cet email vous est envoyé par les hôtes de votre événement via Wedillybird."
     },
     "guestInvitation": {
       "subject": "{coupleNames} vous invitent à leur mariage",
@@ -6073,6 +6119,30 @@
       "title": "À vous de jouer"
     }
   },
+  "MomentsEditor": {
+    "title": "Moments du mariage",
+    "subtitle": "Cérémonie, dîner, brunch… Vos invités répondent pour chaque moment auquel vous les conviez.",
+    "empty": "Aucun moment : chaque invité répond une seule fois pour tout le mariage. Ajoutez au moins deux moments pour qu'il réponde à chacun.",
+    "needTwo": "Ajoutez un deuxième moment : avec un seul, la réponse reste unique.",
+    "labelField": "Nom du moment",
+    "timeField": "Début",
+    "placeField": "Lieu (si différent)",
+    "placePlaceholder": "Domaine des Roses, salle de réception",
+    "seatedField": "Ce moment a un plan de table (dîner)",
+    "remove": "Retirer",
+    "add": "Ajouter un moment",
+    "maxReached": "{max} moments maximum",
+    "save": "Enregistrer les moments",
+    "saved": "Moments enregistrés.",
+    "errorSave": "Impossible d'enregistrer. Réessayez.",
+    "lockedBody": "Plusieurs moments par mariage sont inclus dès la formule Signature.",
+    "lockedCta": "Passer à Signature",
+    "readOnly": "Les moments sont gérés par votre organisateur.",
+    "sugCeremony": "Cérémonie",
+    "sugCocktail": "Cocktail",
+    "sugDinner": "Dîner",
+    "sugBrunch": "Brunch du lendemain"
+  },
   "RsvpEditor": {
     "title": "Questions du RSVP",
     "subtitle": "Choisissez ce que vous demandez à vos invités au moment de leur réponse.",
@@ -6155,6 +6225,25 @@
     "statePlaceholder": "Choisissez le lieu du mariage…",
     "errorFeatureNotInPlan": "La reco-faciale est réservée à la formule Prestige (ou aux offres pro).",
     "errorForbidden": "Vous n'avez pas la permission de modifier ce réglage."
+  },
+  "GuestAlerts": {
+    "title": "Prévenir les invités",
+    "hint": "Envoie un message aux invités qui ont confirmé, sur le canal de leur invitation. À vous de choisir le bon moment: rien n'est envoyé automatiquement. Enregistrez d'abord vos changements.",
+    "sendSeating": "Prévenir: plan de table disponible",
+    "sendAnnouncement": "Prévenir: nouvelle annonce",
+    "needSeating": "Partagez le plan de table et enregistrez d'abord.",
+    "needAnnouncement": "Rédigez une annonce et enregistrez d'abord.",
+    "nextAllowed": "Prochain envoi possible le {date}.",
+    "quota": "Messages WhatsApp ou SMS restants: {remaining} sur {quota}. Ensuite, l'alerte part par email.",
+    "quotaEmailOnly": "Votre formule envoie ces alertes par email. Une formule supérieure les envoie aussi par WhatsApp ou SMS.",
+    "sent": "{total, plural, one {# invité prévenu} other {# invités prévenus}} ({messages} par WhatsApp ou SMS, {emails} par email).",
+    "noneSent": "Aucun invité n'a pu être prévenu (pas de contact valide ou envoi refusé). Rien n'a été décompté.",
+    "errors": {
+      "tooSoon": "Une alerte de ce type est déjà partie il y a moins de 24 h.",
+      "nothing": "Rien à annoncer: partagez le plan de table ou rédigez une annonce, puis enregistrez.",
+      "notPublished": "Publiez d'abord le mariage.",
+      "unknown": "Envoi impossible pour le moment. Réessayez."
+    }
   },
   "InvitationContent": {
     "eyebrow": "Page d'invitation",
@@ -6296,6 +6385,8 @@
     },
     "chooseFile": "Choisir un fichier",
     "pickerCount": "Univers {n} sur {total}",
+    "pickerPrev": "Univers précédent",
+    "pickerNext": "Univers suivant",
     "pickerChosen": "Sur votre invitation",
     "pickerChoose": "Choisir cet univers",
     "pickerPremium": "Inclus dès Signature",
@@ -6363,6 +6454,46 @@
       "deco": {
         "name": "L'Art déco",
         "desc": "Noir et or : le cadre se dessine, vos prénoms en capitales dorées façon Gatsby."
+      },
+      "vinyle": {
+        "name": "Le Vinyle",
+        "desc": "L'invité pose le diamant : le disque tourne et votre faire-part s'écrit sous la platine."
+      },
+      "flamme": {
+        "name": "La Flamme",
+        "desc": "L'invité allume la bougie : sa lueur réchauffe la carte et révèle vos prénoms."
+      },
+      "vitrail": {
+        "name": "Le Vitrail",
+        "desc": "L'invité fait entrer la lumière : le soleil se lève derrière le vitrail et ses couleurs se posent sur la pierre."
+      },
+      "escale": {
+        "name": "L'Escale",
+        "desc": "L'invité lève le volet du hublot et découvre un ciel doré au-dessus des nuages."
+      },
+      "champagne": {
+        "name": "La Cascade",
+        "desc": "L'invité verse le champagne : il ruisselle de coupe en coupe jusqu'à vos prénoms."
+      },
+      "riviera": {
+        "name": "La Riviera",
+        "desc": "L'invité pousse les volets de la villa : ils s'ouvrent sur la Méditerranée."
+      },
+      "riad": {
+        "name": "Le Riad",
+        "desc": "L'invité allume la lanterne du patio : les autres s'éclairent une à une dans l'heure bleue."
+      },
+      "livre": {
+        "name": "Le Livre",
+        "desc": "L'invité ouvre le livre : les pages tournent et s'arrêtent là où votre histoire s'écrit."
+      },
+      "machine": {
+        "name": "La Machine à écrire",
+        "desc": "L'invité appuie sur une touche : les touches crépitent et votre faire-part s'écrit sur la feuille."
+      },
+      "disco": {
+        "name": "La Boule à facettes",
+        "desc": "L'invité lance la fête : la boule à facettes tourne et sème ses éclats sur vos prénoms."
       }
     },
     "tracks": {
@@ -6526,13 +6657,13 @@
     "couples": {
       "eyebrow": "Chapitre 04 — Ce que vos invités reçoivent",
       "title": "Vos invités ouvrent votre faire-part en vidéo.",
-      "subtitle": "Ils touchent l'écran : l'enveloppe s'ouvre et vos prénoms apparaissent, en musique. Il y a 5 vidéos au choix, essayez-les ici.",
-      "note": "La vidéo « Le Sceau » est incluse dans toutes les formules. Les 4 autres sont incluses avec la formule Premium."
+      "subtitle": "Ils touchent l'écran : l'enveloppe s'ouvre et vos prénoms apparaissent, en musique. Il y a 15 vidéos au choix, essayez-en 5 ici.",
+      "note": "La vidéo « Le Sceau » est incluse dans toutes les formules. Les 14 autres sont incluses dès la formule Signature."
     },
     "pros": {
       "eyebrow": "Ce que reçoivent les invités de vos couples",
       "title": "Le premier contact avec les invités, en vidéo.",
-      "subtitle": "Chaque invité reçoit un lien. Il touche l'écran : l'enveloppe s'ouvre sur les prénoms du couple, en musique. Il y a 5 vidéos au choix, essayez-les ici.",
+      "subtitle": "Chaque invité reçoit un lien. Il touche l'écran : l'enveloppe s'ouvre sur les prénoms du couple, en musique. Il y a 15 vidéos au choix, essayez-en 5 ici.",
       "note": "Le couple choisit sa vidéo. Ensuite, l'invité voit le programme, le lieu et répond en quelques clics."
     }
   },

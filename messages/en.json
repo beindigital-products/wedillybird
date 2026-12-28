@@ -1290,6 +1290,12 @@
     "rsvpAttending": "Confirmed",
     "rsvpDeclined": "Declined",
     "rsvpMaybe": "Maybe",
+    "momentsInvitedTo": "Invited to",
+    "momentsPickOne": "Pick at least one moment.",
+    "momentsSelectGuest": "Select {name}",
+    "momentsCounts": "{invited, plural, =1 {1 invited} other {# invited}} · {pending} awaiting reply",
+    "momentsBulkTitle": "{count, plural, =1 {1 guest selected} other {# guests selected}}: invite to…",
+    "momentsBulkApply": "Apply",
     "errors": {
       "submit": "Couldn't add the invitation. Try again.",
       "duplicate": "A guest with this phone number or email is already on your list.",
@@ -1373,6 +1379,8 @@
     "musicMuteAria": "Mute",
     "addressing": "Dear {name}, we'd be delighted to have you with us.",
     "willYouAttend": "Will you join us?",
+    "momentsLegend": "Which moments will you join?",
+    "momentsAll": "I'll be there for everything",
     "status": {
       "attending": "I'll be there",
       "declined": "I can't make it",
@@ -1394,6 +1402,7 @@
     "poweredBy": "Powered by",
     "errors": {
       "pickStatus": "Please pick an option",
+      "pickEveryMoment": "Please answer for each moment.",
       "notFound": "Invitation not found or expired",
       "deadlinePassed": "Replies are closed. Please contact the couple directly.",
       "eventClosed": "This event no longer accepts replies",
@@ -1420,11 +1429,20 @@
     "booleanNo": "No",
     "requiredMark": "Required",
     "openInvitation": "Open the invitation",
+    "tapBook": "Open the book",
     "tapBox": "Untie the ribbon",
+    "tapCandle": "Light the candle",
     "tapDoors": "Push the doors",
+    "tapKey": "Press a key",
     "tapLantern": "Light the lantern",
+    "tapLight": "Let the light in",
+    "tapNeedle": "Drop the needle",
+    "tapParty": "Start the party",
+    "tapPour": "Pour the champagne",
     "tapRose": "Touch the flower",
     "tapSeal": "Tap the seal",
+    "tapShade": "Lift the shade",
+    "tapShutters": "Open the shutters",
     "scheduleTitle": "The day's schedule",
     "calendarHeading": "Add to my calendar",
     "calendarGoogle": "Google Calendar",
@@ -1487,7 +1505,14 @@
     "guestbookEdit": "Edit my message",
     "guestbookError": "Could not send, please retry.",
     "rsvpBefore": "Please reply by {date}",
-    "rsvpClosed": "Replies closed on {date}."
+    "rsvpClosed": "Replies closed on {date}.",
+    "navLabel": "Page sections",
+    "navProgramme": "Schedule",
+    "navPhotos": "Photos",
+    "navInfos": "Good to know",
+    "navRsvp": "RSVP",
+    "navTable": "My table",
+    "navGuestbook": "Guest book"
   },
   "OrgPublic": {
     "poweredBy": "Powered by",
@@ -1597,6 +1622,9 @@
     "guestUnavailable": "The couple does not have a shared gallery for this wedding."
   },
   "Checkin": {
+    "momentsLabel": "Moment being checked in",
+    "momentArrivals": "{arrived} / {expected} arrived",
+    "toastNotInvited": "Not invited to this moment",
     "title": "Guest check-in",
     "subtitle": "Scan QR codes to confirm arrivals",
     "backToEvent": "Back to event",
@@ -3419,7 +3447,8 @@
         "checkin": "Check-in",
         "seating": "Seating",
         "gallery": "Gallery",
-        "invoice": "Billing"
+        "invoice": "Billing",
+        "invitation": "Wedding page"
       },
       "rsvp": {
         "confirmed": "Confirmed",
@@ -4076,11 +4105,12 @@
       "multiCurrency": "Fair pricing based on your region",
       "aiModeration": "Automatic AI photo moderation (auto-reject + manual review)",
       "faceSearch": "Face search: every guest finds their photos with a selfie",
-      "cinematicInvitation": "Every filmed opening: The Bloom, The Invitation, The Royal Invitation, The Lanterns",
+      "cinematicInvitation": "Every filmed opening: The Bloom, The Vinyl, The Riviera, The Mirror Ball and more",
       "photoVariants": "Photos optimised in 3 WebP resolutions for smooth display even on 3G",
       "galleryZipDownload": "Download the entire gallery as a ZIP in one click",
       "seatingPlan": "Drag-and-drop seating plan: assign your confirmed guests to tables",
-      "customRsvpQuestions": "Custom RSVP questions: add your own questions to the reply form"
+      "customRsvpQuestions": "Custom RSVP questions: add your own questions to the reply form",
+      "multiMoments": "Several moments: each guest replies for the ceremony, dinner, brunch…"
     },
     "allEssentialIncluded": "Everything in Essential included",
     "pro": {
@@ -4590,6 +4620,22 @@
       "footer": "Automated notification — Wedillybird newsletter form.",
       "textTitle": "New Wedillybird newsletter signup",
       "textAddReminder": "Remember to add this email to your newsletter service."
+    },
+    "guestAlert": {
+      "seating": {
+        "subject": "Your table for {coupleNames}'s wedding",
+        "preheader": "The seating plan is available",
+        "body": "The seating plan for {coupleNames}'s wedding is now available. Find your table on your invitation.",
+        "cta": "See my table"
+      },
+      "announcement": {
+        "subject": "An update about {coupleNames}'s wedding",
+        "preheader": "There is an update for you",
+        "body": "{coupleNames} have an update for you about the wedding.",
+        "cta": "See the update"
+      },
+      "textOpenHere": "Open your invitation here:",
+      "footer": "This email was sent to you by the hosts of your event via Wedillybird."
     },
     "guestInvitation": {
       "subject": "{coupleNames} invite you to their wedding",
@@ -6073,6 +6119,30 @@
       "title": "Your turn"
     }
   },
+  "MomentsEditor": {
+    "title": "Wedding moments",
+    "subtitle": "Ceremony, dinner, brunch… Guests reply for each moment you invite them to.",
+    "empty": "No moments: each guest replies once for the whole wedding. Add at least two moments so they reply to each.",
+    "needTwo": "Add a second moment: with only one, the reply stays single.",
+    "labelField": "Moment name",
+    "timeField": "Starts",
+    "placeField": "Place (if different)",
+    "placePlaceholder": "Rose Estate, reception hall",
+    "seatedField": "This moment has a seating plan (dinner)",
+    "remove": "Remove",
+    "add": "Add a moment",
+    "maxReached": "{max} moments maximum",
+    "save": "Save moments",
+    "saved": "Moments saved.",
+    "errorSave": "Could not save. Please try again.",
+    "lockedBody": "Several moments per wedding are included from the Signature plan.",
+    "lockedCta": "Upgrade to Signature",
+    "readOnly": "Moments are managed by your planner.",
+    "sugCeremony": "Ceremony",
+    "sugCocktail": "Cocktail",
+    "sugDinner": "Dinner",
+    "sugBrunch": "Next-day brunch"
+  },
   "RsvpEditor": {
     "title": "RSVP questions",
     "subtitle": "Choose what you ask your guests when they reply.",
@@ -6155,6 +6225,25 @@
     "statePlaceholder": "Select your wedding's location…",
     "errorFeatureNotInPlan": "Face recognition is only available with the Prestige plan (or pro offers).",
     "errorForbidden": "You don't have permission to change this setting."
+  },
+  "GuestAlerts": {
+    "title": "Notify guests",
+    "hint": "Sends a message to guests who confirmed, on the channel of their invitation. You choose the moment: nothing is sent automatically. Save your changes first.",
+    "sendSeating": "Notify: seating plan available",
+    "sendAnnouncement": "Notify: new announcement",
+    "needSeating": "Share the seating plan and save first.",
+    "needAnnouncement": "Write an announcement and save first.",
+    "nextAllowed": "Next send possible on {date}.",
+    "quota": "WhatsApp or SMS messages left: {remaining} of {quota}. After that, the alert goes out by email.",
+    "quotaEmailOnly": "Your plan sends these alerts by email. A higher plan also sends them by WhatsApp or SMS.",
+    "sent": "{total, plural, one {# guest notified} other {# guests notified}} ({messages} by WhatsApp or SMS, {emails} by email).",
+    "noneSent": "No guest could be notified (no valid contact or send refused). Nothing was counted.",
+    "errors": {
+      "tooSoon": "An alert of this type already went out less than 24 hours ago.",
+      "nothing": "Nothing to announce: share the seating plan or write an announcement, then save.",
+      "notPublished": "Publish the wedding first.",
+      "unknown": "Could not send right now. Try again."
+    }
   },
   "InvitationContent": {
     "eyebrow": "Invitation page",
@@ -6296,6 +6385,8 @@
     },
     "chooseFile": "Choose a file",
     "pickerCount": "Universe {n} of {total}",
+    "pickerPrev": "Previous universe",
+    "pickerNext": "Next universe",
     "pickerChosen": "On your invitation",
     "pickerChoose": "Choose this universe",
     "pickerPremium": "Included from Signature",
@@ -6363,6 +6454,46 @@
       "deco": {
         "name": "The Art Deco",
         "desc": "Black and gold: the frame draws itself, your names in Gatsby gold capitals."
+      },
+      "vinyle": {
+        "name": "The Vinyl",
+        "desc": "Your guest drops the needle: the record spins and your announcement writes itself beneath the turntable."
+      },
+      "flamme": {
+        "name": "The Flame",
+        "desc": "Your guest lights the candle: its glow warms the card and reveals your names."
+      },
+      "vitrail": {
+        "name": "The Stained Glass",
+        "desc": "Your guest lets the light in: the sun rises behind the stained glass and its colours spill across the stone."
+      },
+      "escale": {
+        "name": "The Stopover",
+        "desc": "Your guest lifts the window shade and finds a golden sky above the clouds."
+      },
+      "champagne": {
+        "name": "The Champagne Tower",
+        "desc": "Your guest pours the champagne: it cascades from coupe to coupe, down to your names."
+      },
+      "riviera": {
+        "name": "The Riviera",
+        "desc": "Your guest pushes the villa shutters open onto the Mediterranean."
+      },
+      "riad": {
+        "name": "The Riad",
+        "desc": "Your guest lights the lantern in the patio: the others glow one by one in the blue hour."
+      },
+      "livre": {
+        "name": "The Book",
+        "desc": "Your guest opens the book: the pages turn and stop where your story writes itself."
+      },
+      "machine": {
+        "name": "The Typewriter",
+        "desc": "Your guest presses a key: the keys clatter and your announcement types itself onto the sheet."
+      },
+      "disco": {
+        "name": "The Mirror Ball",
+        "desc": "Your guest starts the party: the mirror ball turns and scatters its light across your names."
       }
     },
     "tracks": {
@@ -6526,13 +6657,13 @@
     "couples": {
       "eyebrow": "Chapter 04 — What your guests receive",
       "title": "Your guests open your invitation as a video.",
-      "subtitle": "They tap the screen: the envelope opens and your names appear, with music. There are 5 videos to choose from, try them here.",
-      "note": "The “Seal” video is included in every plan. The 4 others come with the Premium plan."
+      "subtitle": "They tap the screen: the envelope opens and your names appear, with music. There are 15 videos to choose from, try 5 of them here.",
+      "note": "The “Seal” video is included in every plan. The 14 others are included from the Signature plan."
     },
     "pros": {
       "eyebrow": "What your couples' guests receive",
       "title": "The first contact with guests, as a video.",
-      "subtitle": "Each guest gets a link. They tap the screen: the envelope opens on the couple's names, with music. There are 5 videos to choose from, try them here.",
+      "subtitle": "Each guest gets a link. They tap the screen: the envelope opens on the couple's names, with music. There are 15 videos to choose from, try 5 of them here.",
       "note": "The couple picks the video. Then the guest sees the schedule, the venue, and replies in a few taps."
     }
   },

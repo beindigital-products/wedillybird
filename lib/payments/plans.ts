@@ -82,6 +82,7 @@ const SIGNATURE_EXTRA_FEATURES = [
   'cinematicInvitation',
   'seatingPlan',
   'customRsvpQuestions',
+  'multiMoments',
 ] as const;
 
 const PREMIUM_EXTRA_FEATURES = [

@@ -28,6 +28,16 @@ const THEMES: Record<Exclude<CinematicId, 'seal'>, ComponentType<CinematicSceneP
   'jardin-japonais': dynamic(() =>
     import('./jardin-japonais').then((m) => m.CinematicJardinJaponais),
   ),
+  vinyle: dynamic(() => import('./vinyle').then((m) => m.CinematicVinyle)),
+  flamme: dynamic(() => import('./flamme').then((m) => m.CinematicFlamme)),
+  vitrail: dynamic(() => import('./vitrail').then((m) => m.CinematicVitrail)),
+  escale: dynamic(() => import('./escale').then((m) => m.CinematicEscale)),
+  champagne: dynamic(() => import('./champagne').then((m) => m.CinematicChampagne)),
+  riviera: dynamic(() => import('./riviera').then((m) => m.CinematicRiviera)),
+  riad: dynamic(() => import('./riad').then((m) => m.CinematicRiad)),
+  livre: dynamic(() => import('./livre').then((m) => m.CinematicLivre)),
+  machine: dynamic(() => import('./machine').then((m) => m.CinematicMachine)),
+  disco: dynamic(() => import('./disco').then((m) => m.CinematicDisco)),
 };
 
 type CinematicPlayerProps = CinematicSceneProps & {

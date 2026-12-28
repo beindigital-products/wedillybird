@@ -555,6 +555,22 @@ export default defineSchema({
       }),
     ),
     /**
+     * Moments du mariage auxquels l'invité répond séparément (cérémonie, dîner,
+     * brunch…). Absent ou moins de 2 = une seule réponse pour tout le mariage
+     * (comportement historique). Modèle et règles : `lib/rsvp/moments.ts`.
+     */
+    moments: v.optional(
+      v.array(
+        v.object({
+          id: v.string(),
+          label: v.string(),
+          startsAt: v.optional(v.number()),
+          place: v.optional(v.string()),
+          seated: v.optional(v.boolean()),
+        }),
+      ),
+    ),
+    /**
      * Configuration du formulaire RSVP présenté à l'invité sur la page
      * d'invitation. Permet au couple / à l'agence de piloter les champs
      * demandés au lieu des 4 champs figés historiques.
@@ -641,6 +657,20 @@ export default defineSchema({
         }),
       ),
     ),
+    /** Moments auxquels l'invité est invité (`events.moments[].id`). Absent = tous. */
+    momentIds: v.optional(v.array(v.string())),
+    /** Réponse par moment. `rsvpStatus` en est le statut global dérivé. */
+    momentRsvps: v.optional(
+      v.array(
+        v.object({
+          momentId: v.string(),
+          status: v.union(v.literal('attending'), v.literal('declined'), v.literal('maybe')),
+          respondedAt: v.number(),
+        }),
+      ),
+    ),
+    /** Pointage à l'entrée par moment. `checkedInAt` = première arrivée, tous moments confondus. */
+    momentCheckIns: v.optional(v.array(v.object({ momentId: v.string(), at: v.number() }))),
     qrCodeToken: v.string(),
     checkedInAt: v.optional(v.number()),
     checkedInBy: v.optional(v.id('users')),
@@ -679,6 +709,27 @@ export default defineSchema({
     .index('by_qr_token', ['qrCodeToken'])
     .index('by_phone', ['phone'])
     .index('by_table', ['tableId']),
+
+  /**
+   * Journal des alertes envoyées aux invités (plan de table, annonce). Sert à
+   * appliquer le quota d'alertes WhatsApp/SMS par formule et l'intervalle de 24 h
+   * (cf. `convex/lib/guestAlertPolicy.ts`).
+   */
+  guestAlerts: defineTable({
+    eventId: v.id('events'),
+    kind: v.union(v.literal('seating'), v.literal('announcement')),
+    sentAt: v.number(),
+    sentBy: v.id('users'),
+    /** true = a utilisé le quota WhatsApp/SMS ; false = email seulement. */
+    paid: v.boolean(),
+    counts: v.object({
+      whatsapp: v.number(),
+      sms: v.number(),
+      email: v.number(),
+      skipped: v.number(),
+      failed: v.number(),
+    }),
+  }).index('by_event', ['eventId']),
 
   /**
    * Notifications in-app par utilisateur. Créées à la volée (réponse RSVP,

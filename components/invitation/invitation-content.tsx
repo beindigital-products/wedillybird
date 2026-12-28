@@ -6,6 +6,7 @@ import type { RsvpConfig } from '@/lib/rsvp/questions';
 import { WeddingCountdown } from './wedding-countdown';
 import { RsvpFormV4 } from './rsvp-form-v4';
 import { Guestbook } from './guestbook';
+import { WeddingPageNav } from './wedding-page-nav';
 import { GuestQr } from './guest-qr';
 import { InvitationPortrait } from './invitation-portrait';
 import { Reveal } from './reveal';
@@ -44,6 +45,9 @@ interface InvitationContentProps {
     dietaryRestrictions?: string;
     notes?: string;
     customAnswers?: Array<{ questionId: string; values: string[] }>;
+    momentRsvps?: Array<{ momentId: string; status: 'attending' | 'declined' | 'maybe' }>;
+    /** Moments auxquels il est convié (vide = une seule réponse). */
+    invitedMomentIds?: string[];
   };
   event: {
     coupleNames: { partnerA: string; partnerB: string };
@@ -53,6 +57,8 @@ interface InvitationContentProps {
     rsvpConfig?: RsvpConfig | null;
     /** Fin du jour limite de réponse (ms UTC, fuseau de l'événement). */
     rsvpDeadline?: number;
+    /** Moments du mariage (2 ou plus) — l'invité répond pour chacun de ses moments. */
+    moments?: ReadonlyArray<{ id: string; label: string; startsAt?: number; place?: string }>;
     /** Photo du couple (URL CDN déjà résolue par `photoForClient`) — `null`/absente : monogramme. */
     invitationPhoto?: { url: string; width?: number; height?: number } | null;
     /** `false` : forfait Essentiel, sans galerie partagée — pas de lien galerie. */
@@ -90,6 +96,16 @@ export async function InvitationContent({
   guestbook,
 }: InvitationContentProps) {
   const t = await getTranslations('Invitation');
+
+  // Moments auxquels l'invité est convié : chacun a son heure et son entrée d'agenda.
+  const myMoments = (event.moments ?? []).filter((m) =>
+    (guest.invitedMomentIds ?? []).includes(m.id),
+  );
+  const momentFmt = new Intl.DateTimeFormat(locale, {
+    dateStyle: 'full',
+    timeStyle: 'short',
+    timeZone: event.timezone,
+  });
 
   const eventDateFormatted = new Intl.DateTimeFormat(locale, {
     dateStyle: 'full',
@@ -213,9 +229,28 @@ export async function InvitationContent({
               </IconChip>
               <div className="flex flex-col gap-1">
                 <span className={EYEBROW}>{t('dateAndTime')}</span>
-                <p className="text-base text-[color:var(--color-ink-900)] sm:text-lg">
-                  {eventDateFormatted}
-                </p>
+                {myMoments.length > 0 ? (
+                  <ul className="flex flex-col gap-2" data-testid="invitation-moments">
+                    {myMoments.map((m) => (
+                      <li
+                        key={m.id}
+                        className="text-base text-[color:var(--color-ink-900)] sm:text-lg"
+                      >
+                        <span className="font-medium">{m.label}</span>
+                        {m.startsAt ? <> · {momentFmt.format(m.startsAt)}</> : null}
+                        {m.place ? (
+                          <span className="block text-sm text-[color:var(--color-ink-500)]">
+                            {m.place}
+                          </span>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-base text-[color:var(--color-ink-900)] sm:text-lg">
+                    {eventDateFormatted}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -233,21 +268,54 @@ export async function InvitationContent({
                 </div>
               </div>
             ) : null}
-            <AddToCalendar
-              token={token}
-              title={`${event.coupleNames.partnerA} & ${event.coupleNames.partnerB}`}
-              startMs={event.eventDate}
-              location={event.venue ? `${event.venue.name}, ${event.venue.address}` : undefined}
-              mapsUrl={mapsUrl(event.venue)}
-              labels={{
-                heading: t('calendarHeading'),
-                google: t('calendarGoogle'),
-                ics: t('calendarIcs'),
-                directions: t('directions'),
-              }}
-            />
+            {myMoments.length > 0 ? (
+              <div className="flex flex-col gap-4" data-testid="moments-calendar">
+                {myMoments
+                  .filter((m) => m.startsAt)
+                  .map((m, i) => (
+                    <div key={m.id} className="flex flex-col items-center gap-2">
+                      <span className={EYEBROW}>{m.label}</span>
+                      <AddToCalendar
+                        token={token}
+                        uid={`${token}-${m.id}`}
+                        filename={`mariage-${m.id}.ics`}
+                        title={`${event.coupleNames.partnerA} & ${event.coupleNames.partnerB} — ${m.label}`}
+                        startMs={m.startsAt as number}
+                        location={
+                          m.place ??
+                          (event.venue ? `${event.venue.name}, ${event.venue.address}` : undefined)
+                        }
+                        mapsUrl={mapsUrl(event.venue)}
+                        showDirections={i === 0}
+                        labels={{
+                          heading: `${t('calendarHeading')} — ${m.label}`,
+                          google: t('calendarGoogle'),
+                          ics: t('calendarIcs'),
+                          directions: t('directions'),
+                        }}
+                      />
+                    </div>
+                  ))}
+              </div>
+            ) : (
+              <AddToCalendar
+                token={token}
+                title={`${event.coupleNames.partnerA} & ${event.coupleNames.partnerB}`}
+                startMs={event.eventDate}
+                location={event.venue ? `${event.venue.name}, ${event.venue.address}` : undefined}
+                mapsUrl={mapsUrl(event.venue)}
+                labels={{
+                  heading: t('calendarHeading'),
+                  google: t('calendarGoogle'),
+                  ics: t('calendarIcs'),
+                  directions: t('directions'),
+                }}
+              />
+            )}
           </section>
         </Reveal>
+
+        <WeddingPageNav ariaLabel={t('navLabel')} />
 
         <Ornament />
 
@@ -261,7 +329,11 @@ export async function InvitationContent({
 
         {/* RSVP — pièce maîtresse */}
         <Reveal>
-          <section id="rsvp" className="inv-suite-rsvp flex flex-col gap-6">
+          <section
+            id="rsvp"
+            data-wp-nav={t('navRsvp')}
+            className="inv-suite-rsvp flex scroll-mt-20 flex-col gap-6"
+          >
             <header className="flex flex-col items-center gap-3 text-center">
               <span className={EYEBROW}>{t('yourReply')}</span>
               <p
@@ -294,6 +366,10 @@ export async function InvitationContent({
               plusOnesAllowed={guest.plusOnesAllowed}
               accentColor={accentColor}
               config={event.rsvpConfig}
+              moments={(event.moments ?? []).filter((m) =>
+                (guest.invitedMomentIds ?? []).includes(m.id),
+              )}
+              timezone={event.timezone}
               mode={demo ? 'demo' : 'live'}
               initial={{
                 rsvpStatus: guest.rsvpStatus,
@@ -301,6 +377,7 @@ export async function InvitationContent({
                 dietaryRestrictions: guest.dietaryRestrictions,
                 notes: guest.notes,
                 customAnswers: guest.customAnswers,
+                momentRsvps: guest.momentRsvps,
               }}
             />
           </section>

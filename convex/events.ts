@@ -36,6 +36,13 @@ import { BUDGET_CURRENCY } from './lib/currency';
 import { normalizePhone, isValidE164 } from './lib/phone';
 import { summarizeGuestRsvp } from './lib/guestStats';
 import { sanitizeRsvpConfig } from '../lib/rsvp/questions';
+import {
+  deriveOverallStatus,
+  hasMultipleMoments,
+  pruneRemovedMoments,
+  sanitizeGuestMomentIds,
+  sanitizeMoments,
+} from '../lib/rsvp/moments';
 import { notifyEventParties } from './lib/notify';
 import { decideRsvpConfigWrite } from './lib/rsvpAuth';
 import { decideFaceSearchOptIn, FACE_SEARCH_NOTICE_VERSION } from './lib/biometricConsent';
@@ -414,6 +421,99 @@ export const updateRsvpConfig = mutation({
     }
 
     return { ok: true as const };
+  },
+});
+
+/**
+ * Définit les moments du mariage (cérémonie, dîner, brunch…) auxquels les
+ * invités répondent séparément. Moins de 2 moments = retour à une seule réponse.
+ *
+ * Les réponses déjà données sont conservées : à la création des moments, la
+ * réponse unique d'un invité devient sa réponse à chacun ; à la suppression
+ * d'un moment, ses réponses et pointages sont retirés et le statut global est
+ * recalculé. Réservé aux formules Signature et plus (`FEATURE_LOCKED`).
+ */
+export const updateMoments = mutation({
+  args: {
+    eventId: v.id('events'),
+    moments: v.array(
+      v.object({
+        id: v.string(),
+        label: v.string(),
+        startsAt: v.optional(v.number()),
+        place: v.optional(v.string()),
+        seated: v.optional(v.boolean()),
+      }),
+    ),
+  },
+  handler: async (ctx, args) => {
+    const requesterId = await requireUserId(ctx);
+    const event = await assertEventAccess(ctx, args.eventId, requesterId, { write: true });
+    // Même délégation que le questionnaire RSVP : le couple rattaché à une agence
+    // ne touche aux moments que si l'agence l'y autorise.
+    if (event.ownerId !== requesterId) {
+      const collab = await ctx.db
+        .query('eventCollaborators')
+        .withIndex('by_event_user', (q) => q.eq('eventId', args.eventId).eq('userId', requesterId))
+        .first();
+      if (collab?.role === 'couple' && !event.rsvpConfig?.coupleCanEdit) {
+        throw new Error('FORBIDDEN');
+      }
+    }
+    const next = sanitizeMoments(args.moments);
+    if (next.length > 0 && !eventHasFeature(event, 'multiMoments')) {
+      throw new Error('FEATURE_LOCKED');
+    }
+    const multi = hasMultipleMoments(next);
+    const wasMulti = hasMultipleMoments(event.moments);
+    const now = Date.now();
+
+    const guests = await ctx.db
+      .query('guests')
+      .withIndex('by_event', (q) => q.eq('eventId', args.eventId))
+      .collect();
+    for (const g of guests) {
+      if (!multi) {
+        // Retour au mode « une seule réponse » : le statut global reste tel quel.
+        if (g.momentIds || g.momentRsvps || g.momentCheckIns) {
+          await ctx.db.patch(g._id, {
+            momentIds: undefined,
+            momentRsvps: undefined,
+            momentCheckIns: undefined,
+            updatedAt: now,
+          });
+        }
+        continue;
+      }
+      const momentIds = sanitizeGuestMomentIds(next, g.momentIds);
+      let momentRsvps = pruneRemovedMoments(g.momentRsvps, next);
+      // Première activation : la réponse unique devient la réponse à chaque moment.
+      if (!wasMulti && !g.momentRsvps && g.rsvpStatus !== 'pending') {
+        const status = g.rsvpStatus;
+        momentRsvps = next
+          .filter((m) => !momentIds || momentIds.includes(m.id))
+          .map((m) => ({ momentId: m.id, status, respondedAt: g.rsvpRespondedAt ?? now }));
+      }
+      const momentCheckIns = pruneRemovedMoments(g.momentCheckIns, next);
+      const changedRemoval =
+        (g.momentRsvps?.length ?? 0) !== (momentRsvps?.length ?? 0) &&
+        (g.momentRsvps?.length ?? 0) > 0;
+      await ctx.db.patch(g._id, {
+        momentIds,
+        momentRsvps,
+        momentCheckIns,
+        ...(changedRemoval
+          ? { rsvpStatus: momentRsvps ? deriveOverallStatus(momentRsvps) : ('pending' as const) }
+          : {}),
+        updatedAt: now,
+      });
+    }
+
+    await ctx.db.patch(args.eventId, {
+      moments: next.length > 0 ? next : undefined,
+      updatedAt: now,
+    });
+    return { ok: true as const, moments: next };
   },
 });
 
