@@ -564,10 +564,10 @@
   },
   "Landing": {
     "hero": {
-      "chapter": "CHAPTER 01 — THE INVITATION",
-      "title": "Your wedding invitations,",
-      "titleAccent": "delivered by text.",
-      "subtitle": "Your guests reply in 30 seconds, with nothing to install. You follow replies, seating plan and budget in one place, and you pay only once.",
+      "chapter": "CHAPTER 01 — THE WEDDING PAGE",
+      "title": "Your wedding page,",
+      "titleAccent": "sent by text.",
+      "subtitle": "Programme, photos, story, seating: your guests find everything on one page, and reply in 30 seconds with nothing to install. You follow replies and budget in one place, and you pay only once.",
       "ctaPrimary": "Plan my wedding",
       "ctaSecondary": "See an invitation",
       "trust": {
@@ -708,6 +708,10 @@
         "whatIs": {
           "q": "What is Wedillybird?",
           "a": "Wedillybird is an app for organising your wedding. It sends your digital invitation by WhatsApp, or by text message in the US and Canada. Guests reply in 30 seconds, with no app and no account. You follow the replies, the seating plan and the wedding day in one place."
+        },
+        "weddingPage": {
+          "q": "What is the wedding page?",
+          "a": "It is the page each guest opens from their link. It brings together the programme with add to calendar, directions, your photos, your story, dress code, lodging, gifts, FAQ, contacts and a guestbook. From Signature, guests also see their table and the room plan once they have replied, and you can pick your own music. You fill in the sections you want: empty ones are not shown."
         },
         "whyWhatsapp": {
           "q": "Why text instead of an email or a dedicated app?",
@@ -1103,6 +1107,106 @@
         "r4": {
           "name": "Samuel A.",
           "status": "Attending · vegetarian"
+        }
+      }
+    },
+    "weddingPage": {
+      "kicker": "THE WEDDING PAGE",
+      "title": "More than an invitation.",
+      "titleAccent": "Your wedding page.",
+      "subtitle": "Each guest opens their link and finds everything in one place: the programme, your photos, your story, the address, and their table once they have replied. You fill in what you want, nothing more.",
+      "fromSignature": "From Signature",
+      "planNote": "Every plan includes the programme, address, story, dress code, lodging, gifts, FAQ, contacts and guestbook. Photo gallery of 6 photos on Essentiel, 12 from Signature. The guest's table and the room plan are included from Signature.",
+      "blocks": {
+        "schedule": {
+          "name": "The programme",
+          "desc": "Ceremony, cocktail, dinner: times, directions and add to calendar in one tap."
+        },
+        "photos": {
+          "name": "Your photos",
+          "desc": "A gallery of the two of you: 6 photos on Essentiel, 12 from Signature."
+        },
+        "story": {
+          "name": "Your story",
+          "desc": "A few lines about how it all began."
+        },
+        "table": {
+          "name": "Their table",
+          "desc": "Once they say yes, guests see their table, their neighbours and the room plan."
+        },
+        "music": {
+          "name": "The music",
+          "desc": "A background track from our library. Your own file from Signature."
+        },
+        "practical": {
+          "name": "Dress code and lodging",
+          "desc": "The colour code, nearby hotels and guesthouses, with links."
+        },
+        "gifts": {
+          "name": "Gifts",
+          "desc": "A gift fund or your bank details, copied in one tap."
+        },
+        "guestbook": {
+          "name": "The guestbook",
+          "desc": "Guests leave a note. You approve it before it shows."
+        }
+      },
+      "phone": {
+        "names": "Camille & Hugo",
+        "date": "12 June 2027",
+        "addCalendar": "Add to calendar",
+        "directions": "Directions",
+        "schedule": {
+          "t1": {
+            "time": "3:00 pm",
+            "label": "Ceremony at the church"
+          },
+          "t2": {
+            "time": "5:00 pm",
+            "label": "Cocktail in the garden"
+          },
+          "t3": {
+            "time": "7:30 pm",
+            "label": "Dinner"
+          },
+          "t4": {
+            "time": "10:00 pm",
+            "label": "Dancing"
+          }
+        },
+        "story": {
+          "title": "How it all began",
+          "text": "A missed train, a shared coffee in Lyon in 2019. Eight years later, we invite you to celebrate with us."
+        },
+        "table": {
+          "label": "You are at table",
+          "name": "Peonies",
+          "with": "with Léa, Tom and Mamadou",
+          "you": "You"
+        },
+        "music": {
+          "title": "Our song",
+          "note": "Plays in the background"
+        },
+        "practical": {
+          "attire": "Pastel tones, no white",
+          "lodging": "Hôtel des Tilleuls · 5 min away",
+          "lodgingNote": "Wedding guest rate"
+        },
+        "gifts": {
+          "message": "Your presence is our best gift. If you wish, a contribution to our trip.",
+          "iban": "FR76 •••• •••• 4821",
+          "copy": "Copy"
+        },
+        "guestbook": {
+          "m1": {
+            "text": "Can't wait for June 12th, we've already picked our outfits!",
+            "author": "Agathe, cousin"
+          },
+          "m2": {
+            "text": "So happy for you both.",
+            "author": "Louis, childhood friend"
+          }
         }
       }
     }
@@ -3838,7 +3942,7 @@
     "hero": {
       "eyebrow": "For wedding planners",
       "title": "All your weddings in one place, under your name.",
-      "subtitle": "Guests, replies, seating plan, budget and the big day for every couple. Your couples follow their wedding in a space with your logo.",
+      "subtitle": "Guests, replies, seating plan, budget and the big day for every couple. Your couples follow their wedding in a space with your logo. Each couple gets a full wedding page: programme, photos, guest tables.",
       "ctaPrimary": "Request a 20-min demo",
       "ctaSecondary": "See pricing",
       "chips": {
@@ -4061,7 +4165,7 @@
     },
     "retentionShort": "Gallery {days, plural, =0 {No shared gallery} =1 {# day} other {# days}} after the wedding",
     "features": {
-      "invitationPage": "Personalised public invitation page",
+      "invitationPage": "Wedding page: programme, directions, 6-photo gallery, story, dress code, lodging, gifts, FAQ, guestbook",
       "qrCodes": "Unique QR code for every guest",
       "rsvpRealtime": "Real-time RSVP tracking",
       "checkinOffline": "Offline check-in on the day",
@@ -4080,7 +4184,8 @@
       "photoVariants": "Photos optimised in 3 WebP resolutions for smooth display even on 3G",
       "galleryZipDownload": "Download the entire gallery as a ZIP in one click",
       "seatingPlan": "Drag-and-drop seating plan: assign your confirmed guests to tables",
-      "customRsvpQuestions": "Custom RSVP questions: add your own questions to the reply form"
+      "customRsvpQuestions": "Custom RSVP questions: add your own questions to the reply form",
+      "weddingPageFull": "Full wedding page: 12 photos, guest's table and room plan after they reply, your own music"
     },
     "allEssentialIncluded": "Everything in Essential included",
     "pro": {
@@ -4711,8 +4816,8 @@
   },
   "Metadata": {
     "landing": {
-      "title": "Wedillybird — Digital wedding invitations by text, RSVP and seating plan",
-      "description": "Send your wedding invitation by text or WhatsApp: guests reply in 30 seconds, no app needed. Reminders, seating plan, QR check-in and photo gallery. Free to create, pay when you send."
+      "title": "Wedillybird — Digital wedding page: invitation by text, RSVP, programme and seating plan",
+      "description": "A wedding page for your guests: programme, photos, story, seating plan, music. Sent by text or WhatsApp, reply in 30 seconds, no app. Free to create, from $59, pay when you send."
     },
     "forfaitsPros": {
       "title": "Pro plans for wedding planners — Wedillybird",

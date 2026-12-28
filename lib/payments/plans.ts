@@ -61,7 +61,8 @@ interface PostEventUpsellDefinition {
  * tarification 2027 ») : trois formules particuliers.
  *
  *   Essentiel 49 € — invitation (univers « Sceau »), WhatsApp, RSVP, rappels, QR, 120 invités
- *   Signature 89 € — + tous les univers, musique et photo du couple, plan de table,
+ *   Signature 89 € — + tous les univers, page de mariage complète (12 photos, table de l'invité,
+ *                    plan de salle, musique perso), plan de table,
  *                    questions RSVP personnalisées, 250 invités
  *   Prestige 149 € — + galerie partagée 12 mois (selfie, album PDF, ZIP HD), 400 invités
  *
@@ -81,6 +82,7 @@ const ESSENTIAL_FEATURES = [
 const SIGNATURE_EXTRA_FEATURES = [
   'cinematicInvitation',
   'seatingPlan',
+  'weddingPageFull',
   'customRsvpQuestions',
 ] as const;
 
