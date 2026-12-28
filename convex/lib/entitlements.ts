@@ -21,6 +21,8 @@ export type GatedFeature =
   | 'cinematicInvitation'
   | 'seatingPlan'
   | 'customRsvpQuestions'
+  /** Réponse par moment (cérémonie, dîner, brunch…) — dès Signature. */
+  | 'multiMoments'
   /**
    * Galerie partagée (dépôt invités + album du couple). Décision fondateur
    * FON-011 : l'Essentiel est SANS galerie partagée (grille canonique).
@@ -32,6 +34,7 @@ const SIGNATURE_UP: ReadonlySet<GatedFeature> = new Set<GatedFeature>([
   'cinematicInvitation',
   'seatingPlan',
   'customRsvpQuestions',
+  'multiMoments',
 ]);
 
 /** Features Prestige-only (`premium`), absentes d'Essentiel et de Signature. */

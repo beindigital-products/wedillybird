@@ -17,6 +17,13 @@ import { guestCapForEvent } from './lib/guestCap';
 import { eventHasFeature } from './lib/entitlements';
 import { whiteLabelApplied } from './lib/proOffer';
 import { musicForClient, photoForClient } from './lib/invitationDesign';
+import {
+  deriveOverallStatus,
+  hasMultipleMoments,
+  invitedMoments,
+  sanitizeGuestMomentIds,
+  statusForMoment,
+} from '../lib/rsvp/moments';
 import { buildGuestGuestbook } from './lib/guestbook';
 import { galleryForClient } from './lib/invitationSections';
 import { buildGuestSeating } from './lib/guestSeating';
@@ -277,6 +284,10 @@ export const listByEvent = query({
       dietaryRestrictions: g.dietaryRestrictions,
       notes: g.notes,
       customAnswers: g.customAnswers,
+      momentIds: g.momentIds,
+      momentRsvps: g.momentRsvps,
+      momentCheckIns: g.momentCheckIns,
+      checkedInAt: g.checkedInAt,
       qrCodeToken: g.qrCodeToken,
       createdAt: g.createdAt,
       updatedAt: g.updatedAt,
@@ -317,6 +328,9 @@ export const getByToken = query({
         dietaryRestrictions: guest.dietaryRestrictions,
         notes: guest.notes,
         customAnswers: guest.customAnswers,
+        momentRsvps: guest.momentRsvps,
+        /** Moments auxquels l'invité répond (vide = une seule réponse). */
+        invitedMomentIds: invitedMoments(event.moments, guest.momentIds).map((m) => m.id),
       },
       event: {
         _id: event._id,
@@ -334,6 +348,7 @@ export const getByToken = query({
         invitationGallery: galleryForClient(event.invitationGallery),
         invitationSections: event.invitationSections,
         rsvpConfig: event.rsvpConfig,
+        moments: hasMultipleMoments(event.moments) ? event.moments : undefined,
         rsvpDeadline: event.rsvpDeadline,
         // Reco-faciale opt-in (Lane T3, F7) : la page galerie invité s'en sert
         // pour masquer le bouton « Find my photos » quand l'event n'a pas
@@ -392,6 +407,9 @@ export const listForCheckIn = query({
       rsvpStatus: g.rsvpStatus,
       qrCodeToken: g.qrCodeToken,
       checkedInAt: g.checkedInAt,
+      momentIds: g.momentIds,
+      momentRsvps: g.momentRsvps,
+      momentCheckIns: g.momentCheckIns,
     }));
   },
 });
@@ -400,10 +418,12 @@ export const checkInByToken = mutation({
   args: {
     token: v.string(),
     eventId: v.id('events'),
+    /** Moment pointé (mariage à plusieurs moments). Absent = pointage global historique. */
+    momentId: v.optional(v.string()),
   },
-  handler: async (ctx, { token, eventId }) => {
+  handler: async (ctx, { token, eventId, momentId }) => {
     const requesterId = await requireUserId(ctx);
-    await assertEventOwnership(ctx, eventId, requesterId);
+    const event = await assertEventOwnership(ctx, eventId, requesterId);
 
     const guest = await ctx.db
       .query('guests')
@@ -413,20 +433,41 @@ export const checkInByToken = mutation({
     if (guest.eventId !== eventId) throw new Error('GUEST_WRONG_EVENT');
 
     const now = Date.now();
-    const alreadyCheckedInAt = guest.checkedInAt;
+    const perMoment = momentId !== undefined && hasMultipleMoments(event.moments);
+    if (perMoment && !event.moments?.some((m) => m.id === momentId)) {
+      throw new Error('MOMENT_NOT_FOUND');
+    }
+    const previous = perMoment
+      ? guest.momentCheckIns?.find((c) => c.momentId === momentId)?.at
+      : guest.checkedInAt;
+    // Invité venu à un moment auquel il n'est pas invité : pointé quand même (le
+    // personnel à l'entrée décide), mais signalé.
+    const momentStatus = perMoment
+      ? statusForMoment(guest, event.moments, momentId as string)
+      : undefined;
 
-    if (!alreadyCheckedInAt) {
+    if (!previous) {
       await ctx.db.patch(guest._id, {
-        checkedInAt: now,
-        checkedInBy: requesterId,
+        checkedInAt: guest.checkedInAt ?? now,
+        checkedInBy: guest.checkedInBy ?? requesterId,
+        ...(perMoment
+          ? {
+              momentCheckIns: [
+                ...(guest.momentCheckIns ?? []),
+                { momentId: momentId as string, at: now },
+              ],
+            }
+          : {}),
         updatedAt: now,
       });
     }
 
     return {
       ok: true as const,
-      alreadyCheckedIn: Boolean(alreadyCheckedInAt),
-      checkedInAt: alreadyCheckedInAt ?? now,
+      alreadyCheckedIn: Boolean(previous),
+      checkedInAt: previous ?? now,
+      notInvited: momentStatus === null,
+      momentStatus: momentStatus ?? undefined,
       guest: {
         _id: guest._id,
         fullName: guest.fullName,
@@ -439,20 +480,77 @@ export const checkInByToken = mutation({
 });
 
 export const undoCheckIn = mutation({
-  args: { guestId: v.id('guests') },
-  handler: async (ctx, { guestId }) => {
+  args: { guestId: v.id('guests'), momentId: v.optional(v.string()) },
+  handler: async (ctx, { guestId, momentId }) => {
     const requesterId = await requireUserId(ctx);
     const guest = await ctx.db.get(guestId);
     if (!guest) throw new Error('GUEST_NOT_FOUND');
     await assertEventOwnership(ctx, guest.eventId, requesterId);
+
+    if (momentId !== undefined && guest.momentCheckIns) {
+      const rest = guest.momentCheckIns.filter((c) => c.momentId !== momentId);
+      await ctx.db.patch(guestId, {
+        momentCheckIns: rest.length > 0 ? rest : undefined,
+        // `checkedInAt` = « arrivé quelque part » : effacé quand plus aucun pointage.
+        ...(rest.length === 0 ? { checkedInAt: undefined, checkedInBy: undefined } : {}),
+        updatedAt: Date.now(),
+      });
+      return { ok: true as const };
+    }
     if (!guest.checkedInAt) return { ok: true as const };
 
     await ctx.db.patch(guestId, {
       checkedInAt: undefined,
       checkedInBy: undefined,
+      momentCheckIns: undefined,
       updatedAt: Date.now(),
     });
     return { ok: true as const };
+  },
+});
+
+/**
+ * Choisit à quels moments des invités sont conviés (cérémonie seule, dîner…).
+ * `momentIds` = ids cochés ; tous cochés = invité partout (y compris aux
+ * moments ajoutés plus tard). Au moins un moment est requis. Les réponses déjà
+ * données à un moment retiré sont supprimées et le statut global recalculé.
+ */
+export const setMoments = mutation({
+  args: {
+    eventId: v.id('events'),
+    guestIds: v.array(v.id('guests')),
+    momentIds: v.array(v.string()),
+  },
+  handler: async (ctx, { eventId, guestIds, momentIds }) => {
+    const requesterId = await requireUserId(ctx);
+    const event = await assertEventOwnership(ctx, eventId, requesterId);
+    if (!hasMultipleMoments(event.moments)) throw new Error('NO_MOMENTS');
+    const ids = sanitizeGuestMomentIds(event.moments, momentIds);
+    if ((ids ?? event.moments ?? []).length === 0) throw new Error('MOMENT_REQUIRED');
+    if (guestIds.length > ADD_MANY_MAX) throw new Error('TOO_MANY_GUESTS');
+
+    const now = Date.now();
+    for (const guestId of guestIds) {
+      const guest = await ctx.db.get(guestId);
+      if (!guest || guest.eventId !== eventId) throw new Error('GUEST_WRONG_EVENT');
+      const allowed = new Set(ids ?? (event.moments ?? []).map((m) => m.id));
+      const rsvps = guest.momentRsvps?.filter((a) => allowed.has(a.momentId));
+      const checkIns = guest.momentCheckIns?.filter((c) => allowed.has(c.momentId));
+      const removedAnswers = (guest.momentRsvps?.length ?? 0) !== (rsvps?.length ?? 0);
+      await ctx.db.patch(guestId, {
+        momentIds: ids,
+        momentRsvps: rsvps && rsvps.length > 0 ? rsvps : undefined,
+        momentCheckIns: checkIns && checkIns.length > 0 ? checkIns : undefined,
+        ...(removedAnswers
+          ? {
+              rsvpStatus:
+                rsvps && rsvps.length > 0 ? deriveOverallStatus(rsvps) : ('pending' as const),
+            }
+          : {}),
+        updatedAt: now,
+      });
+    }
+    return { ok: true as const, updated: guestIds.length };
   },
 });
 

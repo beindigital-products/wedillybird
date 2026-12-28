@@ -20,6 +20,8 @@ interface PendingCheckIn {
   eventId: string;
   token: string;
   scannedAt: number;
+  /** Moment pointé (mariage à plusieurs moments). */
+  momentId?: string;
 }
 
 class CheckInQueueDB extends Dexie {
@@ -48,12 +50,14 @@ export async function enqueueCheckIn(input: {
   eventId: string;
   token: string;
   scannedAt: number;
+  momentId?: string;
 }): Promise<number> {
   const d = getQueueDb();
   return (await d.pendingCheckIns.add({
     eventId: input.eventId,
     token: input.token,
     scannedAt: input.scannedAt,
+    ...(input.momentId ? { momentId: input.momentId } : {}),
   })) as number;
 }
 
@@ -120,6 +124,7 @@ export async function drainPendingCheckIns(
         checkIns: items.map((it) => ({
           token: it.token,
           scannedAt: it.scannedAt,
+          ...(it.momentId ? { momentId: it.momentId } : {}),
         })),
       }),
     });
@@ -153,15 +158,23 @@ export async function drainPendingCheckIns(
   }
 
   const json = (await response.json()) as {
-    results?: Array<{ token: string; ok: boolean; alreadyCheckedIn?: boolean; error?: string }>;
+    results?: Array<{
+      token: string;
+      momentId?: string;
+      ok: boolean;
+      alreadyCheckedIn?: boolean;
+      error?: string;
+    }>;
   };
+  // Clé token + moment : un même invité peut être pointé à plusieurs moments.
+  const key = (token: string, momentId?: string) => `${token}|${momentId ?? ''}`;
   const byToken = new Map<string, { ok: boolean; alreadyCheckedIn?: boolean; error?: string }>();
-  for (const r of json.results ?? []) byToken.set(r.token, r);
+  for (const r of json.results ?? []) byToken.set(key(r.token, r.momentId), r);
 
   const idsToDelete: number[] = [];
   const resultItems: DrainResultItem[] = [];
   for (const it of items) {
-    const r = byToken.get(it.token);
+    const r = byToken.get(key(it.token, it.momentId));
     if (r && r.ok) {
       idsToDelete.push(it.id!);
       resultItems.push({

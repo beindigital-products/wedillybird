@@ -1290,6 +1290,12 @@
     "rsvpAttending": "Confirmé",
     "rsvpDeclined": "Décliné",
     "rsvpMaybe": "Peut-être",
+    "momentsInvitedTo": "Convié à",
+    "momentsPickOne": "Choisissez au moins un moment.",
+    "momentsSelectGuest": "Sélectionner {name}",
+    "momentsCounts": "{invited, plural, =1 {1 convié} other {# conviés}} · {pending} sans réponse",
+    "momentsBulkTitle": "{count, plural, =1 {1 invité sélectionné} other {# invités sélectionnés}} : convier à…",
+    "momentsBulkApply": "Appliquer",
     "errors": {
       "submit": "Impossible d'ajouter l'invitation. Réessayez.",
       "duplicate": "Un invité avec ce numéro ou cet email existe déjà dans votre liste.",
@@ -1373,6 +1379,8 @@
     "musicMuteAria": "Couper le son",
     "addressing": "Bonjour {name}, nous serions heureux de votre présence.",
     "willYouAttend": "Serez-vous des nôtres ?",
+    "momentsLegend": "Pour quels moments serez-vous là ?",
+    "momentsAll": "Je serai là à tout",
     "status": {
       "attending": "Je confirme",
       "declined": "Je ne pourrai pas",
@@ -1394,6 +1402,7 @@
     "poweredBy": "Propulsé par",
     "errors": {
       "pickStatus": "Merci de choisir une option",
+      "pickEveryMoment": "Répondez pour chacun des moments.",
       "notFound": "Invitation introuvable ou expirée",
       "deadlinePassed": "Les réponses sont closes. Contactez directement les mariés.",
       "eventClosed": "Cet événement n'accepte plus de réponses",
@@ -1613,6 +1622,9 @@
     "guestUnavailable": "Les mariés n'ont pas de galerie partagée pour ce mariage."
   },
   "Checkin": {
+    "momentsLabel": "Moment pointé",
+    "momentArrivals": "{arrived} / {expected} arrivés",
+    "toastNotInvited": "Non convié à ce moment",
     "title": "Check-in des invités",
     "subtitle": "Scannez les QR codes pour confirmer les arrivées",
     "backToEvent": "Retour à l'événement",
@@ -4097,7 +4109,8 @@
       "photoVariants": "Photos optimisées en 3 résolutions WebP pour un affichage fluide même en 3G",
       "galleryZipDownload": "Téléchargement de toute la galerie en ZIP en un clic",
       "seatingPlan": "Plan de table en glisser-déposer : placez vos invités confirmés sur les tables",
-      "customRsvpQuestions": "Questions RSVP personnalisées : ajoutez vos propres questions au formulaire de réponse"
+      "customRsvpQuestions": "Questions RSVP personnalisées : ajoutez vos propres questions au formulaire de réponse",
+      "multiMoments": "Plusieurs moments : chaque invité répond pour la cérémonie, le dîner, le brunch…"
     },
     "allEssentialIncluded": "Tout l'Essentiel inclus",
     "pro": {
@@ -6094,6 +6107,30 @@
       "empty": "Rien à faire de votre côté pour l'instant. Votre agence vous préviendra dès qu'une action vous attend.",
       "title": "À vous de jouer"
     }
+  },
+  "MomentsEditor": {
+    "title": "Moments du mariage",
+    "subtitle": "Cérémonie, dîner, brunch… Vos invités répondent pour chaque moment auquel vous les conviez.",
+    "empty": "Aucun moment : chaque invité répond une seule fois pour tout le mariage. Ajoutez au moins deux moments pour qu'il réponde à chacun.",
+    "needTwo": "Ajoutez un deuxième moment : avec un seul, la réponse reste unique.",
+    "labelField": "Nom du moment",
+    "timeField": "Début",
+    "placeField": "Lieu (si différent)",
+    "placePlaceholder": "Domaine des Roses, salle de réception",
+    "seatedField": "Ce moment a un plan de table (dîner)",
+    "remove": "Retirer",
+    "add": "Ajouter un moment",
+    "maxReached": "{max} moments maximum",
+    "save": "Enregistrer les moments",
+    "saved": "Moments enregistrés.",
+    "errorSave": "Impossible d'enregistrer. Réessayez.",
+    "lockedBody": "Plusieurs moments par mariage sont inclus dès la formule Signature.",
+    "lockedCta": "Passer à Signature",
+    "readOnly": "Les moments sont gérés par votre organisateur.",
+    "sugCeremony": "Cérémonie",
+    "sugCocktail": "Cocktail",
+    "sugDinner": "Dîner",
+    "sugBrunch": "Brunch du lendemain"
   },
   "RsvpEditor": {
     "title": "Questions du RSVP",

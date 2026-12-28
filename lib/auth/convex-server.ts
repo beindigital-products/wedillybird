@@ -184,6 +184,8 @@ const rawConvexApi = {
   addGuest: api.guests.add,
   addGuests: api.guests.addMany,
   updateGuest: api.guests.update,
+  setGuestMoments: api.guests.setMoments,
+  updateEventMoments: api.events.updateMoments,
   removeGuest: api.guests.remove,
   listGuestsByEvent: api.guests.listByEvent,
   countGuestsByEvent: api.guests.countByEvent,

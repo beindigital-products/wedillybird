@@ -8,6 +8,7 @@ import { AppShell } from '@/components/app/app-shell';
 import { coupleNavFor } from '@/lib/couple/nav';
 import { EventEditForm } from '@/components/events/event-edit-form';
 import { RsvpQuestionsEditor } from '@/components/events/rsvp-questions-editor';
+import { MomentsEditor } from '@/components/events/moments-editor';
 import { WeddingPageEditor } from '@/components/events/wedding-page-editor';
 import { FaceSearchPrivacySection } from '@/components/events/face-search-privacy-section';
 import { eventHasPremiumOnlyFeature, eventHasSignatureFeature } from '@/lib/payments/entitlements';
@@ -137,6 +138,16 @@ export default async function EditEventPage({
               ? utcMsToZonedLocal(event.rsvpDeadline, event.timezone).slice(0, 10)
               : '',
           }}
+        />
+
+        <MomentsEditor
+          eventId={eventId}
+          timezone={event.timezone}
+          eventDate={event.eventDate}
+          initialMoments={event.moments}
+          unlocked={eventHasSignatureFeature(event)}
+          upgradeHref={`/events/${eventId}`}
+          canEdit={isOwner || (event.rsvpConfig?.coupleCanEdit ?? false)}
         />
 
         <RsvpQuestionsEditor
