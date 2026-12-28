@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth/session';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
+import { fetchPhotoSource } from '@/lib/photos/fetch-photo-source';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -28,6 +29,7 @@ export async function GET(
   let photo: {
     _id: string;
     url: string | null;
+    variants?: { large?: string; medium?: string };
     contentType: string;
     uploaderName?: string;
   } | null = null;
@@ -47,22 +49,23 @@ export async function GET(
     return NextResponse.json({ error: 'UNKNOWN' }, { status: 500 });
   }
 
-  if (!photo || !photo.url) {
+  if (!photo || (!photo.url && !photo.variants?.large && !photo.variants?.medium)) {
     return NextResponse.json({ error: 'NOT_FOUND' }, { status: 404 });
   }
 
-  const upstream = await fetch(photo.url, { cache: 'no-store' });
-  if (!upstream.ok || !upstream.body) {
+  const source = await fetchPhotoSource(photo);
+  if (!source) {
     return NextResponse.json({ error: 'UPSTREAM_UNAVAILABLE' }, { status: 502 });
   }
+  const upstream = source.response;
 
-  const ext = EXT_BY_CONTENT_TYPE[photo.contentType] ?? 'jpg';
+  const ext = EXT_BY_CONTENT_TYPE[source.contentType] ?? 'jpg';
   const filename = `wedillybird-${photoId}.${ext}`;
 
   return new Response(upstream.body, {
     status: 200,
     headers: {
-      'Content-Type': photo.contentType || 'application/octet-stream',
+      'Content-Type': source.contentType || 'application/octet-stream',
       'Content-Disposition': `attachment; filename="${filename}"`,
       'Cache-Control': 'no-store',
     },
