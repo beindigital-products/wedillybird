@@ -133,6 +133,11 @@ test.describe('Page de mariage — invité', () => {
     await page.goto(`/fr/i/${token}`);
     await skipCinematic(page);
     await expect(page.getByTestId('guest-seating')).toContainText('Table des Pivoines');
+    // Barre de navigation de la page : une entrée par rubrique remplie, qui mène à son ancre.
+    const nav = page.getByTestId('wedding-page-nav');
+    await expect(nav).toContainText('Programme');
+    await nav.getByRole('link', { name: 'Réponse' }).click();
+    await expect(page.locator('#rsvp')).toBeInViewport();
     // Pas de défilement horizontal (la plupart des invités ouvrent la page sur téléphone).
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
@@ -267,5 +272,51 @@ test.describe('Page de mariage — invité', () => {
     await skipCinematic(page);
     await expect(page.getByTestId('guest-guestbook')).toContainText('Tous nos vœux de bonheur !');
     await expect(page.getByTestId('guest-guestbook')).toContainText('Votre message est publié');
+  });
+
+  test('un planner ouvre l’éditeur depuis la fiche du mariage et publie une annonce', async ({
+    page,
+  }) => {
+    const users = await callConvex<Array<{ phone: string; userId: string }>>(
+      'mutation',
+      'seed:seedTestUsers',
+    );
+    const fx = await callConvex<{ business: { ownerPhone: string; eventId: string } }>(
+      'mutation',
+      'seed:seedTierFixtures',
+    );
+    const { ownerPhone, eventId } = fx.business;
+    const plannerId = users.find((u) => u.phone === ownerPhone)!.userId;
+    const email = TEST_USERS.find((u) => u.phone === ownerPhone)!.email;
+    await callConvex(
+      'mutation',
+      'guests:add',
+      { eventId, fullName: 'Aminata Diallo', plusOnesAllowed: 0 },
+      plannerId,
+    );
+    const guests = await callConvex<Array<{ fullName: string; qrCodeToken: string }>>(
+      'query',
+      'guests:listByEvent',
+      { eventId },
+      plannerId,
+    );
+    const token = guests.find((g) => g.fullName === 'Aminata Diallo')!.qrCodeToken;
+
+    await signInByEmail(page, email);
+    await page.goto(`/fr/pro/weddings/${eventId}`);
+    await page
+      .getByRole('button', { name: 'Continuer sans accepter' })
+      .click({ timeout: 3000 })
+      .catch(() => undefined);
+    await page.getByRole('tab', { name: 'Page de mariage' }).click();
+    await page.waitForURL(`**/events/${eventId}/edit`);
+    const editor = page.getByTestId('wedding-page-editor');
+    await editor.getByLabel('Annonce en haut de page').fill('Le bal commence à 22 h.');
+    await editor.getByRole('button', { name: 'Enregistrer' }).click();
+    await expect(editor.getByRole('status')).toContainText('Enregistré');
+
+    await page.goto(`/fr/i/${token}`);
+    await skipCinematic(page);
+    await expect(page.getByText('Le bal commence à 22 h.')).toBeVisible();
   });
 });

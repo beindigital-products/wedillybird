@@ -1487,7 +1487,14 @@
     "guestbookEdit": "Modifier mon message",
     "guestbookError": "Envoi impossible, réessayez.",
     "rsvpBefore": "Merci de répondre avant le {date}",
-    "rsvpClosed": "Les réponses sont closes depuis le {date}."
+    "rsvpClosed": "Les réponses sont closes depuis le {date}.",
+    "navLabel": "Sections de la page",
+    "navProgramme": "Programme",
+    "navPhotos": "Photos",
+    "navInfos": "Infos pratiques",
+    "navRsvp": "Réponse",
+    "navTable": "Ma table",
+    "navGuestbook": "Livre d'or"
   },
   "OrgPublic": {
     "poweredBy": "Propulsé par",
@@ -3419,7 +3426,8 @@
         "checkin": "Check-in",
         "seating": "Plan de table",
         "gallery": "Galerie",
-        "invoice": "Facturation"
+        "invoice": "Facturation",
+        "invitation": "Page de mariage"
       },
       "rsvp": {
         "confirmed": "Confirmés",

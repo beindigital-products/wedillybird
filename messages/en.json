@@ -1487,7 +1487,14 @@
     "guestbookEdit": "Edit my message",
     "guestbookError": "Could not send, please retry.",
     "rsvpBefore": "Please reply by {date}",
-    "rsvpClosed": "Replies closed on {date}."
+    "rsvpClosed": "Replies closed on {date}.",
+    "navLabel": "Page sections",
+    "navProgramme": "Schedule",
+    "navPhotos": "Photos",
+    "navInfos": "Good to know",
+    "navRsvp": "RSVP",
+    "navTable": "My table",
+    "navGuestbook": "Guest book"
   },
   "OrgPublic": {
     "poweredBy": "Powered by",
@@ -3419,7 +3426,8 @@
         "checkin": "Check-in",
         "seating": "Seating",
         "gallery": "Gallery",
-        "invoice": "Billing"
+        "invoice": "Billing",
+        "invitation": "Wedding page"
       },
       "rsvp": {
         "confirmed": "Confirmed",

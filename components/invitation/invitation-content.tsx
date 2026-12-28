@@ -6,6 +6,7 @@ import type { RsvpConfig } from '@/lib/rsvp/questions';
 import { WeddingCountdown } from './wedding-countdown';
 import { RsvpFormV4 } from './rsvp-form-v4';
 import { Guestbook } from './guestbook';
+import { WeddingPageNav } from './wedding-page-nav';
 import { GuestQr } from './guest-qr';
 import { InvitationPortrait } from './invitation-portrait';
 import { Reveal } from './reveal';
@@ -249,6 +250,8 @@ export async function InvitationContent({
           </section>
         </Reveal>
 
+        <WeddingPageNav ariaLabel={t('navLabel')} />
+
         <Ornament />
 
         {/* Rubriques au choix du couple : programme, galerie, histoire, tenue,
@@ -261,7 +264,11 @@ export async function InvitationContent({
 
         {/* RSVP — pièce maîtresse */}
         <Reveal>
-          <section id="rsvp" className="inv-suite-rsvp flex flex-col gap-6">
+          <section
+            id="rsvp"
+            data-wp-nav={t('navRsvp')}
+            className="inv-suite-rsvp flex scroll-mt-20 flex-col gap-6"
+          >
             <header className="flex flex-col items-center gap-3 text-center">
               <span className={EYEBROW}>{t('yourReply')}</span>
               <p

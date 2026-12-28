@@ -23,6 +23,7 @@ import {
   Image as ImageIcon,
   Receipt,
   type LucideIcon,
+  Mail,
 } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
@@ -107,6 +108,7 @@ const TABS: ReadonlyArray<{ key: string; labelKey: string; Icon: LucideIcon; sub
   { key: 'checkin', labelKey: 'tabs.checkin', Icon: QrCode, sub: 'check-in' },
   { key: 'tables', labelKey: 'tabs.seating', Icon: LayoutGrid, sub: 'seating' },
   { key: 'gallery', labelKey: 'tabs.gallery', Icon: ImageIcon, sub: 'gallery' },
+  { key: 'invitation', labelKey: 'tabs.invitation', Icon: Mail, sub: 'edit' },
   { key: 'invoice', labelKey: 'tabs.invoice', Icon: Receipt, sub: 'invoice' },
 ];
 
