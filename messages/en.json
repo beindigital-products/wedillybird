@@ -713,6 +713,10 @@
           "q": "What is the wedding page?",
           "a": "It is the page each guest opens from their link. It brings together the programme with add to calendar, directions, your photos, your story, dress code, lodging, gifts, FAQ, contacts and a guestbook. From Signature, guests also see their table and the room plan once they have replied, and you can pick your own music. You fill in the sections you want: empty ones are not shown."
         },
+        "moments": {
+          "q": "Can guests reply per event (ceremony, dinner, brunch)?",
+          "a": "Yes, with the Signature and Prestige plans. You set 2 to 6 events and choose who is invited to each. Each guest replies for theirs, and you see the count for every event, for example for the brunch caterer."
+        },
         "whyWhatsapp": {
           "q": "Why text instead of an email or a dedicated app?",
           "a": "Because your guests are already there. They open their messages every day, with no app to install and no account to create. Guests in the US and Canada receive an SMS; everyone else gets it on WhatsApp."
@@ -1114,9 +1118,9 @@
       "kicker": "THE WEDDING PAGE",
       "title": "More than an invitation.",
       "titleAccent": "Your wedding page.",
-      "subtitle": "Each guest opens their link and finds everything in one place: the programme, your photos, your story, the address, and their table once they have replied. You fill in what you want, nothing more.",
+      "subtitle": "Each guest opens their link and finds everything in one place: the programme, your photos, your story, the address, and their table once they have replied. A navigation bar takes them to each section. You fill in what you want, nothing more.",
       "fromSignature": "From Signature",
-      "planNote": "Every plan includes the programme, address, story, dress code, lodging, gifts, FAQ, contacts and guestbook. Photo gallery of 6 photos on Essentiel, 12 from Signature. The guest's table and the room plan are included from Signature.",
+      "planNote": "Every plan includes the programme, address, story, dress code, lodging, gifts, FAQ, contacts, guestbook and navigation bar. Photo gallery of 6 photos on Essentiel, 12 from Signature. The guest's table, the room plan and per-event replies are included from Signature. Alerts go out by email on Essentiel, and also by WhatsApp or text from Signature.",
       "blocks": {
         "schedule": {
           "name": "The programme",
@@ -1134,6 +1138,10 @@
           "name": "Their table",
           "desc": "Once they say yes, guests see their table, their neighbours and the room plan."
         },
+        "moments": {
+          "name": "One reply per event",
+          "desc": "Ceremony, dinner, brunch: each guest replies for the events you invite them to."
+        },
         "music": {
           "name": "The music",
           "desc": "A background track from our library. Your own file from Signature."
@@ -1149,11 +1157,21 @@
         "guestbook": {
           "name": "The guestbook",
           "desc": "Guests leave a note. You approve it before it shows."
+        },
+        "alerts": {
+          "name": "Alerts",
+          "desc": "Seating plan published, last-minute news: you notify your guests in one click."
         }
       },
       "phone": {
         "names": "Camille & Hugo",
         "date": "12 June 2027",
+        "nav": {
+          "programme": "Programme",
+          "photos": "Photos",
+          "reply": "Reply",
+          "table": "My table"
+        },
         "addCalendar": "Add to calendar",
         "directions": "Directions",
         "schedule": {
@@ -1207,6 +1225,18 @@
             "text": "So happy for you both.",
             "author": "Louis, childhood friend"
           }
+        },
+        "moments": {
+          "m1": "Ceremony",
+          "m2": "Dinner",
+          "m3": "Sunday brunch",
+          "yes": "Attending",
+          "no": "Not attending"
+        },
+        "alerts": {
+          "channel": "WhatsApp · Camille & Hugo",
+          "text": "Your seating plan is ready: find your table on the wedding page.",
+          "link": "See my table"
         }
       }
     }

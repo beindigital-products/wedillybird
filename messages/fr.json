@@ -713,6 +713,10 @@
           "q": "Qu'est-ce que la page de mariage ?",
           "a": "C'est la page que chaque invité ouvre depuis son lien. Elle réunit le programme avec l'ajout à l'agenda, l'itinéraire, vos photos, votre histoire, la tenue, les hébergements, les cadeaux, la FAQ, les contacts et un livre d'or. Dès Signature, l'invité voit aussi sa table et le plan de la salle après avoir répondu, et vous pouvez choisir votre propre musique. Vous remplissez les rubriques que vous voulez : celles que vous laissez vides ne s'affichent pas."
         },
+        "moments": {
+          "q": "Peut-on faire répondre les invités par moment (cérémonie, dîner, brunch) ?",
+          "a": "Oui, avec les formules Signature et Prestige. Vous définissez de 2 à 6 moments et choisissez qui est invité à chacun. Chaque invité répond pour les siens, et vous voyez le compte de chaque moment, par exemple pour le traiteur du brunch."
+        },
         "whyWhatsapp": {
           "q": "Pourquoi WhatsApp et pas un mail ou une appli dédiée ?",
           "a": "Parce que vos invités sont déjà là. Ils ouvrent WhatsApp chaque jour, et il n'y a rien à installer ni de compte à créer."
@@ -1114,9 +1118,9 @@
       "kicker": "LA PAGE DE MARIAGE",
       "title": "Pas juste une invitation.",
       "titleAccent": "La page de votre mariage.",
-      "subtitle": "Chaque invité ouvre son lien et trouve tout au même endroit : le programme, vos photos, votre histoire, l'adresse, et sa table dès qu'il a répondu. Vous remplissez ce que vous voulez, rien de plus.",
+      "subtitle": "Chaque invité ouvre son lien et trouve tout au même endroit : le programme, vos photos, votre histoire, l'adresse, et sa table dès qu'il a répondu. Une barre de navigation l'amène à chaque rubrique. Vous remplissez ce que vous voulez, rien de plus.",
       "fromSignature": "Dès Signature",
-      "planNote": "Toutes les formules incluent le programme, l'adresse, l'histoire, la tenue, les hébergements, les cadeaux, la FAQ, les contacts et le livre d'or. Galerie de 6 photos en Essentiel, 12 dès Signature. La table de l'invité et le plan de salle sont inclus dès Signature.",
+      "planNote": "Toutes les formules incluent le programme, l'adresse, l'histoire, la tenue, les hébergements, les cadeaux, la FAQ, les contacts, le livre d'or et la barre de navigation. Galerie de 6 photos en Essentiel, 12 dès Signature. La table de l'invité, le plan de salle et la réponse par moment sont inclus dès Signature. Les alertes partent par e-mail en Essentiel, aussi par WhatsApp ou SMS dès Signature.",
       "blocks": {
         "schedule": {
           "name": "Le programme",
@@ -1134,6 +1138,10 @@
           "name": "Sa table",
           "desc": "Dès qu'il a répondu oui, l'invité voit sa table et ses voisins, et le plan de la salle."
         },
+        "moments": {
+          "name": "Une réponse par moment",
+          "desc": "Cérémonie, dîner, brunch : chaque invité répond pour les moments où vous l'invitez."
+        },
         "music": {
           "name": "La musique",
           "desc": "Un morceau en fond dans notre bibliothèque. Votre propre fichier dès Signature."
@@ -1149,11 +1157,21 @@
         "guestbook": {
           "name": "Le livre d'or",
           "desc": "Les invités laissent un mot. Vous validez avant qu'il s'affiche."
+        },
+        "alerts": {
+          "name": "Les alertes",
+          "desc": "Plan de table publié, annonce de dernière minute : vous prévenez vos invités d'un clic."
         }
       },
       "phone": {
         "names": "Camille & Hugo",
         "date": "12 juin 2027",
+        "nav": {
+          "programme": "Programme",
+          "photos": "Photos",
+          "reply": "Réponse",
+          "table": "Ma table"
+        },
         "addCalendar": "Ajouter à l'agenda",
         "directions": "Itinéraire",
         "schedule": {
@@ -1207,6 +1225,18 @@
             "text": "Tellement heureux pour vous deux.",
             "author": "Louis, ami d'enfance"
           }
+        },
+        "moments": {
+          "m1": "Cérémonie",
+          "m2": "Dîner",
+          "m3": "Brunch du dimanche",
+          "yes": "Présent",
+          "no": "Absent"
+        },
+        "alerts": {
+          "channel": "WhatsApp · Camille & Hugo",
+          "text": "Votre plan de table est disponible : retrouvez votre table sur la page du mariage.",
+          "link": "Voir ma table"
         }
       }
     }

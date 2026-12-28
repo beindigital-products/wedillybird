@@ -14,15 +14,17 @@ const BLOCKS = [
   'photos',
   'story',
   'table',
+  'moments',
   'music',
   'practical',
   'gifts',
   'guestbook',
+  'alerts',
 ] as const;
 type Block = (typeof BLOCKS)[number];
 
 /** Rubriques réservées à Signature et plus (cf. `convex/lib/invitationPlan.ts`). */
-const FROM_SIGNATURE: ReadonlySet<Block> = new Set(['table']);
+const FROM_SIGNATURE: ReadonlySet<Block> = new Set(['table', 'moments']);
 
 const SCHEDULE = ['t1', 't2', 't3', 't4'] as const;
 const SWATCHES = ['oklch(72% 0.08 20)', 'oklch(88% 0.05 85)', 'oklch(62% 0.05 150)'];
@@ -108,6 +110,19 @@ export function LandingWeddingPage() {
               <p className="px-5 pb-3 text-center font-mono text-[9px] tracking-[0.2em] text-[color:var(--color-ink-500)] uppercase">
                 {t('phone.date')}
               </p>
+              <ul
+                aria-hidden
+                className="mx-3 mb-3 flex gap-1.5 overflow-hidden rounded-full border border-[color:var(--color-border)] bg-white/80 p-1 text-[10px] text-[color:var(--color-ink-500)]"
+              >
+                {(['programme', 'photos', 'reply', 'table'] as const).map((k) => (
+                  <li
+                    key={k}
+                    className="rounded-full px-2.5 py-1 first:bg-[color:var(--color-ink-900)] first:text-white"
+                  >
+                    {t(`phone.nav.${k}`)}
+                  </li>
+                ))}
+              </ul>
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={active}
@@ -217,6 +232,38 @@ function Screen({ block }: { block: Block }) {
               </div>
             ))}
           </div>
+        </div>
+      );
+    case 'moments':
+      return (
+        <div className={cn(card, 'space-y-2.5')}>
+          {(['m1', 'm2', 'm3'] as const).map((k, i) => (
+            <div key={k} className="flex items-center justify-between gap-2">
+              <span className="text-[color:var(--color-ink-900)]">{t(`moments.${k}`)}</span>
+              <span
+                className={cn(
+                  'rounded-full px-2.5 py-1 text-[11px]',
+                  i === 2
+                    ? 'bg-[color:var(--color-ivory-100)] text-[color:var(--color-ink-500)]'
+                    : 'bg-[color:var(--color-sage-500)]/15 text-[color:var(--color-sage-700)]',
+                )}
+              >
+                {i === 2 ? t('moments.no') : t('moments.yes')}
+              </span>
+            </div>
+          ))}
+        </div>
+      );
+    case 'alerts':
+      return (
+        <div className={card}>
+          <p className="font-mono text-[9px] tracking-[0.2em] text-[color:var(--color-ink-500)] uppercase">
+            {t('alerts.channel')}
+          </p>
+          <p className="mt-2 leading-relaxed text-[color:var(--color-ink-900)]">
+            {t('alerts.text')}
+          </p>
+          <p className="mt-2 text-[11px] text-[color:var(--color-gold-700)]">{t('alerts.link')}</p>
         </div>
       );
     case 'music':
