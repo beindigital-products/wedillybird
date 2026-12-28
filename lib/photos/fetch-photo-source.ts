@@ -8,13 +8,13 @@
  * secours, pour qu'une photo reste téléchargeable tant que la galerie existe.
  */
 
-export interface PhotoSourceInput {
+interface PhotoSourceInput {
   url: string | null;
   variants?: { large?: string; medium?: string } | undefined;
   contentType: string;
 }
 
-export interface PhotoSource {
+interface PhotoSource {
   response: Response;
   contentType: string;
   /** `true` quand le fichier servi est la variante WebP et non l'envoi. */
