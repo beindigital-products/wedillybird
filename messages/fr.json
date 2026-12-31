@@ -31,8 +31,7 @@
       "auditLog": "Journal d’audit",
       "promotions": "Promotions",
       "affiliates": "Affiliation",
-      "bugReports": "Bugs signalés",
-      "photoBooks": "Livres photo"
+      "bugReports": "Bugs signalés"
     },
     "common": {
       "back": "Retour",
@@ -365,7 +364,7 @@
   "Legal": {
     "terms": {
       "title": "Conditions générales d'utilisation",
-      "lastUpdated": "Dernière mise à jour : 25 avril 2026",
+      "lastUpdated": "Dernière mise à jour : 28 décembre 2026",
       "article1Title": "1. Objet",
       "article1Body": "Wedillybird (« le Service ») fournit une plateforme SaaS d'organisation de mariage permettant la gestion d'invités, l'envoi d'invitations WhatsApp, le suivi RSVP, le check-in et le partage de galerie photo. Les présentes CGU régissent l'utilisation du Service par toute personne y accédant (« l'Utilisateur »).",
       "article2Title": "2. Acceptation",
@@ -373,7 +372,7 @@
       "article3Title": "3. Compte et accès",
       "article3Body": "L'accès au Service nécessite la création d'un compte via vérification d'un numéro WhatsApp. L'Utilisateur est responsable de la confidentialité de son numéro et de toute action effectuée depuis son compte. Tout usage non autorisé doit être signalé immédiatement.",
       "article4Title": "4. Tarification et paiement",
-      "article4Body": "Le Service est proposé sans formule gratuite : la création d'un mariage est gratuite, le paiement intervient au moment de l'envoi des invitations. Pour les particuliers, trois formules en paiement unique, prix TTC : Essentiel (49 €, jusqu'à 120 invités, sans galerie partagée), Signature (89 €, jusqu'à 250 invités, tous les univers d'invitation, plan de table et questions RSVP personnalisées) et Prestige (149 €, jusqu'à 400 invités, galerie partagée 12 mois et album PDF). Passer à une formule supérieure coûte la différence de prix. Un complément après le mariage, réservé aux événements Prestige (+29 €), étend la galerie à 5 ans et ajoute le livre photo HD. Pour les professionnels, prix hors taxes, TVA française en sus pour un paiement en euros : crédits mariage en paiement unique (1 mariage 79 €, pack de 5 mariages 349 €, pack de 12 mariages 749 € avec marque blanche pendant 24 mois) ou abonnement Studio annuel (1 190 € par an, dans la limite d'un usage raisonnable de 30 mariages par an). Chaque mariage pro inclut jusqu'à 200 invités ; au-delà, 0,20 € HT par invité. Les paiements sont traités par Stripe. Remboursement intégral sous 7 jours si l'événement n'a pas été envoyé. En cas d'annulation du mariage, report gratuit vers une autre date.",
+      "article4Body": "Le Service est proposé sans formule gratuite : la création d'un mariage est gratuite, le paiement intervient au moment de l'envoi des invitations. Pour les particuliers, trois formules en paiement unique, prix TTC : Essentiel (49 €, jusqu'à 120 invités, sans galerie partagée), Signature (89 €, jusqu'à 250 invités, tous les univers d'invitation, plan de table et questions RSVP personnalisées) et Prestige (149 €, jusqu'à 400 invités, galerie partagée 12 mois et recherche par visage). Passer à une formule supérieure coûte la différence de prix. Un complément après le mariage, réservé aux événements Prestige (+29 €), étend la galerie à 5 ans et donne accès à l'export ZIP des photos en qualité originale. Pour les professionnels, prix hors taxes, TVA française en sus pour un paiement en euros : crédits mariage en paiement unique (1 mariage 79 €, pack de 5 mariages 349 €, pack de 12 mariages 749 € avec marque blanche pendant 24 mois) ou abonnement Studio annuel (1 190 € par an, dans la limite d'un usage raisonnable de 30 mariages par an). Chaque mariage pro inclut jusqu'à 200 invités ; au-delà, 0,20 € HT par invité. Les paiements sont traités par Stripe. Remboursement intégral sous 7 jours si l'événement n'a pas été envoyé. En cas d'annulation du mariage, report gratuit vers une autre date.",
       "article5Title": "5. Propriété intellectuelle",
       "article5Body": "L'Utilisateur conserve la propriété des contenus qu'il téléverse. Il accorde à Wedillybird une licence non-exclusive d'usage de ces contenus aux seules fins du fonctionnement du Service. Wedillybird conserve la propriété de la plateforme, du code et de la marque.",
       "article6Title": "6. Responsabilité",
@@ -665,10 +664,10 @@
       },
       "premium": {
         "name": "Prestige",
-        "description": "Signature + galerie partagée 12 mois, recherche par selfie et album PDF."
+        "description": "Signature + galerie partagée 12 mois et recherche par selfie."
       },
       "upsellTitle": "Et après le mariage ?",
-      "upsellNote": "Pour {price}, on prolonge votre galerie 5 ans, on imprime un livre photo HD et on vous livre un export ZIP en haute définition.",
+      "upsellNote": "Pour {price}, on prolonge votre galerie 5 ans et on vous livre un export ZIP de toutes vos photos en qualité originale.",
       "trust": {
         "refund": "Remboursé sous 7 jours",
         "noSubscription": "Aucun abonnement",
@@ -795,7 +794,7 @@
         },
         "afterEvent": {
           "q": "Qu'est-ce qu'on garde après le mariage ?",
-          "a": "Avec Prestige : galerie modérée pendant 12 mois et album PDF final. Avec l'extension après le mariage ({upsell}) : on prolonge la galerie 5 ans, on imprime un livre photo HD et on vous livre un ZIP haute définition de toutes les photos."
+          "a": "Avec Prestige : galerie modérée pendant 12 mois. Avec l'extension après le mariage ({upsell}) : on prolonge la galerie 5 ans et on vous livre un ZIP de toutes les photos en qualité originale."
         },
         "branding": {
           "q": "Peut-on personnaliser le design des invitations ?",
@@ -1753,7 +1752,9 @@
     "essentialTitle": "La galerie partagée est incluse dans Prestige",
     "essentialHint": "Votre formule n'inclut pas de galerie photo partagée. Passez à Prestige pour que vos invités déposent leurs photos et que vous puissiez les modérer.",
     "essentialCta": "Passer à Prestige",
-    "guestUnavailable": "Les mariés n'ont pas de galerie partagée pour ce mariage."
+    "guestUnavailable": "Les mariés n'ont pas de galerie partagée pour ce mariage.",
+    "downloadParts": "Télécharger en {total} parties",
+    "downloadPart": "Partie {n} ({count, plural, one {# photo} other {# photos}})"
   },
   "Checkin": {
     "momentsLabel": "Moment pointé",
@@ -4230,9 +4231,7 @@
       "checkinOffline": "Check-in offline le jour J",
       "basicDashboard": "Tableau de bord couple (suivi des réponses, statistiques)",
       "gallerySharedExtended": "Galerie partagée (active jusqu'à 12 mois après le mariage)",
-      "pdfAlbumFinal": "Album PDF final imprimable de la galerie",
       "galleryRetention5y": "Galerie conservée 5 ans après le mariage",
-      "photoBookHd": "Livre photo HD imprimé livré à domicile",
       "exportHd": "Export ZIP haute définition de toutes les photos",
       "whatsappInvite": "Invitations envoyées par WhatsApp avec votre date et lien unique",
       "guestReminders": "Rappels automatiques aux non-répondants (J-7 et J-1)",
@@ -4362,7 +4361,7 @@
           "poweredBy": "Votre logo et vos couleurs, mention « Propulsé par Wedillybird »",
           "whiteLabel": "Sans la mention Wedillybird pendant 24 mois",
           "fairUse": "Jusqu’à {count} mariages par an",
-          "studioTeam": "Équipe illimitée, statistiques et intégrations",
+          "studioTeam": "Équipe illimitée et statistiques",
           "whiteLabelYear": "Sans la mention Wedillybird, toute l’année"
         }
       }
@@ -4421,7 +4420,7 @@
       "eyebrow": "APRÈS LE MARIAGE",
       "title": "Gardez vos photos en haute définition",
       "subtitle": "Votre galerie reste en ligne cinq ans, et vous téléchargez tout en qualité originale.",
-      "benefitRetention": "Galerie conservée cinq ans au lieu de six mois",
+      "benefitRetention": "Galerie conservée cinq ans au lieu de douze mois",
       "benefitHd": "Téléchargement de toutes les photos en haute définition",
       "cta": "Obtenir l'archive HD",
       "redirecting": "Redirection…",
@@ -4432,22 +4431,7 @@
       "processingTitle": "Paiement en cours de confirmation",
       "processingBody": "Votre paiement est enregistré. L'archive s'active dans quelques instants — vous pouvez fermer cette page.",
       "reconciliation": "La confirmation prend plus de temps que prévu. Si rien ne change d'ici quelques minutes, écrivez-nous à contact@wedillybird.com.",
-      "backToEvent": "Retour à mon mariage",
-      "photoBook": {
-        "cta": "Commander le livre photo",
-        "dialogTitle": "Votre livre photo",
-        "dialogSubtitle": "Indiquez l'adresse de livraison. Nous imprimons et expédions sous quinze jours.",
-        "recipientName": "Nom du destinataire",
-        "addressLine1": "Adresse",
-        "addressLine2": "Complément d'adresse",
-        "postalCode": "Code postal",
-        "city": "Ville",
-        "country": "Pays",
-        "notes": "Instructions de livraison (facultatif)",
-        "submit": "Confirmer la commande",
-        "submitting": "Envoi…",
-        "cancel": "Annuler"
-      }
+      "backToEvent": "Retour à mon mariage"
     },
     "essentialOverCap": "Cet événement compte {count} invités, et cette formule en accepte {cap} au maximum. Choisissez une formule supérieure ou retirez {excess} invités."
   },
@@ -4646,7 +4630,7 @@
         "note": "Facturé une fois par an",
         "points": {
           "fairUse": "Jusqu’à {count} mariages par an",
-          "team": "Équipe illimitée, statistiques et intégrations",
+          "team": "Équipe illimitée et statistiques",
           "whiteLabel": "Sans la mention Wedillybird, toute l’année"
         },
         "cta": "Passer au Studio",
@@ -6044,7 +6028,6 @@
             "guests": "400 invitations",
             "gallery": "Galerie partagée HD, 12 mois",
             "essential": "Tout Signature",
-            "albums": "Album PDF de la journée",
             "faceSearch": "Recherche de photos par visage"
           }
         },
@@ -6757,7 +6740,6 @@
     "adminPayments": "Paiements",
     "adminInvoices": "Factures",
     "adminAcquisition": "Acquisition",
-    "adminPhotoBooks": "Livres photo",
     "adminAuditLog": "Journal d'audit",
     "adminSubscriptions": "Abonnements",
     "adminPromotions": "Promotions",

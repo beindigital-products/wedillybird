@@ -626,21 +626,6 @@ export async function adminSendNewsletterAction(
   }
 }
 
-export async function adminUpdatePhotoBookStatusAction(
-  orderId: string,
-  status: 'requested' | 'in_production' | 'shipped' | 'cancelled',
-): Promise<ActionResult> {
-  try {
-    await requireAdmin();
-    const convex = getAuthedConvexClient();
-    await convex.mutation(convexApi.adminUpdatePhotoBookStatus, { orderId, status });
-    revalidatePath('/admin/photo-books');
-    return { ok: true };
-  } catch (e: unknown) {
-    return { ok: false, error: msg(e) };
-  }
-}
-
 /* -------------------------------------------------------------------------- */
 /*  Rapports de bug — triage                                                  */
 /* -------------------------------------------------------------------------- */

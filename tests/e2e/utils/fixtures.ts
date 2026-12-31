@@ -218,7 +218,7 @@ const seedAdminUserRef = makeFunctionReference<
 /**
  * Seed (idempotent) des events de démo upsell HD, possédés par Fatima
  * (+212661234567). Garantit d'abord la présence des users test ET de l'admin
- * (+33600000001) — la spec teste aussi `/admin/photo-books`.
+ * (+33600000001).
  */
 export async function seedUpsellFixtures(suffix?: string): Promise<UpsellFixtures> {
   await convex().mutation(seedTestUsersRef, {});

@@ -64,7 +64,7 @@ interface PostEventUpsellDefinition {
  *   Signature 89 € — + tous les univers, page de mariage complète (12 photos, table de l'invité,
  *                    plan de salle, musique perso), plan de table,
  *                    questions RSVP personnalisées, 250 invités
- *   Prestige 149 € — + galerie partagée 12 mois (selfie, album PDF, ZIP HD), 400 invités
+ *   Prestige 149 € — + galerie partagée 12 mois (selfie, ZIP des originaux), 400 invités
  *
  * L'identifiant technique `premium` est conservé pour Prestige (données
  * existantes, validators Convex) ; seul le libellé change.
@@ -89,7 +89,6 @@ const SIGNATURE_EXTRA_FEATURES = [
 
 const PREMIUM_EXTRA_FEATURES = [
   'gallerySharedExtended',
-  'pdfAlbumFinal',
   'aiModeration',
   'faceSearch',
   'photoVariants',
@@ -148,7 +147,7 @@ export const PLANS: Record<PlanTier, PlanDefinition> = {
 export const PLAN_ORDER: readonly PlanTier[] = ['essential', 'signature', 'premium'];
 
 export const POST_EVENT_UPSELL: PostEventUpsellDefinition = {
-  featureKeys: ['galleryRetention5y', 'photoBookHd', 'exportHd'],
+  featureKeys: ['galleryRetention5y', 'exportHd'],
   galleryRetentionDays: 5 * 365, // 5 ans
   eurMinor: UPSELL_EUR,
   usdMinor: UPSELL_USD,

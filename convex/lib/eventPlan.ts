@@ -33,7 +33,7 @@ export const GALLERY_RETENTION_DAYS: Record<'essential' | 'signature' | 'premium
  * Un forfait qu'on offre n'est pas un forfait qu'on vend : le geste sert un
  * partenariat, un dédommagement ou une démo. L'Essentiel y montrerait le
  * produit amputé de ce qui le vend — galerie partagée fermée à 30 jours au lieu
- * de six mois, pas d'album PDF. On offre donc le palier complet, comme le
+ * de six mois. On offre donc le palier complet, comme le
  * compte agence offert (`DEFAULT_PARTNER_COMP_TIER`). Un Essentiel reste
  * possible, en le demandant explicitement.
  */

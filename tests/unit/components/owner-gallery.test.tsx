@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 
 vi.mock('@/app/[locale]/(app)/events/[eventId]/gallery/actions', () => ({
   createOwnerUploadUrlAction: vi.fn(),
+  attachOwnerOriginalAction: vi.fn(),
   confirmOwnerUploadAction: vi.fn(),
   moderatePhotoAction: vi.fn(),
   removePhotoAction: vi.fn(),

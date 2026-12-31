@@ -59,8 +59,7 @@ const PLAN_STRIPE_DESCRIPTION: Record<string, string> = {
     'Invitation (univers Sceau), envoi WhatsApp, RSVP temps réel, rappels, QR et check-in offline. Jusqu’à 120 invités. Sans galerie partagée.',
   signature:
     "Tout l'Essentiel + tous les univers, votre musique et votre photo, plan de table, questions RSVP. Jusqu’à 250 invités.",
-  premium:
-    'Tout Signature + galerie partagée 12 mois, recherche par selfie, album PDF final. Jusqu’à 400 invités.',
+  premium: 'Tout Signature + galerie partagée 12 mois, recherche par selfie. Jusqu’à 400 invités.',
 };
 
 // Stripe expects ISO 4217 currency codes lowercase. We store XOF in centimes

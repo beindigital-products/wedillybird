@@ -4,6 +4,7 @@ import { useRef, useState, useTransition } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { UploadCloud } from 'lucide-react';
 import { ALLOWED_CONTENT_TYPES, compressForUpload } from '@/lib/photos/compress';
+import { uploadOriginalBestEffort } from '@/lib/photos/upload-original';
 
 interface BaseProps {
   onUploaded?: () => void;
@@ -23,6 +24,7 @@ interface OwnerProps extends BaseProps {
   getUploadUrl: (
     eventId: string,
     contentType: string,
+    kind?: 'original',
   ) => Promise<{ ok: true; uploadUrl: string; s3Key: string } | { ok: false; error: string }>;
   confirm: (input: {
     eventId: string;
@@ -32,6 +34,12 @@ interface OwnerProps extends BaseProps {
     width?: number;
     height?: number;
   }) => Promise<{ ok: true; id: string } | { ok: false; error: string }>;
+  attachOriginal?: (input: {
+    eventId: string;
+    s3Key: string;
+    originalS3Key: string;
+    sizeBytes: number;
+  }) => Promise<{ ok: boolean }>;
 }
 
 interface GuestProps extends BaseProps {
@@ -41,6 +49,7 @@ interface GuestProps extends BaseProps {
   getUploadUrl: (
     token: string,
     contentType: string,
+    kind?: 'original',
   ) => Promise<{ ok: true; uploadUrl: string; s3Key: string } | { ok: false; error: string }>;
   confirm: (input: {
     token: string;
@@ -51,6 +60,12 @@ interface GuestProps extends BaseProps {
     height?: number;
     uploaderName?: string;
   }) => Promise<{ ok: true; id: string } | { ok: false; error: string }>;
+  attachOriginal?: (input: {
+    token: string;
+    s3Key: string;
+    originalS3Key: string;
+    sizeBytes: number;
+  }) => Promise<{ ok: boolean }>;
 }
 
 type PhotoUploaderProps = OwnerProps | GuestProps;
@@ -76,9 +91,12 @@ export function PhotoUploader(props: PhotoUploaderProps) {
 
     startTransition(async () => {
       let ok = 0;
+      // Après un premier original en échec (connexion faible), on n'insiste pas
+      // pour le reste du lot : les photos restent publiées en version réduite.
+      const originals = { enabled: true };
       for (const [index, file] of files.entries()) {
         try {
-          await uploadOne(props, file);
+          await uploadOne(props, file, originals);
           ok += 1;
         } catch (err) {
           const message = err instanceof Error ? err.message : 'UPLOAD_FAILED';
@@ -211,7 +229,11 @@ export function PhotoUploader(props: PhotoUploaderProps) {
   );
 }
 
-async function uploadOne(props: PhotoUploaderProps, file: File): Promise<void> {
+async function uploadOne(
+  props: PhotoUploaderProps,
+  file: File,
+  originals: { enabled: boolean },
+): Promise<void> {
   const { file: compressed, width, height, contentType } = await compressForUpload(file);
 
   const urlResult =
@@ -248,6 +270,22 @@ async function uploadOne(props: PhotoUploaderProps, file: File): Promise<void> {
         });
 
   if (!confirmResult.ok) throw new Error(confirmResult.error);
+
+  if (!originals.enabled || !props.attachOriginal) return;
+  const sent = await uploadOriginalBestEffort({
+    file,
+    contentType,
+    workingS3Key: urlResult.s3Key,
+    getUploadUrl: () =>
+      props.mode === 'owner'
+        ? props.getUploadUrl(props.eventId, contentType, 'original')
+        : props.getUploadUrl(props.token, contentType, 'original'),
+    attach: (input) =>
+      props.mode === 'owner'
+        ? props.attachOriginal!({ eventId: props.eventId, ...input })
+        : props.attachOriginal!({ token: props.token, ...input }),
+  });
+  if (!sent) originals.enabled = false;
 }
 
 function errorKey(message: string): 'size' | 'type' | 'network' | 'generic' {

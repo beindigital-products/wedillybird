@@ -7,9 +7,11 @@ import { Download, ScanFace } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { PhotoUploader } from './photo-uploader';
+import { splitIntoZipParts } from '@/lib/photos/zip-parts';
 import { FaceSearchModal } from './face-search-modal';
 import {
   createOwnerUploadUrlAction,
+  attachOwnerOriginalAction,
   confirmOwnerUploadAction,
   moderatePhotoAction,
   removePhotoAction,
@@ -35,6 +37,8 @@ export interface OwnerPhotoItem {
   width?: number;
   height?: number;
   sizeBytes: number;
+  /** Poids de l'original pleine résolution, s'il a été envoyé. */
+  originalSizeBytes?: number;
   contentType: string;
   createdAt: number;
   /** Raison renvoyée par Rekognition (rejet ou review manuel). */
@@ -109,6 +113,21 @@ export function OwnerGallery({
   const approvedCount = counts.approved;
   const pendingCount = counts.pending;
   const downloadAllHref = `/${locale}/events/${eventId}/gallery/download-zip`;
+  // Une grande galerie (originaux) est découpée en plusieurs ZIP : même règle
+  // que la route `download-zip`.
+  const zipParts = useMemo(
+    () =>
+      splitIntoZipParts(
+        initialPhotos
+          .filter((p) => p.status === 'approved')
+          .map((p) => ({
+            _id: p._id,
+            createdAt: p.createdAt,
+            bytes: p.originalSizeBytes ?? p.sizeBytes,
+          })),
+      ),
+    [initialPhotos],
+  );
 
   // Auto-refresh tant qu'il y a des photos `pending` (= en cours de modération
   // Rekognition + OpenAI). Le callback Lambda met 2-5s en moyenne, on refresh
@@ -148,6 +167,7 @@ export function OwnerGallery({
           eventId={eventId}
           getUploadUrl={createOwnerUploadUrlAction}
           confirm={confirmOwnerUploadAction}
+          attachOriginal={attachOwnerOriginalAction}
           onUploaded={() => router.refresh()}
         />
       )}
@@ -193,7 +213,28 @@ export function OwnerGallery({
               {t('faceSearch.showAll')}
             </Button>
           ) : null}
-          {canDownloadZip ? (
+          {canDownloadZip && zipParts.length > 1 ? (
+            <details className="group" data-testid="download-parts">
+              <summary className="focus-ring inline-flex cursor-pointer list-none items-center gap-2 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm font-medium transition-colors hover:bg-[color:var(--color-ivory-100)]">
+                <Download className="h-4 w-4" aria-hidden strokeWidth={1.75} />
+                {t('downloadParts', { total: zipParts.length })}
+              </summary>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {zipParts.map((part, i) => (
+                  <a
+                    key={i}
+                    href={`${downloadAllHref}?part=${i + 1}`}
+                    title={t('downloadPart', { n: i + 1, count: part.length })}
+                    className="focus-ring inline-flex items-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-sm transition-colors hover:bg-[color:var(--color-ivory-100)]"
+                    data-testid={`download-part-${i + 1}`}
+                    download
+                  >
+                    {t('downloadPart', { n: i + 1, count: part.length })}
+                  </a>
+                ))}
+              </div>
+            </details>
+          ) : canDownloadZip ? (
             approvedCount > 0 ? (
               <a
                 href={downloadAllHref}

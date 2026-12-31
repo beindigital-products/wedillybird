@@ -8,8 +8,7 @@ export type ProNotificationKind =
   | 'payment-received'
   | 'subscription-renewed'
   | 'subscription-failed'
-  | 'payg-credit-activated'
-  | 'photo-book-ordered';
+  | 'payg-credit-activated';
 
 type ProNotificationInput = {
   recipientName: string;
@@ -27,7 +26,6 @@ const KIND_KEY: Record<ProNotificationKind, string> = {
   'subscription-renewed': 'subscriptionRenewed',
   'subscription-failed': 'subscriptionFailed',
   'payg-credit-activated': 'paygCreditActivated',
-  'photo-book-ordered': 'photoBookOrdered',
 };
 
 export function renderProNotification(input: ProNotificationInput): EmailRendered {

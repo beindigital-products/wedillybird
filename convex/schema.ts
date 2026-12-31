@@ -1035,6 +1035,10 @@ export default defineSchema({
     .index('by_status_createdAt', ['status', 'createdAt']),
 
   /**
+   * LEGACY (2026-12-28) : le livre photo imprimé a été retiré de l'offre (le
+   * produit reste 100 % numérique). Table conservée pour d'éventuelles lignes
+   * existantes ; plus rien ne l'écrit.
+   *
    * Commandes de livre photo HD imprimé — débloquées par l'upsell HD post-event
    * (`events.hdUpsellPurchasedAt`). La fabrication/expédition est assurée
    * manuellement par l'équipe ops (pas d'intégration imprimeur automatisée) :
@@ -1096,6 +1100,16 @@ export default defineSchema({
         large: v.optional(v.string()),
       }),
     ),
+    /**
+     * Original pleine résolution envoyé par le navigateur (fichier de l'appareil
+     * photo, sans réduction), sous `originals/{eventId}/{uuid}.{ext}`. Hors règle
+     * de cycle de vie de `incoming/` : conservé tant que la photo existe. Envoyé
+     * après la copie de travail (`s3Key`, réduite) et de façon facultative : sur
+     * une connexion faible l'envoi peut échouer, la photo reste alors en 2000 px.
+     * Servi par le téléchargement d'une photo et par le ZIP.
+     */
+    originalS3Key: v.optional(v.string()),
+    originalSizeBytes: v.optional(v.number()),
     moderatedAt: v.optional(v.number()),
     moderatedBy: v.optional(v.id('users')),
     moderation: v.optional(

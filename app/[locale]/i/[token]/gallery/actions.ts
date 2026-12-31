@@ -13,12 +13,14 @@ type UploadUrlResult =
 export async function createGuestUploadUrlAction(
   token: string,
   contentType: string,
+  kind?: 'original',
 ): Promise<UploadUrlResult> {
   try {
     const convex = getConvexServerClient();
     const { uploadUrl, s3Key } = await convex.action(convexApi.createGuestS3UploadUrl, {
       token,
       contentType,
+      ...(kind ? { kind } : {}),
     });
     return { ok: true, uploadUrl, s3Key };
   } catch (err) {
@@ -36,6 +38,22 @@ export async function createGuestUploadUrlAction(
 }
 
 type ConfirmUploadResult = { ok: true; id: string } | { ok: false; error: string };
+
+export async function attachGuestOriginalAction(input: {
+  token: string;
+  s3Key: string;
+  originalS3Key: string;
+  sizeBytes: number;
+}): Promise<{ ok: boolean }> {
+  try {
+    const convex = getConvexServerClient();
+    await convex.mutation(convexApi.attachGuestOriginal, input);
+    return { ok: true };
+  } catch (err) {
+    console.error('[gallery] attachGuestOriginalAction failed', err);
+    return { ok: false };
+  }
+}
 
 export async function confirmGuestUploadAction(input: {
   token: string;

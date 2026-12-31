@@ -3,6 +3,8 @@ import { getSession } from '@/lib/auth/session';
 import { convexApi, getAuthedConvexClient } from '@/lib/auth/convex-server';
 import { createZipStream, safeZipEntryName, type ZipStreamEntry } from '@/lib/photos/zip-stream';
 import { canDownloadGalleryZip } from '@/lib/gallery/zip-access';
+import { fetchPhotoSource } from '@/lib/photos/fetch-photo-source';
+import { sortForZip, splitIntoZipParts } from '@/lib/photos/zip-parts';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -20,13 +22,16 @@ const EXT_BY_CONTENT_TYPE: Record<string, string> = {
 interface ApprovedPhoto {
   _id: string;
   url: string | null;
+  originalUrl?: string | null;
+  variants?: { large?: string; medium?: string };
   uploaderName?: string;
   contentType: string;
   createdAt: number;
+  bytes: number;
 }
 
 export async function GET(
-  _req: Request,
+  req: Request,
   ctx: { params: Promise<{ eventId: string; locale: string }> },
 ): Promise<Response> {
   const session = await getSession();
@@ -72,14 +77,17 @@ export async function GET(
       status: 'approved',
     });
     photos = all.flatMap((p) => {
-      if (!p.url) return [];
+      if (!p.url && !p.originalUrl && !p.variants?.large && !p.variants?.medium) return [];
       return [
         {
           _id: p._id,
           url: p.url,
+          originalUrl: p.originalUrl,
+          variants: p.variants,
           uploaderName: p.uploaderName,
           contentType: p.contentType,
           createdAt: p.createdAt,
+          bytes: p.originalSizeBytes ?? p.sizeBytes,
         },
       ];
     });
@@ -95,8 +103,24 @@ export async function GET(
     return NextResponse.json({ error: 'NO_APPROVED_PHOTOS' }, { status: 404 });
   }
 
-  const zipName = `${event.slug || 'galerie'}-photos.zip`;
-  const stream = createZipStream(toZipEntries(photos));
+  // Un seul ZIP ne tient pas dans les 300 s d'une route quand la galerie pèse
+  // plusieurs Go (originaux) : on sert une partie à la fois. Sans `?part=`, une
+  // petite galerie part en un ZIP ; une grande renvoie vers la page galerie,
+  // qui liste les parties.
+  const parts = splitIntoZipParts(photos);
+  const partParam = new URL(req.url).searchParams.get('part');
+  if (partParam === null && parts.length > 1) {
+    const { locale } = await ctx.params;
+    return NextResponse.redirect(new URL(`/${locale}/events/${eventId}/gallery`, req.url), 303);
+  }
+  const partNumber = partParam === null ? 1 : Number(partParam);
+  if (!Number.isInteger(partNumber) || partNumber < 1 || partNumber > parts.length) {
+    return NextResponse.json({ error: 'PART_NOT_FOUND' }, { status: 404 });
+  }
+  const offset = parts.slice(0, partNumber - 1).reduce((n, part) => n + part.length, 0);
+  const suffix = parts.length > 1 ? `-partie-${partNumber}-sur-${parts.length}` : '';
+  const zipName = `${event.slug || 'galerie'}-photos${suffix}.zip`;
+  const stream = createZipStream(toZipEntries(parts[partNumber - 1]!, offset));
 
   return new Response(stream, {
     status: 200,
@@ -108,15 +132,19 @@ export async function GET(
   });
 }
 
-async function* toZipEntries(photos: ApprovedPhoto[]): AsyncIterable<ZipStreamEntry> {
+async function* toZipEntries(
+  photos: ApprovedPhoto[],
+  offset: number,
+): AsyncIterable<ZipStreamEntry> {
   // Build a stable, collision-free filename for each photo. Sorted by
   // createdAt ascending so the archive lists oldest first (chronological).
-  const sorted = [...photos].sort((a, b) => a.createdAt - b.createdAt);
+  const sorted = sortForZip(photos);
   const used = new Set<string>();
+  const missing: string[] = [];
 
   for (const [index, photo] of sorted.entries()) {
     const ext = EXT_BY_CONTENT_TYPE[photo.contentType] ?? 'jpg';
-    const prefix = String(index + 1).padStart(4, '0');
+    const prefix = String(offset + index + 1).padStart(4, '0');
     const author = photo.uploaderName
       ? `_${safeZipEntryName(photo.uploaderName, 'invite').slice(0, 40)}`
       : '';
@@ -128,16 +156,33 @@ async function* toZipEntries(photos: ApprovedPhoto[]): AsyncIterable<ZipStreamEn
     }
     used.add(name);
 
-    const response = await fetch(photo.url!, {
-      // CloudFront — public read; the URLs were resolved server-side from
-      // the photo doc by Convex. No auth header needed.
-      cache: 'no-store',
-    });
-    if (!response.ok || !response.body) {
-      // Skip unreachable objects rather than aborting the whole archive.
+    const source = await fetchPhotoSource(photo);
+    if (!source) {
+      // Never drop a photo silently: list it in MISSING.txt inside the archive.
+      missing.push(name);
       continue;
     }
+    // A variant is WebP: fix the extension so the file opens correctly.
+    const entryName = source.fromVariant ? name.replace(/\.[^.]+$/, '.webp') : name;
 
-    yield { name, body: response.body };
+    yield { name: entryName, body: source.response.body! };
   }
+
+  if (missing.length > 0) {
+    const text =
+      `Ces ${missing.length} photo(s) n'ont pas pu être récupérées et ne sont pas dans l'archive :\n` +
+      missing.map((n) => `- ${n}`).join('\n') +
+      '\nContactez le support : contact@wedillybird.com\n';
+    yield { name: 'MISSING.txt', body: streamOf(text) };
+  }
+}
+
+function streamOf(text: string): ReadableStream<Uint8Array> {
+  const bytes = new TextEncoder().encode(text);
+  return new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(bytes);
+      controller.close();
+    },
+  });
 }

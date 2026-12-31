@@ -101,12 +101,6 @@ export default async function EventDetailPage({
   });
 
   const user = await convex.query(convexApi.currentUser, {});
-  // Commande de livre photo : seulement pertinente une fois l'upsell HD acheté.
-  const photoBookOrder = event.hdUpsellPurchasedAt
-    ? await convex.query(convexApi.getPhotoBookOrder, {
-        eventId,
-      })
-    : null;
   const t = await getTranslations('EventDetail');
   const tDash = await getTranslations('Dashboard');
   const tHome = await getTranslations('CoupleHome');
@@ -409,7 +403,6 @@ export default async function EventDetailPage({
           eventId={eventId}
           currency={billingCurrency}
           purchased={event.hdUpsellPurchasedAt !== undefined}
-          photoBook={photoBookOrder ? { status: photoBookOrder.status } : null}
         />
       ) : null}
     </div>

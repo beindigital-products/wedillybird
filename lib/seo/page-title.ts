@@ -17,7 +17,6 @@ type PageTitleKey =
   | 'adminPayments'
   | 'adminInvoices'
   | 'adminAcquisition'
-  | 'adminPhotoBooks'
   | 'adminAuditLog'
   | 'adminSubscriptions'
   | 'adminPromotions'

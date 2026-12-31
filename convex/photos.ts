@@ -20,6 +20,8 @@ import {
 } from './lib/rateLimit';
 
 const MAX_BYTES_PER_UPLOAD = 15 * 1024 * 1024;
+/** Plafond d'un original (photo d'appareil, sans réduction). */
+const MAX_ORIGINAL_BYTES = 30 * 1024 * 1024;
 const ALLOWED_CONTENT_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 /** Préfixe des clés S3 émises par `photosActions.makeUploadUrl` pour CET event. */
@@ -39,6 +41,43 @@ export function isIssuedUploadKey(eventId: Id<'events'>, s3Key: string): boolean
   const prefix = incomingKeyPrefix(eventId);
   if (!s3Key.startsWith(prefix)) return false;
   return ISSUED_KEY_TAIL.test(s3Key.slice(prefix.length));
+}
+
+/** Clé d'original émise pour CET event : `originals/<eventId>/<uuid>.<ext>`. */
+export function isIssuedOriginalKey(eventId: Id<'events'>, s3Key: string): boolean {
+  const prefix = `originals/${eventId}/`;
+  if (!s3Key.startsWith(prefix)) return false;
+  return ISSUED_KEY_TAIL.test(s3Key.slice(prefix.length));
+}
+
+async function attachOriginal(
+  ctx: MutationCtx,
+  event: Doc<'events'>,
+  args: { s3Key: string; originalS3Key: string; sizeBytes: number },
+  allowedPhoto: (photo: Doc<'photos'>) => boolean,
+): Promise<{ ok: true }> {
+  if (!isIssuedOriginalKey(event._id, args.originalS3Key)) throw new Error('INVALID_S3_KEY');
+  if (
+    !Number.isFinite(args.sizeBytes) ||
+    args.sizeBytes <= 0 ||
+    args.sizeBytes > MAX_ORIGINAL_BYTES
+  ) {
+    throw new Error('INVALID_SIZE');
+  }
+  const photo = await ctx.db
+    .query('photos')
+    .withIndex('by_s3_key', (q) => q.eq('s3Key', args.s3Key))
+    .first();
+  if (!photo || photo.eventId !== event._id || !allowedPhoto(photo)) {
+    throw new Error('PHOTO_NOT_FOUND');
+  }
+  // Une photo n'a qu'un original : on ne l'écrase pas.
+  if (photo.originalS3Key) return { ok: true };
+  await ctx.db.patch(photo._id, {
+    originalS3Key: args.originalS3Key,
+    originalSizeBytes: args.sizeBytes,
+  });
+  return { ok: true };
 }
 
 async function assertKeyIssuedFor(
@@ -285,6 +324,39 @@ export const confirmGuestUpload = mutation({
   },
 });
 
+/**
+ * Rattache l'original pleine résolution à une photo déjà confirmée. Appelé par
+ * le navigateur une fois l'original envoyé sous `originals/` ; l'envoi est
+ * facultatif et peut échouer sans conséquence pour la photo.
+ */
+export const attachOwnerOriginal = mutation({
+  args: {
+    eventId: v.id('events'),
+    s3Key: v.string(),
+    originalS3Key: v.string(),
+    sizeBytes: v.number(),
+  },
+  handler: async (ctx, args) => {
+    const requesterId = await requireUserId(ctx);
+    const event = await assertEventOwnership(ctx, args.eventId, requesterId);
+    return attachOriginal(ctx, event, args, () => true);
+  },
+});
+
+export const attachGuestOriginal = mutation({
+  args: {
+    token: v.string(),
+    s3Key: v.string(),
+    originalS3Key: v.string(),
+    sizeBytes: v.number(),
+  },
+  handler: async (ctx, args) => {
+    const event = await resolveEventForToken(ctx, args.token);
+    // Un invité ne rattache un original qu'à SA photo.
+    return attachOriginal(ctx, event, args, (photo) => photo.uploadedByGuestToken === args.token);
+  },
+});
+
 /* -------------------------------------------------------------------------- */
 /*  Listing                                                                    */
 /* -------------------------------------------------------------------------- */
@@ -315,6 +387,8 @@ export const listForOwner = query({
         _id: p._id,
         url: await resolvePhotoUrl(ctx, p),
         variants: resolveVariantUrls(p),
+        originalUrl: variantUrl(p.originalS3Key),
+        originalSizeBytes: p.originalSizeBytes,
         status: p.status,
         uploaderName: p.uploaderName,
         uploadedByGuestToken: p.uploadedByGuestToken ? true : undefined,
@@ -427,6 +501,11 @@ export const remove = mutation({
       if (isIssuedUploadKey(event._id, photo.s3Key)) {
         await ctx.scheduler.runAfter(0, internal.photosActions.deleteS3Object, {
           s3Key: photo.s3Key,
+        });
+      }
+      if (photo.originalS3Key && isIssuedOriginalKey(event._id, photo.originalS3Key)) {
+        await ctx.scheduler.runAfter(0, internal.photosActions.deleteS3Object, {
+          s3Key: photo.originalS3Key,
         });
       }
     } else if (photo.storageId) {

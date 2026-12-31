@@ -31,8 +31,7 @@
       "auditLog": "Audit log",
       "promotions": "Promotions",
       "affiliates": "Affiliates",
-      "bugReports": "Bug reports",
-      "photoBooks": "Photo books"
+      "bugReports": "Bug reports"
     },
     "common": {
       "back": "Back",
@@ -365,7 +364,7 @@
   "Legal": {
     "terms": {
       "title": "Terms of Service",
-      "lastUpdated": "Last updated: April 25, 2026",
+      "lastUpdated": "Last updated: December 28, 2026",
       "article1Title": "1. Purpose",
       "article1Body": "Wedillybird (\"the Service\") provides a SaaS wedding-planning platform offering guest management, text invitations, RSVP tracking, check-in and shared photo galleries. These Terms of Service govern the use of the Service by anyone accessing it (\"the User\").",
       "article2Title": "2. Acceptance",
@@ -373,7 +372,7 @@
       "article3Title": "3. Account and access",
       "article3Body": "Access to the Service requires creating an account by verifying a phone number. The User is responsible for the confidentiality of their number and for any action taken from their account. Any unauthorised use must be reported immediately.",
       "article4Title": "4. Pricing and payment",
-      "article4Body": "The Service has no free tier: creating a wedding is free and payment happens when the invitations are sent. For individuals, three one-off plans, tax included: Essential ($59 / €49, up to 120 guests, no shared gallery), Signature ($99 / €89, up to 250 guests, every invitation universe, seating plan and custom RSVP questions) and Prestige ($169 / €149, up to 400 guests, 12-month shared gallery and PDF album). Moving to a higher plan costs only the price difference. A post-wedding add-on, available on Prestige events only (+$35 / +€29), extends the gallery to 5 years and adds the HD photo book. For professionals, prices exclude tax, with French VAT added to payments in euros: one-off wedding credits (1 wedding $89 / €79, 5-wedding pack $389 / €349, 12-wedding pack $829 / €749 with white label for 24 months) or the yearly Studio plan ($1,329 / €1,190 per year, subject to fair use of 30 weddings a year). Each pro wedding includes up to 200 guests; above that, €0.20 excl. tax per guest. Payments are processed by Stripe. Full refund within 7 days if the event has not been sent. If the wedding is cancelled, free postponement to another date.",
+      "article4Body": "The Service has no free tier: creating a wedding is free and payment happens when the invitations are sent. For individuals, three one-off plans, tax included: Essential ($59 / €49, up to 120 guests, no shared gallery), Signature ($99 / €89, up to 250 guests, every invitation universe, seating plan and custom RSVP questions) and Prestige ($169 / €149, up to 400 guests, 12-month shared gallery and face search). Moving to a higher plan costs only the price difference. A post-wedding add-on, available on Prestige events only (+$35 / +€29), extends the gallery to 5 years and gives access to the ZIP export of the photos at original quality. For professionals, prices exclude tax, with French VAT added to payments in euros: one-off wedding credits (1 wedding $89 / €79, 5-wedding pack $389 / €349, 12-wedding pack $829 / €749 with white label for 24 months) or the yearly Studio plan ($1,329 / €1,190 per year, subject to fair use of 30 weddings a year). Each pro wedding includes up to 200 guests; above that, €0.20 excl. tax per guest. Payments are processed by Stripe. Full refund within 7 days if the event has not been sent. If the wedding is cancelled, free postponement to another date.",
       "article5Title": "5. Intellectual property",
       "article5Body": "The User retains ownership of the content they upload. They grant Wedillybird a non-exclusive licence to use this content solely for the operation of the Service. Wedillybird retains ownership of the platform, its code and brand.",
       "article6Title": "6. Liability",
@@ -665,10 +664,10 @@
       },
       "premium": {
         "name": "Prestige",
-        "description": "Signature + 12-month shared gallery, selfie search and PDF album."
+        "description": "Signature + 12-month shared gallery and selfie search."
       },
       "upsellTitle": "And after the wedding?",
-      "upsellNote": "For {price}, we extend your gallery to 5 years, print an HD photo book and deliver a high-definition ZIP export.",
+      "upsellNote": "For {price}, we extend your gallery to 5 years and deliver a ZIP export of every photo at original quality.",
       "trust": {
         "refund": "Refund within 7 days",
         "noSubscription": "No subscription",
@@ -795,7 +794,7 @@
         },
         "afterEvent": {
           "q": "What do we keep after the wedding?",
-          "a": "With Prestige: a moderated gallery for 12 months and a final PDF album. With the after-wedding extension ({upsell}): we keep the gallery for 5 years, print an HD photo book and deliver a high-definition ZIP of every photo."
+          "a": "With Prestige: a moderated gallery for 12 months. With the after-wedding extension ({upsell}): we keep the gallery for 5 years and deliver a ZIP of every photo at original quality."
         },
         "branding": {
           "q": "Can the invitation design be customised?",
@@ -1753,7 +1752,9 @@
     "essentialTitle": "The shared gallery is included in Prestige",
     "essentialHint": "Your plan does not include a shared photo gallery. Upgrade to Prestige so your guests can upload their photos and you can moderate them.",
     "essentialCta": "Upgrade to Prestige",
-    "guestUnavailable": "The couple does not have a shared gallery for this wedding."
+    "guestUnavailable": "The couple does not have a shared gallery for this wedding.",
+    "downloadParts": "Download in {total} parts",
+    "downloadPart": "Part {n} ({count, plural, one {# photo} other {# photos}})"
   },
   "Checkin": {
     "momentsLabel": "Moment being checked in",
@@ -4230,9 +4231,7 @@
       "checkinOffline": "Offline check-in on the day",
       "basicDashboard": "Couple dashboard (reply tracking, statistics)",
       "gallerySharedExtended": "Shared gallery (active for up to 12 months after the wedding)",
-      "pdfAlbumFinal": "Printable final PDF album of the gallery",
       "galleryRetention5y": "Gallery kept for 5 years after the wedding",
-      "photoBookHd": "HD photo book printed and delivered to your home",
       "exportHd": "High-definition ZIP export of every photo",
       "whatsappInvite": "Invitations sent by text with your date and unique link",
       "guestReminders": "Automatic reminders to non-responders (D-7 and D-1)",
@@ -4362,7 +4361,7 @@
           "poweredBy": "Your logo and colours, with a “Powered by Wedillybird” note",
           "whiteLabel": "No Wedillybird mention for 24 months",
           "fairUse": "Up to {count} weddings a year",
-          "studioTeam": "Unlimited team, analytics and integrations",
+          "studioTeam": "Unlimited team and analytics",
           "whiteLabelYear": "No Wedillybird mention, all year round"
         }
       }
@@ -4421,7 +4420,7 @@
       "eyebrow": "AFTER THE WEDDING",
       "title": "Keep your photos in high definition",
       "subtitle": "Your gallery stays online for five years, and you download everything at original quality.",
-      "benefitRetention": "Gallery kept for five years instead of six months",
+      "benefitRetention": "Gallery kept for five years instead of twelve months",
       "benefitHd": "Download every photo in high definition",
       "cta": "Get the HD archive",
       "redirecting": "Redirecting…",
@@ -4432,22 +4431,7 @@
       "processingTitle": "Confirming your payment",
       "processingBody": "Your payment is recorded. The archive activates in a moment — you can close this page.",
       "reconciliation": "Confirmation is taking longer than expected. If nothing changes in a few minutes, write to us at contact@wedillybird.com.",
-      "backToEvent": "Back to my wedding",
-      "photoBook": {
-        "cta": "Order the photo book",
-        "dialogTitle": "Your photo book",
-        "dialogSubtitle": "Enter the delivery address. We print and ship within fifteen days.",
-        "recipientName": "Recipient name",
-        "addressLine1": "Address",
-        "addressLine2": "Address line 2",
-        "postalCode": "Postcode",
-        "city": "City",
-        "country": "Country",
-        "notes": "Delivery instructions (optional)",
-        "submit": "Confirm order",
-        "submitting": "Sending…",
-        "cancel": "Cancel"
-      }
+      "backToEvent": "Back to my wedding"
     },
     "essentialOverCap": "This event has {count} guests, and this plan accepts {cap} at most. Choose a higher plan or remove {excess} guests."
   },
@@ -4646,7 +4630,7 @@
         "note": "Billed once a year",
         "points": {
           "fairUse": "Up to {count} weddings a year",
-          "team": "Unlimited team, analytics and integrations",
+          "team": "Unlimited team and analytics",
           "whiteLabel": "No Wedillybird mention, all year round"
         },
         "cta": "Go Studio",
@@ -6044,7 +6028,6 @@
             "guests": "400 invitations",
             "gallery": "Shared HD gallery, 12 months",
             "essential": "Everything in Signature",
-            "albums": "PDF album of the day",
             "faceSearch": "Photo search by face"
           }
         },
@@ -6757,7 +6740,6 @@
     "adminPayments": "Payments",
     "adminInvoices": "Invoices",
     "adminAcquisition": "Acquisition",
-    "adminPhotoBooks": "Photo books",
     "adminAuditLog": "Audit log",
     "adminSubscriptions": "Subscriptions",
     "adminPromotions": "Promotions",

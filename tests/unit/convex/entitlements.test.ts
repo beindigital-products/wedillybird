@@ -8,7 +8,6 @@ import {
 const GATED: readonly GatedFeature[] = [
   'faceSearch',
   'galleryZipDownload',
-  'pdfAlbumFinal',
   'cinematicInvitation',
   'seatingPlan',
   'multiMoments',

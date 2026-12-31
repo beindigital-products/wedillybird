@@ -143,6 +143,12 @@ export async function purgeEvent(
         s3Key: photo.s3Key,
       });
       purge.s3Objects += 1;
+      if (photo.originalS3Key) {
+        await ctx.scheduler.runAfter(0, internal.photosActions.deleteS3Object, {
+          s3Key: photo.originalS3Key,
+        });
+        purge.s3Objects += 1;
+      }
     } else if (photo.storageId) {
       await ctx.storage.delete(photo.storageId);
     }
